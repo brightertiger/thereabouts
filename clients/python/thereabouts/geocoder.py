@@ -3,8 +3,8 @@
 from collections.abc import Iterable, Iterator, Mapping
 from pathlib import Path
 from threading import Lock
-from types import TracebackType
-from typing import Any, Protocol
+from types import ModuleType, TracebackType
+from typing import TYPE_CHECKING, Any, Protocol
 
 import numpy as np
 from numpy.typing import NDArray
@@ -12,6 +12,9 @@ from numpy.typing import NDArray
 from .forward_queries import ForwardQueries
 from .handles import Handles
 from .results import Result
+
+if TYPE_CHECKING:
+    from .standardize import Parser, Standard
 
 
 class Coordinates(Protocol):
@@ -100,6 +103,49 @@ class Geocoder(ForwardQueries):
             np.asarray(lat, dtype=np.float64), np.asarray(lon, dtype=np.float64)
         )
 
+    def standardize(
+        self,
+        text: str | None = None,
+        *,
+        level: str = "city",
+        resolution: int = 8,
+        country: str | None = None,
+        prefer: str | None = None,
+        parser: "Parser | str | None" = "auto",
+        **parts: str | None,
+    ) -> "Standard":
+        """Resolve free text, a coordinate pair or an H3 cell to a standard record.
+
+        Structured input instead of text: city=, state=, postal= (and country=).
+        level caps the answer (country, state, city); resolution is the H3
+        resolution (0 to 8). country is a hard filter. prefer="population" picks
+        the most populous city instead of answering ambiguous. parser is "auto"
+        (repostal when installed), None (no parser), a repostal model or bundle
+        directory, or a callable from text to (label, value) pairs.
+        """
+        self._ensure_open()
+        std = _standardize_module()
+        opts = std.options(level, resolution, country, prefer, parser)
+        result: Standard = std.standardize(self, text, parts, opts)
+        return result
+
+    def standardize_many(
+        self,
+        texts: Iterable[str],
+        *,
+        level: str = "city",
+        resolution: int = 8,
+        country: str | None = None,
+        prefer: str | None = None,
+        parser: "Parser | str | None" = "auto",
+    ) -> Iterator["Standard"]:
+        """Yield `standardize` of each text, in order."""
+        self._ensure_open()
+        std = _standardize_module()
+        opts = std.options(level, resolution, country, prefer, parser)
+        results: Iterator[Standard] = std.standardize_many(self, texts, opts)
+        return results
+
     def close(self) -> None:
         """Release this handle; repeated close calls are harmless."""
         self._handles.close()
@@ -115,6 +161,18 @@ class Geocoder(ForwardQueries):
         traceback: TracebackType | None,
     ) -> None:
         self.close()
+
+
+def _standardize_module() -> ModuleType:
+    """Import standardize on first use: its dependencies are an optional extra."""
+    try:
+        from . import standardize
+    except ImportError as exc:
+        raise ImportError(
+            "standardize needs the standardize extra: "
+            "pip install 'thereabouts[standardize]'"
+        ) from exc
+    return standardize
 
 
 _default: Geocoder | None = None
