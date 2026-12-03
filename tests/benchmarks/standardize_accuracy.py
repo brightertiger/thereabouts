@@ -14,7 +14,9 @@ markdown tables. Scoring is the spike's: country and state over all rows
 (unanswered is wrong, ambiguous keeps shared fields); city strict = same id;
 city lenient = strict, or the answered city's point reverses to the true city,
 or lies within 25 km of the record point (set A) or the expected city (set B);
-truly wrong = `matched` with a city that is neither, over all rows.
+truly wrong = `matched` with a city that is neither, over all rows; wrong at any
+level = truly wrong, or `matched` with the wrong country at any level, or the
+wrong state at state level. Set F (`fresh`) is scored like set A.
 """
 
 import argparse
@@ -38,7 +40,7 @@ from thereabouts.standardize import (
     link_text,
 )
 
-NONLATIN = {"JP", "TW", "KR", "RU", "SA"}
+NONLATIN = {"JP", "TW", "KR", "RU", "SA", "EG", "GR", "TH"}
 FORMS = ("full", "no_country", "short", "full_nosep", "no_country_nosep", "short_nosep")
 Row = dict[str, Any]
 
@@ -194,7 +196,7 @@ class Scorer:
     def metrics(self, answers: dict[str, Row], ids: list[str]) -> dict[str, str]:
         ids = [i for i in ids if i in answers]
         n = len(ids)
-        c = s = sn = cn = st = le = tw = mw = 0
+        c = s = sn = cn = st = le = tw = mw = wa = 0
         for i in ids:
             q, a = self.rows[i], answers[i]
             t = q["truth"]
@@ -207,6 +209,7 @@ class Scorer:
                 cn += 1
                 st, le, tw = st + j[0], le + j[1], tw + j[2]
                 mw += a["status"] == "matched" and bool(a.get("city_id")) and not j[0]
+            wa += self.wrong_any(q, a, j)
 
         def pct(x: int, d: int) -> str:
             return f"{100 * x / d:.1f}" if d else "-"
@@ -219,7 +222,25 @@ class Scorer:
             "lenient": pct(le, cn),
             "wrong": pct(tw, n),
             "wrong_strict": pct(mw, n),
+            "wrong_any": pct(wa, n),
         }
+
+    @staticmethod
+    def wrong_any(q: Row, a: Row, j: tuple[bool, bool, bool] | None) -> bool:
+        """`matched` and wrong at the level it matched: a city neither strict nor
+        lenient, a wrong state at state level, a wrong country at any level."""
+        if a["status"] != "matched":
+            return False
+        t = q["truth"]
+        if a["level"] == "city" and j:
+            return j[2]
+        if a["cc"] != t["cc"]:
+            return True
+        return bool(
+            a["level"] == "state"
+            and t["state_code"]
+            and a["state_code"] != t["state_code"]
+        )
 
     def ids(
         self,
@@ -234,7 +255,7 @@ class Scorer:
         for i, q in self.rows.items():
             if q["set"] != set_:
                 continue
-            if set_ == "A":
+            if set_ in ("A", "F"):
                 if (
                     script
                     and ("non-Latin" if q["cc_box"] in NONLATIN else "Latin") != script
@@ -262,7 +283,7 @@ def score(args: argparse.Namespace) -> None:
     main = [r for r in runs if not r.endswith("+population")]
     head = (
         "| run | n | country | state | city strict | city lenient | truly wrong "
-        "| matched, wrong id |"
+        "| matched, wrong id | wrong at any level |"
     )
     groups: list[tuple[str, Callable[[], list[str]]]] = [
         ("Set A, all six forms", lambda: sc.ids("A")),
@@ -271,9 +292,14 @@ def score(args: argparse.Namespace) -> None:
         ("Set A, comma forms", lambda: sc.ids("A", nosep=False)),
         ("Set A, one-line forms", lambda: sc.ids("A", nosep=True)),
         ("Set B", lambda: sc.ids("B")),
+        ("Set F (fresh), all six forms", lambda: sc.ids("F")),
+        ("Set F, Latin", lambda: sc.ids("F", script="Latin")),
+        ("Set F, non-Latin", lambda: sc.ids("F", script="non-Latin")),
     ]
     for title, sel in groups:
-        print(f"\n#### {title}\n\n{head}\n|---|---|---|---|---|---|---|---|")
+        if not sel():
+            continue
+        print(f"\n#### {title}\n\n{head}\n" + "|---" * 9 + "|")
         names = main + (
             [r for r in runs if r.endswith("+population")] if title == "Set B" else []
         )
@@ -281,7 +307,8 @@ def score(args: argparse.Namespace) -> None:
             d = sc.metrics(runs[r], sel())
             print(
                 f"| {r} | {d['n']} | {d['country']} | {d['state']} | {d['strict']} | "
-                f"{d['lenient']} | {d['wrong']} | {d['wrong_strict']} |"
+                f"{d['lenient']} | {d['wrong']} | {d['wrong_strict']} | "
+                f"{d['wrong_any']} |"
             )
     print("\n#### Set A city lenient % / truly wrong % by form\n")
     print("| form | " + " | ".join(main) + " |\n" + "|---" * (len(main) + 1) + "|")
@@ -305,9 +332,9 @@ def score(args: argparse.Namespace) -> None:
         bad = Counter(
             rows[i]["cc_box"]
             for i, a in runs[r].items()
-            if rows[i]["set"] == "A" and (j := sc.judge(rows[i], a)) and j[2]
+            if rows[i]["set"] == "A" and sc.wrong_any(rows[i], a, sc.judge(rows[i], a))
         )
-        print(f"\n{r}: truly wrong rows by country: {dict(bad.most_common())}")
+        print(f"\n{r}: rows wrong at any level by country: {dict(bad.most_common())}")
     iso_coverage(rows)
 
 

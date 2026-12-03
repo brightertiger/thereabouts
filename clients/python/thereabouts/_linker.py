@@ -45,37 +45,38 @@ def norm(text: str | None) -> str:
 
 # Country words people write that pycountry does not list.
 ALIASES = {
-    "uk": "GB", "u k": "GB", "great britain": "GB", "britain": "GB",
-    "england": "GB", "scotland": "GB", "wales": "GB", "northern ireland": "GB",
-    "us": "US", "u s": "US", "usa": "US", "u s a": "US", "america": "US",
+    "great britain": "GB", "britain": "GB", "england": "GB", "scotland": "GB",
+    "wales": "GB", "northern ireland": "GB", "america": "US",
     "united states": "US", "united states of america": "US", "russia": "RU",
     "россия": "RU", "rossiya": "RU", "south korea": "KR", "korea": "KR",
     "한국": "KR", "대한민국": "KR", "holland": "NL", "the netherlands": "NL",
     "netherlands": "NL", "nederland": "NL", "deutschland": "DE", "espana": "ES",
     "italia": "IT", "brasil": "BR", "mexico": "MX", "turkiye": "TR",
-    "turkey": "TR", "uae": "AE", "ksa": "SA", "saudi": "SA", "ivory coast": "CI",
-    "czechia": "CZ", "viet nam": "VN", "vietnam": "VN", "日本": "JP", "中国": "CN",
-    "taiwan": "TW", "台灣": "TW", "台湾": "TW", "polska": "PL", "bharat": "IN",
-    "nz": "NZ",
+    "turkey": "TR", "saudi": "SA", "ivory coast": "CI", "czechia": "CZ",
+    "viet nam": "VN", "vietnam": "VN", "日本": "JP", "中国": "CN", "taiwan": "TW",
+    "台灣": "TW", "台湾": "TW", "polska": "PL", "bharat": "IN",
 }  # fmt: skip
-# Country names on any span; short words that are also codes count as codes only.
-COUNTRY_NAMES = dict(ALIASES)
-for _c in pycountry.countries:
-    for _attr in ("name", "official_name", "common_name"):
-        if _value := getattr(_c, _attr, None):
-            COUNTRY_NAMES.setdefault(norm(_value), _c.alpha_2)
-for _short in ("us", "u s", "uk", "u k", "nz", "uae", "ksa", "usa", "u s a"):
-    COUNTRY_NAMES.pop(_short, None)
+# Short forms people write for a country: codes (a whole part), never weak.
+CODE_ALIASES = {"uk": "GB", "usa": "US", "uae": "AE", "ksa": "SA", "nz": "NZ"}
+COUNTRY_NAMES = {
+    norm(value): c.alpha_2
+    for c in pycountry.countries
+    for attr in ("name", "official_name", "common_name")
+    if (value := getattr(c, attr, None))
+} | ALIASES
 COUNTRY_CODES = {c.alpha_2.lower(): c.alpha_2 for c in pycountry.countries}
 COUNTRY_CODES |= {c.alpha_3.lower(): c.alpha_2 for c in pycountry.countries}
-COUNTRY_CODES |= {"uk": "GB", "usa": "US", "uae": "AE", "ksa": "SA", "nz": "NZ"}
-# Top-level subdivisions by normalised name and by code suffix (NSW, KA, TX).
+COUNTRY_CODES |= CODE_ALIASES
+# Top-level subdivisions by normalised name and by code suffix (NSW, KA, TX). A
+# subdivision named like its own country (Mexico, Panama) is read as the country.
 STATE_NAMES: dict[str, set[str]] = defaultdict(set)
 STATE_SUFFIXES: dict[str, set[str]] = defaultdict(set)
 for _s in pycountry.subdivisions:
     if not _s.parent_code:
-        STATE_NAMES[norm(_s.name)].add(_s.code)
+        if COUNTRY_NAMES.get(norm(_s.name)) != _s.country_code:
+            STATE_NAMES[norm(_s.name)].add(_s.code)
         STATE_SUFFIXES[_s.code.split("-", 1)[1].lower()].add(_s.code)
+BIG = 100_000  # a city this size is a reading on a par with a state or country
 
 
 def country_code(text: str | None) -> str | None:
@@ -96,7 +97,20 @@ def state_codes(text: str, country: str | None = None) -> set[str]:
     """ISO 3166-2 codes a subdivision name or code suffix may mean."""
     n = norm(text)
     codes = STATE_NAMES.get(n, set()) | STATE_SUFFIXES.get(n.replace(" ", ""), set())
-    return {c for c in codes if not country or c.startswith(country + "-")}
+    return _inside(codes, country)
+
+
+def _inside(keys: Iterable[str], cc: str | None) -> set[str]:
+    """The subdivision codes among `keys`, inside country `cc` when given."""
+    return {k for k in keys if "-" in k and (not cc or k.startswith(cc + "-"))}
+
+
+def readings(text: str) -> set[str]:
+    """The countries and top-level subdivisions a name may mean."""
+    n = norm(text)
+    return ({COUNTRY_NAMES[n]} if n in COUNTRY_NAMES else set()) | STATE_NAMES.get(
+        n, set()
+    )
 
 
 def state_name(code: str) -> str | None:
@@ -121,6 +135,55 @@ class Answer:
     candidates: tuple[Result, ...] = ()
     used: list[tuple[str, str, str]] = field(default_factory=list)  # text, level, match
     rule: str = ""
+    readings: tuple[str, ...] = ()  # country or subdivision codes, when ambiguous
+
+
+def reading(code: str) -> Answer:
+    """A country or subdivision code as a matched answer."""
+    if "-" not in code:
+        return Answer("matched", "country", code)
+    return Answer("matched", "state", code.split("-")[0], code, state_name(code))
+
+
+def _settle(a: Answer, text: str, country: str | None, g: ForwardQueries) -> Answer:
+    """A state or country read from one name alone stays matched only when the
+    name has no other reading of comparable rank: a country or subdivision of that
+    name in another country (Georgia), or a city of BIG people or more outside it
+    (Manchester, Washington, Lima). Otherwise ambiguous, with every reading."""
+    if a.status != "matched" or a.level not in ("state", "country"):
+        return a
+    key = a.state if a.level == "state" and a.state else a.country or ""
+    bare = {k for k in _code_hint(text) if "-" not in k}  # "CA" may be Canada
+    others = {
+        k
+        for k in readings(text) | bare
+        if k[:2] != key[:2] and (not country or k[:2] == country)
+    }
+    cities = [
+        c
+        for c in good_cands(g.geocode(text, country=country, limit=20))
+        if c.match == "exact"
+        and c.city
+        and (c.city.population or 0) >= BIG
+        and not _agrees(c, {key})
+    ]
+    if not others and not cities:
+        return a
+    ccs = (
+        {key[:2]}
+        | {k[:2] for k in others}
+        | {c.country.code for c in cities if c.country}
+    )
+    shared = ccs.pop() if len(ccs) == 1 else None
+    return Answer(
+        "ambiguous",
+        "state" if shared else "country",
+        shared,
+        candidates=tuple(cities),
+        used=a.used,
+        rule=a.rule + "+contested",
+        readings=(key, *sorted(others)),
+    )
 
 
 def _city(c: Result, rule: str) -> Answer:
@@ -203,6 +266,20 @@ def _postal_city(pc: str | None, cc: str | None, g: ForwardQueries) -> Result | 
     return p if p.status == "matched" and p.city else None
 
 
+def _postal(
+    pc: str | None, cc: str | None, keys: set[str], g: ForwardQueries
+) -> Result | None:
+    """The postcode's city: in country `cc`, else in each country the state or
+    weak-code `keys` name (at most three), kept only inside those keys."""
+    if not pc:
+        return None
+    for k in [cc] if cc else sorted({k[:2] for k in keys})[:3]:
+        p = _postal_city(pc, k, g)
+        if p and (not keys or _agrees(p, keys)):
+            return p
+    return None
+
+
 def _resolve(
     cands: list[Result],
     cc: str | None,
@@ -210,10 +287,17 @@ def _resolve(
     pc: str | None,
     g: ForwardQueries,
     rule: str,
+    weak: set[str] | None = None,
 ) -> Answer:
-    """The postcode supplies or checks the city; failing a city, the state or
-    country answers (rules d and c)."""
-    p = _postal_city(pc, cc, g)
+    """The postcode supplies or checks the city, never against a stated state;
+    failing a city, the state or country answers (rules d and c). With no
+    country, the postcode is read in the countries of the `weak` keys."""
+    ccs = {c.country.code for c in cands if c.country}
+    pcc = cc or (next(iter(ccs)) if len(ccs) == 1 else None)
+    p = _postal(pc, pcc, weak or set(), g)
+    if p and codes and not _agrees(p, codes):
+        p = None
+    pcu = (pc or "", "postal", "exact")
     if len(cands) > 1 and p and p.city:
         pid, pstate = p.city.id, p.state.code if p.state else None
         keep = [c for c in cands if c.city and c.city.id == pid] or [
@@ -221,25 +305,32 @@ def _resolve(
         ]
         if keep and len(keep) < len(cands):
             cands, rule = keep, rule + "+postal"
-    if not cands and p:
-        a = _city(p, rule + ">postal-city")
-        a.used.append((pc or "", "postal", "exact"))
-        return a
-    if (
-        len(cands) == 1
-        and p
-        and cands[0].city
-        and p.city
-        and cands[0].city.id != p.city.id
-    ):
-        near = _near(cands[0], p)
-        if near is False:
-            return _shared([cands[0], p], rule + "+postal-conflict")
+    if not cands:
+        if p:
+            return replace(_city(p, rule + ">postal-city"), used=[pcu])
+        return _coarse(cc, codes, rule) or Answer("not_found", rule=rule)
     if len(cands) == 1:
-        return _city(cands[0], rule)
-    if cands:
-        return _shared(cands, rule, cc, next(iter(codes)) if len(codes) == 1 else None)
-    return _coarse(cc, codes, rule) or Answer("not_found", rule=rule)
+        c = cands[0]
+        if p and c.city and p.city and c.city.id != p.city.id and _near(c, p) is False:
+            return _shared([c, p], rule + "+postal-conflict")
+        a = _city(c, rule)
+    else:
+        a = _shared(cands, rule, cc, next(iter(codes)) if len(codes) == 1 else None)
+    if p and any(_postal_agrees(c, p) for c in cands):
+        a.used.append(pcu)
+    return a
+
+
+def _postal_agrees(c: Result, p: Result) -> bool:
+    return bool(
+        c.city
+        and p.city
+        and (
+            c.city.id == p.city.id
+            or (c.state and p.state and c.state.code == p.state.code)
+            or _near(c, p)
+        )
+    )
 
 
 def _is_admin_name(
@@ -248,19 +339,13 @@ def _is_admin_name(
     """A city part that is really a country or state name. Kept as a city when an
     exact city of that name lies inside that country, state or the parsed state
     (Berlin, Tokyo, Singapore, Victoria BC)."""
-    n = norm(text)
-    ccs = {COUNTRY_NAMES[n]} if n in COUNTRY_NAMES else set()
-    scs = {c for c in STATE_NAMES.get(n, set()) if not cc or c.startswith(cc + "-")}
-    if not ccs and not scs:
+    keys = {k for k in readings(text) if not cc or k[:2] == cc}
+    if not keys:
         return False
-    for c in good_cands(g.geocode(text, country=cc, limit=20)):
-        if c.match != "exact":
-            continue
-        if (c.country and c.country.code in ccs) or (
-            c.state and (c.state.code in scs or c.state.code in codes)
-        ):
-            return False
-    return True
+    return not any(
+        c.match == "exact" and _agrees(c, keys | codes)
+        for c in good_cands(g.geocode(text, country=cc, limit=20))
+    )
 
 
 def _values(parts: Iterable[tuple[str, str]]) -> dict[str, list[str]]:
@@ -280,18 +365,8 @@ def link(
     v = _values(parts)
     ctext, stext = " ".join(v["country"]) or None, " ".join(v["state"]) or None
     pc = v["postcode"][-1] if v["postcode"] else None
-    cc = country or country_code(ctext)
-    # A bare code read as the country ("GP", "EC", a postcode's "CC") may as well
-    # be a state code: it filters cities as a hint, never as a hard filter.
-    weak = _code_hint(ctext) if cc and not country else set()
-    if weak:
-        cc = None
-    codes = state_codes(stext, cc) if stext else set()
-    used: list[tuple[str, str, str]] = []
-    if cc and ctext and not country:
-        used.append((ctext, "country", "exact"))
-    if stext and codes:
-        used.append((stext, "state", "exact"))
+    alone = not (stext or pc or any(v[x] for x in ("city", *EVIDENCE)))
+    cc, weak, codes, used = _admin_parts(ctext, stext, country, alone)
     rule = "parts"
     cities = []
     for name in v["city"]:
@@ -306,19 +381,25 @@ def link(
             rule += "+admin-name"
         else:
             cities.append(name)
-    fuzzy = False
+    fuzzy, missed = False, []
     for name in cities + [x for label in EVIDENCE for x in v[label]]:
         evidence = name not in cities
         cands, typo = _named(name, g, cc, weak, codes, stext)
         if not cc and pc and len(cands) > 1:  # no country: the postcode picks one
-            cands = [c for c in cands if _postal_supports([c], pc, g)] or cands
+            cands = [c for c in cands if _postal_supports(c, pc, g)] or cands
         fuzzy = fuzzy or (typo and not evidence)
-        if evidence and not (codes and cands) and not _postal_supports(cands, pc, g):
+        if not cands and not evidence:
+            missed.append(name)
+        if evidence and not (
+            (codes and cands) or (len(cands) == 1 and _postal_supports(cands[0], pc, g))
+        ):
             continue  # a suburb names the city only with a state or postcode behind it
         if cands:
             kind = "evidence" if evidence else "city"
-            a = _resolve(cands, cc, codes, pc, g, f"{rule}+{kind}")
+            a = _resolve(cands, cc, codes, pc, g, f"{rule}+{kind}", weak)
             a.used = [*used, (name, "city", cands[0].match or "exact"), *a.used]
+            if stext and not codes:  # the state named by the data's own name
+                a.used.append((stext, "state", "exact"))
             if weak and ctext and (a.country in weak or a.state in weak):
                 level = "country" if a.country in weak else "state"
                 a.used.insert(0, (ctext, level, "exact"))
@@ -327,9 +408,51 @@ def link(
         a = _coarse(cc, codes, rule + "+fuzzy") or Answer("ambiguous", "city", cc)
         a.status, a.level, a.used = "ambiguous", "city", used
         return a
-    a = _resolve([], cc, codes, pc, g, rule)
+    a = _resolve([], cc, codes, pc, g, rule, weak)
     a.used = used + a.used
+    return _no_name(a, missed, country, g)
+
+
+def _no_name(
+    a: Answer, missed: list[str], country: str | None, g: ForwardQueries
+) -> Answer:
+    """No named city: a postcode's city stands unless the city the text names
+    lies only in another country (Mumbai with a US postcode); one name alone is
+    settled against its other readings."""
+    if a.place and missed:
+        named = [
+            c
+            for n in missed
+            for c in good_cands(g.geocode(n, limit=20))
+            if c.match == "exact"
+        ]
+        if named and not any(c.country and c.country.code == a.country for c in named):
+            return replace(
+                _shared([a.place, *named[:9]], a.rule + "+postal-vs-name"), used=[]
+            )
+    if len(a.used) == 1:
+        return _settle(a, a.used[0][0], country, g)
     return a
+
+
+def _admin_parts(
+    ctext: str | None, stext: str | None, country: str | None, alone: bool
+) -> tuple[str | None, set[str], set[str], list[tuple[str, str, str]]]:
+    """The country, weak-code keys and state codes of the parsed parts. A bare ISO
+    code read as the country ("AE" of "1182 AE", "GP", "EC") may as well be a state
+    code or a postcode's letters: unless it is the only part, it is a hint that a
+    city or state inside it must confirm, never a filter."""
+    cc = country or country_code(ctext)
+    weak = _code_hint(ctext) if cc and not country and not alone else set()
+    if weak:
+        cc = None
+    codes = state_codes(stext, cc) if stext else set()
+    if weak:
+        codes = {c for c in codes if c[:2] in weak} or codes
+    used = [(ctext, "country", "exact")] if cc and ctext and not country else []
+    if stext and codes:
+        used.append((stext, "state", "exact"))
+    return cc, weak, codes, used
 
 
 def _named(
@@ -358,26 +481,25 @@ def _named(
 
 
 def _code_hint(text: str | None) -> set[str]:
-    """The country and state codes a parsed country of two or three letters may
-    mean; empty when it is a country name or only a country code."""
+    """The country and state codes a bare ISO code of two or three letters may
+    mean; empty for a country name or a short form such as "UK" or "USA"."""
     n = norm(text)
     compact = n.replace(" ", "")
-    if not n or n in COUNTRY_NAMES or len(compact) > 3 or compact not in COUNTRY_CODES:
+    if (
+        not n
+        or n in COUNTRY_NAMES
+        or compact in CODE_ALIASES
+        or len(compact) > 3
+        or compact not in COUNTRY_CODES
+    ):
         return set()
-    keys = {COUNTRY_CODES[compact]} | state_codes(compact)
-    return keys if len(keys) > 1 else set()
+    return {COUNTRY_CODES[compact]} | state_codes(compact)
 
 
-def _postal_supports(cands: list[Result], pc: str | None, g: ForwardQueries) -> bool:
-    if len(cands) != 1 or not pc or not cands[0].country:
-        return False
-    p = _postal_city(pc, cands[0].country.code, g)
-    return bool(
-        p
-        and p.city
-        and cands[0].city
-        and (p.city.id == cands[0].city.id or _near(cands[0], p))
-    )
+def _postal_supports(c: Result, pc: str | None, g: ForwardQueries) -> bool:
+    """The postcode, read in the city's country, places that city or one near."""
+    p = _postal_city(pc, c.country.code if c.country else None, g)
+    return bool(p and p.city and c.city and (p.city.id == c.city.id or _near(c, p)))
 
 
 # ---- segments: no parser -------------------------------------------------------
@@ -465,18 +587,22 @@ def _spans(text: str) -> tuple[list[str], list[Span], str | None]:
 def _hints(
     segs: list[str], spans: list[Span], caps: bool
 ) -> tuple[list[tuple[Span, str]], list[tuple[Span, set[str]]]]:
-    """Country names (strong) and every span that may name a country or state."""
+    """Country names (strong unless a state elsewhere has the name: Georgia) and
+    every span that may name a country or state. A one-word state name that
+    starts a longer segment is part of that segment ("North Rhine-Westphalia")."""
     strong, hints = [], []
     for sp in spans:
         n = norm(sp.text)
         compact = n.replace(" ", "")
         keys: set[str] = set()
         if n in COUNTRY_NAMES:
-            strong.append((sp, COUNTRY_NAMES[n]))
+            if not STATE_NAMES.get(n):
+                strong.append((sp, COUNTRY_NAMES[n]))
             keys.add(COUNTRY_NAMES[n])
         if sp.whole and compact in COUNTRY_CODES and len(compact) <= 3:
             keys.add(COUNTRY_CODES[compact])
-        keys |= STATE_NAMES.get(n, set())
+        if sp.whole or sp.end - sp.start > 1 or sp.start > 0:
+            keys |= STATE_NAMES.get(n, set())
         if (
             sp.end - sp.start == 1
             and 2 <= len(n) <= 3
@@ -499,10 +625,11 @@ def _no_city(
     g: ForwardQueries,
     rule: str,
 ) -> Answer:
-    """No city: answer from the state and country hints, or the postcode."""
-    codes: set[str] = set()
+    """No city: answer from the state and country hints, or the postcode. A state
+    or country named by one span alone is settled against its other readings."""
+    given, codes = cc, set()
     for _, k in hints:
-        codes |= {c for c in k if "-" in c and (not cc or c.startswith(cc + "-"))}
+        codes |= _inside(k, cc)
     if len(codes) > 1:  # several readings: keep codes some hint pins down alone,
         codes = {c for c in codes if any(k == {c} for _, k in hints)} or codes
     if len(codes) > 1:  # then those a whole segment names ("Rose Bay, NSW")
@@ -515,10 +642,18 @@ def _no_city(
             cc = ccs.pop()
         elif codes and len({c.split("-")[0] for c in codes}) == 1:
             cc = next(iter(codes)).split("-")[0]
-    a = _resolve([], cc, codes, pc, g, rule)
+    a = _resolve([], cc, codes, pc, g, rule, codes)
     if a.level in ("state", "country") and a.status == "matched":
-        key = a.state if a.level == "state" else a.country
-        a.used = [(hs.text, a.level, "exact") for hs, k in hints if key in k][-1:]
+        key = (a.state if a.level == "state" else a.country) or ""
+        named = [hs for hs, k in hints if key in k]
+        if not named:
+            return a
+        a.used = [(named[-1].text, a.level, "exact")]
+        if not any(
+            hs.disjoint(named[-1]) and any(x[:2] == key[:2] for x in k)
+            for hs, k in hints
+        ):
+            a = _settle(a, named[-1].text, given, g)
     return a
 
 
@@ -546,11 +681,27 @@ def segments(
                 and c.country.code == COUNTRY_NAMES[n]
             ]
         found += [(sp, c, _state_name_clash(n, c, cands)) for c in cands]
+    # A span that is a candidate's state as the data names it ("Bavaria") is a
+    # hint for that state, as a pycountry name is.
+    by_text: dict[str, list[Span]] = defaultdict(list)
+    for sp in spans:
+        by_text[norm(sp.text)].append(sp)
+    data_hints = {
+        (o, c.state.code)
+        for sp, c, _ in found
+        if c.state and c.state.code
+        for o in by_text.get(norm(c.state.name), ())
+        if o.disjoint(sp)
+    }
+    hints += [(o, {code}) for o, code in data_hints]
     pick = _supported if support else _ranked
     a = pick(found, hints, cc, pc, segs, g)
+    named = [sp for sp, _ in strong] or [
+        hs for hs, k in hints if a.country and country_code(hs.text) == a.country
+    ]
     a.used += [
         u
-        for sp, _ in strong[-1:]
+        for sp in named[-1:]
         if not country and (u := (sp.text, "country", "exact")) not in a.used
     ]
     return a
@@ -565,8 +716,7 @@ def _hint_state(
         x
         for hs, k in hints
         if all(hs.disjoint(sp) for sp in spans)
-        for x in k
-        if "-" in x and (not cc or x.startswith(cc + "-"))
+        for x in _inside(k, cc)
     }
     return next(iter(codes)) if len(codes) == 1 else None
 
@@ -581,16 +731,6 @@ def _supported(
 ) -> Answer:
     """The support rule (segments_s)."""
     every = {(si, t) for si, s in enumerate(segs) for t in range(len(s.split()))}
-    postal: dict[str, Result | None] = {}
-
-    def postal_ok(c: Result) -> bool:
-        if not pc or not c.country:
-            return False
-        k = c.country.code
-        if k not in postal:
-            postal[k] = _postal_city(pc, k, g)
-        p = postal[k]
-        return bool(p and p.city and c.city and (p.city.id == c.city.id or _near(c, p)))
 
     sup = []  # span, city, postcode support, alone
     for sp, c, clash in found:
@@ -598,7 +738,7 @@ def _supported(
         if clash and not agree:
             continue
         alone = every <= sp.tokens() and not clash
-        pok = postal_ok(c)
+        pok = _postal_supports(c, pc, g)
         if alone or agree or pok:
             sup.append((sp, c, pok, alone))
     if not sup:
@@ -678,9 +818,7 @@ def _ranked(
     codes: set[str] = set()
     for hs, keys in hints:
         if any(hs.disjoint(sp) for sp, _ in top):
-            codes |= {
-                k for k in keys if "-" in k and (not cc or k.startswith(cc + "-"))
-            }
+            codes |= _inside(keys, cc)
     found_cc = {c.country.code for c in sel.values() if c.country}
     a = _resolve(
         list(sel.values()),

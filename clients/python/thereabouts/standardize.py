@@ -15,7 +15,8 @@ import re
 from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from dataclasses import asdict, dataclass
 from functools import cache
-from typing import TYPE_CHECKING, Any
+from itertools import islice
+from typing import TYPE_CHECKING, Any, TypeGuard
 
 import h3
 import pycountry
@@ -185,40 +186,47 @@ def options(
 def standardize(
     g: Geocoder, text: str | None, parts: Mapping[str, str | None], opts: Options
 ) -> Standard:
-    """One text, structured parts, a coordinate pair or an H3 cell."""
+    """One text, structured parts, a coordinate pair or an H3 cell. Structured
+    parts are never dropped silently: a part the rules could not use is listed in
+    `unparsed` and the status is `ambiguous`, not `matched`."""
     if unknown := set(parts) - set(STRUCTURED):
         raise TypeError(f"unexpected keyword arguments: {', '.join(sorted(unknown))}")
-    given = {k: v for k, v in parts.items() if v}
-    if given:
+    given = {k: v.strip(" ,;") for k, v in parts.items() if v and v.strip(" ,;")}
+    if given or (text is None and opts.country):
         if text:
             raise TypeError("give text or structured parts, not both")
         labelled = [("postcode" if k == "postal" else k, v) for k, v in given.items()]
-        return _from_answer(rules.link(labelled, g, opts.country), opts)
-    if not isinstance(text, str) or not text.strip():
+        answer = rules.link(labelled, g, opts.country)
+        unused = [v for v in given.values() if v not in {u[0] for u in answer.used}]
+        if unused and answer.status == "matched":
+            answer.status, answer.level = "ambiguous", "city"
+        return _from_answer(answer, opts, unused)
+    if not _usable(text):
         return Standard("invalid_input", None)
     return _text(g, text, _parser(opts.parser), opts, None)
 
 
+def _usable(text: object) -> TypeGuard[str]:
+    return isinstance(text, str) and bool(text.strip())
+
+
 def standardize_many(
-    g: Geocoder, texts: Iterable[str], opts: Options
+    g: Geocoder, texts: Iterable[str | None], opts: Options
 ) -> Iterator[Standard]:
-    """Texts in order; a parser with a batch form parses a chunk at a time."""
+    """One record per input, in order, as the input streams in; anything that is
+    not a non-empty string gives `invalid_input` in its place. A parser with a
+    batch form parses BATCH texts at a time."""
     parser = _parser(opts.parser)
     many = getattr(parser, "many", None)
-    chunk: list[str] = []
-    for text in [*texts, None]:
-        if text is not None:
-            chunk.append(text)
-        if chunk and (text is None or len(chunk) == BATCH):
-            parsed = (
-                many([t if isinstance(t, str) else "" for t in chunk]) if many else None
-            )
-            for i, t in enumerate(chunk):
-                if not isinstance(t, str) or not t.strip():
-                    yield Standard("invalid_input", None)
-                else:
-                    yield _text(g, t, parser, opts, parsed[i] if parsed else None)
-            chunk = []
+    it = iter(texts)
+    while chunk := list(islice(it, BATCH)):
+        good = [t for t in chunk if _usable(t)]
+        parsed = iter(many(good) if many and good else [None] * len(good))
+        for t in chunk:
+            if _usable(t):
+                yield _text(g, t, parser, opts, next(parsed))
+            else:
+                yield Standard("invalid_input", None)
 
 
 def _text(
@@ -238,7 +246,8 @@ def _text(
                 if opts.resolution <= res
                 else h3.cell_to_center_child(cell, opts.resolution)
             )
-            return _from_point(g.from_h3(cell), out, opts)
+            core = cell if res <= 8 else h3.cell_to_parent(cell, 8)  # from_h3: 0-8
+            return _from_point(g.from_h3(core), out, opts)
     answer, unparsed = link_text(g, text, parser, opts, parts)
     return _from_answer(answer, opts, unparsed)
 
@@ -274,6 +283,8 @@ def link_text(
             ):
                 answer = alt
                 answer.rule = "fallback:" + answer.rule
+        if answer.status == "not_found":
+            answer.used = []
         used = {u[0] for u in answer.used}
         unparsed = street + [
             v for label, v in parts if label not in STREET and v not in used
@@ -377,20 +388,9 @@ def _from_answer(
         tz, cell = answer.place.timezone, h3.latlng_to_cell(*point, opts.resolution)
     candidates: tuple[Standard, ...] = ()
     if status == "ambiguous":
-        candidates = tuple(
-            _from_answer(
-                rules.Answer(
-                    "matched",
-                    "city",
-                    c.country.code if c.country else None,
-                    c.state.code if c.state else None,
-                    c.state.name if c.state else None,
-                    place=c,
-                ),
-                opts,
-            )
-            for c in answer.candidates[:10]
-        )
+        readings = [rules.reading(k) for k in answer.readings]
+        cities = [rules._city(c, "") for c in answer.candidates]
+        candidates = tuple(_from_answer(a, opts) for a in (readings + cities)[:10])
     return Standard(
         status,
         level,

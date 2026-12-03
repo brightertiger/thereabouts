@@ -59,11 +59,18 @@ def test_standardize(geo: Geocoder) -> None:
     assert preferred.city and preferred.country and preferred.country.alpha2 == "FR"
     houston = geo.standardize("Houston TX", parser=None)
     assert houston.subdivision and houston.subdivision.iso_3166_2 == "US-TX"
+    for parser in (bundle, None):  # a name with readings of comparable rank
+        manchester = geo.standardize("Manchester", parser=parser)
+        assert manchester.status == "ambiguous", (parser, manchester)
+        mexico = geo.standardize("Mexico", parser=parser)
+        assert (mexico.status, mexico.level) == ("matched", "country"), (parser, mexico)
+    dutch = geo.standardize("Amstelveen, Noord-Holland, 1182 AE", parser=bundle)
+    assert dutch.country and dutch.country.alpha2 == "NL", dutch
 
     point = geo.standardize("48.8566, 2.3522", resolution=6)
     assert point.country and point.country.alpha2 == "FR"
     assert point.h3 == h3.latlng_to_cell(48.8566, 2.3522, 6)
-    cell = geo.standardize(h3.latlng_to_cell(48.8566, 2.3522, 8), level="country")
+    cell = geo.standardize(h3.latlng_to_cell(48.8566, 2.3522, 10), level="country")
     assert (cell.level, cell.subdivision, cell.country) == (
         "country",
         None,
@@ -73,6 +80,11 @@ def test_standardize(geo: Geocoder) -> None:
     structured = geo.standardize(city="Springfield", state="IL", country="US")
     assert structured.subdivision and structured.subdivision.iso_3166_2 == "US-IL"
     assert structured.status == "matched" and structured.city
+    conflict = geo.standardize(city="Berlin", state="California")
+    assert conflict.status == "ambiguous" and conflict.unparsed == ("Berlin",)
 
-    many = list(geo.standardize_many([text, "", "Houston TX"], parser=bundle))
-    assert [m.status for m in many] == ["matched", "invalid_input", "matched"]
+    texts = [text, None, "", "Houston TX"]
+    for parser in (bundle, None):
+        many = list(geo.standardize_many(texts, parser=parser))
+        statuses = [m.status for m in many]
+        assert statuses == ["matched", "invalid_input", "invalid_input", "matched"]

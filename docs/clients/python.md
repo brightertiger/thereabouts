@@ -60,7 +60,9 @@ first use.
 `standardize` turns free text, a coordinate pair or an H3 cell into one standard
 record: country with ISO 3166-1 codes, subdivision with ISO 3166-2, city, H3 cell
 and timezone. It needs `pip install "thereabouts[standardize]"`; add the
-`repostal` extra for the address parser. See [standardize.md](standardize.md).
+`repostal` extra for the address parser (installed from source until repostal
+0.1.0 is released; it opts in to repostal's model download, and `parser=None`
+never downloads). See [standardize.md](standardize.md).
 
 ~~~python
 geo.standardize("12 MG Road, Bengaluru 560038").to_dict()

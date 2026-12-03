@@ -116,12 +116,14 @@ class Geocoder(ForwardQueries):
     ) -> "Standard":
         """Resolve free text, a coordinate pair or an H3 cell to a standard record.
 
-        Structured input instead of text: city=, state=, postal= (and country=).
-        level caps the answer (country, state, city); resolution is the H3
-        resolution (0 to 8). country is a hard filter. prefer="population" picks
-        the most populous city instead of answering ambiguous. parser is "auto"
-        (repostal when installed), None (no parser), a repostal model or bundle
-        directory, or a callable from text to (label, value) pairs.
+        Structured input instead of text: city=, state=, postal= (and country=);
+        a part that cannot be used is listed in unparsed and the status is
+        ambiguous. level caps the answer (country, state, city); resolution is
+        the H3 resolution of the record (0 to 8). country is a hard filter.
+        prefer="population" picks the most populous city instead of answering
+        ambiguous. parser is "auto" (repostal when installed), None (no parser,
+        no model download), a repostal model or bundle directory, or a callable
+        from text to (label, value) pairs.
         """
         self._ensure_open()
         std = _standardize_module()
@@ -131,7 +133,7 @@ class Geocoder(ForwardQueries):
 
     def standardize_many(
         self,
-        texts: Iterable[str],
+        texts: Iterable[str | None],
         *,
         level: str = "city",
         resolution: int = 8,
@@ -139,7 +141,8 @@ class Geocoder(ForwardQueries):
         prefer: str | None = None,
         parser: "Parser | str | None" = "auto",
     ) -> Iterator["Standard"]:
-        """Yield `standardize` of each text, in order."""
+        """Yield `standardize` of each text, one record per input, in order, as
+        the input streams in; None or empty text gives invalid_input in place."""
         self._ensure_open()
         std = _standardize_module()
         opts = std.options(level, resolution, country, prefer, parser)
