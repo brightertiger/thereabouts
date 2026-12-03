@@ -115,8 +115,9 @@ urban), each written six ways: full address, without country, short
 ("locality, region"), and the same three with no separators, so 30,000 queries.
 The truth is `reverse` at the place's point. Set B holds 245 hand-written
 informal strings (nicknames, typos, exonyms, non-Latin scripts, bare countries
-and states). The parser models never saw set A's map cells. The parser is
-repostal's `teacher` bundle (mDeBERTa-v3 base, unreleased).
+and states). The parser models never saw set A's map cells. Two repostal
+bundles, both unreleased: `student` (`std_mmbert_distil`, 176 MB, the model meant
+to ship) and `teacher` (mDeBERTa-v3 base, 1.1 GB).
 
 How it is scored: country and state are counted over all rows. City strict
 means the same city id. City lenient also accepts a city whose point reverses to
@@ -126,24 +127,26 @@ neither, over all rows; the release gate is at most 1 %.
 
 | Run | Set A city strict | Set A city lenient | Set A truly wrong | Latin lenient (wrong) | Non-Latin lenient (wrong) | Set B city | Set B wrong |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| repostal, then the parser-free rules (default) | 76.9 | **86.8** | 0.7 | 88.6 (0.8) | 81.4 (0.5) | **68.9** | 0.0 |
-| repostal only | 72.5 | 81.9 | 0.5 | 83.2 (0.6) | 78.2 (0.3) | 64.1 | 0.0 |
+| student, then the parser-free rules (default) | 77.6 | **87.5** | 0.7 | 88.7 (0.8) | 83.7 (0.5) | 67.5 | 0.0 |
+| student only | 72.6 | 81.8 | 0.5 | 82.3 (0.6) | 80.3 (0.3) | 62.1 | 0.0 |
+| teacher, then the parser-free rules | 76.9 | 86.8 | 0.7 | 88.6 (0.8) | 81.4 (0.5) | **68.9** | 0.0 |
+| teacher only | 72.5 | 81.9 | 0.5 | 83.2 (0.6) | 78.2 (0.3) | 64.1 | 0.0 |
 | no parser | 71.2 | 80.0 | 0.8 | 83.8 (0.9) | 68.6 (0.6) | 61.7 | 0.0 |
 | spike: libpostal and linker v2 | 63.5 | 70.9 | 0.6 | 72.4 (0.7) | 66.4 (0.2) | 55.3 | 0.0 |
 | spike: no parser (segments_s) | 68.8 | 77.3 | 1.2 | 83.5 (1.5) | 59.0 (0.5) | 61.7 | 0.0 |
 
 Latin and non-Latin group the countries (JP, TW, KR, RU and SA are non-Latin).
-For the default, country is right on 89.5 % of set A and state on 88.0 %; with
-`prefer="population"`, set B rises to 83.0 % city with 0.8 % wrong. Truly wrong
-answers by country, for the default: TR 4.0 %, US 2.1 %, GB 1.6 %, JP 1.5 %,
-and 0.7 % or less elsewhere. Most are districts or suburbs that the data does not
+With the student, country is right on 90.1 % of set A and state on 88.7 %; with
+`prefer="population"`, set B rises to 81.6 % city with 0.8 % wrong. Truly wrong
+answers by country, with the student: TR 3.8 %, US 2.1 %, JP 1.6 %, GB 1.5 %,
+and 0.9 % or less elsewhere. Most are districts or suburbs that the data does not
 hold as their own city (TR districts, GB post towns).
 
 Every subdivision in set A's truth (108 in 20 countries) gets an `iso_3166_2`.
 
-Time per query on two cores of a shared 4-core VM: the teacher parser 44 ms
-in batches (103 ms one at a time), then 0.7 ms of linking; the parser-free path
-alone is 8 ms. The shipping model will be smaller and faster.
+Time per query on two cores of a shared 4-core VM: the student parser 17 ms in
+batches (33 ms one at a time; the teacher 44 and 103 ms), then 0.6 ms of
+linking; the parser-free path alone is 8 ms.
 
 Reproduce with `tests/benchmarks/standardize_accuracy.py` (`run`, then `score`)
 on the spike's query files.
