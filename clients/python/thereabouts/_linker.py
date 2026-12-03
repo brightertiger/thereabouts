@@ -281,6 +281,11 @@ def link(
     ctext, stext = " ".join(v["country"]) or None, " ".join(v["state"]) or None
     pc = v["postcode"][-1] if v["postcode"] else None
     cc = country or country_code(ctext)
+    # A bare code read as the country ("GP", "EC", a postcode's "CC") may as well
+    # be a state code: it filters cities as a hint, never as a hard filter.
+    weak = _code_hint(ctext) if cc and not country else set()
+    if weak:
+        cc = None
     codes = state_codes(stext, cc) if stext else set()
     used: list[tuple[str, str, str]] = []
     if cc and ctext and not country:
@@ -304,25 +309,19 @@ def link(
     fuzzy = False
     for name in cities + [x for label in EVIDENCE for x in v[label]]:
         evidence = name not in cities
-        r = g.geocode(name, country=cc, limit=20)
-        cands = good_cands(r)
-        fuzzy = fuzzy or (
-            not evidence and r.status in ("matched", "ambiguous") and not cands
-        )
-        if stext:
-            cands = [
-                c
-                for c in cands
-                if c.state
-                and (c.state.code in codes or norm(c.state.name) == norm(stext))
-            ]
+        cands, typo = _named(name, g, cc, weak, codes, stext)
+        if not cc and pc and len(cands) > 1:  # no country: the postcode picks one
+            cands = [c for c in cands if _postal_supports([c], pc, g)] or cands
+        fuzzy = fuzzy or (typo and not evidence)
         if evidence and not (codes and cands) and not _postal_supports(cands, pc, g):
             continue  # a suburb names the city only with a state or postcode behind it
         if cands:
-            a = _resolve(
-                cands, cc, codes, pc, g, f"{rule}+{'evidence' if evidence else 'city'}"
-            )
+            kind = "evidence" if evidence else "city"
+            a = _resolve(cands, cc, codes, pc, g, f"{rule}+{kind}")
             a.used = [*used, (name, "city", cands[0].match or "exact"), *a.used]
+            if weak and ctext and (a.country in weak or a.state in weak):
+                level = "country" if a.country in weak else "state"
+                a.used.insert(0, (ctext, level, "exact"))
             return a
     if fuzzy:  # rule b: a typo is never matched at city level
         a = _coarse(cc, codes, rule + "+fuzzy") or Answer("ambiguous", "city", cc)
@@ -331,6 +330,42 @@ def link(
     a = _resolve([], cc, codes, pc, g, rule)
     a.used = used + a.used
     return a
+
+
+def _named(
+    name: str,
+    g: ForwardQueries,
+    cc: str | None,
+    weak: set[str],
+    codes: set[str],
+    stext: str | None,
+) -> tuple[list[Result], bool]:
+    """Exact cities of this name inside the country, agreeing with a weak code
+    when any does, inside the parsed state; and whether the name was a typo."""
+    r = g.geocode(name, country=cc, limit=100 if weak else 20)
+    cands = good_cands(r)
+    typo = r.status in ("matched", "ambiguous") and not cands
+    if weak:
+        cands = [c for c in cands if _agrees(c, weak)] or cands
+    if stext:
+        n = norm(stext)
+        cands = [
+            c
+            for c in cands
+            if c.state and (c.state.code in codes or norm(c.state.name) == n)
+        ]
+    return cands, typo
+
+
+def _code_hint(text: str | None) -> set[str]:
+    """The country and state codes a parsed country of two or three letters may
+    mean; empty when it is a country name or only a country code."""
+    n = norm(text)
+    compact = n.replace(" ", "")
+    if not n or n in COUNTRY_NAMES or len(compact) > 3 or compact not in COUNTRY_CODES:
+        return set()
+    keys = {COUNTRY_CODES[compact]} | state_codes(compact)
+    return keys if len(keys) > 1 else set()
 
 
 def _postal_supports(cands: list[Result], pc: str | None, g: ForwardQueries) -> bool:

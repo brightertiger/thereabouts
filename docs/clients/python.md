@@ -55,6 +55,21 @@ forward pack keeps its own source fields and leaves city and timezone empty.
 The module-level `thereabouts.reverse(lat=, lon=)` opens the default store on
 first use.
 
+## Standardize
+
+`standardize` turns free text, a coordinate pair or an H3 cell into one standard
+record: country with ISO 3166-1 codes, subdivision with ISO 3166-2, city, H3 cell
+and timezone. It needs `pip install "thereabouts[standardize]"`; add the
+`repostal` extra for the address parser. See [standardize.md](standardize.md).
+
+~~~python
+geo.standardize("12 MG Road, Bengaluru 560038").to_dict()
+geo.standardize("blr karnataka", level="state")
+geo.standardize(city="Springfield", state="IL", country="US")
+geo.standardize("48.8566, 2.3522", resolution=6)
+geo.standardize_many(texts)                       # an iterator, in order
+~~~
+
 ## Results
 
 A `Result` is a frozen dataclass with `status`, `kind`, `match`, `point`, `cell`,
