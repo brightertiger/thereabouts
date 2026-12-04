@@ -16,7 +16,7 @@ city lenient = strict, or the answered city's point reverses to the true city,
 or lies within 25 km of the record point (set A) or the expected city (set B);
 truly wrong = `matched` with a city that is neither, over all rows; wrong at any
 level = truly wrong, or `matched` with the wrong country at any level, or the
-wrong state at state level. Set F (`fresh`) is scored like set A.
+wrong state at state level. Sets F and G (fresh) are scored like set A.
 """
 
 import argparse
@@ -243,7 +243,7 @@ class Scorer:
         for i, q in self.rows.items():
             if q["set"] != set_:
                 continue
-            if set_ in ("A", "F"):
+            if set_ in ("A", "F", "G"):
                 if (
                     script
                     and ("non-Latin" if q["cc_box"] in NONLATIN else "Latin") != script
@@ -283,6 +283,9 @@ def score(args: argparse.Namespace) -> None:
         ("Set F (fresh), all six forms", lambda: sc.ids("F")),
         ("Set F, Latin", lambda: sc.ids("F", script="Latin")),
         ("Set F, non-Latin", lambda: sc.ids("F", script="non-Latin")),
+        ("Set G (fresh), all six forms", lambda: sc.ids("G")),
+        ("Set G, Latin", lambda: sc.ids("G", script="Latin")),
+        ("Set G, non-Latin", lambda: sc.ids("G", script="non-Latin")),
     ]
     for title, sel in groups:
         if not sel():
