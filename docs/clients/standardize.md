@@ -139,9 +139,9 @@ range is read as text. A point in the sea has an `h3` cell and no place.
 ## Accuracy
 
 Measured on 2026-12-04 with the 2026.10 packs. Two repostal models, both
-unreleased: `std_mmbert_distil` (176 MB, a distilled mmBERT-small standing in for
-the smaller model that will ship) and the teacher `std_mdeberta` (mDeBERTa-v3
-base, 1.1 GB).
+unreleased: the repostal default (6-layer MiniLM; `std_minilm6_distil`, distilled,
+int8, 82 MB), which will ship, and the teacher `std_mdeberta` (mDeBERTa-v3 base,
+1.1 GB).
 
 **Development sets.** The rules were written and tuned on these two sets from
 the standardize spike, so their numbers flatter the rules. Set A holds 5,000
@@ -169,8 +169,8 @@ Fresh set F (held out, no tuning):
 
 | Run | City strict | City lenient | Wrong | Latin lenient (wrong) | Non-Latin lenient (wrong) |
 | --- | --- | --- | --- | --- | --- |
-| std_mmbert_distil, then the parser-free rules (default with a parser) | 67.0 | **76.0** | 0.9 | 80.7 (0.9) | 64.6 (1.0) |
-| std_mmbert_distil only | 61.0 | 68.7 | 0.8 | 72.5 (0.9) | 59.2 (0.6) |
+| repostal default (6-layer MiniLM), then the parser-free rules (default with a parser) | 67.0 | **76.1** | 0.9 | 80.5 (1.0) | 65.2 (0.9) |
+| repostal default (6-layer MiniLM) only | 60.4 | 68.2 | 0.8 | 71.9 (0.9) | 59.2 (0.5) |
 | std_mdeberta, then the parser-free rules | 67.2 | **76.3** | 0.8 | 81.2 (0.8) | 64.1 (0.8) |
 | std_mdeberta only | 61.8 | 69.6 | 0.7 | 73.9 (0.8) | 59.1 (0.5) |
 | no parser | 59.7 | 68.4 | **1.1** | 72.8 (0.9) | 57.7 (1.6) |
@@ -188,8 +188,8 @@ Development sets A and B (rules tuned here):
 
 | Run | Set A city strict | Set A city lenient | Set A wrong | Latin lenient (wrong) | Non-Latin lenient (wrong) | Set B city (wrong) |
 | --- | --- | --- | --- | --- | --- | --- |
-| std_mmbert_distil, then the parser-free rules | 77.5 | **87.4** | 0.7 | 89.0 (0.8) | 82.7 (0.5) | 67.0 (0.0) |
-| std_mmbert_distil only | 71.8 | 80.9 | 0.6 | 81.4 (0.7) | 79.4 (0.3) | 61.7 (0.4) |
+| repostal default (6-layer MiniLM), then the parser-free rules | 77.1 | **87.2** | 0.7 | 88.8 (0.8) | 82.5 (0.5) | 66.5 (0.0) |
+| repostal default (6-layer MiniLM) only | 71.7 | 81.0 | 0.6 | 81.9 (0.7) | 78.3 (0.3) | 62.1 (0.4) |
 | std_mdeberta, then the parser-free rules | 76.9 | 86.8 | 0.8 | 88.9 (0.9) | 80.4 (0.5) | **68.4** (0.0) |
 | std_mdeberta only | 71.7 | 80.9 | 0.7 | 82.2 (0.8) | 77.2 (0.3) | 63.6 (0.4) |
 | no parser | 71.3 | 80.2 | 0.9 | 84.1 (0.9) | 68.6 (0.8) | 61.7 (0.4) |
@@ -198,17 +198,18 @@ Development sets A and B (rules tuned here):
 
 Latin and non-Latin group the countries (JP, TW, KR, RU and SA are non-Latin in
 set A; EG, GR and TH join them in set F). With `prefer="population"`, set B rises
-to 82.0 % city with 1.6 % wrong (std_mmbert_distil). Wrong answers by country in
-set A, std_mmbert_distil default: TR 3.1 %, US 2.1 %, GB 1.5 %, JP 1.5 %, NL 1.2 %,
-IN 1.0 %, and below 1 % elsewhere. Most are districts, suburbs and post towns
+to 81.1 % city with 1.6 % wrong (repostal default). Wrong answers by country in
+set A, repostal default with the fallback: TR 3.0 %, US 2.1 %, GB 1.5 %, NL 1.4 %,
+JP 1.3 %, ZA 1.0 %, and below 1 % elsewhere. The Latin group of set F is at
+0.95 % wrong, just inside the gate. Most are districts, suburbs and post towns
 that the data does not hold as their own city (TR districts, GB post towns).
 
 Every subdivision in set A's truth (108 in 20 countries) gets an `iso_3166_2`.
 
-Time per query on two cores of a shared, busy 4-core VM: std_mmbert_distil
-parses in 17 to 37 ms in batches (33 to 45 ms one at a time; std_mdeberta 44 to
-57 ms and 103 to 148 ms), then 1 to 1.5 ms of linking; the parser-free path alone
-is 10 to 11 ms.
+Time per query on two cores of a shared, busy 4-core VM: the repostal default
+parses in 6.3 ms in batches and 11.7 ms one at a time (6.9 and 13.6 ms on set
+F); std_mdeberta takes 44 to 57 ms and 103 to 148 ms. Linking adds 0.8 ms with a
+parser; the parser-free path alone is 10 to 16 ms.
 
 Reproduce with `tests/benchmarks/standardize_accuracy.py` (`run`, then `score`)
 on the spike's query files and the fresh set's.
