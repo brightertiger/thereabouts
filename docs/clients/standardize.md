@@ -10,17 +10,16 @@ pip install "thereabouts[standardize]"     # pycountry and h3; no parser
 thereabouts data install core postal
 ~~~
 
-The address parser comes from the `repostal` extra. Until repostal 0.1.0 is
-released on PyPI, install repostal from source first, then the extra:
+The address parser comes from the `repostal` extra:
 
 ~~~sh
-pip install "repostal @ git+https://github.com/brightertiger/repostal#subdirectory=python"
-pip install "thereabouts[repostal]"
+pip install "thereabouts[repostal]"        # repostal 0.1.0 or later
 ~~~
 
 Installing the `repostal` extra is the opt-in to its model download: with
-`parser="auto"`, repostal fetches its default model on first use once it
-publishes one. `parser=None` never downloads anything.
+`parser="auto"`, the first call downloads repostal's default model (82 MB) once
+from the Hugging Face Hub and caches it; after that no network is needed.
+`parser=None` never imports repostal or downloads anything.
 
 ~~~python
 from thereabouts import Geocoder
@@ -103,7 +102,7 @@ labels (`house_number`, `road`, `suburb`, `city_district`, `city`, `state`,
 
 | `parser=` | Uses |
 | --- | --- |
-| `"auto"` | repostal's default model when the `repostal` extra is installed and repostal has a default model (downloaded on first use); otherwise no parser. No repostal release has a default model yet, so today `"auto"` means no parser unless you pass a bundle |
+| `"auto"` | repostal's default model (the 6-layer MiniLM measured below; 82 MB, downloaded once on first use and cached) when the `repostal` extra is installed; otherwise no parser |
 | a directory or model name | repostal with that model bundle |
 | a callable | your parser |
 | `None` | no parser |

@@ -148,10 +148,11 @@ class _Repostal:
 @cache
 def repostal_parser(model: str | None = None) -> Parser | None:
     """repostal with `model` (a bundle directory or model name; None: its default
-    model), or None when repostal or the model is not installed."""
+    model, downloaded once on first use and cached), or None when repostal is not
+    installed and no model was named."""
     try:
         return _Repostal(model)
-    except (ImportError, ValueError, OSError):
+    except ImportError:
         if model is None:
             return None
         raise

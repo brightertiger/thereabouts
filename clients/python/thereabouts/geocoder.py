@@ -121,7 +121,8 @@ class Geocoder(ForwardQueries):
         ambiguous. level caps the answer (country, state, city); resolution is
         the H3 resolution of the record (0 to 8). country is a hard filter.
         prefer="population" picks the most populous city instead of answering
-        ambiguous. parser is "auto" (repostal when installed), None (no parser,
+        ambiguous. parser is "auto" (repostal's default model when repostal is
+        installed, downloaded once and cached; else no parser), None (no parser,
         no model download), a repostal model or bundle directory, or a callable
         from text to (label, value) pairs.
         """

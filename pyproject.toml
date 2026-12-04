@@ -19,7 +19,7 @@ dependencies = ["numpy>=2.0,<2.4"]
 [project.optional-dependencies]
 mcp = ["mcp==2.2.0"]
 standardize = ["pycountry>=24.6", "h3>=4.3,<5"]
-repostal = ["thereabouts[standardize]", "repostal>=0.1.0.dev0"]
+repostal = ["thereabouts[standardize]", "repostal>=0.1.0"]
 
 [project.scripts]
 thereabouts = "thereabouts.cli:main"
