@@ -14,7 +14,8 @@
     "pkg",
     "bin",
     "index.d.ts",
-    "README.md"
+    "README.md",
+    "LICENSES"
   ],
   "engines": {
     "node": "^22.0.0 || ^24.0.0"
@@ -44,7 +45,7 @@
   "bin": {
     "thereabouts": "./bin/thereabouts.js"
   },
-  "license": "MIT",
+  "license": "(MIT AND LGPL-2.1-or-later)",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/brightertiger/thereabouts.git",

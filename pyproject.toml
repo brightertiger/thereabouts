@@ -11,8 +11,8 @@ authors = [
     {name = "Ricky Singh", email = "rickragv@gmail.com"},
 ]
 readme = "clients/python/thereabouts/README.md"
-license = "MIT"
-license-files = ["LICENSE"]
+license = "MIT AND LGPL-2.1-or-later"
+license-files = ["LICENSE", "LICENSES/LGPL-2.1.txt"]
 requires-python = ">=3.11"
 dependencies = ["numpy>=2.0,<2.4"]
 
