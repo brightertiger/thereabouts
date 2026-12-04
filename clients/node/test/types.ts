@@ -1,4 +1,10 @@
-import { Geocoder, reverse, Result, DataNotInstalledError } from "thereabouts";
+import {
+  Geocoder,
+  reverse,
+  Result,
+  Standard,
+  DataNotInstalledError,
+} from "thereabouts";
 async function examples(): Promise<void> {
   const geo = await Geocoder.open({ dataDir: "/packs" });
   const answers: Result[] = [
@@ -23,6 +29,15 @@ async function examples(): Promise<void> {
   geo.reverseMany([[1, 2]]);
   // @ts-expect-error explicit airport schemes are enumerated
   await geo.airport("CDG", { scheme: "auto" });
+  const standard: Standard = await geo.standardize("Houston TX", {
+    level: "state",
+    parser: (text: string) => [["city", text]] as const,
+  });
+  void standard.standard.subdivision?.iso_3166_2;
+  for await (const s of geo.standardizeMany(["Paris", null], { parser: null }))
+    void s.status;
+  // @ts-expect-error levels are enumerated
+  await geo.standardize("Paris", { level: "street" });
   const error: Error = new DataNotInstalledError();
   void error;
   void answers;

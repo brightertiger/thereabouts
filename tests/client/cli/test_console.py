@@ -53,6 +53,27 @@ def test_file_batch_and_selected_fields(tmp_path: Path) -> None:
     assert len(result.stdout.splitlines()) == 2
 
 
+def test_standardize_verb(tmp_path: Path) -> None:
+    core = FIXTURES / "packs/core-sample"
+    install_fixture(tmp_path, core)
+    with Geocoder(core) as geo:
+        for text, options, kwargs in (
+            ("48.8566, 2.3522", ["--level", "state"], {"level": "state"}),
+            ("Paris, France", ["--parser", "none"], {"parser": None}),
+        ):
+            result = console(tmp_path, "standardize", text, *options, "--json")
+            assert result.returncode == 0, result.stderr
+            want = geo.standardize(text, **kwargs).to_dict()
+            assert json.loads(result.stdout) == want
+    csv = console(tmp_path, "standardize", "48.8566, 2.3522", "--format", "csv")
+    assert csv.returncode == 0, csv.stderr
+    header, row = csv.stdout.splitlines()
+    assert header == "status,level,country,subdivision,city,timezone,h3,formatted"
+    assert row.startswith("matched,city,FR,")
+    bad = console(tmp_path, "standardize", "Paris", "--resolution", "9")
+    assert bad.returncode == 2 and "0..8" in bad.stderr
+
+
 def test_real_console_mcp_returns_current_result_json(tmp_path: Path) -> None:
     install_fixture(tmp_path, FIXTURES / "packs/core-sample")
     with Geocoder(data_dir=tmp_path) as geo:
@@ -76,6 +97,7 @@ def test_real_console_mcp_returns_current_result_json(tmp_path: Path) -> None:
                 "ip",
                 "plate",
                 "describe",
+                "standardize",
             }
             dictionary = (
                 await client.read_resource("thereabouts://dictionary")

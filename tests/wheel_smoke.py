@@ -29,7 +29,7 @@ def main() -> None:
             text=True,
             check=True,
         )
-        assert result.stdout.strip() == "thereabouts 0.1.0", result.stdout
+        assert result.stdout.strip() == "thereabouts 0.2.0", result.stdout
         assert not list(Path(directory).iterdir())
     print("Installed package imports and reports its version without data.")
 

@@ -4,7 +4,7 @@ Offline geographic context from one Rust core compiled to WebAssembly:
 coordinates, H3 cells, town names, postal codes, airports, UN/LOCODEs, phone
 numbers, IP addresses and vehicle plates. Node 22 or 24, ESM, with TypeScript
 declarations. No compiler is needed to install. No geographic data is bundled,
-and lookups never download data. The code is MIT licensed.
+and lookups never download data. The code is MIT licensed; the embedded ISO 3166 table is LGPL-2.1-or-later data from Debian iso-codes.
 
 ~~~sh
 npm install thereabouts
@@ -24,6 +24,7 @@ try {
   console.log(await geo.phone("+33 1 2345 6789"));
   console.log(await geo.ip("8.8.8.8"));
   console.log(await geo.plate("AB-123-CD", { country: "FR" }));
+  console.log(await geo.standardize("12 MG Road, Indiranagar, Bengaluru, Karnataka 560038"));
   for await (const result of geo.reverseMany([{ lat: 48.8566, lon: 2.3522 }])) {
     console.log(result.city?.name);
   }
@@ -31,6 +32,12 @@ try {
   await geo.close();
 }
 ~~~
+
+standardize turns messy place text, a coordinate pair or an H3 cell into one record
+with ISO-coded country, subdivision and city, an H3 cell and a timezone. The
+address parser is optional: npm install repostal adds it, and its first use
+downloads an 82 MB model once; parser: null never imports it. See the
+[standardize guide](https://github.com/brightertiger/thereabouts/blob/main/docs/clients/standardize.md).
 
 fromH3(cell, {evidence}) resolves stored ancestors at resolutions zero through
 eight. geocode finds towns and cities; street addresses are unsupported.

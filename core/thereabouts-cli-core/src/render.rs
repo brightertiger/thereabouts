@@ -196,6 +196,69 @@ impl Renderer {
     }
 }
 
+/// Table and CSV columns of a `standardize` record; JSON keeps the whole record.
+pub const STANDARD_COLUMNS: &[&str] = &[
+    "status",
+    "level",
+    "country",
+    "subdivision",
+    "city",
+    "timezone",
+    "h3",
+    "formatted",
+];
+/// One table or CSV row of a `{"status", "standard"}` record.
+fn standard_row(record: &Value) -> Value {
+    let fields = record.get("standard");
+    let get = |path: &[&str]| {
+        path.iter()
+            .try_fold(fields?, |v, k| v.get(*k))
+            .filter(|v| !v.is_null())
+            .cloned()
+    };
+    let subdivision =
+        get(&["subdivision", "iso_3166_2"]).or_else(|| get(&["subdivision", "source_code"]));
+    let row: Map<String, Value> = [
+        ("status", record.get("status").cloned()),
+        ("level", get(&["level"])),
+        ("country", get(&["country", "alpha2"])),
+        ("subdivision", subdivision),
+        ("city", get(&["city", "name"])),
+        ("timezone", get(&["timezone"])),
+        ("h3", get(&["h3"])),
+        ("formatted", get(&["formatted"])),
+    ]
+    .into_iter()
+    .map(|(k, v)| (k.to_owned(), v.unwrap_or(Value::Null)))
+    .collect();
+    Value::Object(row)
+}
+/// Render one `standardize` record and return its exit status.
+pub fn standard(
+    record: &Value,
+    format: Format,
+    fields: Option<&str>,
+    strict: bool,
+    io: &mut dyn Io,
+) -> Result<i32> {
+    if fields.is_some() {
+        return Err(Error::Usage(
+            "--fields applies to lookup verbs, not standardize".into(),
+        ));
+    }
+    let mut renderer = Renderer::new(format, false);
+    if matches!(format, Format::Table | Format::Csv) {
+        renderer.columns(STANDARD_COLUMNS.iter().map(|c| (*c).to_owned()).collect());
+        renderer.row(&standard_row(record), io)?;
+    } else {
+        renderer.columns(vec!["status".into(), "standard".into()]);
+        renderer.row(record, io)?;
+    }
+    renderer.finish(io)?;
+    let status = serde_json::from_value(record.get("status").cloned().unwrap_or(Value::Null))?;
+    Ok(crate::exit(status, strict))
+}
+
 /// Public result order, independent of JSON object storage order.
 pub(crate) fn ordered(value: &Value) -> Vec<String> {
     let Some(object) = value.as_object() else {

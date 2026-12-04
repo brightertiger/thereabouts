@@ -11,7 +11,7 @@ about: >-
 families:
   core:
     answers: Reverse geocoding and city names. A latitude and longitude, or an H3 cell, gives country, subdivision, city and timezone; a town or city name gives the matching cities.
-    tools: [reverse, h3, geocode]
+    tools: [reverse, h3, geocode, standardize]
     tables: [cells, places, canonical_cities, place_to_city, names, countries, subdivisions, timezone_cells, zone_tables]
     inputs: Coordinates in WGS84 degrees; an H3 cell of resolution 0 to 8 as 15 hexadecimal characters; a city name of at most 128 normalized characters.
     notes: Every other family reads the core pack for city and timezone detail when it is installed. geocode finds towns and cities by canonical, English or alternate name (the names table), never street addresses.

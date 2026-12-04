@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       publish:
-        description: Publish the approved tagged 0.1.0 artifacts
+        description: Publish the approved tagged 0.2.0 artifacts
         type: boolean
         default: false
 permissions:
@@ -51,7 +51,7 @@ jobs:
             target: x86_64
             manylinux: "off"
             interpreter: python
-          - os: macos-14
+          - os: macos-15
             target: aarch64
             manylinux: "off"
             interpreter: python

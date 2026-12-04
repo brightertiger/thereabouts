@@ -4,20 +4,21 @@ build-backend = "maturin"
 
 [project]
 name = "thereabouts"
-version = "0.1.0"
+version = "0.2.0"
 description = "Offline geographic context from a shared Rust core"
 authors = [
     {name = "Ujjwal Singh Rao", email = "ujjwalsrao@gmail.com"},
     {name = "Ricky Singh", email = "rickragv@gmail.com"},
 ]
 readme = "clients/python/thereabouts/README.md"
-license = "MIT"
-license-files = ["LICENSE"]
+license = "MIT AND LGPL-2.1-or-later"
+license-files = ["LICENSE", "LICENSES/LGPL-2.1.txt"]
 requires-python = ">=3.11"
 dependencies = ["numpy>=2.0,<2.4"]
 
 [project.optional-dependencies]
 mcp = ["mcp==2.2.0"]
+repostal = ["repostal>=0.2.0"]
 
 [project.scripts]
 thereabouts = "thereabouts.cli:main"
@@ -62,6 +63,8 @@ module-name = "thereabouts._core"
 manifest-path = "core/thereabouts-py/Cargo.toml"
 features = ["pyo3/extension-module", "writer"]
 include = ["clients/python/thereabouts/py.typed", "clients/python/thereabouts/_core.pyi"]
+# Rust test sources and their fixtures stay out of the sdist.
+exclude = [{ path = "core/**/tests/**", format = "sdist" }]
 
 [tool.pytest.ini_options]
 addopts = "--basetemp=.cache/pytest -m 'not world'"
@@ -140,7 +143,7 @@ files = ["clients/python", "pipeline", "tests"]
 
 # SciPy spatial and the build-only pyshp reader do not ship typing.
 [[tool.mypy.overrides]]
-module = ["scipy.spatial", "shapefile", "h3.*"]
+module = ["scipy.spatial", "shapefile", "h3.*", "repostal", "pycountry"]
 ignore_missing_imports = true
 
 [tool.uv]

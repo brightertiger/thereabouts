@@ -1,8 +1,9 @@
 # Client release engineering
 
-Version 0.1.0 is the first published client release; it supersedes the old
-0.0.1 registry placeholders. An existing immutable registry version is never
-overwritten.
+Version 0.2.0 adds `standardize` to every client (see the
+[changelog](../changelog.md)); 0.1.0 was the first published client release and
+superseded the old 0.0.1 registry placeholders. An existing immutable registry
+version is never overwritten.
 
 ## Artifacts
 
@@ -30,7 +31,7 @@ workflow runs lint, types and synthetic tests without real data.
 uv sync --locked --all-extras
 uv run maturin build --locked --release --out .tmp/artifacts
 uv run maturin sdist --out .tmp/artifacts
-python -m pip install /path/to/thereabouts-0.1.0-wheel.whl
+python -m pip install /path/to/thereabouts-0.2.0-wheel.whl
 python tests/wheel_smoke.py
 cd clients/node
 npm ci --ignore-scripts

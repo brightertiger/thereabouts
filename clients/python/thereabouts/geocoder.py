@@ -9,9 +9,11 @@ from typing import Any, Protocol
 import numpy as np
 from numpy.typing import NDArray
 
+from . import standardize as std
 from .forward_queries import ForwardQueries
 from .handles import Handles
 from .results import Result
+from .standardize import Parser, Standard
 
 
 class Coordinates(Protocol):
@@ -99,6 +101,49 @@ class Geocoder(ForwardQueries):
         return self._handles.get("core").reverse_columns(
             np.asarray(lat, dtype=np.float64), np.asarray(lon, dtype=np.float64)
         )
+
+    def standardize(
+        self,
+        text: str | None = None,
+        *,
+        level: str = "city",
+        resolution: int = 8,
+        country: str | None = None,
+        prefer: str | None = None,
+        parser: Parser | str | None = "auto",
+        **parts: str | None,
+    ) -> Standard:
+        """Resolve free text, a coordinate pair or an H3 cell to a standard record.
+
+        Structured input instead of text: city=, state=, postal= (and country=);
+        a part that cannot be used is listed in unparsed and the status is
+        ambiguous. level caps the answer (country, state, city); resolution is
+        the H3 resolution of the record (0 to 8). country is a hard filter.
+        prefer="population" picks the most populous city instead of answering
+        ambiguous. parser is "auto" (repostal's default model when repostal is
+        installed, downloaded once and cached; else no parser), None (no parser,
+        no model download), a repostal model or bundle directory, or a callable
+        from text to (label, value) pairs.
+        """
+        self._ensure_open()
+        opts = std.options(level, resolution, country, prefer, parser)
+        return std.standardize(self, text, parts, opts)
+
+    def standardize_many(
+        self,
+        texts: Iterable[str | None],
+        *,
+        level: str = "city",
+        resolution: int = 8,
+        country: str | None = None,
+        prefer: str | None = None,
+        parser: Parser | str | None = "auto",
+    ) -> Iterator[Standard]:
+        """Yield `standardize` of each text, one record per input, in order, as
+        the input streams in; None or empty text gives invalid_input in place."""
+        self._ensure_open()
+        opts = std.options(level, resolution, country, prefer, parser)
+        return std.standardize_many(self, texts, opts)
 
     def close(self) -> None:
         """Release this handle; repeated close calls are harmless."""

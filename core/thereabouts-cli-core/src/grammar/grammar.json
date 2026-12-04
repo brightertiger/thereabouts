@@ -129,6 +129,53 @@
       "arity": "one"
     },
     {
+      "name": "standardize",
+      "about": "Standardize a place: free text, a coordinate pair or an H3 cell to country, subdivision and city with ISO codes.",
+      "args": "TEXT",
+      "options": [
+        {
+          "name": "level",
+          "value": "LEVEL",
+          "description": "Finest level to resolve: country, state or city (default city).",
+          "choices": [
+            "country",
+            "state",
+            "city"
+          ],
+          "error": "level"
+        },
+        {
+          "name": "resolution",
+          "value": "N",
+          "description": "H3 resolution of the answer's cell, 0\u20138 (default 8).",
+          "numeric": "integer",
+          "minimum": 0,
+          "maximum": 8,
+          "error": "resolution"
+        },
+        {
+          "name": "country",
+          "value": "CC",
+          "description": "Restrict to one country (name or ISO code)."
+        },
+        {
+          "name": "prefer",
+          "value": "population",
+          "description": "Select the population winner explicitly.",
+          "choices": [
+            "population"
+          ],
+          "error": "prefer"
+        },
+        {
+          "name": "parser",
+          "value": "auto|none|PATH",
+          "description": "Address parser: repostal when installed (auto), none, or a model directory."
+        }
+      ],
+      "arity": "one"
+    },
+    {
       "name": "postal",
       "about": "Find a postal code in its source country.",
       "args": "CODE --country CC",
@@ -344,6 +391,8 @@
     "update": "data update requires --check",
     "scheme": "Unknown airport scheme",
     "prefer": "Use --prefer population",
-    "limit": "geocode --limit must be 1..100"
+    "limit": "geocode --limit must be 1..100",
+    "level": "Use --level country|state|city",
+    "resolution": "standardize --resolution must be 0..8"
   }
 }

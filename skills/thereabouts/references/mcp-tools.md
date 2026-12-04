@@ -10,7 +10,7 @@ Each family is an installable pack that answers one kind of question. Forward fa
 
 Reverse geocoding and city names. A latitude and longitude, or an H3 cell, gives country, subdivision, city and timezone; a town or city name gives the matching cities.
 
-- Tools: `reverse`, `h3`, `geocode`
+- Tools: `reverse`, `h3`, `geocode`, `standardize`
 - Inputs: Coordinates in WGS84 degrees; an H3 cell of resolution 0 to 8 as 15 hexadecimal characters; a city name of at most 128 normalized characters.
 - Built from tables: `cells`, `places`, `canonical_cities`, `place_to_city`, `names`, `countries`, `subdivisions`, `timezone_cells`, `zone_tables`
 - Notes: Every other family reads the core pack for city and timezone detail when it is installed. geocode finds towns and cities by canonical, English or alternate name (the names table), never street addresses.
@@ -127,6 +127,28 @@ unsupported_granularity.
 | `limit` | integer | no | `5` | Most candidates to return, 1 to 100 |
 | `prefer` | string or null | no | `null` | "population" picks the most populous of several cities |
 | `evidence` | boolean | no | `false` | Add the audit evidence: why the answer or the miss, and sources |
+
+### `standardize`
+
+Standardize a place to country, subdivision and city with ISO codes.
+
+Returns status and standard: level (the finest level resolved), country
+(ISO 3166-1 alpha2, alpha3, numeric, name), subdivision (iso_3166_2, null
+when the name is not in ISO 3166-2, and the data's source_code), city,
+timezone, h3, formatted, the components of the text that were used and
+the unparsed rest. status is matched, ambiguous (ranked candidates; read
+unparsed for a part that did not fit), not_found or invalid_input.
+Needs the core pack; the postal pack reads postcodes. The address parser is
+repostal's default model when it is installed and already cached;
+otherwise the parser-free rules read the text. Nothing is downloaded.
+
+| Parameter | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `text` | string | yes |  | A place as free text (an address, or a city with its region or country), a 'lat, lon' pair or an H3 cell |
+| `level` | string | no | `"city"` | Finest level to resolve |
+| `resolution` | integer | no | `8` | H3 resolution of the answer's cell, 0 to 8 |
+| `country` | string or null | no | `null` | Country name or ISO code; a hard filter |
+| `prefer` | string or null | no | `null` | "population" picks the most populous of several cities |
 
 ### `postal`
 

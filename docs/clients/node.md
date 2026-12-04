@@ -53,6 +53,23 @@ Each forward verb needs its pack. Geocoding needs `core` and finds towns and
 cities, not street addresses. With `core` installed, forward results also carry
 the canonical city and timezone; standalone forward packs leave them null.
 
+## Standardize
+
+`standardize` turns free text, a coordinate pair or an H3 cell into one standard
+record: country with ISO 3166-1 codes, subdivision with ISO 3166-2, city, H3 cell
+and timezone. It needs the `core` data pack. The address parser is optional:
+`npm install repostal` adds it, and its first use downloads the 82 MB default
+model once. `parser: null` never imports it or downloads anything. See
+[standardize.md](standardize.md).
+
+~~~js
+await geo.standardize("12 MG Road, Indiranagar, Bengaluru, Karnataka 560038");
+await geo.standardize("blr karnataka", { level: "state" });
+await geo.standardize(null, { city: "Springfield", state: "IL", country: "US" });
+await geo.standardize("48.8566, 2.3522", { resolution: 6 });
+for await (const r of geo.standardizeMany(texts)) console.log(r.status);   // in order
+~~~
+
 ## Results
 
 Results are deeply frozen snake_case JSON objects, identical in shape to Python

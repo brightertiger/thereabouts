@@ -128,12 +128,93 @@ export class Geocoder {
       scope?: "cities";
     },
   ): Promise<Result>;
+  /** Free text, structured parts, a coordinate pair or an H3 cell to one standard
+   * record: country, subdivision and city with ISO codes, and an H3 cell. */
+  standardize(
+    text: string | null,
+    options?: StandardizeOptions & StructuredParts,
+  ): Promise<Standard>;
+  /** One record per input, in order; texts are parsed 256 at a time. */
+  standardizeMany(
+    texts: Iterable<string | null> | AsyncIterable<string | null>,
+    options?: StandardizeOptions,
+  ): AsyncIterable<Standard>;
   reverseMany(
     points: Iterable<Point> | AsyncIterable<Point>,
     options?: Options,
   ): AsyncIterable<Result>;
   close(): Promise<void>;
   [Symbol.asyncDispose](): Promise<void>;
+}
+export type StandardLevel = "country" | "state" | "city";
+export type StandardStatus =
+  | "matched"
+  | "ambiguous"
+  | "not_found"
+  | "invalid_input";
+/** Text in, labelled parts out: `[label, value]` pairs with libpostal's labels, or a
+ * repostal result. May be async. */
+export type Parser = (
+  text: string,
+) =>
+  | readonly (readonly [string, string])[]
+  | { readonly components: readonly { label: string; value: string }[] }
+  | Promise<
+      | readonly (readonly [string, string])[]
+      | { readonly components: readonly { label: string; value: string }[] }
+    >;
+export interface StandardizeOptions {
+  /** Finest level to resolve (default "city"). */
+  level?: StandardLevel;
+  /** H3 resolution of the answer's cell, 0 to 8 (default 8). */
+  resolution?: number;
+  /** A hard filter: country name, alias or ISO code. */
+  country?: string | null;
+  prefer?: "population" | null;
+  /** "auto" (repostal when installed, the default), a repostal model, a function,
+   * or null for the parser-free rules. */
+  parser?: "auto" | string | Parser | null;
+}
+export interface StructuredParts {
+  city?: string | null;
+  state?: string | null;
+  postal?: string | null;
+}
+export interface StandardFields {
+  readonly level: StandardLevel | null;
+  readonly country: {
+    readonly alpha2: string;
+    readonly alpha3: string | null;
+    readonly numeric: string | null;
+    readonly name: string;
+  } | null;
+  /** `iso_3166_2` is null when the name does not match ISO 3166-2; `source_code`
+   * is the code the data uses. */
+  readonly subdivision: {
+    readonly iso_3166_2: string | null;
+    readonly name: string | null;
+    readonly source_code: string;
+  } | null;
+  readonly city: {
+    readonly id: string;
+    readonly name: string;
+    readonly name_en: string | null;
+  } | null;
+  readonly timezone: string | null;
+  readonly h3: string | null;
+  readonly formatted: string | null;
+  readonly components: readonly {
+    readonly text: string;
+    readonly level: StandardLevel | "postal";
+    readonly match: string;
+  }[];
+  readonly unparsed: readonly string[];
+  readonly candidates: readonly StandardFields[];
+}
+/** The standard record, the shape of Python's `Standard.to_dict()`. */
+export interface Standard {
+  readonly status: StandardStatus;
+  readonly standard: StandardFields;
 }
 export function reverse(point: Point & Options): Promise<Result>;
 export class ThereaboutsError extends Error {

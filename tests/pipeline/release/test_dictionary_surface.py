@@ -12,6 +12,7 @@ TOOLS = {"reverse", "h3", "geocode", "postal", "airport", "locode"} | {
     "phone",
     "ip",
     "plate",
+    "standardize",
     "describe",
 }
 

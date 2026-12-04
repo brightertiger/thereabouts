@@ -1,5 +1,38 @@
 # Changelog
 
+## 0.2.0 — 2026-12-04
+
+- New `standardize` in the Python and Node clients, the command line and the MCP
+  server. It turns messy location text, a coordinate pair, an H3 cell or
+  structured parts into one record: country with ISO 3166-1 codes, subdivision
+  with its ISO 3166-2 code, city, H3 cell and timezone. See
+  [standardize](clients/standardize.md).
+- The rules now live in the Rust core, so all four surfaces give the same
+  answers. Python no longer needs `pycountry` or `h3`, and the `standardize`
+  extra is gone: `pip install thereabouts` is enough.
+- The address parser stays optional: `pip install "thereabouts[repostal]"` or
+  `npm install repostal`. With `parser="auto"` the first use downloads the 82 MB
+  default model once. The MCP tool never downloads a model.
+- Node adds `geo.standardize(text, options)` and `geo.standardizeMany(texts, options)`;
+  the command line adds `thereabouts standardize TEXT`; the MCP server adds a
+  read-only `standardize` tool.
+- The Python wheel grows by about 4 % (7.7 MB to 7.9 MB). Linking a parser's
+  parts to places takes about 0.5 ms per query.
+- Limits: text and each part may hold 256 characters, a parser 64 parts; longer
+  input gives an `invalid_input` record in place, so batches keep their length.
+  A parser function that returns the wrong shape or too much is an error.
+- `parser="auto"` reports a repostal that is installed but cannot load
+  (`RuntimeError` in Python, `parser_unavailable` in Node, exit code 2 on the
+  command line) instead of going parser-free.
+- One new rule: a city name the index lacks, next to a postcode, makes the
+  postcode's city a candidate, so the answer is `ambiguous`. On a fresh set (G)
+  about 0.8 % of answers with the parser are wrong; without a parser it is
+  1.5 %, so the parser is recommended. See [standardize](clients/standardize.md).
+- Licence: the code is MIT; the embedded ISO 3166 table is LGPL-2.1-or-later
+  data from Debian iso-codes, and the packages ship its licence text.
+- The repostal extra and the Node peer dependency need repostal 0.2.0 or later.
+- Client version 0.2.0. The data release is unchanged (2026.10).
+
 ## Dataset 2026.10 — 2026-10-11
 
 - `cells.block` holds each row's resolution-3 block as lowercase hex. It is

@@ -1536,7 +1536,7 @@ dependencies = [
 
 [[package]]
 name = "thereabouts-cli"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "clap",
  "csv",
@@ -1556,7 +1556,7 @@ dependencies = [
 
 [[package]]
 name = "thereabouts-cli-core"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "csv",
  "ruzstd",
@@ -1572,7 +1572,7 @@ dependencies = [
 
 [[package]]
 name = "thereabouts-core"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "fst",
  "h3o",
@@ -1590,7 +1590,7 @@ dependencies = [
 
 [[package]]
 name = "thereabouts-py"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "numpy",
  "pyo3",
@@ -1603,7 +1603,7 @@ dependencies = [
 
 [[package]]
 name = "thereabouts-wasm"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "js-sys",
  "serde",
@@ -1615,7 +1615,7 @@ dependencies = [
 
 [[package]]
 name = "thereabouts-writer"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "arrow-array",
  "arrow-schema",

@@ -60,6 +60,7 @@ nav:
   - Home: index.md
   - Users:
       - Python client: clients/python.md
+      - Standardize: clients/standardize.md
       - Node client: clients/node.md
       - Command line: clients/cli.md
       - MCP server: clients/mcp.md

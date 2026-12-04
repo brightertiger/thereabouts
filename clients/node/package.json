@@ -1,6 +1,6 @@
 {
   "name": "thereabouts",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Offline geographic context from the shared Thereabouts Rust/WASM core",
   "type": "module",
   "exports": {
@@ -14,7 +14,8 @@
     "pkg",
     "bin",
     "index.d.ts",
-    "README.md"
+    "README.md",
+    "LICENSES"
   ],
   "engines": {
     "node": "^22.0.0 || ^24.0.0"
@@ -29,6 +30,14 @@
   "dependencies": {
     "undici": "^7.16.0"
   },
+  "peerDependencies": {
+    "repostal": ">=0.2.0"
+  },
+  "peerDependenciesMeta": {
+    "repostal": {
+      "optional": true
+    }
+  },
   "devDependencies": {
     "prettier": "3.6.2",
     "typescript": "~5.9.3"
@@ -36,7 +45,7 @@
   "bin": {
     "thereabouts": "./bin/thereabouts.js"
   },
-  "license": "MIT",
+  "license": "(MIT AND LGPL-2.1-or-later)",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/brightertiger/thereabouts.git",

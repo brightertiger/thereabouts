@@ -82,6 +82,20 @@ pub(crate) enum Command {
         #[arg(long, value_parser=["population"])]
         prefer: Option<String>,
     },
+    /// Standardize a place to country, subdivision and city with ISO codes.
+    Standardize {
+        text: String,
+        #[arg(long, default_value = "city", value_parser=["country", "state", "city"])]
+        level: String,
+        #[arg(long, default_value_t=8, value_parser=clap::value_parser!(u8).range(0..=8))]
+        resolution: u8,
+        #[arg(long)]
+        country: Option<String>,
+        #[arg(long, value_parser=["population"])]
+        prefer: Option<String>,
+        #[arg(long, default_value = "auto")]
+        parser: String,
+    },
     /// Find a postal code in its source country.
     Postal {
         code: String,

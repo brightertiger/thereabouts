@@ -25,5 +25,6 @@ mod plates_index;
 pub mod geocode;
 pub mod name_normalization;
 mod name_query;
+pub mod standardize;
 
 mod name_distance;

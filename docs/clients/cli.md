@@ -22,6 +22,7 @@ global options may appear before or after a command.
 | reverse | --lat LAT --lon LON | Geographic context at a coordinate |
 | reverse | FILE or -; --lat-col COLUMN --lon-col COLUMN | CSV/NDJSON stream |
 | h3 | CELL | Stored ancestor at resolutions zero through eight |
+| standardize | TEXT; --level country\|state\|city --resolution N --country CC --prefer population --parser auto\|none\|PATH | One standard record from messy text, a coordinate pair or an H3 cell; see [standardize](standardize.md) |
 | geocode | TEXT; --country CC --subdivision CODE --limit N --prefer population | Towns and cities |
 | postal | CODE --country CC | Postal-code context; country is required |
 | airport | CODE; --scheme iata\|icao\|gps\|local\|ident --country CC | Airport context |
@@ -54,6 +55,13 @@ Plate --series selects a published series, such as historic-geographic.
 Phone requires international E.164 input; --country narrows matching countries
 and does not infer a national dialing plan. Geocode limit defaults to 5 and
 must be between 1 and 100. These context flags mirror library semantics.
+
+Standardize takes one TEXT and no file; batches are in the libraries. Its
+`--parser` is `auto` (repostal when it is installed, otherwise no parser),
+`none`, or a repostal model directory. A bad `--parser` path, or an installed
+repostal that cannot load, exits with code 2. Text over 256 characters gives
+status `invalid_input`. `--fields` is not available for it. The
+full record is printed for JSON and NDJSON; table and CSV print one row.
 
 ## Global options
 
@@ -473,8 +481,8 @@ The current optional server is available with:
     # Equivalent direct Python host:
     THEREABOUTS_DATA=./store python -m thereabouts.mcp_service.server
 
-It provides reverse, h3, geocode, postal, airport, locode, phone, ip and plate,
-returning the same result JSON as Python, including evidence when requested.
+It provides reverse, h3, geocode, standardize, postal, airport, locode, phone, ip
+and plate, returning the same result JSON as Python, including evidence when requested.
 There are no install or arbitrary-path tools. The optional thereabouts[mcp]
 extra is imported only for mcp; startup without it exits 2 with an explicit
 installation hint. No banner is printed on the MCP protocol stream.

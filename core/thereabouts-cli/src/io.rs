@@ -1,7 +1,7 @@
 //! Injectable process IO; no global stream or environment access in command policy.
 use std::io::{self, BufRead, IsTerminal, Write};
 
-pub use thereabouts_cli_core::io::{Io, Temporary};
+pub use thereabouts_cli_core::io::{Io, Parser, Temporary};
 
 /// Native stdio adapter, also used by the Python console entry.
 pub struct SystemIo;

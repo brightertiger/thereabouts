@@ -599,6 +599,11 @@ async def mcp_session(report: Report, store: Path, queries: list[Query]) -> None
                 first["h3"] = replace(
                     reverse, request={"kind": "h3", "values": [reverse.expect["cell"]]}
                 )
+                lat, lon = reverse.request["values"][:2]
+                first["standardize"] = replace(
+                    reverse,
+                    request={"kind": "standardize", "values": [f"{lat}, {lon}"]},
+                )
             for query in queries:
                 first.setdefault(tool(query), query)
             for name, definition in sorted(tools.items()):

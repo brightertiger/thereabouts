@@ -2,6 +2,7 @@
 mod cli;
 mod columns;
 mod result;
+mod standardize;
 mod store;
 use pyo3::{
     exceptions::PyValueError,
@@ -467,6 +468,7 @@ fn pack_info(py: Python<'_>, path: &str) -> PyResult<Py<PyAny>> {
 fn _core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     store::register(m)?;
     cli::register(m)?;
+    standardize::register(m)?;
     m.add_class::<Geocoder>()?;
     m.add_function(wrap_pyfunction!(open, m)?)?;
     #[cfg(feature = "writer")]

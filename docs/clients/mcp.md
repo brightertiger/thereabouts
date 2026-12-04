@@ -59,6 +59,7 @@ JSON as the libraries. All lookup tools take an optional `evidence` boolean.
 | `reverse` | `lat`, `lon` | core |
 | `h3` | `cell` (resolution 0 to 8) | core |
 | `geocode` | `text`; `country`, `subdivision`, `limit`, `prefer` | core |
+| `standardize` | `text`; `level`, `resolution`, `country`, `prefer` | core |
 | `postal` | `code`, `country` | postal |
 | `airport` | `code`; `scheme`, `country` | airports |
 | `locode` | `code`; `country` | locode |
@@ -66,6 +67,13 @@ JSON as the libraries. All lookup tools take an optional `evidence` boolean.
 | `ip` | `address` | ip |
 | `plate` | `text`; `country`, `series` | plates |
 | `describe` | `table` (optional) | none |
+
+`standardize` turns messy location text into one standard record (country,
+subdivision, city, H3 cell and timezone; see [standardize.md](standardize.md)).
+It uses the optional repostal address parser only when repostal is installed
+and its model is already cached. The tool never downloads anything; without the
+parser it reads the text with built-in rules. `text` may hold at most 256
+characters.
 
 `describe` is a reference for the Parquet dataset behind the answers. Without
 arguments it lists every table with its purpose, grain and key; with a table it
