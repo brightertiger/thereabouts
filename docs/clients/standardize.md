@@ -88,7 +88,7 @@ standardize {"text": "12 MG Road, Indiranagar, Bengaluru, Karnataka 560038"}
 
 `standardize_many` and `standardizeMany` give one record per input, in order, as
 the input streams in (an iterator in Python, an async iterator in Node). `None`,
-`null` or empty text gives `invalid_input` in its place. Python and Node also
+`null`, empty or over-long text gives `invalid_input` in its place. Python and Node also
 take `postal=` (`postal:` in Node) with structured parts.
 
 ~~~python
@@ -258,14 +258,15 @@ against the name's other readings as above.
 
 ## Limits and errors
 
-- Text, and each structured or parsed part, may hold at most 256 characters, and
-  a parser may return at most 64 parts. In Python and Node a longer input raises
-  `InvalidInputError` (code `invalid_input`; in a batch, at that text). The
-  command line prints a record with status `invalid_input`. The MCP tool refuses
-  text over 256 characters as a bad argument.
+- Text, and each structured part, may hold at most 256 characters. Longer input
+  gives an `invalid_input` record in place, like empty text, in single calls and
+  in batches, in Python, Node and on the command line, so a batch keeps its
+  length and order. The MCP tool refuses text over 256 characters as a bad
+  argument.
 - A parser function must return `(label, value)` pairs of strings (in Node, or
-  `{ components: [{ label, value }] }`). Anything else is an error: `ValueError`
-  in Python, `TypeError` in Node.
+  `{ components: [{ label, value }] }`), at most 64 of them, each part at most
+  256 characters. Anything else is an error: `ValueError` in Python, `TypeError`
+  in Node. This is the only way a call can raise for its input.
 - With `parser="auto"`, repostal not installed means no parser. Repostal
   installed but unable to load (for example no ONNX Runtime for the platform) is
   an error, not a silent switch: `RuntimeError` in Python, an `Error` with code

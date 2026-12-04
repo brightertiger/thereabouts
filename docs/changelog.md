@@ -19,8 +19,8 @@
 - The Python wheel grows by about 4 % (7.7 MB to 7.9 MB). Linking a parser's
   parts to places takes about 0.5 ms per query.
 - Limits: text and each part may hold 256 characters, a parser 64 parts; longer
-  input is `invalid_input` (an `InvalidInputError` in Python and Node). A
-  parser function that returns the wrong shape is an error.
+  input gives an `invalid_input` record in place, so batches keep their length.
+  A parser function that returns the wrong shape or too much is an error.
 - `parser="auto"` reports a repostal that is installed but cannot load
   (`RuntimeError` in Python, `parser_unavailable` in Node, exit code 2 on the
   command line) instead of going parser-free.
