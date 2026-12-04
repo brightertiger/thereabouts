@@ -3,6 +3,8 @@ use std::io;
 /// Temporary backing storage for tabular NDJSON, released on drop.
 pub trait Temporary: io::Read + io::Write + io::Seek {}
 impl<T: io::Read + io::Write + io::Seek> Temporary for T {}
+/// A host-lent address parser: text in, `(label, value)` parts out.
+pub type Parser = Box<dyn FnMut(&str) -> crate::error::Result<Vec<(String, String)>>>;
 /// Host interface used by both the native process and embedded CLI tests.
 pub trait Io {
     /// Consume one input line; zero means EOF.
@@ -31,5 +33,10 @@ pub trait Io {
         Err(crate::error::Error::Usage(
             "MCP requires the Python host with thereabouts[mcp] installed".into(),
         ))
+    }
+    /// Optional host-owned address parser for `standardize`: `model` is None for the
+    /// default model. None when the host has no parser.
+    fn parser(&mut self, _model: Option<&str>) -> Option<crate::error::Result<Parser>> {
+        None
     }
 }

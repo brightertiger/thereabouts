@@ -1,7 +1,7 @@
 """standardize end to end on the installed packs and a repostal model bundle.
 
-Skipped unless the core and postal packs are installed, the standardize extra is
-present, and REPOSTAL_BUNDLE names a repostal bundle directory.
+Skipped unless the core and postal packs are installed, repostal is installed, and
+REPOSTAL_BUNDLE names a repostal bundle directory.
 """
 
 import os
@@ -14,8 +14,7 @@ from thereabouts import DataNotInstalledError, Geocoder
 
 @pytest.fixture(scope="module")
 def geo() -> Iterator[Geocoder]:
-    for module in ("pycountry", "h3", "repostal"):
-        pytest.importorskip(module)
+    pytest.importorskip("repostal")
     if not os.environ.get("REPOSTAL_BUNDLE"):
         pytest.skip("REPOSTAL_BUNDLE is not set")
     geo = Geocoder()
@@ -27,9 +26,11 @@ def geo() -> Iterator[Geocoder]:
     geo.close()
 
 
-def test_standardize(geo: Geocoder) -> None:
-    import h3
+# H3 cells of central Paris (48.8566, 2.3522) at resolutions 6 and 10.
+PARIS_6, PARIS_10 = "861fb4667ffffff", "8a1fb4662557fff"
 
+
+def test_standardize(geo: Geocoder) -> None:
     bundle = os.environ["REPOSTAL_BUNDLE"]
     text = "12 MG Road, Indiranagar, Bengaluru, Karnataka 560038, India"
     for parser in (bundle, None):
@@ -39,7 +40,7 @@ def test_standardize(geo: Geocoder) -> None:
         assert r.country.numeric == "356"
         assert r.subdivision and r.subdivision.iso_3166_2 == "IN-KA"
         assert r.city and r.city.name == "Bengaluru"
-        assert r.h3 and h3.get_resolution(r.h3) == 8 and r.timezone == "Asia/Kolkata"
+        assert r.h3 and int(r.h3[1], 16) == 8 and r.timezone == "Asia/Kolkata"
         assert any(c.level == "city" for c in r.components)
         assert any("MG Road" in u for u in r.unparsed)
         assert r.to_dict()["standard"]["formatted"] == "Bengaluru, Karnataka, India"
@@ -69,8 +70,8 @@ def test_standardize(geo: Geocoder) -> None:
 
     point = geo.standardize("48.8566, 2.3522", resolution=6)
     assert point.country and point.country.alpha2 == "FR"
-    assert point.h3 == h3.latlng_to_cell(48.8566, 2.3522, 6)
-    cell = geo.standardize(h3.latlng_to_cell(48.8566, 2.3522, 10), level="country")
+    assert point.h3 == PARIS_6
+    cell = geo.standardize(PARIS_10, level="country")
     assert (cell.level, cell.subdivision, cell.country) == (
         "country",
         None,

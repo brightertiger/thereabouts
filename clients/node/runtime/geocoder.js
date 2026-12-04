@@ -10,6 +10,13 @@ import {
   IncompatibleDataError,
   convert,
 } from "./errors.js";
+import {
+  BATCH,
+  missingPostal,
+  parseAll,
+  parserFor,
+  request as standardizeRequest,
+} from "./standardize.js";
 export function freeze(value) {
   if (value && typeof value === "object") {
     for (const child of Object.values(value)) freeze(child);
@@ -206,6 +213,75 @@ export class Geocoder {
   /** Finds towns and cities by name. Street addresses are not supported. */
   async geocode(text, options) {
     return this.#query("geocode", text, options);
+  }
+  #standardize(body) {
+    const core = this.handle("core");
+    let postal;
+    try {
+      postal = this.handle("postal");
+    } catch (e) {
+      if (!(e instanceof DataNotInstalledError)) throw e;
+    }
+    const json = JSON.stringify(body);
+    try {
+      return freeze(
+        JSON.parse(
+          postal
+            ? core.standardizeWithPostal(postal, json)
+            : core.standardize(json),
+        ),
+      );
+    } catch (e) {
+      if (e.code === "invalid_argument") throw new TypeError(e.message);
+      if (e.code === "invalid_option") throw new RangeError(e.message);
+      throw convert(missingPostal(e));
+    }
+  }
+  /** Free text, structured parts, a coordinate pair or an H3 cell to one standard
+   * record: country, subdivision and city with ISO codes, and an H3 cell. */
+  async standardize(text, options = {}) {
+    if (this.#closed) throw new ClosedGeocoderError();
+    const { body, parser, given } = standardizeRequest(
+      this.#module,
+      text,
+      options,
+    );
+    if (!given && this.#module.standardizeNeedsParser(body.text ?? undefined)) {
+      const chosen = await parserFor(parser);
+      if (chosen) [body.parsed] = await parseAll(chosen, [body.text]);
+    }
+    return this.#standardize(body);
+  }
+  /** One record per input, in order; anything that is not a non-empty string gives
+   * invalid_input in its place. Texts are parsed 256 at a time. */
+  async *standardizeMany(texts, options = {}) {
+    if (this.#closed) throw new ClosedGeocoderError();
+    const { body, parser } = standardizeRequest(this.#module, null, options);
+    if (body.parts.length)
+      throw new TypeError("standardizeMany takes texts, not structured parts");
+    const chosen = await parserFor(parser);
+    const usable = (t) => typeof t === "string" && t.trim() !== "";
+    let chunk = [];
+    const flush = async function* (self) {
+      const wanted = chunk.filter(
+        (t) => usable(t) && chosen && self.#module.standardizeNeedsParser(t),
+      );
+      const parsed = await parseAll(chosen, wanted);
+      const byText = new Map();
+      wanted.forEach((t, i) => byText.set(t, parsed[i]));
+      for (const t of chunk)
+        yield self.#standardize({
+          ...body,
+          text: usable(t) ? t : "",
+          parsed: usable(t) ? (byText.get(t) ?? null) : null,
+        });
+      chunk = [];
+    };
+    for await (const text of texts) {
+      chunk.push(text);
+      if (chunk.length === BATCH) yield* flush(this);
+    }
+    if (chunk.length) yield* flush(this);
   }
   async *reverseMany(points, options = {}) {
     if (this.#closed) throw new ClosedGeocoderError();

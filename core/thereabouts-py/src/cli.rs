@@ -40,6 +40,41 @@ impl Io for Host {
                 .map_err(|e| host_error(py, &e))
         })
     }
+    fn parser(&mut self, model: Option<&str>) -> Option<Result<thereabouts_cli::io::Parser>> {
+        let found = Python::attach(|py| -> PyResult<Option<Py<PyAny>>> {
+            let parser = py
+                .import("thereabouts.standardize")?
+                .call_method1("repostal_parser", (model,))?;
+            Ok((!parser.is_none()).then(|| parser.unbind()))
+        });
+        match found {
+            Ok(None) => None,
+            Err(e) => Some(Err(Python::attach(|py| {
+                if e.is_instance_of::<pyo3::exceptions::PyImportError>(py) {
+                    Error::Usage("--parser needs repostal; install thereabouts[repostal]".into())
+                } else {
+                    Error::Usage(format!("Cannot load the parser: {e}"))
+                }
+            }))),
+            Ok(Some(parser)) => Some(Ok(Box::new(move |text: &str| {
+                Python::attach(|py| {
+                    parser
+                        .bind(py)
+                        .call1((text,))
+                        .and_then(|parts| {
+                            parts
+                                .try_iter()?
+                                .map(|item| {
+                                    let item = item?;
+                                    Ok((item.get_item(0)?.extract()?, item.get_item(1)?.extract()?))
+                                })
+                                .collect::<PyResult<Vec<_>>>()
+                        })
+                        .map_err(|e| Error::Usage(format!("The parser failed: {e}")))
+                })
+            }))),
+        }
+    }
 }
 fn host_error(py: Python<'_>, error: &PyErr) -> Error {
     if error.is_instance_of::<PyModuleNotFoundError>(py)

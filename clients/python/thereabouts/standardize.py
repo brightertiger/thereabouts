@@ -10,6 +10,7 @@ a parser, the core's parser-free path reads the text against the names index.
 
 from __future__ import annotations
 
+import os
 from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from dataclasses import asdict, dataclass
 from functools import cache
@@ -17,7 +18,7 @@ from itertools import islice
 from typing import TYPE_CHECKING, Any, TypeGuard
 
 from . import _core
-from .errors import DataNotInstalledError
+from .errors import DataNotInstalledError, IncompatibleDataError
 
 if TYPE_CHECKING:
     from .geocoder import Geocoder
@@ -156,6 +157,24 @@ def repostal_parser(model: str | None = None) -> Parser | None:
         raise
 
 
+def cached_parser() -> Parser | None:
+    """repostal's default model when repostal is installed and the model is already
+    cached, else None; never downloads (the MCP server's choice)."""
+    try:
+        from huggingface_hub import snapshot_download
+        from repostal import bundle
+
+        repo, pinned = bundle.MODELS[bundle.DEFAULT]
+        path = snapshot_download(
+            repo, revision=pinned, allow_patterns=bundle.FILES, local_files_only=True
+        )
+    except Exception:  # not installed or not cached: parser-free
+        return None
+    if not all(os.path.isfile(os.path.join(path, f)) for f in bundle.FILES):
+        return None
+    return repostal_parser(path)
+
+
 def _parser(choice: Parser | str | None) -> Parser | None:
     if choice is None or callable(choice):
         return choice
@@ -175,13 +194,16 @@ def options(
     return Options(level, int(resolution) if whole else 8, country, prefer, parser)
 
 
-def _packs(g: Geocoder) -> tuple[_core.Geocoder, _core.Geocoder | None]:
+def _packs(
+    g: Geocoder,
+) -> tuple[_core.Geocoder, _core.Geocoder | None, Exception | None]:
+    """The core handle, and the postal handle or why it is unusable: that error is
+    raised only if the rules read a postcode."""
     core = g._handles.get("core")
     try:
-        postal = g._handles.get("postal")
-    except DataNotInstalledError:
-        postal = None
-    return core, postal
+        return core, g._handles.get("postal"), None
+    except (DataNotInstalledError, IncompatibleDataError) as e:
+        return core, None, e
 
 
 def _call(
@@ -192,20 +214,25 @@ def _call(
     opts: Options,
     explain: bool = False,
 ) -> Any:
-    core, postal = _packs(g)
-    return _core.standardize(
-        core,
-        postal,
-        text,
-        structured,
-        parser,
-        opts.level,
-        opts.resolution,
-        opts.country,
-        opts.prefer,
-        opts.fallback,
-        explain,
-    )
+    core, postal, unusable = _packs(g)
+    try:
+        return _core.standardize(
+            core,
+            postal,
+            text,
+            structured,
+            parser,
+            opts.level,
+            opts.resolution,
+            opts.country,
+            opts.prefer,
+            opts.fallback,
+            explain,
+        )
+    except DataNotInstalledError:
+        if unusable is not None:
+            raise unusable from None
+        raise
 
 
 def _arguments(

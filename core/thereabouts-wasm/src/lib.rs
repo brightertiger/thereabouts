@@ -1,6 +1,7 @@
 //! Node supplies positioned IO; WASM owns pack admission, lookups and CLI policy.
 mod host;
 mod query;
+mod standardize;
 use std::sync::Arc;
 use thereabouts_core::{
     Error,
@@ -91,6 +92,15 @@ impl Geocoder {
         let query: query::Query = serde_json::from_str(request)
             .map_err(|e| core_error(Error::Input(format!("Invalid query request: {e}"))))?;
         json(&query.run(self.get()?).map_err(core_error)?)
+    }
+    /// `standardize` over core data only; parsed parts come from the host.
+    pub fn standardize(&self, request: &str) -> Result<String, JsValue> {
+        standardize::run(self.get()?, None, request)
+    }
+    /// `standardize` over core and postal data.
+    #[wasm_bindgen(js_name = standardizeWithPostal)]
+    pub fn standardize_with_postal(&self, postal: &Self, request: &str) -> Result<String, JsValue> {
+        standardize::run(self.get()?, Some(postal.get()?), request)
     }
     /// Stream CSV or NDJSON through the portable parser and renderer.
     pub fn batch(&self, options: &str, path: Option<String>) -> Result<i32, JsValue> {

@@ -44,6 +44,11 @@ def test_every_verb_returns_the_public_json() -> None:
             ("phone", {"number": "+3225551234"}, geo.phone("+3225551234").to_dict()),
             ("ip", {"address": "8.8.8.8"}, geo.ip("8.8.8.8").to_dict()),
             ("plate", {"text": "AB-123-CD"}, geo.plate("AB-123-CD").to_dict()),
+            (
+                "standardize",
+                {"text": "48.8566, 2.3522", "level": "state"},
+                geo.standardize("48.8566, 2.3522", level="state").to_dict(),
+            ),
         ]
 
         async def check() -> None:

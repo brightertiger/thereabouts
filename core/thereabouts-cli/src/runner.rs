@@ -113,6 +113,9 @@ fn execute(cli: &Cli, io: &mut dyn Io) -> Result<i32> {
     let (value, exit) = match command {
         Command::Data { operation } => (data::run(operation, &root, cli.global.no_input, io)?, 0),
         Command::Info => (data::info(&root)?, 0),
+        Command::Standardize { .. } => {
+            return crate::standardize::run(command, &root, &cli.global, format, io);
+        }
         Command::Mcp => {
             // A native host may supply its own MCP bridge; Python owns the optional SDK.
             return io.mcp(&root);

@@ -144,6 +144,16 @@ geocode {"text": "12 Main Street"}
 {"status": "unsupported_granularity"}
 ```
 
+**One standard record.** `standardize` reads free text, a coordinate pair or an H3 cell into ISO-coded country, subdivision and city, with an H3 cell.
+
+```mcp
+standardize {"text": "48.8566, 2.3522", "level": "country"}
+```
+
+```json
+{"status": "matched", "standard": {"level": "country", "country": {"alpha2": "FR", "alpha3": "FRA", "numeric": "250"}}}
+```
+
 **The city is the canonical settlement, not the postal town.** Paris-Charles de Gaulle airport lies in Tremblay-en-France, and the result says so.
 
 ```mcp

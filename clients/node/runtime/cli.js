@@ -118,16 +118,18 @@ async function execute(parsed, io) {
       reverse: "core",
       h3: "core",
       geocode: "core",
+      standardize: "core",
       airport: "airports",
       plate: "plates",
     }[command] ?? command;
   const packs = { [selected]: await installed(root, selected) };
-  if (selected !== "core")
-    try {
-      packs.core = await installed(root, "core");
-    } catch (e) {
-      if (!(e instanceof DataNotInstalledError)) throw e;
-    }
+  for (const family of command === "standardize" ? ["postal"] : ["core"])
+    if (family !== selected)
+      try {
+        packs[family] = await installed(root, family);
+      } catch (e) {
+        if (!(e instanceof DataNotInstalledError)) throw e;
+      }
   const geo = await Geocoder.open({ packs });
   try {
     if (command === "reverse" && values.length) {
@@ -162,6 +164,24 @@ async function execute(parsed, io) {
       } finally {
         if (fd !== undefined) fs.closeSync(fd);
       }
+    }
+    if (command === "standardize") {
+      const parser = o.parser ?? "auto";
+      const record = await geo.standardize(values[0], {
+        level: o.level ?? "city",
+        resolution: o.resolution === undefined ? 8 : Number(o.resolution),
+        country: o.country ?? null,
+        prefer: o.prefer ?? null,
+        parser: parser === "none" ? null : parser,
+      });
+      return withIo(io, () =>
+        module.renderStandard(
+          JSON.stringify(record),
+          format,
+          o.fields,
+          !!o.strict,
+        ),
+      );
     }
     const result =
       command === "reverse"

@@ -7,7 +7,8 @@
       "tools": [
         "reverse",
         "h3",
-        "geocode"
+        "geocode",
+        "standardize"
       ],
       "tables": [
         "cells",
@@ -218,6 +219,48 @@
           "required": false,
           "description": "Add the audit evidence: why the answer or the miss, and sources",
           "default": false
+        }
+      ],
+      "pack": "core"
+    },
+    {
+      "name": "standardize",
+      "description": "Standardize a place to country, subdivision and city with ISO codes.\n\nReturns status and standard: level (the finest level resolved), country\n(ISO 3166-1 alpha2, alpha3, numeric, name), subdivision (iso_3166_2, null\nwhen the name is not in ISO 3166-2, and the data's source_code), city,\ntimezone, h3, formatted, the components of the text that were used and\nthe unparsed rest. status is matched, ambiguous (ranked candidates; read\nunparsed for a part that did not fit), not_found or invalid_input.\nNeeds the core pack; the postal pack reads postcodes. The address parser is\nrepostal's default model when it is installed and already cached;\notherwise the parser-free rules read the text. Nothing is downloaded.",
+      "read_only": true,
+      "parameters": [
+        {
+          "name": "text",
+          "type": "string",
+          "required": true,
+          "description": "A place as free text (an address, or a city with its region or country), a 'lat, lon' pair or an H3 cell"
+        },
+        {
+          "name": "level",
+          "type": "string",
+          "required": false,
+          "description": "Finest level to resolve",
+          "default": "city"
+        },
+        {
+          "name": "resolution",
+          "type": "integer",
+          "required": false,
+          "description": "H3 resolution of the answer's cell, 0 to 8",
+          "default": 8
+        },
+        {
+          "name": "country",
+          "type": "string or null",
+          "required": false,
+          "description": "Country name or ISO code; a hard filter",
+          "default": null
+        },
+        {
+          "name": "prefer",
+          "type": "string or null",
+          "required": false,
+          "description": "\"population\" picks the most populous of several cities",
+          "default": null
         }
       ],
       "pack": "core"
