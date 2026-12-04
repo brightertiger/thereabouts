@@ -221,7 +221,8 @@ def create_server(geo: Geocoder) -> MCPServer[None]:
             str,
             Field(
                 description="A place as free text (an address, or a city with its "
-                "region or country), a 'lat, lon' pair or an H3 cell"
+                "region or country), a 'lat, lon' pair or an H3 cell",
+                max_length=std.MAX_TEXT,
             ),
         ],
         level: Annotated[

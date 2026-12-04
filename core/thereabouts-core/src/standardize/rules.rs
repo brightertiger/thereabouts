@@ -446,11 +446,12 @@ fn is_admin_name(text: &str, g: &Packs<'_>, cc: Option<&str>, codes: &Codes) -> 
 /// Distinct values per label, in text order.
 fn values(parts: &[(String, String)]) -> HashMap<&str, Vec<String>> {
     let mut out: HashMap<&str, Vec<String>> = HashMap::new();
+    let mut seen: std::collections::HashSet<(&str, String)> = std::collections::HashSet::new();
     for (label, value) in parts {
         let v = text::strip_chars(value, " ,;");
-        let seen = out.entry(label.as_str()).or_default();
-        if !v.is_empty() && !seen.iter().any(|x| n(x) == n(v)) {
-            seen.push(v.to_owned());
+        let kept = out.entry(label.as_str()).or_default();
+        if !v.is_empty() && seen.insert((label.as_str(), n(v))) {
+            kept.push(v.to_owned());
         }
     }
     out

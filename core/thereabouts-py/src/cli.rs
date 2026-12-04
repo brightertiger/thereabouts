@@ -61,15 +61,7 @@ impl Io for Host {
                     parser
                         .bind(py)
                         .call1((text,))
-                        .and_then(|parts| {
-                            parts
-                                .try_iter()?
-                                .map(|item| {
-                                    let item = item?;
-                                    Ok((item.get_item(0)?.extract()?, item.get_item(1)?.extract()?))
-                                })
-                                .collect::<PyResult<Vec<_>>>()
-                        })
+                        .and_then(|parts| crate::standardize::parts(&parts))
                         .map_err(|e| Error::Usage(format!("The parser failed: {e}")))
                 })
             }))),

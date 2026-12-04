@@ -248,7 +248,8 @@ pub(crate) fn state_name(code: &str) -> Option<String> {
         .map(|s| s.1.to_owned())
 }
 /// The ISO 3166-2 code of a subdivision: the data's code when ISO lists it, else
-/// the ISO subdivision of that country with the same name (the first in file order).
+/// the ISO subdivision of that country with the same name. When several share the
+/// name, the single top-level one (no parent); else no code.
 pub(crate) fn iso_3166_2(code: &str, name: Option<&str>, cc: Option<&str>) -> Option<String> {
     let iso = &*ISO;
     if iso.sub_by_code.contains_key(&code.to_lowercase()) {
@@ -258,12 +259,19 @@ pub(crate) fn iso_3166_2(code: &str, name: Option<&str>, cc: Option<&str>) -> Op
     let cc = cc
         .filter(|c| !c.is_empty())
         .unwrap_or_else(|| before_dash(code));
-    iso.subs_by_country
+    let same: Vec<_> = iso
+        .subs_by_country
         .get(&cc.to_lowercase())?
         .iter()
         .filter_map(|i| SUBDIVISIONS.get(*i))
-        .find(|s| n(s.1) == key)
-        .map(|s| s.0.to_owned())
+        .filter(|s| n(s.1) == key)
+        .collect();
+    let one = |c: &[&(&str, &str, Option<&str>)]| match c {
+        [s] => Some(s.0.to_owned()),
+        _ => None,
+    };
+    let top: Vec<_> = same.iter().copied().filter(|s| s.2.is_none()).collect();
+    one(&same).or_else(|| one(&top))
 }
 /// alpha-3, numeric and display name (common name, else name) of an alpha-2 code.
 pub(crate) fn country(cc: &str) -> Option<(&'static str, &'static str, &'static str)> {

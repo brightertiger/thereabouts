@@ -6,10 +6,12 @@ REPOSTAL_BUNDLE names a repostal bundle directory.
 
 import os
 from collections.abc import Iterator
+from typing import Any
 
 import pytest
 
-from thereabouts import DataNotInstalledError, Geocoder
+from thereabouts import DataNotInstalledError, Geocoder, InvalidInputError
+from thereabouts.standardize import MAX_TEXT
 
 
 @pytest.fixture(scope="module")
@@ -89,3 +91,16 @@ def test_standardize(geo: Geocoder) -> None:
         many = list(geo.standardize_many(texts, parser=parser))
         statuses = [m.status for m in many]
         assert statuses == ["matched", "invalid_input", "invalid_input", "matched"]
+
+    # bounded work per call; malformed parser output is refused
+    with pytest.raises(InvalidInputError, match=f"{MAX_TEXT} characters"):
+        geo.standardize("x" * (MAX_TEXT + 1), parser=None)
+    with pytest.raises(InvalidInputError, match="64 parts"):
+        geo.standardize("x", parser=lambda _t: [("road", "x")] * 65)
+    for bad in ({"city": "Paris"}, ["city"], [("city", "Paris", "x")]):
+
+        def broken(_t: str, b: Any = bad) -> Any:
+            return b
+
+        with pytest.raises(ValueError, match="pairs"):
+            geo.standardize("Paris", parser=broken)

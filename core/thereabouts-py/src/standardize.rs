@@ -4,7 +4,7 @@ use crate::{Geocoder, coded_error, error, value_to_python};
 use pyo3::{
     exceptions::{PyTypeError, PyValueError},
     prelude::*,
-    types::PyTuple,
+    types::{PyDict, PyList, PyString, PyTuple},
 };
 use thereabouts_core::{Error, standardize as core};
 
@@ -40,13 +40,23 @@ fn standardize_needs_parser(text: Option<&str>) -> bool {
 fn standardize_iso_3166_2(code: &str, name: Option<&str>, country: Option<&str>) -> Option<String> {
     core::iso_3166_2(code, name, country)
 }
-/// `(label, value)` pairs from any iterable of pairs.
-fn parts(value: &Bound<'_, PyAny>) -> PyResult<Vec<core::Part>> {
+/// `(label, value)` pairs from an iterable of two-item tuples or lists of
+/// strings; anything else is a `ValueError`, as the Python reference raised.
+pub(crate) fn parts(value: &Bound<'_, PyAny>) -> PyResult<Vec<core::Part>> {
+    let bad = || PyValueError::new_err("A parser returns (label, value) pairs of strings");
+    if value.is_instance_of::<PyString>() || value.is_instance_of::<PyDict>() {
+        return Err(bad());
+    }
     value
         .try_iter()?
         .map(|item| {
             let item = item?;
-            Ok((item.get_item(0)?.extract()?, item.get_item(1)?.extract()?))
+            let pair = item.is_instance_of::<PyTuple>() || item.is_instance_of::<PyList>();
+            if !pair || item.len()? != 2 {
+                return Err(bad());
+            }
+            let text = |i: usize| item.get_item(i)?.extract::<String>().map_err(|_| bad());
+            Ok((text(0)?, text(1)?))
         })
         .collect()
 }
@@ -103,7 +113,7 @@ fn standardize(
         return Err(e);
     }
     let (record, flat) = result.map_err(|e| match e {
-        Error::Input(message) => PyTypeError::new_err(message),
+        Error::Input(message) if !core::is_limit(&message) => PyTypeError::new_err(message),
         Error::Missing => coded_error(py, "data_not_installed", "thereabouts data install postal"),
         e => error(py, &e),
     })?;

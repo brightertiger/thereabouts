@@ -42,6 +42,25 @@ pub const STREET: [&str; 10] = [
 ];
 /// Texts a host parses at a time in a batch.
 pub const BATCH: usize = 256;
+/// The longest text (or structured part) one call reads, in characters.
+pub const MAX_TEXT: usize = 256;
+/// The most parts a parser may return for one text.
+pub const MAX_PARTS: usize = 64;
+
+const TOO_LONG: &str = "text is longer than";
+const TOO_MANY: &str = "the parser returned more than";
+/// Whether an [`Error::Input`] message is a per-call limit (an `invalid_input`
+/// failure) rather than a misuse of the call (a type error).
+#[must_use]
+pub fn is_limit(message: &str) -> bool {
+    message.starts_with(TOO_LONG) || message.starts_with(TOO_MANY)
+}
+fn too_long(text: &str) -> Result<()> {
+    if text.chars().count() > MAX_TEXT {
+        return Err(Error::Input(format!("{TOO_LONG} {MAX_TEXT} characters")));
+    }
+    Ok(())
+}
 
 /// A parser's labelled part: `(label, value)` with libpostal's labels.
 pub type Part = (String, String);
@@ -244,7 +263,7 @@ pub fn iso_3166_2(code: &str, name: Option<&str>, country: Option<&str>) -> Opti
 /// only these.
 #[must_use]
 pub fn needs_parser(text: Option<&str>) -> bool {
-    usable(text).is_some_and(|t| front_door(t).is_none())
+    usable(text).is_some_and(|t| t.chars().count() <= MAX_TEXT && front_door(t).is_none())
 }
 
 /// One call: free text, or structured parts (`city`, `state`, `postal` pairs in
@@ -260,7 +279,9 @@ pub struct Request<'a> {
 pub type Parse<'p> = &'p mut dyn FnMut(&str) -> Result<Vec<Part>>;
 
 /// The standard record for one request. Errors: [`Error::Input`] when text and
-/// structured parts are both given or a part key is unknown; pack errors.
+/// structured parts are both given, a part key is unknown, the text or a part is
+/// longer than [`MAX_TEXT`] or the parser returns more than [`MAX_PARTS`] parts;
+/// pack errors.
 pub fn standardize(
     g: &Packs<'_>,
     request: &Request<'_>,
@@ -290,6 +311,9 @@ pub fn standardize_explained(
         return Err(Error::Input(format!(
             "unexpected keyword arguments: {keys}"
         )));
+    }
+    for (_, v) in request.parts {
+        too_long(v)?;
     }
     let given: Vec<(&str, &str)> = request
         .parts
@@ -326,6 +350,7 @@ pub fn standardize_explained(
     let Some(text) = usable(request.text) else {
         return Ok((Standard::invalid(), serde_json::Value::Null));
     };
+    too_long(text)?;
     match front_door(text) {
         Some(FrontDoor::Point(lat, lon)) => {
             let r = g.core.reverse(lat, lon, false)?;
@@ -368,6 +393,12 @@ fn link_text(
 ) -> Result<(Answer, Vec<String>)> {
     let (mut answer, unparsed) = if let Some(parse) = parse {
         let parts = parse(text)?;
+        if parts.len() > MAX_PARTS {
+            return Err(Error::Input(format!("{TOO_MANY} {MAX_PARTS} parts")));
+        }
+        for (_, v) in &parts {
+            too_long(v)?;
+        }
         let mut answer = rules::link(&parts, g, opts.country.as_deref())?;
         let street: Vec<&str> = parts
             .iter()

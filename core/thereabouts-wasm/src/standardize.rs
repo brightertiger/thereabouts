@@ -59,7 +59,9 @@ pub(crate) fn run(
         &opts,
     )
     .map_err(|e| match e {
-        Error::Input(message) => error("invalid_argument", &message, 2),
+        Error::Input(message) if !rules::is_limit(&message) => {
+            error("invalid_argument", &message, 2)
+        }
         e => core_error(e),
     })?;
     json(&record)

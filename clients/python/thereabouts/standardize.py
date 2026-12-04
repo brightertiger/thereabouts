@@ -10,7 +10,6 @@ a parser, the core's parser-free path reads the text against the names index.
 
 from __future__ import annotations
 
-import os
 from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from dataclasses import asdict, dataclass
 from functools import cache
@@ -129,10 +128,12 @@ class Options:
 class _Repostal:
     """repostal as a `Parser`, with a batch form for `standardize_many`."""
 
-    def __init__(self, model: str | None, threads: int | None = None) -> None:
+    def __init__(
+        self, model: str | None, threads: int | None = None, cached: bool = False
+    ) -> None:
         import repostal
 
-        self._parser = repostal.Parser(model, threads=threads)
+        self._parser = repostal.Parser(model, threads=threads, local_files_only=cached)
 
     def __call__(self, text: str) -> Parts:
         return [(c.label, c.value) for c in self._parser.parse(text).components]
@@ -151,34 +152,49 @@ def repostal_parser(model: str | None = None) -> Parser | None:
     installed and no model was named."""
     try:
         return _Repostal(model)
-    except ImportError:
-        if model is None:
+    except ImportError as e:
+        if _missing(e) and model is None:
             return None
-        raise
+        raise _unloadable(e) from e
+
+
+def _missing(e: ImportError) -> bool:
+    """repostal itself is not installed (not one of its own imports failing)."""
+    return isinstance(e, ModuleNotFoundError) and e.name == "repostal"
+
+
+def _unloadable(e: ImportError) -> Exception:
+    if _missing(e):
+        return e
+    return RuntimeError(f"repostal is installed but cannot load here: {e}")
+
+
+_cached: list[Parser] = []
 
 
 def cached_parser() -> Parser | None:
     """repostal's default model when repostal is installed and the model is already
     cached, else None; never downloads (the MCP server's choice)."""
-    try:
-        from huggingface_hub import snapshot_download
-        from repostal import bundle
-
-        repo, pinned = bundle.MODELS[bundle.DEFAULT]
-        path = snapshot_download(
-            repo, revision=pinned, allow_patterns=bundle.FILES, local_files_only=True
-        )
-    except Exception:  # not installed or not cached: parser-free
-        return None
-    if not all(os.path.isfile(os.path.join(path, f)) for f in bundle.FILES):
-        return None
-    return repostal_parser(path)
+    if not _cached:
+        try:
+            _cached.append(_Repostal(None, cached=True))
+        except FileNotFoundError:  # not cached
+            return None
+        except ImportError as e:
+            if _missing(e):
+                return None
+            raise _unloadable(e) from e
+    return _cached[0]
 
 
 def _parser(choice: Parser | str | None) -> Parser | None:
     if choice is None or callable(choice):
         return choice
     return repostal_parser(None if choice == "auto" else choice)
+
+
+MAX_TEXT = 256
+"""The longest text one call reads (the core's limit), in characters."""
 
 
 def options(
@@ -283,11 +299,11 @@ def standardize_many(
     many = getattr(parser, "many", None)
     it = iter(texts)
     while chunk := list(islice(it, BATCH)):
-        good = [t for t in chunk if _usable(t)]
-        parsed = iter(many(good) if many and good else [None] * len(good))
+        good = [t for t in chunk if _usable(t) and _core.standardize_needs_parser(t)]
+        parsed = dict(zip(good, many(good), strict=True)) if many and good else {}
         for t in chunk:
             if _usable(t):
-                parts = next(parsed)
+                parts = parsed.get(t)
                 fixed = parser if parts is None else (lambda _t, p=parts: p)
                 yield Standard.from_dict(_call(g, t, [], fixed, opts))
             else:
