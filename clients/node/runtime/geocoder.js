@@ -15,6 +15,8 @@ import {
   missingPostal,
   parseAll,
   parserFor,
+  release,
+  closeParsers,
   request as standardizeRequest,
 } from "./standardize.js";
 export function freeze(value) {
@@ -39,6 +41,7 @@ export class Geocoder {
   #paths;
   #handles = new Map();
   #closed = false;
+  #parsers = new Map();
   #verify;
   constructor(module, paths, verify) {
     this.#module = module;
@@ -247,7 +250,7 @@ export class Geocoder {
       options,
     );
     if (!given && this.#module.standardizeNeedsParser(body.text ?? undefined)) {
-      const chosen = await parserFor(parser);
+      const chosen = await parserFor(parser, this.#parsers);
       if (chosen) [body.parsed] = await parseAll(chosen, [body.text]);
     }
     return this.#standardize(body);
@@ -259,29 +262,33 @@ export class Geocoder {
     const { body, parser } = standardizeRequest(this.#module, null, options);
     if (body.parts.length)
       throw new TypeError("standardizeMany takes texts, not structured parts");
-    const chosen = await parserFor(parser);
-    const usable = (t) => typeof t === "string" && t.trim() !== "";
-    let chunk = [];
-    const flush = async function* (self) {
-      const wanted = chunk.filter(
-        (t) => usable(t) && chosen && self.#module.standardizeNeedsParser(t),
-      );
-      const parsed = await parseAll(chosen, wanted);
-      const byText = new Map();
-      wanted.forEach((t, i) => byText.set(t, parsed[i]));
-      for (const t of chunk)
-        yield self.#standardize({
-          ...body,
-          text: usable(t) ? t : "",
-          parsed: usable(t) ? (byText.get(t) ?? null) : null,
-        });
-      chunk = [];
-    };
-    for await (const text of texts) {
-      chunk.push(text);
-      if (chunk.length === BATCH) yield* flush(this);
+    const chosen = await parserFor(parser, this.#parsers);
+    try {
+      const usable = (t) => typeof t === "string" && t.trim() !== "";
+      let chunk = [];
+      const flush = async function* (self) {
+        const wanted = chunk.filter(
+          (t) => usable(t) && chosen && self.#module.standardizeNeedsParser(t),
+        );
+        const parsed = await parseAll(chosen, wanted);
+        const byText = new Map();
+        wanted.forEach((t, i) => byText.set(t, parsed[i]));
+        for (const t of chunk)
+          yield self.#standardize({
+            ...body,
+            text: usable(t) ? t : "",
+            parsed: usable(t) ? (byText.get(t) ?? null) : null,
+          });
+        chunk = [];
+      };
+      for await (const text of texts) {
+        chunk.push(text);
+        if (chunk.length === BATCH) yield* flush(this);
+      }
+      if (chunk.length) yield* flush(this);
+    } finally {
+      await release(parser, this.#parsers);
     }
-    if (chunk.length) yield* flush(this);
   }
   async *reverseMany(points, options = {}) {
     if (this.#closed) throw new ClosedGeocoderError();
@@ -299,8 +306,10 @@ export class Geocoder {
   async close() {
     if (this.#closed) return;
     this.#closed = true;
+    // Pack handles are released synchronously; then the parsers' worker threads.
     for (const pack of this.#handles.values()) pack.free();
     this.#handles.clear();
+    await closeParsers(this.#parsers);
   }
   [Symbol.asyncDispose]() {
     return this.close();

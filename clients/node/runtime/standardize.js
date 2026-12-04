@@ -4,7 +4,6 @@ import { DataNotInstalledError } from "./errors.js";
 export const BATCH = 256;
 const STRUCTURED = ["city", "state", "postal"];
 const OPTIONS = ["country", "level", "resolution", "prefer", "parser"];
-const parsers = new Map();
 async function repostal(model) {
   let module;
   try {
@@ -20,8 +19,9 @@ async function repostal(model) {
   }
   return module.Parser.load(model);
 }
-/** The parser for a choice: null, a function, or a loaded repostal Parser. */
-export function parserFor(choice) {
+/** The parser for a choice: null, a function, or a repostal Parser loaded once
+ * into `parsers` (the Geocoder's own cache, released by `closeParsers`). */
+export function parserFor(choice, parsers) {
   if (choice === null || typeof choice === "function") return choice;
   if (typeof choice !== "string")
     throw new TypeError('parser must be "auto", a model, a function or null');
@@ -116,6 +116,19 @@ export function request(module, text, options = {}) {
     parser,
     given: parts.some(([, v]) => v.replace(/^[ ,;]+|[ ,;]+$/g, "")),
   };
+}
+/** Stop a loaded parser's worker threads; it stays usable. */
+export async function release(choice, parsers) {
+  if (typeof choice !== "string") return;
+  const parser = await parsers.get(choice === "auto" ? undefined : choice);
+  await parser?.close?.();
+}
+/** Release every parser a Geocoder loaded. */
+export async function closeParsers(parsers) {
+  const loaded = await Promise.allSettled(parsers.values());
+  parsers.clear();
+  for (const p of loaded)
+    if (p.status === "fulfilled") await p.value?.close?.();
 }
 export function missingPostal(e) {
   return e?.code === "data_not_installed"
