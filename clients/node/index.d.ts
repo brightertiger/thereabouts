@@ -205,7 +205,7 @@ export interface StandardFields {
   readonly formatted: string | null;
   readonly components: readonly {
     readonly text: string;
-    readonly level: StandardLevel;
+    readonly level: StandardLevel | "postal";
     readonly match: string;
   }[];
   readonly unparsed: readonly string[];

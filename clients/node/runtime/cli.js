@@ -167,13 +167,17 @@ async function execute(parsed, io) {
     }
     if (command === "standardize") {
       const parser = o.parser ?? "auto";
-      const record = await geo.standardize(values[0], {
-        level: o.level ?? "city",
-        resolution: o.resolution === undefined ? 8 : Number(o.resolution),
-        country: o.country ?? null,
-        prefer: o.prefer ?? null,
-        parser: parser === "none" ? null : parser,
-      });
+      const record = await geo
+        .standardize(values[0], {
+          level: o.level ?? "city",
+          resolution: o.resolution === undefined ? 8 : Number(o.resolution),
+          country: o.country ?? null,
+          prefer: o.prefer ?? null,
+          parser: parser === "none" ? null : parser,
+        })
+        .catch((e) => {
+          throw e?.code === "parser_unavailable" ? usage(e.message) : e;
+        });
       return withIo(io, () =>
         module.renderStandard(
           JSON.stringify(record),

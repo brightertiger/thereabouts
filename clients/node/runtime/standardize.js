@@ -4,20 +4,33 @@ import { DataNotInstalledError } from "./errors.js";
 export const BATCH = 256;
 const STRUCTURED = ["city", "state", "postal"];
 const OPTIONS = ["country", "level", "resolution", "prefer", "parser"];
+function unavailable(message, cause) {
+  return Object.assign(new Error(message, { cause }), {
+    code: "parser_unavailable",
+  });
+}
 async function repostal(model) {
   let module;
   try {
     module = await import("repostal");
   } catch (e) {
-    if (
-      model === undefined &&
+    const missing =
       e?.code === "ERR_MODULE_NOT_FOUND" &&
-      String(e.message).includes("'repostal'")
-    )
-      return null;
-    throw e;
+      String(e.message).includes("'repostal'");
+    if (missing && model === undefined) return null;
+    throw missing
+      ? unavailable("A parser model needs repostal: npm install repostal", e)
+      : unavailable(`Cannot load the parser: ${e?.message}`, e);
   }
-  return module.Parser.load(model);
+  try {
+    return await module.Parser.load(model);
+  } catch (e) {
+    const hint =
+      e?.code === "UNSUPPORTED_PLATFORM"
+        ? "; use parser: null (--parser none) for the parser-free path"
+        : "";
+    throw unavailable(`Cannot load the parser: ${e?.message}${hint}`, e);
+  }
 }
 /** The parser for a choice: null, a function, or a repostal Parser loaded once
  * into `parsers` (the Geocoder's own cache, released by `closeParsers`). */
@@ -43,6 +56,8 @@ function pairs(value) {
       "A parser returns [label, value] pairs or {components: [{label, value}]}",
     );
   return list.map((p) => {
+    if (Array.isArray(p) && p.length !== 2)
+      throw new TypeError("A parsed pair is [label, value]");
     const [label, text] = Array.isArray(p) ? p : [p?.label, p?.value];
     if (typeof label !== "string" || typeof text !== "string")
       throw new TypeError("Parsed labels and values must be strings");
@@ -116,12 +131,6 @@ export function request(module, text, options = {}) {
     parser,
     given: parts.some(([, v]) => v.replace(/^[ ,;]+|[ ,;]+$/g, "")),
   };
-}
-/** Stop a loaded parser's worker threads; it stays usable. */
-export async function release(choice, parsers) {
-  if (typeof choice !== "string") return;
-  const parser = await parsers.get(choice === "auto" ? undefined : choice);
-  await parser?.close?.();
 }
 /** Release every parser a Geocoder loaded. */
 export async function closeParsers(parsers) {

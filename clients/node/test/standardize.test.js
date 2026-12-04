@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { Geocoder } from "../runtime/index.js";
+import { Geocoder, InvalidInputError } from "../runtime/index.js";
 import { run } from "../runtime/cli.js";
 import { selection, temporary, fixtureStore } from "./helpers.js";
 
@@ -47,6 +47,25 @@ test("standardize: text, parts, a parser function, batches and the command line"
     RangeError,
   );
   await assert.rejects(geo.standardize("Paris", { town: "x" }), TypeError);
+  await assert.rejects(
+    geo.standardize("Paris", { parser: () => [["city", "Paris", "x"]] }),
+    TypeError,
+  );
+  await assert.rejects(
+    geo.standardize("x".repeat(257), { parser: null }),
+    InvalidInputError,
+  );
+  const drain = async (texts) => {
+    const out = [];
+    for await (const s of geo.standardizeMany(texts, { parser })) out.push(s);
+    return out;
+  };
+  const [short, long] = await Promise.all([
+    drain(Array(10).fill("Paris, France")),
+    drain(Array(600).fill("Paris, France")),
+  ]);
+  assert.deepEqual([short.length, long.length], [10, 600]);
+  assert.deepEqual(long.at(-1), parsed);
   await geo.close();
 
   const root = temporary(t);
@@ -65,4 +84,6 @@ test("standardize: text, parts, a parser function, batches and the command line"
   );
   assert.equal(code, 0);
   assert.deepEqual(JSON.parse(stdout), JSON.parse(JSON.stringify(point)));
+  const noParser = ["standardize", "Paris", "--parser", "./no-such-model"];
+  assert.equal(await run(noParser, io), 2); // repostal is not installed here
 });

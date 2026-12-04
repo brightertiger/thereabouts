@@ -15,7 +15,6 @@ import {
   missingPostal,
   parseAll,
   parserFor,
-  release,
   closeParsers,
   request as standardizeRequest,
 } from "./standardize.js";
@@ -263,32 +262,28 @@ export class Geocoder {
     if (body.parts.length)
       throw new TypeError("standardizeMany takes texts, not structured parts");
     const chosen = await parserFor(parser, this.#parsers);
-    try {
-      const usable = (t) => typeof t === "string" && t.trim() !== "";
-      let chunk = [];
-      const flush = async function* (self) {
-        const wanted = chunk.filter(
-          (t) => usable(t) && chosen && self.#module.standardizeNeedsParser(t),
-        );
-        const parsed = await parseAll(chosen, wanted);
-        const byText = new Map();
-        wanted.forEach((t, i) => byText.set(t, parsed[i]));
-        for (const t of chunk)
-          yield self.#standardize({
-            ...body,
-            text: usable(t) ? t : "",
-            parsed: usable(t) ? (byText.get(t) ?? null) : null,
-          });
-        chunk = [];
-      };
-      for await (const text of texts) {
-        chunk.push(text);
-        if (chunk.length === BATCH) yield* flush(this);
-      }
-      if (chunk.length) yield* flush(this);
-    } finally {
-      await release(parser, this.#parsers);
+    const usable = (t) => typeof t === "string" && t.trim() !== "";
+    let chunk = [];
+    const flush = async function* (self) {
+      const wanted = chunk.filter(
+        (t) => usable(t) && chosen && self.#module.standardizeNeedsParser(t),
+      );
+      const parsed = await parseAll(chosen, wanted);
+      const byText = new Map();
+      wanted.forEach((t, i) => byText.set(t, parsed[i]));
+      for (const t of chunk)
+        yield self.#standardize({
+          ...body,
+          text: usable(t) ? t : "",
+          parsed: usable(t) ? (byText.get(t) ?? null) : null,
+        });
+      chunk = [];
+    };
+    for await (const text of texts) {
+      chunk.push(text);
+      if (chunk.length === BATCH) yield* flush(this);
     }
+    if (chunk.length) yield* flush(this);
   }
   async *reverseMany(points, options = {}) {
     if (this.#closed) throw new ClosedGeocoderError();
