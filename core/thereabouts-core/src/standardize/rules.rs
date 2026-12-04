@@ -590,6 +590,7 @@ pub(crate) fn link(
 /// No named city: a postcode's city stands unless the city the text names lies
 /// only in another country (Mumbai with a US postcode); one name alone is settled
 /// against its other readings.
+/// A postcode's city is not answered for a named city the index does not hold.
 fn no_name(a: Answer, missed: &[&str], country: Option<&str>, g: &Packs<'_>) -> Result<Answer> {
     if let Some(place) = &a.place
         && !missed.is_empty()
@@ -611,6 +612,31 @@ fn no_name(a: Answer, missed: &[&str], country: Option<&str>, g: &Packs<'_>) -> 
             pool.extend(named_cities.into_iter().take(9));
             let mut out = shared(pool, &format!("{}+postal-vs-name", a.rule), None, None);
             out.used = vec![];
+            return Ok(out);
+        }
+    }
+    if a.status == "matched"
+        && a.rule.ends_with(">postal-city")
+        && let Some(place) = &a.place
+        && !missed.is_empty()
+    {
+        let mut held = false;
+        for name in missed {
+            held = held
+                || good_cands(g.geocode(name, None, 20)?)
+                    .iter()
+                    .any(|c| c.r#match != Some(Match::Fuzzy));
+        }
+        if !held {
+            // The text names a city the index lacks: the postcode's city is a
+            // candidate, not the answer.
+            let mut out = shared(
+                vec![place.clone()],
+                &format!("{}+postal-vs-unknown-name", a.rule),
+                None,
+                None,
+            );
+            out.used = a.used;
             return Ok(out);
         }
     }
