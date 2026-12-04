@@ -1,3 +1,4 @@
+from collections.abc import Callable
 from typing import Any
 
 import numpy as np
@@ -112,3 +113,23 @@ def data_directory(explicit: str | None = None) -> str: ...
 def installed_pack(root: str, family: str) -> str: ...
 def run_cli(argv: list[str] | None = None) -> int: ...
 def platform_directory(platform: str) -> str: ...
+def standardize(
+    core_pack: Geocoder,
+    postal_pack: Geocoder | None,
+    text: str | None,
+    structured: list[tuple[str, str]],
+    parser: Callable[[str], Any] | None,
+    level: str,
+    resolution: int,
+    country: str | None = None,
+    prefer: str | None = None,
+    fallback: bool = True,
+    explain: bool = False,
+) -> Any: ...
+def standardize_options(
+    level: str, resolution: int, country: str | None = None, prefer: str | None = None
+) -> None: ...
+def standardize_needs_parser(text: str | None) -> bool: ...
+def standardize_iso_3166_2(
+    code: str, name: str | None = None, country: str | None = None
+) -> str | None: ...

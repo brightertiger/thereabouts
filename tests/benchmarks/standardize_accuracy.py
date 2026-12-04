@@ -29,15 +29,13 @@ from pathlib import Path
 from typing import Any
 
 from thereabouts import Geocoder
-from thereabouts import _linker as rules
 from thereabouts.standardize import (
     Options,
     Parser,
     Parts,
-    _from_answer,
     _Repostal,
+    explain,
     iso_3166_2,
-    link_text,
 )
 
 NONLATIN = {"JP", "TW", "KR", "RU", "SA", "EG", "GR", "TH"}
@@ -53,22 +51,6 @@ def load(paths: list[str]) -> dict[str, Row]:
                 row = json.loads(line)
                 rows[row["id"]] = row
     return rows
-
-
-def flat(a: rules.Answer) -> Row:
-    """The spike's answer shape, which the scorer reads."""
-    city = a.place.city if a.status == "matched" and a.place else None
-    point = rules.point_of(a.place) if city and a.place else None
-    return {
-        "status": a.status,
-        "level": a.level,
-        "cc": a.country,
-        "state_code": a.state,
-        "city_id": city.id if city else None,
-        "city_name": city.name if city else None,
-        "city_point": list(point) if point else None,
-        "rule": a.rule,
-    }
 
 
 def parse_all(
@@ -136,13 +118,12 @@ def run(args: argparse.Namespace) -> None:
                         continue
                     p = parts[i] if parsed else None
                     start = time.perf_counter()
-                    a, unparsed = link_text(g, row["text"], fixed(p), o, p)
-                    _from_answer(a, o, unparsed)
+                    _, answer = explain(g, row["text"], fixed(p), o)
                     ms = (time.perf_counter() - start) * 1000
                     total += ms
                     f.write(
                         json.dumps(
-                            {"id": i, "answer": flat(a), "ms": ms}, ensure_ascii=False
+                            {"id": i, "answer": answer, "ms": ms}, ensure_ascii=False
                         )
                         + "\n"
                     )
