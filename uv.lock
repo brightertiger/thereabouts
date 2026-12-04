@@ -2444,7 +2444,7 @@ wheels = [
 
 [[package]]
 name = "repostal"
-version = "0.1.1"
+version = "0.2.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "huggingface-hub" },
@@ -2452,9 +2452,9 @@ dependencies = [
     { name = "onnxruntime" },
     { name = "tokenizers" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/d4/4c/18751bd21c981a634fbb18e85d0af497ccb8fd326c438463f873b7e1548a/repostal-0.1.1.tar.gz", hash = "sha256:a823168af4e77f6ec58b85230844298425cb54053f3b97a0433e42148d80fe62", size = 10241 }
+sdist = { url = "https://files.pythonhosted.org/packages/52/e9/cc76e0460bb4cbc02873fc078e49fd6ed36b39b970791b2e58bbfa2f3f3e/repostal-0.2.0.tar.gz", hash = "sha256:1be595c270cbf9b5894179aeca29da38cc7ddca73ffd9101f73dfd067b4d580f", size = 11252 }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/3a/a6/3a0db466c760ad1843ac354157e3da23a0a2a052cb0a514fa19e4da35dfa/repostal-0.1.1-py3-none-any.whl", hash = "sha256:7b46f930032631fbd521b6b807e280a20c383c5dc61e58ebb420f6f28ae954e4", size = 11270 },
+    { url = "https://files.pythonhosted.org/packages/7c/d2/286d400b717dcd5766cbef86ff91720530522a0b275501e0d6320943bb5e/repostal-0.2.0-py3-none-any.whl", hash = "sha256:652a8cf1ec06e9abfc294ca781ad94ac749d3c7e20e52ad819017aa9c0f27d93", size = 11977 },
 ]
 
 [[package]]
@@ -2882,7 +2882,7 @@ pipeline = [
 requires-dist = [
     { name = "mcp", marker = "extra == 'mcp'", specifier = "==2.2.0" },
     { name = "numpy", specifier = ">=2.0,<2.4" },
-    { name = "repostal", marker = "extra == 'repostal'", specifier = ">=0.1.0" },
+    { name = "repostal", marker = "extra == 'repostal'", specifier = ">=0.2.0" },
 ]
 provides-extras = ["mcp", "repostal"]
 
