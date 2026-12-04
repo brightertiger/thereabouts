@@ -42,7 +42,8 @@ pub const STREET: [&str; 10] = [
 ];
 /// Texts a host parses at a time in a batch.
 pub const BATCH: usize = 256;
-/// The longest text (or structured part) one call reads, in characters.
+/// The longest text (or structured part) one call reads, in characters; longer
+/// input is an `invalid_input` record.
 pub const MAX_TEXT: usize = 256;
 /// The most parts a parser may return for one text.
 pub const MAX_PARTS: usize = 64;
@@ -55,8 +56,11 @@ const TOO_MANY: &str = "the parser returned more than";
 pub fn is_limit(message: &str) -> bool {
     message.starts_with(TOO_LONG) || message.starts_with(TOO_MANY)
 }
+fn over(text: &str) -> bool {
+    text.chars().count() > MAX_TEXT
+}
 fn too_long(text: &str) -> Result<()> {
-    if text.chars().count() > MAX_TEXT {
+    if over(text) {
         return Err(Error::Input(format!("{TOO_LONG} {MAX_TEXT} characters")));
     }
     Ok(())
@@ -279,9 +283,10 @@ pub struct Request<'a> {
 pub type Parse<'p> = &'p mut dyn FnMut(&str) -> Result<Vec<Part>>;
 
 /// The standard record for one request. Errors: [`Error::Input`] when text and
-/// structured parts are both given, a part key is unknown, the text or a part is
-/// longer than [`MAX_TEXT`] or the parser returns more than [`MAX_PARTS`] parts;
-/// pack errors.
+/// structured parts are both given, a part key is unknown, or the parser returns
+/// more than [`MAX_PARTS`] parts or a part longer than [`MAX_TEXT`]; pack errors.
+/// Text or a structured part longer than [`MAX_TEXT`] is an `invalid_input`
+/// record, as unusable text is.
 pub fn standardize(
     g: &Packs<'_>,
     request: &Request<'_>,
@@ -312,8 +317,8 @@ pub fn standardize_explained(
             "unexpected keyword arguments: {keys}"
         )));
     }
-    for (_, v) in request.parts {
-        too_long(v)?;
+    if request.parts.iter().any(|(_, v)| over(v)) {
+        return Ok((Standard::invalid(), serde_json::Value::Null));
     }
     let given: Vec<(&str, &str)> = request
         .parts
@@ -350,7 +355,9 @@ pub fn standardize_explained(
     let Some(text) = usable(request.text) else {
         return Ok((Standard::invalid(), serde_json::Value::Null));
     };
-    too_long(text)?;
+    if over(text) {
+        return Ok((Standard::invalid(), serde_json::Value::Null));
+    }
     match front_door(text) {
         Some(FrontDoor::Point(lat, lon)) => {
             let r = g.core.reverse(lat, lon, false)?;

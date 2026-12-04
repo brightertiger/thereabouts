@@ -86,15 +86,21 @@ def test_standardize(geo: Geocoder) -> None:
     conflict = geo.standardize(city="Berlin", state="California")
     assert conflict.status == "ambiguous" and conflict.unparsed == ("Berlin",)
 
-    texts = [text, None, "", "Houston TX"]
+    texts = [text, None, "", "Houston TX", "x" * (MAX_TEXT + 1)]
     for parser in (bundle, None):
         many = list(geo.standardize_many(texts, parser=parser))
         statuses = [m.status for m in many]
-        assert statuses == ["matched", "invalid_input", "invalid_input", "matched"]
+        assert statuses == [
+            "matched",
+            "invalid_input",
+            "invalid_input",
+            "matched",
+            "invalid_input",
+        ]
 
     # bounded work per call; malformed parser output is refused
-    with pytest.raises(InvalidInputError, match=f"{MAX_TEXT} characters"):
-        geo.standardize("x" * (MAX_TEXT + 1), parser=None)
+    long = geo.standardize("x" * (MAX_TEXT + 1), parser=None)
+    assert long.status == "invalid_input"
     with pytest.raises(InvalidInputError, match="64 parts"):
         geo.standardize("x", parser=lambda _t: [("road", "x")] * 65)
     for bad in ({"city": "Paris"}, ["city"], [("city", "Paris", "x")]):

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { Geocoder, InvalidInputError } from "../runtime/index.js";
+import { Geocoder } from "../runtime/index.js";
 import { run } from "../runtime/cli.js";
 import { selection, temporary, fixtureStore } from "./helpers.js";
 
@@ -33,13 +33,19 @@ test("standardize: text, parts, a parser function, batches and the command line"
 
   const many = [];
   for await (const s of geo.standardizeMany(
-    ["Paris, France", null, "  ", "48.8566, 2.3522"],
+    ["Paris, France", null, "  ", "48.8566, 2.3522", "x".repeat(257)],
     { parser },
   ))
     many.push(s);
   assert.deepEqual(
     many.map((s) => s.status),
-    [parsed.status, "invalid_input", "invalid_input", "matched"],
+    [
+      parsed.status,
+      "invalid_input",
+      "invalid_input",
+      "matched",
+      "invalid_input",
+    ],
   );
   assert.deepEqual(many[0], parsed);
   await assert.rejects(
@@ -51,9 +57,9 @@ test("standardize: text, parts, a parser function, batches and the command line"
     geo.standardize("Paris", { parser: () => [["city", "Paris", "x"]] }),
     TypeError,
   );
-  await assert.rejects(
-    geo.standardize("x".repeat(257), { parser: null }),
-    InvalidInputError,
+  assert.equal(
+    (await geo.standardize("x".repeat(257), { parser: null })).status,
+    "invalid_input",
   );
   const drain = async (texts) => {
     const out = [];
