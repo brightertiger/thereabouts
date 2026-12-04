@@ -80,7 +80,8 @@ with Geocoder() as geo:
     print(geo.geocode("Paris", country="FR").to_dict())
     print(geo.postal("75001", country="FR").to_dict())
     print(geo.airport("CDG").to_dict())
-    print(geo.standardize("12 MG Road, Indiranagar, Bengaluru, Karnataka 560038").to_dict())
+    address = "12 MG Road, Indiranagar, Bengaluru, Karnataka 560038"
+    print(geo.standardize(address).to_dict())
 ~~~
 
 Node:

@@ -31,7 +31,8 @@ with Geocoder(data_dir="./store") as geo:
     print(geo.phone("+33 1 2345 6789"))
     print(geo.ip("8.8.8.8"))
     print(geo.plate("AB-123-CD", country="FR"))
-    print(geo.standardize("12 MG Road, Indiranagar, Bengaluru, Karnataka 560038").to_dict())
+    address = "12 MG Road, Indiranagar, Bengaluru, Karnataka 560038"
+    print(geo.standardize(address).to_dict())
 ~~~
 
 Install the corresponding family before a forward lookup. Core also provides
