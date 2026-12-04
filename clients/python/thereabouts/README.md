@@ -31,6 +31,7 @@ with Geocoder(data_dir="./store") as geo:
     print(geo.phone("+33 1 2345 6789"))
     print(geo.ip("8.8.8.8"))
     print(geo.plate("AB-123-CD", country="FR"))
+    print(geo.standardize("12 MG Road, Indiranagar, Bengaluru, Karnataka 560038").to_dict())
 ~~~
 
 Install the corresponding family before a forward lookup. Core also provides
@@ -59,7 +60,13 @@ DataNotInstalledError, IncompatibleDataError, CorruptPackError,
 ClosedGeocoderError, PackNotFoundError, WriterError and WriterInputError,
 all derived from GeocoderError. Missing data names the exact install command.
 
-The thereabouts console provides reverse, h3, geocode, postal, airport, locode,
+standardize turns messy place text, a coordinate pair or an H3 cell into one record
+with ISO-coded country, subdivision and city, an H3 cell and a timezone. The
+address parser is optional: pip install "thereabouts[repostal]" adds it, and its
+first use downloads an 82 MB model once. See the
+[standardize guide](https://github.com/brightertiger/thereabouts/blob/main/docs/clients/standardize.md).
+
+The thereabouts console provides reverse, h3, geocode, standardize, postal, airport, locode,
 phone, ip, plate, data management, info and optional MCP. Install the mcp extra
 to run thereabouts mcp. Table, JSON, NDJSON and CSV output share Rust logic
 with Node. Guides in the repository: [Python client](https://github.com/brightertiger/thereabouts/blob/main/docs/clients/python.md),

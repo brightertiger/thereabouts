@@ -98,7 +98,7 @@ def summary(document: dict[str, Any]) -> dict[str, Any]:
 def create_server(geo: Geocoder) -> MCPServer[None]:
     """The caller owns the geocoder and its selected dataset for this lifetime."""
     server: MCPServer[None] = MCPServer(
-        "Thereabouts", version="0.1.0", instructions=INSTRUCTIONS, log_level="WARNING"
+        "Thereabouts", version="0.2.0", instructions=INSTRUCTIONS, log_level="WARNING"
     )
     cache: list[dictionary.Dictionary] = []
 

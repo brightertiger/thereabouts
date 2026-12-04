@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "thereabouts"
-version = "0.1.0"
+version = "0.2.0"
 description = "Offline geographic context from a shared Rust core"
 authors = [
     {name = "Ujjwal Singh Rao", email = "ujjwalsrao@gmail.com"},

@@ -24,6 +24,7 @@ try {
   console.log(await geo.phone("+33 1 2345 6789"));
   console.log(await geo.ip("8.8.8.8"));
   console.log(await geo.plate("AB-123-CD", { country: "FR" }));
+  console.log(await geo.standardize("12 MG Road, Indiranagar, Bengaluru, Karnataka 560038"));
   for await (const result of geo.reverseMany([{ lat: 48.8566, lon: 2.3522 }])) {
     console.log(result.city?.name);
   }
@@ -31,6 +32,12 @@ try {
   await geo.close();
 }
 ~~~
+
+standardize turns messy place text, a coordinate pair or an H3 cell into one record
+with ISO-coded country, subdivision and city, an H3 cell and a timezone. The
+address parser is optional: npm install repostal adds it, and its first use
+downloads an 82 MB model once; parser: null never imports it. See the
+[standardize guide](https://github.com/brightertiger/thereabouts/blob/main/docs/clients/standardize.md).
 
 fromH3(cell, {evidence}) resolves stored ancestors at resolutions zero through
 eight. geocode finds towns and cities; street addresses are unsupported.

@@ -16,6 +16,7 @@ as an open Parquet dataset.
 | latitude and longitude | `reverse` | core |
 | an H3 cell (resolution 0 to 8) | `h3` / `from_h3` / `fromH3` | core |
 | a town or city name | `geocode` | core |
+| messy place text, to one standard record | `standardize` | core |
 | a postal code and its country | `postal` | postal |
 | an airport code (IATA, ICAO, GPS, local) | `airport` | airports |
 | a UN/LOCODE | `locode` | locode |
@@ -23,7 +24,8 @@ as an open Parquet dataset.
 | an IPv4 or IPv6 address | `ip` | ip |
 | a vehicle registration plate | `plate` | plates |
 
-Geocoding finds towns and cities, not street addresses. A phone result is a
+Geocoding finds towns and cities, not street addresses. `standardize` reads messy text (a full address works too) into ISO-coded country,
+subdivision and city; see [standardize](docs/clients/standardize.md). A phone result is a
 calling-code prefix, an IP result is the provider's location for the range, and
 a plate result is format evidence, not a vehicle register.
 
@@ -78,6 +80,7 @@ with Geocoder() as geo:
     print(geo.geocode("Paris", country="FR").to_dict())
     print(geo.postal("75001", country="FR").to_dict())
     print(geo.airport("CDG").to_dict())
+    print(geo.standardize("12 MG Road, Indiranagar, Bengaluru, Karnataka 560038").to_dict())
 ~~~
 
 Node:
@@ -102,6 +105,7 @@ Command line:
 thereabouts reverse --lat 48.8566 --lon 2.3522 --json
 thereabouts geocode "Paris" --country FR
 thereabouts airport CDG
+thereabouts standardize "12 MG Road, Indiranagar, Bengaluru, Karnataka 560038" --json
 thereabouts reverse points.csv --csv      # batch: input columns kept, results appended
 ~~~
 
@@ -136,7 +140,7 @@ CC BY-SA sources. Details are in [docs/licenses.md](docs/licenses.md).
 
 ## Status
 
-Clients 0.1.0 are on [PyPI](https://pypi.org/project/thereabouts/) and
+Clients 0.2.0 are on [PyPI](https://pypi.org/project/thereabouts/) and
 [npm](https://www.npmjs.com/package/thereabouts). Dataset and packs release
 2026.10 is published on this repository's
 [GitHub Releases](https://github.com/brightertiger/thereabouts/releases), where
@@ -158,7 +162,7 @@ If you use Thereabouts in research, cite the software:
   title        = {Thereabouts: offline geographic context from a shared Rust core},
   year         = {2026},
   howpublished = {\url{https://github.com/brightertiger/thereabouts}},
-  note         = {Version 0.1.0}
+  note         = {Version 0.2.0}
 }
 ```
 

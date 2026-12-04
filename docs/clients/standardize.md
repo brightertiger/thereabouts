@@ -3,23 +3,42 @@
 `standardize` turns messy location text into one standard place record: the
 country with its ISO 3166-1 codes, the subdivision with its ISO 3166-2 code, the
 city, an H3 cell and a timezone. It also accepts a coordinate pair or an H3 cell,
-and structured parts. Python only for now; offline, no key.
+and structured parts. It works the same in Python, Node, the command line and
+the MCP server. It runs offline and needs no key.
+
+It needs the `core` data pack. Add `postal` if your text carries postal codes.
 
 ~~~sh
-pip install "thereabouts[standardize]"     # pycountry and h3; no parser
+pip install thereabouts            # or: npm install thereabouts
 thereabouts data install core postal
 ~~~
 
-The address parser comes from the `repostal` extra:
+## The address parser is optional
+
+Free text is easier to read when an address parser first splits it into parts
+(road, city, state, postcode, country). The parser is a separate package,
+repostal, and you do not have to install it. Without it, `standardize` reads the
+text with built-in rules, which are less accurate on full addresses (see
+"Accuracy").
 
 ~~~sh
-pip install "thereabouts[repostal]"        # repostal 0.1.0 or later
+pip install "thereabouts[repostal]"     # Python
+npm install repostal                    # Node, next to thereabouts
 ~~~
 
-Installing the `repostal` extra is the opt-in to its model download: with
-`parser="auto"`, the first call downloads repostal's default model (82 MB) once
-from the Hugging Face Hub and caches it; after that no network is needed.
-`parser=None` never imports repostal or downloads anything.
+The first use of the parser downloads repostal's default model (82 MB) once from
+the Hugging Face Hub and caches it. After that no network is needed. The
+clients never download a model unless the repostal package is installed, so
+installing it is your opt-in. The command line uses the repostal that belongs to
+its own install (Python for `thereabouts`, Node for `npx thereabouts`). The MCP
+tool never downloads: it uses the parser only if the model is already cached.
+To fetch the model once, make one call with the parser on any other client.
+
+## Examples
+
+Each example below runs as written once the data is installed.
+
+Python:
 
 ~~~python
 from thereabouts import Geocoder
@@ -30,23 +49,100 @@ with Geocoder() as geo:
     r.to_dict()["standard"]  # see "The record"
 ~~~
 
+Node:
+
+~~~js
+import { Geocoder } from "thereabouts";
+
+const geo = await Geocoder.open();
+try {
+  const r = await geo.standardize("12 MG Road, Indiranagar, Bengaluru, Karnataka 560038");
+  r.status;                  // "matched"
+  r.standard;                // see "The record"
+} finally {
+  await geo.close();
+}
+~~~
+
+Command line:
+
+~~~sh
+thereabouts standardize "12 MG Road, Indiranagar, Bengaluru, Karnataka 560038" --json
+~~~
+
+MCP tool call (the arguments are the same as the command line's):
+
+~~~mcp
+standardize {"text": "12 MG Road, Indiranagar, Bengaluru, Karnataka 560038"}
+~~~
+
 ## Calls
 
-| Call | Answers |
-| --- | --- |
-| `geo.standardize(text)` | free text, a coordinate pair (`"48.8566, 2.3522"`) or an H3 cell |
-| `geo.standardize(city=, state=, postal=, country=)` | structured parts, no parser; `country=` alone answers the country |
-| `geo.standardize_many(texts)` | an iterator with one record per input, in order, as the input streams in; `None` or empty text gives `invalid_input` in its place |
+| Input | Python | Node | Command line |
+| --- | --- | --- | --- |
+| free text, a coordinate pair (`"48.8566, 2.3522"`) or an H3 cell | `geo.standardize(text)` | `await geo.standardize(text)` | `thereabouts standardize TEXT` |
+| structured parts, no parser; `country` alone answers the country | `geo.standardize(city="Springfield", state="IL", country="US")` | `await geo.standardize(null, { city: "Springfield", state: "IL", country: "US" })` | not available: pass the parts as text, with `--country` |
+| many texts | `geo.standardize_many(texts)` | `geo.standardizeMany(texts)` | not available: one text per call |
 
-Options, all keyword-only:
+`standardize_many` and `standardizeMany` give one record per input, in order, as
+the input streams in (an iterator in Python, an async iterator in Node). `None`,
+`null` or empty text gives `invalid_input` in its place. Python and Node also
+take `postal=` (`postal:` in Node) with structured parts.
+
+~~~python
+for r in geo.standardize_many(["Paris, France", None, "Lima"]):
+    print(r.status)          # matched, invalid_input, ambiguous
+~~~
+
+~~~js
+for await (const r of geo.standardizeMany(["Paris, France", null, "Lima"])) {
+  console.log(r.status);     // matched, invalid_input, ambiguous
+}
+~~~
+
+The MCP tool is `standardize(text, level, resolution, country, prefer)`; it is
+read-only and takes free text only.
+
+Options, in Python as keyword arguments, in Node as an options object, on the
+command line as flags (`--level`, `--resolution`, `--country`, `--prefer`,
+`--parser`):
 
 | Option | Default | Meaning |
 | --- | --- | --- |
 | `level` | `"city"` | the finest level to answer: `country`, `state` or `city` |
 | `resolution` | `8` | H3 resolution of `h3`, 0 to 8; an input cell of any resolution is accepted |
-| `country` | `None` | a country name or code; a hard filter |
-| `prefer` | `None` | `"population"`: answer the most populous city instead of `ambiguous` |
-| `parser` | `"auto"` | see "Parsers" |
+| `country` | none | a country name or code; a hard filter |
+| `prefer` | none | `"population"`: answer the most populous city instead of `ambiguous` |
+| `parser` | `"auto"` | see "Parsers" (not an MCP argument) |
+
+Python:
+
+~~~python
+geo.standardize("blr karnataka", level="state")
+geo.standardize("48.8566, 2.3522", resolution=6)
+geo.standardize("Washington", prefer="population")
+~~~
+
+Node:
+
+~~~js
+await geo.standardize("blr karnataka", { level: "state" });
+await geo.standardize("48.8566, 2.3522", { resolution: 6 });
+await geo.standardize("Washington", { prefer: "population" });
+~~~
+
+Command line:
+
+~~~sh
+thereabouts standardize "blr karnataka" --level state
+thereabouts standardize "48.8566, 2.3522" --resolution 6 --csv
+thereabouts standardize "Washington" --prefer population
+~~~
+
+On the command line, `--json` and `--format ndjson` print the whole record. Table
+and CSV output print one row: status, level, country, subdivision, city,
+timezone, h3 and the formatted name. `--fields` is not available for this
+command.
 
 ## The record
 
@@ -79,7 +175,7 @@ Options, all keyword-only:
   `level="country"` is `matched` United States.
 - `h3` and `timezone` are set when the answer has a point: a city, a coordinate
   pair or a cell. A state or country read from text has neither.
-- `iso_3166_2` comes from `pycountry`: the data's subdivision code when ISO lists
+- `iso_3166_2` comes from the ISO 3166-2 list: the data's subdivision code when ISO lists
   it, else the ISO subdivision of that country with the same name, else null.
   `source_code` is the code the data uses.
 - `components` and `unparsed` show what the answer used and what it ignored.
@@ -96,16 +192,41 @@ Options, all keyword-only:
 
 ## Parsers
 
-A parser is any callable from text to `(label, value)` pairs with libpostal's
+A parser is any function from text to `(label, value)` pairs with libpostal's
 labels (`house_number`, `road`, `suburb`, `city_district`, `city`, `state`,
 `postcode`, `country`, ...).
 
-| `parser=` | Uses |
+| `parser` | Uses |
 | --- | --- |
-| `"auto"` | repostal's default model (the 6-layer MiniLM measured below; 82 MB, downloaded once on first use and cached) when the `repostal` extra is installed; otherwise no parser |
-| a directory or model name | repostal with that model bundle |
-| a callable | your parser |
-| `None` | no parser |
+| `"auto"` (the default) | repostal's default model (the 6-layer MiniLM measured below; 82 MB, downloaded once on first use and cached) when the repostal package is installed; otherwise no parser, with no error |
+| a model name (`"small"`, `"large"`) or a model directory | repostal with that model; an error if repostal is not installed |
+| a function | your parser; Python and Node only |
+| `None` (Python), `null` (Node), `none` (command line) | no parser; repostal is never imported and nothing is downloaded |
+
+On the command line, `--parser` takes `auto`, `none` or a model directory. The
+MCP tool has no parser option: it uses repostal's default model only if repostal
+is installed and the model is already cached, and otherwise reads the text
+without a parser. It never downloads.
+
+Python:
+
+~~~python
+geo.standardize("Berlin", parser=None)                                   # no parser
+geo.standardize("Berlin", parser=lambda text: [("city", "Berlin")])      # your parser
+~~~
+
+Node (a function may be async, and may return pairs or `{ components }`):
+
+~~~js
+await geo.standardize("Berlin", { parser: null });
+await geo.standardize("Berlin", { parser: (text) => [["city", "Berlin"]] });
+~~~
+
+Command line:
+
+~~~sh
+thereabouts standardize "Berlin" --parser none
+~~~
 
 With a parser, its city, state, country and postcode parts are linked to places;
 `suburb` and `city_district` are tried as the city when they have a state or a
@@ -130,7 +251,7 @@ name 25 km away from it into `ambiguous`; with no city, the answer is the state
 or country, settled against the name's other readings as above.
 
 Known limits. Without a parser, subdivision names come from ISO 3166-2 as
-pycountry spells them (mostly local names: "Bayern", "Toscana"); an English name
+the ISO 3166-2 list spells them (mostly local names: "Bayern", "Toscana"); an English name
 such as "Bavaria" counts only next to a city that the data places in it
 ("Munich, Bavaria" works, "Bavaria" alone does not). A coordinate pair out of
 range is read as text. A point in the sea has an `h3` cell and no place.

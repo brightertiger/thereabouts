@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.2.0 — 2026-12-04
+
+- New `standardize` in the Python and Node clients, the command line and the MCP
+  server. It turns messy location text, a coordinate pair, an H3 cell or
+  structured parts into one record: country with ISO 3166-1 codes, subdivision
+  with its ISO 3166-2 code, city, H3 cell and timezone. See
+  [standardize](clients/standardize.md).
+- The rules now live in the Rust core, so all four surfaces give the same
+  answers. Python no longer needs `pycountry` or `h3`, and the `standardize`
+  extra is gone: `pip install thereabouts` is enough.
+- The address parser stays optional: `pip install "thereabouts[repostal]"` or
+  `npm install repostal`. With `parser="auto"` the first use downloads the 82 MB
+  default model once. The MCP tool never downloads a model.
+- Node adds `geo.standardize(text, options)` and `geo.standardizeMany(texts, options)`;
+  the command line adds `thereabouts standardize TEXT`; the MCP server adds a
+  read-only `standardize` tool.
+- The Python wheel grows by about 4 % (7.7 MB to 7.9 MB). Linking a parser's
+  parts to places takes 0.26 ms per query, down from 0.46 ms.
+- Client version 0.2.0. The data release is unchanged (2026.10).
+
 ## Dataset 2026.10 — 2026-10-11
 
 - `cells.block` holds each row's resolution-3 block as lowercase hex. It is
