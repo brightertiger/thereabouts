@@ -53,6 +53,11 @@ def load(paths: list[str]) -> dict[str, Row]:
     return rows
 
 
+UNREAD: Row = dict.fromkeys(
+    ("level", "cc", "state_code", "city_id", "city_name", "city_point", "rule")
+)
+
+
 def parse_all(
     bundle: str, rows: dict[str, Row], out: Path
 ) -> tuple[dict[str, Parts], Row]:
@@ -118,7 +123,9 @@ def run(args: argparse.Namespace) -> None:
                         continue
                     p = parts[i] if parsed else None
                     start = time.perf_counter()
-                    _, answer = explain(g, row["text"], fixed(p), o)
+                    record, answer = explain(g, row["text"], fixed(p), o)
+                    # Text the rules never read (blank) has no rules answer.
+                    answer = answer or {**UNREAD, "status": record.status}
                     ms = (time.perf_counter() - start) * 1000
                     total += ms
                     f.write(
