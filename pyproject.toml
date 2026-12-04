@@ -63,6 +63,8 @@ module-name = "thereabouts._core"
 manifest-path = "core/thereabouts-py/Cargo.toml"
 features = ["pyo3/extension-module", "writer"]
 include = ["clients/python/thereabouts/py.typed", "clients/python/thereabouts/_core.pyi"]
+# Rust test sources and their fixtures stay out of the sdist.
+exclude = [{ path = "core/**/tests/**", format = "sdist" }]
 
 [tool.pytest.ini_options]
 addopts = "--basetemp=.cache/pytest -m 'not world'"
