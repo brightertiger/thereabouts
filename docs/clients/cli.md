@@ -58,7 +58,9 @@ must be between 1 and 100. These context flags mirror library semantics.
 
 Standardize takes one TEXT and no file; batches are in the libraries. Its
 `--parser` is `auto` (repostal when it is installed, otherwise no parser),
-`none`, or a repostal model directory. `--fields` is not available for it. The
+`none`, or a repostal model directory. A bad `--parser` path, or an installed
+repostal that cannot load, exits with code 2. Text over 256 characters gives
+status `invalid_input`. `--fields` is not available for it. The
 full record is printed for JSON and NDJSON; table and CSV print one row.
 
 ## Global options

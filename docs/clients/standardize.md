@@ -26,6 +26,8 @@ pip install "thereabouts[repostal]"     # Python
 npm install repostal                    # Node, next to thereabouts
 ~~~
 
+Both need repostal 0.2.0 or later.
+
 The first use of the parser downloads repostal's default model (82 MB) once from
 the Hugging Face Hub and caches it. After that no network is needed. The
 clients never download a model unless the repostal package is installed, so
@@ -247,35 +249,88 @@ inside it (Berlin, Tokyo, Singapore); a subdivision named like its own country
 read as the country ("AE" in "1182 AE") must be confirmed by a city or state
 inside it, while "UK" and "USA" are always the country; a postcode supplies the
 city when the name does not, never against a state the text states, and turns a
-name 25 km away from it into `ambiguous`; with no city, the answer is the state
-or country, settled against the name's other readings as above.
+name 25 km away from it into `ambiguous`; a city name the index does not hold,
+next to a postcode, makes the postcode's city a candidate and the answer
+`ambiguous` (`city="Semarang Kota", postal="50196", country="ID"` gives
+`ambiguous` with the village Sadangsari as a candidate, not a confident
+`matched` village); with no city, the answer is the state or country, settled
+against the name's other readings as above.
 
-Known limits. Without a parser, subdivision names come from ISO 3166-2 as
-the ISO 3166-2 list spells them (mostly local names: "Bayern", "Toscana"); an English name
-such as "Bavaria" counts only next to a city that the data places in it
-("Munich, Bavaria" works, "Bavaria" alone does not). A coordinate pair out of
-range is read as text. A point in the sea has an `h3` cell and no place.
+## Limits and errors
+
+- Text, and each structured or parsed part, may hold at most 256 characters, and
+  a parser may return at most 64 parts. In Python and Node a longer input raises
+  `InvalidInputError` (code `invalid_input`; in a batch, at that text). The
+  command line prints a record with status `invalid_input`. The MCP tool refuses
+  text over 256 characters as a bad argument.
+- A parser function must return `(label, value)` pairs of strings (in Node, or
+  `{ components: [{ label, value }] }`). Anything else is an error: `ValueError`
+  in Python, `TypeError` in Node.
+- With `parser="auto"`, repostal not installed means no parser. Repostal
+  installed but unable to load (for example no ONNX Runtime for the platform) is
+  an error, not a silent switch: `RuntimeError` in Python, an `Error` with code
+  `parser_unavailable` in Node, exit code 2 on the command line. Use
+  `parser=None` (`parser: null`, `--parser none`) for the parser-free path. A bad
+  `--parser` model path also exits with code 2.
+- On one Node `Geocoder`, batches and calls can run at the same time.
+  `close()` during a running batch stops it with `ClosedGeocoderError`.
+- `components[].level` is `city`, `state`, `country` or `postal`.
+- The repostal extra and the Node peer dependency need repostal 0.2.0 or later.
+  The MCP tool loads the parser only if the model is already cached; it never
+  downloads.
+
+## Known limits
+
+- The parser-free path is less accurate than the parser path (see "Accuracy").
+  Use the parser.
+- Text within the length limit can still be slow. Many one-letter words (a
+  string like "C C C ..." of 256 characters) can take seconds in the parser-free
+  rules, 5 to 23 s in our worst cases, and 64 one-letter parts take 1 to 2 s with
+  a parser. Ordinary text takes under 0.3 s.
+- The command line takes one text per call; use a library for batches.
+- The Node parser needs a platform that ONNX Runtime supports (Linux x64 and
+  arm64 with glibc, macOS arm64, Windows x64 and arm64) and about 650 MB of
+  dependencies. Elsewhere use `parser: null`.
+- Japanese addresses are the parser's weak spot (JP has one of the higher wrong
+  rates in set A below).
+- Without a parser, subdivision names come from ISO 3166-2 as the list spells
+  them (mostly local names: "Bayern", "Toscana"); an English name such as
+  "Bavaria" counts only next to a city that the data places in it ("Munich,
+  Bavaria" works, "Bavaria" alone does not). A coordinate pair out of range is
+  read as text. A point in the sea has an `h3` cell and no place.
 
 ## Accuracy
 
-Measured on 2026-12-04 with the 2026.10 packs. Two repostal models, both
-unreleased: the repostal default (6-layer MiniLM; `std_minilm6_distil`, distilled,
-int8, 82 MB), which will ship, and the teacher `std_mdeberta` (mDeBERTa-v3 base,
-1.1 GB).
+Measured on 2026-12-04 with the 2026.10 packs and repostal's default model (the
+6-layer MiniLM, `small`; distilled, int8, 82 MB). Only this model was measured
+with the final rules.
 
-**Development sets.** The rules were written and tuned on these two sets from
-the standardize spike, so their numbers flatter the rules. Set A holds 5,000
+**The headline, on set G.** Set G is the only set no rule was developed on (see
+below). With the repostal parser and the built-in rules as fallback, about
+**0.8 %** of answers on G are wrong (1.0 % on Latin-script text, 0.3 % on
+non-Latin text), inside the release gate of 1 %. **Without a parser, 1.5 % are
+wrong (2.0 % on Latin-script text)**, which is over the gate, so the parser is
+recommended. The gate is not met on that path and no rule was found that fixes
+it.
+
+**Development sets.** The rules were written and tuned on sets A and B (from the
+standardize spike), so their numbers flatter the rules. Set A holds 5,000
 Overture places in 20 countries (250 each, urban), each written six ways: full
 address, without country, short ("locality, region"), and the same three with
 no separators, so 30,000 queries. Set B holds 245 hand-written informal strings
 (nicknames, typos, exonyms, non-Latin scripts, bare countries and states). The
-parser models never saw set A's map cells; the rules did.
+parser model never saw set A's map cells; the rules did.
 
-**Fresh set.** Set F was drawn once, after the rules were frozen, and nothing was
-tuned on it: 1,900 Overture places in new city boxes, 50 in each of the 20 set A
-countries (other cities than set A's) and 100 in each of nine countries outside
-them (CA, AR, PH, EG, GR, TH, VN, NG, CL), written the same six ways (11,400
-queries).
+**Set F.** Drawn once after the first rules were frozen: 1,900 Overture places in
+new city boxes, 50 in each of the 20 set A countries (other cities than set A's)
+and 100 in each of nine countries outside them (CA, AR, PH, EG, GR, TH, VN, NG,
+CL), written the same six ways (11,400 queries). One rule was later chosen by
+reading F's wrong answers, so F is no longer held out.
+
+**Set G (fresh).** Drawn after that rule was decided, with the same generator and
+countries as F but 38 new city boxes, none within 0.05 degrees of any set A
+cluster or F box: 1,900 places, six forms, 11,400 queries. Nothing was tuned on
+it.
 
 How it is scored: country and state are counted over all rows. City strict
 means the same city id. City lenient also accepts a city whose point reverses to
@@ -285,51 +340,52 @@ counts answers that are `matched` and wrong at the level they matched: a city
 that is neither strict nor lenient, a wrong state at state level, or a wrong
 country at any level, over all rows. The release gate is at most 1 %.
 
-Fresh set F (held out, no tuning):
+Fresh set G (no rule developed on it):
 
 | Run | City strict | City lenient | Wrong | Latin lenient (wrong) | Non-Latin lenient (wrong) |
 | --- | --- | --- | --- | --- | --- |
-| repostal default (6-layer MiniLM), then the parser-free rules (default with a parser) | 67.0 | **76.1** | 0.9 | 80.5 (1.0) | 65.2 (0.9) |
-| repostal default (6-layer MiniLM) only | 60.4 | 68.2 | 0.8 | 71.9 (0.9) | 59.2 (0.5) |
-| std_mdeberta, then the parser-free rules | 67.2 | **76.3** | 0.8 | 81.2 (0.8) | 64.1 (0.8) |
-| std_mdeberta only | 61.8 | 69.6 | 0.7 | 73.9 (0.8) | 59.1 (0.5) |
-| no parser | 59.7 | 68.4 | **1.1** | 72.8 (0.9) | 57.7 (1.6) |
+| repostal, then the built-in rules (default with a parser) | 70.4 | **76.8** | **0.8** | 81.1 (1.0) | 66.2 (0.3) |
+| repostal only | 65.0 | 70.1 | 0.6 | 73.4 (0.8) | 62.0 (0.1) |
+| no parser | 66.1 | 72.2 | **1.5** | 77.5 (**2.0**) | 59.1 (0.4) |
 
-The parser-free path is above the 1 % gate on set F (1.1 %; 1.6 % on non-Latin
-text). Most of its wrong answers come from the ranking rule for non-Latin text,
-which matches a city that no other part of the text supports; requiring one
-agreeing hint there, as the support rule does for Latin text, would remove about
-a third of them. With a parser, the largest group is a postcode's city taken over
-a city name the index lacks ("Semarang Kota, 50196" gives a village); answering
-`ambiguous` there would remove another third. Neither change is made yet,
-because set F is only for measuring.
+Set F:
+
+| Run | City strict | City lenient | Wrong | Latin lenient (wrong) | Non-Latin lenient (wrong) |
+| --- | --- | --- | --- | --- | --- |
+| repostal, then the built-in rules | 67.3 | **76.3** | 0.7 | 80.8 (0.6) | 65.1 (0.9) |
+| repostal only | 59.6 | 67.2 | 0.6 | 71.3 (0.6) | 57.2 (0.5) |
+| no parser | 59.7 | 68.4 | **1.1** | 72.8 (0.9) | 57.7 (1.6) |
 
 Development sets A and B (rules tuned here):
 
 | Run | Set A city strict | Set A city lenient | Set A wrong | Latin lenient (wrong) | Non-Latin lenient (wrong) | Set B city (wrong) |
 | --- | --- | --- | --- | --- | --- | --- |
-| repostal default (6-layer MiniLM), then the parser-free rules | 77.1 | **87.2** | 0.7 | 88.8 (0.8) | 82.5 (0.5) | 66.5 (0.0) |
-| repostal default (6-layer MiniLM) only | 71.7 | 81.0 | 0.6 | 81.9 (0.7) | 78.3 (0.3) | 62.1 (0.4) |
-| std_mdeberta, then the parser-free rules | 76.9 | 86.8 | 0.8 | 88.9 (0.9) | 80.4 (0.5) | **68.4** (0.0) |
-| std_mdeberta only | 71.7 | 80.9 | 0.7 | 82.2 (0.8) | 77.2 (0.3) | 63.6 (0.4) |
+| repostal, then the built-in rules | 76.9 | **87.0** | 0.7 | 88.7 (0.8) | 82.0 (0.4) | 66.5 (0.0) |
+| repostal only | 69.4 | 78.5 | 0.6 | 79.7 (0.7) | 75.2 (0.3) | 62.1 (0.4) |
 | no parser | 71.3 | 80.2 | 0.9 | 84.1 (0.9) | 68.6 (0.8) | 61.7 (0.4) |
-| spike: libpostal and linker v2 | 63.5 | 70.9 | 3.0 | 72.4 (3.9) | 66.4 (0.2) | 55.3 (1.6) |
-| spike: no parser (segments_s) | 68.8 | 77.3 | 1.4 | 83.5 (1.6) | 59.0 (0.6) | 61.7 (1.2) |
 
 Latin and non-Latin group the countries (JP, TW, KR, RU and SA are non-Latin in
-set A; EG, GR and TH join them in set F). With `prefer="population"`, set B rises
-to 81.1 % city with 1.6 % wrong (repostal default). Wrong answers by country in
-set A, repostal default with the fallback: TR 3.0 %, US 2.1 %, GB 1.5 %, NL 1.4 %,
-JP 1.3 %, ZA 1.0 %, and below 1 % elsewhere. The Latin group of set F is at
-0.95 % wrong, just inside the gate. Most are districts, suburbs and post towns
-that the data does not hold as their own city (TR districts, GB post towns).
+set A; EG, GR and TH join them in sets F and G). With `prefer="population"`, set B
+rises to 81.1 % city with 1.6 % wrong (repostal with the built-in rules). Wrong
+answers by country in set A, repostal with the built-in rules: TR 3.0 %, US
+2.1 %, GB 1.5 %, NL 1.4 %, JP 1.2 %, ZA 1.0 %, and below 1 % elsewhere. Most are
+districts, suburbs and post towns that the data does not hold as their own city
+(TR districts, GB post towns).
 
 Every subdivision in set A's truth (108 in 20 countries) gets an `iso_3166_2`.
 
+Two rule changes were tried after set F, each aimed at the largest group of wrong
+answers on one path, and one was kept. The kept rule (a city the
+index lacks makes the postcode's city a candidate; see "The rules") only acts
+with a parser. It lowered the wrong rate on F from 0.9 to 0.7 % and on G from
+0.9 to 0.8 %, and cost 0.2 points of city on set A. The dropped rule
+(non-Latin text matched only with one agreeing hint) would have removed a few
+wrong answers but also most right ones: the no-parser city score fell from 80.2
+to 73.8 on set A and from 59.1 to 31.3 on non-Latin text in set G.
+
 Time per query on two cores of a shared, busy 4-core VM: the repostal default
-parses in 6.3 ms in batches and 11.7 ms one at a time (6.9 and 13.6 ms on set
-F); std_mdeberta takes 44 to 57 ms and 103 to 148 ms. Linking adds 0.8 ms with a
-parser; the parser-free path alone is 10 to 16 ms.
+parses in 3.3 ms in batches and 8.0 ms one at a time. Linking adds 0.5 ms with a
+parser; the parser-free path alone is about 7 ms.
 
 Reproduce with `tests/benchmarks/standardize_accuracy.py` (`run`, then `score`)
-on the spike's query files and the fresh set's.
+on the query files of sets A, B, F and G.

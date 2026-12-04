@@ -17,7 +17,20 @@
   the command line adds `thereabouts standardize TEXT`; the MCP server adds a
   read-only `standardize` tool.
 - The Python wheel grows by about 4 % (7.7 MB to 7.9 MB). Linking a parser's
-  parts to places takes 0.26 ms per query, down from 0.46 ms.
+  parts to places takes about 0.5 ms per query.
+- Limits: text and each part may hold 256 characters, a parser 64 parts; longer
+  input is `invalid_input` (an `InvalidInputError` in Python and Node). A
+  parser function that returns the wrong shape is an error.
+- `parser="auto"` reports a repostal that is installed but cannot load
+  (`RuntimeError` in Python, `parser_unavailable` in Node, exit code 2 on the
+  command line) instead of going parser-free.
+- One new rule: a city name the index lacks, next to a postcode, makes the
+  postcode's city a candidate, so the answer is `ambiguous`. On a fresh set (G)
+  about 0.8 % of answers with the parser are wrong; without a parser it is
+  1.5 %, so the parser is recommended. See [standardize](clients/standardize.md).
+- Licence: the code is MIT; the embedded ISO 3166 table is LGPL-2.1-or-later
+  data from Debian iso-codes, and the packages ship its licence text.
+- The repostal extra and the Node peer dependency need repostal 0.2.0 or later.
 - Client version 0.2.0. The data release is unchanged (2026.10).
 
 ## Dataset 2026.10 — 2026-10-11

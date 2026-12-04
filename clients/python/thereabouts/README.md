@@ -3,7 +3,7 @@
 Offline geographic context through the shared Thereabouts Rust core: coordinates,
 H3 cells, town names, postal codes, airports, UN/LOCODEs, phone numbers, IP
 addresses and vehicle plates. Python 3.11+; abi3 wheels; NumPy is the only
-mandatory dependency. The code is MIT licensed.
+mandatory dependency. The code is MIT licensed; the embedded ISO 3166 table is LGPL-2.1-or-later data from Debian iso-codes.
 
 ~~~sh
 pip install thereabouts            # add the MCP server with: pip install "thereabouts[mcp]"

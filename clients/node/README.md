@@ -4,7 +4,7 @@ Offline geographic context from one Rust core compiled to WebAssembly:
 coordinates, H3 cells, town names, postal codes, airports, UN/LOCODEs, phone
 numbers, IP addresses and vehicle plates. Node 22 or 24, ESM, with TypeScript
 declarations. No compiler is needed to install. No geographic data is bundled,
-and lookups never download data. The code is MIT licensed.
+and lookups never download data. The code is MIT licensed; the embedded ISO 3166 table is LGPL-2.1-or-later data from Debian iso-codes.
 
 ~~~sh
 npm install thereabouts

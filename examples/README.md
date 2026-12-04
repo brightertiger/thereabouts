@@ -14,10 +14,11 @@ IP addresses and vehicle plates. Everything runs offline against installed packs
 
 ## Prerequisites
 
-1. Install a client. The 0.2.0 packages are not published yet, so install from this
-   repository or a built archive.
-   - Python 3.11+: `python -m pip install .` from the repository root (add `".[mcp]"` for MCP).
-   - Node 22 or 24: `npm install /path/to/thereabouts-0.2.0.tgz` inside `examples/node`.
+1. Install a client from the registries, or from this repository or a built archive.
+   - Python 3.11+: `python -m pip install thereabouts`, or `python -m pip install .` from the
+     repository root (add `".[mcp]"` for MCP).
+   - Node 22 or 24: `npm install thereabouts` inside `examples/node`, or
+     `npm install /path/to/thereabouts-<version>.tgz` for a built archive.
 2. Install the data packs. This is the only step that uses the network, and the lookups
    never download anything:
 

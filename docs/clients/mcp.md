@@ -72,7 +72,8 @@ JSON as the libraries. All lookup tools take an optional `evidence` boolean.
 subdivision, city, H3 cell and timezone; see [standardize.md](standardize.md)).
 It uses the optional repostal address parser only when repostal is installed
 and its model is already cached. The tool never downloads anything; without the
-parser it reads the text with built-in rules.
+parser it reads the text with built-in rules. `text` may hold at most 256
+characters.
 
 `describe` is a reference for the Parquet dataset behind the answers. Without
 arguments it lists every table with its purpose, grain and key; with a table it

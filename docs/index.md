@@ -137,14 +137,17 @@ release. See the [dataset guide](dataset/README.md) and the
 
 ## Licences
 
-Code is MIT, see [LICENSE](https://github.com/brightertiger/thereabouts/blob/main/LICENSE). Data carries its own notices: the dataset
+Code is MIT, see [LICENSE](https://github.com/brightertiger/thereabouts/blob/main/LICENSE). The embedded ISO 3166 country and subdivision table is
+LGPL-2.1-or-later data from Debian iso-codes; the LGPL text ships with the
+packages. Data carries its own notices: the dataset
 is ODbL 1.0 with per-source attribution, and the plates data derives from
 CC BY-SA sources. Details are in [docs/licenses.md](licenses.md).
 
 ## Status
 
-Clients 0.2.0 are on [PyPI](https://pypi.org/project/thereabouts/) and
-[npm](https://www.npmjs.com/package/thereabouts). Dataset and packs release
+The clients are on [PyPI](https://pypi.org/project/thereabouts/)
+(`pip install thereabouts`) and [npm](https://www.npmjs.com/package/thereabouts)
+(`npm install thereabouts`). Dataset and packs release
 2026.10 is published on this repository's
 [GitHub Releases](https://github.com/brightertiger/thereabouts/releases), where
 `thereabouts data install` finds it. Releases are monthly. To build from source,
