@@ -1,0 +1,23 @@
+# Thereabouts
+
+> Thereabouts is an offline geocoding library for Python 3.11+ and Node.js, with a command line and an MCP server, all on one Rust core. Give it a coordinate, H3 cell, town name, postal code, airport code, UN/LOCODE, phone number, IP address or vehicle plate; it returns country, subdivision, city and timezone with an explicit status. Queries need no network call or API key; you install data packs once. It finds towns and cities, not street addresses.
+
+## Docs
+
+- [Home](https://brightertiger.github.io/thereabouts/): what it looks up, install, quick start
+- [Offline reverse geocoding in Python](https://brightertiger.github.io/thereabouts/guides/offline-reverse-geocoding-python/): coordinates to country, region, city and timezone, single and batch
+- [Python client](https://brightertiger.github.io/thereabouts/clients/python/): Geocoder, lookups, results, batches, errors
+- [Standardize](https://brightertiger.github.io/thereabouts/clients/standardize/): messy place text to one ISO-coded record
+- [Node client](https://brightertiger.github.io/thereabouts/clients/node/): the WebAssembly library for Node 22 and 24
+- [Command line](https://brightertiger.github.io/thereabouts/clients/cli/): the thereabouts command, including CSV batches
+- [MCP server](https://brightertiger.github.io/thereabouts/clients/mcp/): lookups as tools for MCP clients
+- [Installing data](https://brightertiger.github.io/thereabouts/clients/data-install/): data packs, sources, store layout
+- [Licences](https://brightertiger.github.io/thereabouts/licenses/): code and data licences
+- [Dataset guide](https://github.com/brightertiger/thereabouts/blob/main/docs/dataset/README.md): the open Parquet dataset
+- [Changelog](https://brightertiger.github.io/thereabouts/changelog/): releases
+
+## Links
+
+- [PyPI](https://pypi.org/project/thereabouts/)
+- [npm](https://www.npmjs.com/package/thereabouts)
+- [GitHub](https://github.com/brightertiger/thereabouts)

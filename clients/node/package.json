@@ -52,6 +52,18 @@
     "directory": "clients/node"
   },
   "homepage": "https://brightertiger.github.io/thereabouts/",
+  "keywords": [
+    "geocoding",
+    "reverse-geocoding",
+    "offline",
+    "geospatial",
+    "timezone",
+    "h3",
+    "postal-codes",
+    "ip-geolocation",
+    "webassembly",
+    "mcp"
+  ],
   "bugs": {
     "url": "https://github.com/brightertiger/thereabouts/issues"
   }

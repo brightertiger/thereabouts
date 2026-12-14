@@ -1,7 +1,47 @@
 {% extends "base.html" %}
+
+{# Home: full title; inner pages: "<page title> - Thereabouts". #}
+{% block htmltitle %}
+  {% if page.is_homepage %}
+  <title>Thereabouts: offline geocoding for Python, Node.js and the command line</title>
+  {% elif page.meta and page.meta.title %}
+  <title>{{ page.meta.title }} - {{ config.site_name }}</title>
+  {% elif page.title %}
+  <title>{{ page.title | striptags }} - {{ config.site_name }}</title>
+  {% else %}
+  <title>{{ config.site_name }}</title>
+  {% endif %}
+{% endblock %}
+
 {% block extrahead %}
   {{ super() }}
+  {% set og_title = "Thereabouts: offline geocoding for Python, Node.js and the command line" if page.is_homepage else (page.title ~ " - " ~ config.site_name if page.title else config.site_name) %}
+  {% set og_description = page.meta.description if page.meta and page.meta.description else config.site_description %}
+  <meta property="og:title" content="{{ og_title }}" />
+  <meta property="og:description" content="{{ og_description | striptags | trim }}" />
+  <meta property="og:url" content="{{ page.canonical_url }}" />
+  <meta property="og:type" content="{{ 'website' if page.is_homepage else 'article' }}" />
+  <meta property="og:site_name" content="{{ config.site_name }}" />
+  <meta name="twitter:card" content="summary" />
   {% if page.is_homepage and config.extra.site_verification %}
   <meta name="google-site-verification" content="{{ config.extra.site_verification }}" />
+  {% endif %}
+  {% if page.is_homepage %}
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareSourceCode",
+    "name": "Thereabouts",
+    "description": "Offline geocoding for Python, Node.js and the command line, with an MCP server, on one Rust core. Reverse geocoding, H3 cells, city names, postal codes, airports, UN/LOCODE, phone numbers, IP addresses and plates, with no network call or API key.",
+    "codeRepository": "https://github.com/brightertiger/thereabouts",
+    "programmingLanguage": ["Rust", "Python", "JavaScript"],
+    "license": "https://github.com/brightertiger/thereabouts/blob/main/LICENSE",
+    "url": "https://brightertiger.github.io/thereabouts/",
+    "sameAs": [
+      "https://pypi.org/project/thereabouts/",
+      "https://www.npmjs.com/package/thereabouts"
+    ]
+  }
+  </script>
   {% endif %}
 {% endblock %}
