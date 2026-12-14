@@ -14,11 +14,22 @@ readme = "clients/python/thereabouts/README.md"
 license = "MIT AND LGPL-2.1-or-later"
 license-files = ["LICENSE", "LICENSES/LGPL-2.1.txt"]
 requires-python = ">=3.11"
+keywords = [
+    "geocoding", "reverse-geocoding", "offline", "geospatial", "timezone", "h3",
+    "postal-codes", "ip-geolocation", "airports", "rust", "mcp",
+]
 dependencies = ["numpy>=2.0,<2.4"]
 
 [project.optional-dependencies]
 mcp = ["mcp==2.2.0"]
 repostal = ["repostal>=0.2.0"]
+
+[project.urls]
+Homepage = "https://brightertiger.github.io/thereabouts/"
+Documentation = "https://brightertiger.github.io/thereabouts/"
+Repository = "https://github.com/brightertiger/thereabouts"
+Issues = "https://github.com/brightertiger/thereabouts/issues"
+Changelog = "https://brightertiger.github.io/thereabouts/changelog/"
 
 [project.scripts]
 thereabouts = "thereabouts.cli:main"

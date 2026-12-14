@@ -58,6 +58,8 @@ extra:
 
 nav:
   - Home: index.md
+  - Guides:
+      - Offline reverse geocoding in Python: guides/offline-reverse-geocoding-python.md
   - Users:
       - Python client: clients/python.md
       - Standardize: clients/standardize.md
