@@ -72,6 +72,81 @@ geo.standardize("48.8566, 2.3522", resolution=6)
 geo.standardize_many(texts)                       # an iterator, in order
 ~~~
 
+## Nearest
+
+`nearest` returns the k closest airports, cities or postal codes to a coordinate,
+each with its straight-line distance. It needs only the `nearest` pack
+(`thereabouts data install nearest`).
+
+~~~python
+geo.nearest(lat=48.8566, lon=2.3522, kind="airport")              # 3 large or medium airports
+geo.nearest(lat=48.8566, lon=2.3522, kind="city", k=1)            # nearest city of 100,000+
+geo.nearest(lat=48.8566, lon=2.3522, kind="postal", k=4, max_km=10)
+~~~
+
+`Geocoder.nearest(lat, lon, kind, *, k=3, max_km=None, country=None, airport_types=None, min_population=None)`
+
+| Parameter | Meaning | Default |
+| --- | --- | --- |
+| `lat`, `lon` | origin, WGS84 degrees | required |
+| `kind` | `"airport"`, `"city"` or `"postal"` | required |
+| `k` | how many, 1 to 50 | `3` |
+| `max_km` | drop anything farther | `None` |
+| `country` | two-letter ISO code filter | `None` |
+| `airport_types` | airport only: OurAirports type names, or `"any"` | `None`: `large_airport` and `medium_airport` |
+| `min_population` | city only | `None`: 100,000 |
+
+The result has `status`, `kind`, `origin`, `rank_basis` (always `"distance"`)
+and `items`, nearest first. `to_dict()` gives the JSON form shared with Node and
+the command line. Each item has `distance_km`, `point` and one of:
+
+| Item key | Fields |
+| --- | --- |
+| `airport` | `ident`, `iata`, `icao`, `name`, `type`, `municipality`, `country`, `region` |
+| `city` | `city_id` (the same id `reverse` returns as `city.id`), `name`, `name_en`, `country`, `kind`, `population` |
+| `postal` | `country`, `code`, `place_name`, `accuracy` (the source's category, not metres) |
+
+The examples are illustrative: they show the shape, not real output.
+
+~~~json
+{"status": "matched", "kind": "airport", "origin": {"lat": 48.8566, "lon": 2.3522},
+ "rank_basis": "distance",
+ "items": [{"distance_km": 14.953,
+            "point": {"lat": 48.7233, "lon": 2.3794},
+            "airport": {"ident": "LFPO", "iata": "ORY", "icao": "LFPO",
+                        "name": "Paris-Orly Airport", "type": "large_airport",
+                        "municipality": "Paris", "country": "FR", "region": "FR-IDF"}}]}
+~~~
+
+A `city` item and a `postal` item, each inside `items`:
+
+~~~json
+{"distance_km": 2.104, "point": {"lat": 48.8534, "lon": 2.3488},
+ "city": {"city_id": "city:geonames:2988507", "name": "Paris", "name_en": "Paris",
+          "country": "FR", "kind": "city", "population": 2100000}}
+~~~
+
+~~~json
+{"distance_km": 0.871, "point": {"lat": 48.8592, "lon": 2.3417},
+ "postal": {"country": "FR", "code": "75001", "place_name": "Paris 01 Louvre",
+            "accuracy": "4"}}
+~~~
+
+| `status` | Meaning |
+| --- | --- |
+| `matched` | at least one item, nearest first; with `max_km` there can be fewer than k |
+| `not_found` | nothing passes the filters within `max_km`; an ordinary miss |
+| `invalid_input` | a coordinate out of range or not finite, `k` outside 1 to 50, `max_km` not above 0, or an unknown kind |
+
+Without the pack, `nearest` raises `DataNotInstalledError` whose message names
+`thereabouts data install nearest`.
+
+`distance_km` is the straight-line (great-circle) distance to the source's
+point, rounded to 0.001 km: the airport's reference point, the canonical city
+point, or a GeoNames place point for a postal code (not the centre of the postal
+area, and several codes can share one point). It is not travel distance. See
+[the guide](../guides/nearest-airport-city-postal-code.md#what-the-distance-means).
+
 ## Results
 
 A `Result` is a frozen dataclass with `status`, `kind`, `match`, `point`, `cell`,

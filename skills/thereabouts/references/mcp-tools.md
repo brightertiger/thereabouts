@@ -69,6 +69,15 @@ Vehicle registration plate text to the countries, and sometimes the region, whos
 - Built from tables: `plate_formats`, `plate_codes`, `plate_policy`, `plate_priors`, `places`, `canonical_cities`, `place_to_city`, `countries`, `subdivisions`
 - Notes: Format evidence, not a vehicle registry. Without a country the result is usually ambiguous across countries.
 
+### `nearest`
+
+The k nearest airports, cities or postal codes to a coordinate, by straight-line distance.
+
+- Tools: `nearest`
+- Inputs: Coordinates in WGS84 degrees and one kind: airport, city or postal.
+- Built from tables: `airports`, `canonical_cities`, `postal_codes`
+- Notes: Standalone: needs no other pack and does not read core. Airports exclude closed ones; cities are canonical cities and towns of 5,000 people or more. Postal points are GeoNames place points, not area centres.
+
 ## Tools
 
 Every tool is read-only, never installs data and never uses the network. Lookup tools return the result object described below.
@@ -241,6 +250,31 @@ explains how much geography the code supports.
 | `series` | string or null | no | `null` | Series or subdivision context for series-based plates |
 | `evidence` | boolean | no | `false` | Add the audit evidence: why the answer or the miss, and sources |
 
+### `nearest`
+
+Find the k nearest airports, cities or postal codes to a latitude and longitude.
+
+Needs the nearest pack. Returns status, kind, origin, rank_basis
+(distance) and items, nearest first; each item has distance_km, point and
+one of airport, city or postal (see Nearest result below). distance_km is
+the straight-line (great-circle) distance to the source's point, rounded
+to 0.001 km, not travel distance. status is matched with at least one item,
+not_found when nothing passes the filters within max_km, and invalid_input
+for an out-of-range coordinate, k outside 1 to 50 or max_km not above 0.
+To start from a postal or airport code, look it up first and pass its
+point. reverse never picks a nearest city; this tool does.
+
+| Parameter | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `lat` | number | yes |  | Latitude in degrees, -90 to 90 |
+| `lon` | number | yes |  | Longitude in degrees, -180 to 180 |
+| `kind` | string | yes |  | airport, city or postal |
+| `k` | integer | no | `3` | How many results, 1 to 50 |
+| `max_km` | number or null | no | `null` | Drop anything farther than this many kilometres |
+| `country` | string or null | no | `null` | Two-letter country code; a hard filter |
+| `airport_types` | array of string or string or null | no | `null` | Airport only: OurAirports type names, or "any"; null means large_airport and medium_airport |
+| `min_population` | integer or null | no | `null` | City only: smallest population; null means 100,000 |
+
 ### `describe`
 
 Describe the open Parquet dataset behind the answers.
@@ -279,6 +313,26 @@ Every lookup tool returns one result object. `evidence` appears only when reques
 | `rank_basis` | string or null (values: `rank_basis`) | Forward ranking rule, absent for reverse lookups |
 | `evidence` | Evidence or null | Opt-in audit fields, omitted from JSON when not requested |
 | `hint` | string or null | Actionable input guidance, emitted only when a query needs correction |
+
+### Nearest result
+
+`nearest` returns its own object, not the result above.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `status` | string | matched, not_found or invalid_input |
+| `kind` | string | airport, city or postal, as requested |
+| `origin` | Point | The query coordinate |
+| `rank_basis` | string | Always distance |
+| `items` | array of NearestItem | Nearest first; ties by unrounded distance, then key |
+
+`NearestItem` has `distance_km` (number, rounded to 0.001), `point` (Point, the source's point) and exactly one of:
+
+| Key | Fields |
+| --- | --- |
+| `airport` | `ident`, `iata`, `icao`, `name`, `type`, `municipality`, `country`, `region`; the point is the OurAirports reference point |
+| `city` | `city_id` (the same id reverse returns), `name`, `name_en`, `country`, `kind`, `population`; the point is the canonical city point |
+| `postal` | `country`, `code`, `place_name`, `accuracy` (the source category, not metres); the point is a GeoNames place point, which several codes can share |
 
 ### `Country`
 
@@ -388,6 +442,7 @@ Every lookup tool returns one result object. `evidence` appears only when reques
 - `population` (geocode, postal, airport, locode, phone, ip): Candidates are ordered by city population, largest first, with a stable order for ties
 - `plate_evidence` (plate): Candidate countries are ordered by format evidence and a vehicle-registration prior
 - `plate_evidence_without_vehicle_prior` (plate): Candidate countries are ordered by format evidence alone because the pack has no vehicle prior
+- `distance` (nearest): Items are ordered by straight-line distance from the origin, nearest first
 
 ### Error codes
 

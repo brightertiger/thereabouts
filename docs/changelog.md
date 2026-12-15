@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.3.0 — unreleased
+
+- New `nearest` lookup in the Python and Node clients, the command line and the
+  MCP server: a latitude and longitude in, the k nearest airports, cities or
+  postal codes out, each with a straight-line (great-circle) distance in
+  kilometres. Options: `k` (1 to 50, default 3), `max_km`, `country`,
+  `airport_types` (default large and medium airports) and `min_population`
+  (default 100,000). The answer is exact and the same in every client. See
+  [find the nearest airport, city or postal code](guides/nearest-airport-city-postal-code.md).
+- New data pack `nearest`, built from the published 2026.10 `airports`,
+  `canonical_cities` and `postal_codes` tables. It needs no other pack:
+  `thereabouts data install nearest`.
+- `reverse` is unchanged and still never picks a nearest city.
+- Not included: travel time or road distance, seaports and other layers,
+  starting from a code in one call (chain `postal` or `airport` with
+  `nearest`), CSV batch input, and an airport scheduled-service flag (the
+  dataset does not carry it).
+
 ## 0.2.1 — 2026-12-15
 
 - The PyPI page now carries project links (documentation, repository, issues,

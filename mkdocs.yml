@@ -60,6 +60,7 @@ nav:
   - Home: index.md
   - Guides:
       - Offline reverse geocoding in Python: guides/offline-reverse-geocoding-python.md
+      - Find the nearest airport, city or postal code offline: guides/nearest-airport-city-postal-code.md
   - Users:
       - Python client: clients/python.md
       - Standardize: clients/standardize.md
