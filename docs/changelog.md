@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.3.0 — unreleased
+## 0.3.0 — 2026-12-15
 
 - New `nearest` lookup in the Python and Node clients, the command line and the
   MCP server: a latitude and longitude in, the k nearest airports, cities or
