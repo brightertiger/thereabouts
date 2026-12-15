@@ -890,22 +890,27 @@ add `family` but not `core_catalogue`. It reads three dataset tables only:
 | Field | Meaning |
 | --- | --- |
 | `band_microdegrees` | Band height, 250000 (0.25 degrees); readers reject other values |
-| `rows` | Rows per layer: `airports`, `cities`, `postal` |
+| `rows` | Rows per layer: `airports`, `cities`, `postal` (postal counts points) |
 | `airport_types` | Sorted airport type names; the airports filter column indexes it (at most 64) |
 | `city_min_population` | 5000 |
-| `postal_primary` | The postal row kept per code, in words |
+| `postal_primary` | How postal rows are kept per code and grouped per point, in words |
+| `postal_codes` | Distinct postal codes in the postal layer |
 
 Layers, in wire order 0, 1, 2:
 
 - `airports`: every row with a point except type `closed`. Key: `source` NUL `source_id`.
 - `cities`: canonical cities with population of at least 5,000, plus rows of kind
   `city` whose population is null. Key: `city_id`.
-- `postal`: one row per country and code, where the code is normalized as the
-  postal family does (`strip_ascii`, `upper_ascii`, `remove_ascii_spaces`). The kept
-  row is the first row with a point in bytewise (`source`, `source_id`) order; rows
-  without a point are skipped. This is the postal family's record order for a key,
-  so it is the row whose point `postal` reports when all rows of a code share one
-  city and the first row has a point. Key: country followed by the normalized code.
+- `postal`: one row per country and distinct point. First one row is kept per
+  country and code, where the code is normalized as the postal family does
+  (`strip_ascii`, `upper_ascii`, `remove_ascii_spaces`): the first row with a point
+  in bytewise (`source`, `source_id`) order, which is the postal family's record
+  order for a key. Rows without a point are skipped. The kept codes are then
+  grouped by (country, latitude µdeg, longitude µdeg) and ordered by normalized
+  code, byte length first, then bytewise; the first is the primary, whose
+  `place_name` and `accuracy` the row shows. Codes are displayed as published
+  (the kept row's `postal_code`). Key: country followed by the primary's
+  normalized code.
 
 Rows without a point are skipped; an invalid two-letter country code is rejected,
 as in the forward families. A point is stored as i32 microdegrees, rounded once.
@@ -928,7 +933,8 @@ letters as `(first << 8) | second`. Filter is the `airport_types` index for
 airports, the population (0 when unknown) for cities, and 0 for postal. Display
 arrays are `[ident, iata_code, icao_code, name, type, municipality, country_code,
 region_code]`, `[city_id, name, name_en, country_code, kind, population]` and
-`[country_code, postal_code as published, place_name, accuracy]`, with JSON nulls.
+`[country_code, primary code as published, place_name, accuracy, codes at the
+point, next codes in group order (at most 9)]`, with JSON nulls.
 Block keys in the point tables are the first row number and carry no meaning.
 A metadata artifact with empty tables keeps the generic open path. Full
 verification decodes every block and checks the band directory, band membership,

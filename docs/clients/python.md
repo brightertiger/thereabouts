@@ -107,7 +107,13 @@ the command line. Each item has `distance_km`, `point` and one of:
 | --- | --- |
 | `airport` | `ident`, `iata`, `icao`, `name`, `type`, `municipality`, `country`, `region` |
 | `city` | `city_id` (the same id `reverse` returns as `city.id`), `name`, `name_en`, `country`, `kind`, `population` |
-| `postal` | `country`, `code`, `place_name`, `accuracy` (the source's category, not metres) |
+| `postal` | `country`, `code` (the primary), `place_name`, `accuracy` (the source's category, not metres), `codes_at_point`, `other_codes` (at most 9) |
+
+Postal codes that share one point in one country come back as one item, so `k`
+counts places, not codes. `code` is the primary (shortest, then first in byte
+order, compared without spaces and in upper case), `codes_at_point` counts every
+code at the point and `other_codes` lists the next ones, at most nine. Codes are
+shown as published, spaces included.
 
 The examples are illustrative: they show the shape, not real output.
 
@@ -132,7 +138,8 @@ A `city` item and a `postal` item, each inside `items`:
 ~~~json
 {"distance_km": 0.871, "point": {"lat": 48.8592, "lon": 2.3417},
  "postal": {"country": "FR", "code": "75001", "place_name": "Paris 01 Louvre",
-            "accuracy": "4"}}
+            "accuracy": "4", "codes_at_point": 3,
+            "other_codes": ["75040 CEDEX 01", "75041 CEDEX 01"]}}
 ~~~
 
 | `status` | Meaning |

@@ -47,6 +47,9 @@ async function examples(): Promise<void> {
     airportTypes: ["large_airport"],
   });
   void near.items[0]?.airport?.iata;
+  const others: readonly string[] | undefined =
+    near.items[0]?.postal?.other_codes;
+  void others;
   // @ts-expect-error kinds are enumerated
   await geo.nearest({ lat: 1, lon: 2, kind: "port" });
   const error: Error = new DataNotInstalledError();

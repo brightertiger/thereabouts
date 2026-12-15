@@ -265,6 +265,7 @@ pub const NEAREST_COLUMNS: &[&str] = &[
     "distance_km",
     "name",
     "code",
+    "codes",
     "type",
     "country",
     "lat",
@@ -273,6 +274,10 @@ pub const NEAREST_COLUMNS: &[&str] = &[
 /// One table or CSV row of a nearest item; `code` is the identifier a person reads.
 fn nearest_row(rank: usize, item: &thereabouts_core::nearest::NearestItem) -> Value {
     use thereabouts_core::nearest::NearestPlace;
+    let codes = match &item.place {
+        NearestPlace::Postal(p) => Some(p.codes_at_point),
+        _ => None,
+    };
     let (name, code, kind, country) = match &item.place {
         NearestPlace::Airport(a) => (
             a.name.clone(),
@@ -301,6 +306,7 @@ fn nearest_row(rank: usize, item: &thereabouts_core::nearest::NearestItem) -> Va
         "distance_km": item.distance_km,
         "name": name,
         "code": code,
+        "codes": codes,
         "type": kind,
         "country": country,
         "lat": item.point.lat,

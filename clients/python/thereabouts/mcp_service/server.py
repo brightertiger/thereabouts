@@ -439,7 +439,10 @@ def create_server(geo: Geocoder) -> MCPServer[None]:
         one of airport (ident, iata, icao, name, type, municipality, country,
         region), city (city_id, the same id reverse returns, name, name_en,
         country, kind, population) or postal (country, code, place_name, accuracy:
-        the source category, not metres). distance_km is the straight-line
+        the source category, not metres, codes_at_point, other_codes). Postal
+        codes that share one point are one item: code is the primary,
+        codes_at_point counts them all and other_codes lists up to 9 more; k
+        counts points. distance_km is the straight-line
         (great-circle) distance to the source's point, rounded to 0.001 km, not
         travel distance; a postal point is a GeoNames place point, which several
         codes can share, not the centre of the area. status is matched with at

@@ -44,7 +44,9 @@ nearest({lat, lon, kind, k, maxKm, country, airportTypes, minPopulation}) return
 the k (default 3, at most 50) nearest airports, cities or postal codes to a
 coordinate, each with its straight-line distance_km, from the standalone
 nearest pack (npx thereabouts data install nearest). Its result is its own
-object: status, kind, origin, rank_basis and items, nearest first. See the
+object: status, kind, origin, rank_basis and items, nearest first. Postal codes
+that share one point are one item: code is the primary, codes_at_point counts
+them and other_codes lists up to 9 more. See the
 [Node guide](https://github.com/brightertiger/thereabouts/blob/main/docs/clients/node.md#nearest).
 
 fromH3(cell, {evidence}) resolves stored ancestors at resolutions zero through

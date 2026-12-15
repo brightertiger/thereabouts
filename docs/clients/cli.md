@@ -221,7 +221,7 @@ JSON output is the shared result: `status`, `kind`, `origin`, `rank_basis`
 | --- | --- |
 | `airport` | `ident`, `iata`, `icao`, `name`, `type`, `municipality`, `country`, `region` |
 | `city` | `city_id` (the same id `reverse` returns as `city.id`), `name`, `name_en`, `country`, `kind`, `population` |
-| `postal` | `country`, `code`, `place_name`, `accuracy` (the source's category, not metres) |
+| `postal` | `country`, `code` (the primary code at the point), `place_name`, `accuracy` (the source's category, not metres), `codes_at_point` (how many codes share this point, the primary included), `other_codes` (up to 9 more of them; empty when there are none) |
 
 The examples are illustrative: they show the shape, not real output.
 
@@ -246,8 +246,13 @@ A `city` item and a `postal` item, each inside `items`:
 ~~~json
 {"distance_km": 0.871, "point": {"lat": 48.8592, "lon": 2.3417},
  "postal": {"country": "FR", "code": "75001", "place_name": "Paris 01 Louvre",
-            "accuracy": "4"}}
+            "accuracy": "4", "codes_at_point": 2, "other_codes": ["75045"]}}
 ~~~
+
+Codes that share one point come back as one postal item: `code` is the primary
+(shortest, then bytewise first) and `k` counts points, so `k=4` gives four
+different places. In a table or CSV, `code` is the primary and the `codes`
+column is `codes_at_point`.
 
 | `status` | Meaning |
 | --- | --- |

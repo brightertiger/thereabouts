@@ -19,8 +19,8 @@ thereabouts data install nearest
 
 The `nearest` pack needs no other pack. It holds three layers built from the
 published dataset: airports (every airport with a point, except closed ones),
-canonical cities and towns of 5,000 people or more, and one point per postal
-code. See [installing data](../clients/data-install.md).
+canonical cities and towns of 5,000 people or more, and postal codes, one
+item per distinct point. See [installing data](../clients/data-install.md).
 
 ## The call
 
@@ -118,7 +118,12 @@ an `ambiguous` code has several candidates, and you choose which point to use.
 - For a city, the point is the canonical city's published point, the same
   anchor other results report as `city.point`, not the nearest edge of the city.
 - For a postal code, the point is a GeoNames place point, not the centre of the
-  postal area. Several codes can share one point, so tied distances are normal.
+  postal area. Codes that share one point in one country come back as one item,
+  so `k=4` gives four different places. `code` is the primary (the shortest code,
+  then the first in byte order, compared without spaces and in upper case), shown
+  as published; `codes_at_point` counts every code there and
+  `other_codes` lists up to nine more. The same point in two countries gives two
+  items at the same distance. `place_name` and `accuracy` are the primary's;
   `accuracy` is the source's positional-accuracy category, not metres.
 - Postal coverage is partial in some countries: a missing code means the
   source does not list it, not that none exists nearby.

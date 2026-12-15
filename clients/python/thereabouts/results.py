@@ -144,6 +144,8 @@ class NearestPostal:
     code: str
     place_name: str | None
     accuracy: str | None
+    codes_at_point: int
+    other_codes: tuple[str, ...]
 
 
 @dataclass(frozen=True, slots=True)
@@ -158,6 +160,8 @@ class NearestItem:
 
     def to_dict(self) -> dict[str, Any]:
         data = asdict(self)
+        if self.postal is not None:
+            data["postal"]["other_codes"] = list(self.postal.other_codes)
         return {key: value for key, value in data.items() if value is not None}
 
 
@@ -187,7 +191,10 @@ class Nearest:
             }
             for key, kind in places.items():
                 if key in item:
-                    fields[key] = kind(**item[key])
+                    place = dict(item[key])
+                    if key == "postal":
+                        place["other_codes"] = tuple(place["other_codes"])
+                    fields[key] = kind(**place)
             items.append(NearestItem(**fields))
         return cls(
             status=value["status"],

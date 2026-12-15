@@ -195,17 +195,21 @@ pub struct NearestCity {
     /// Source population; null when unknown.
     pub population: Option<u64>,
 }
-/// Postal fields. The point is a `GeoNames` place point, not an area centre.
+/// Postal codes at one point. The point is a `GeoNames` place point, not an area centre.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct NearestPostal {
     /// Two-letter country code.
     pub country: String,
-    /// Postal code as published.
+    /// Primary code as published; primary is the shortest normalized code, then bytewise first.
     pub code: String,
-    /// Source place name.
+    /// The primary's source place name.
     pub place_name: Option<String>,
-    /// Source accuracy category, not metres.
+    /// The primary's source accuracy category, not metres.
     pub accuracy: Option<String>,
+    /// Distinct codes at this point, the primary included.
+    pub codes_at_point: u64,
+    /// The next codes in group order, as published, at most nine; empty when there are none.
+    pub other_codes: Vec<String>,
 }
 
 /// Haversine distance in kilometres; `libm` keeps native and WASM bits identical.
@@ -536,11 +540,23 @@ fn place(kind: NearestKind, row: &str) -> Result<NearestPlace> {
             kind: required(4)?,
             population: values.get(5).and_then(serde_json::Value::as_u64),
         }),
-        NearestKind::Postal if values.len() == 4 => NearestPlace::Postal(NearestPostal {
+        NearestKind::Postal if values.len() == 6 => NearestPlace::Postal(NearestPostal {
             country: required(0)?,
             code: required(1)?,
             place_name: text(2),
             accuracy: text(3),
+            codes_at_point: values
+                .get(4)
+                .and_then(serde_json::Value::as_u64)
+                .filter(|n| *n > 0)
+                .ok_or_else(corrupt)?,
+            other_codes: values
+                .get(5)
+                .and_then(serde_json::Value::as_array)
+                .ok_or_else(corrupt)?
+                .iter()
+                .map(|v| v.as_str().map(str::to_owned).ok_or_else(corrupt))
+                .collect::<Result<_>>()?,
         }),
         _ => return Err(corrupt()),
     })

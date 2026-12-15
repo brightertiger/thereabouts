@@ -1,20 +1,24 @@
 """Nearest pack acceptance: seeded origins answered by brute force over the inputs.
 
-The oracle admits rows exactly as the writer does (airports with a point except
-`closed`; canonical cities of 5,000+ people or of kind `city` with unknown
-population; one postal row per country and normalized code, the first located
-row in bytewise `source`, `source_id` order), then scans every admitted row with
+The oracle admits rows exactly as the design states, independently of the
+writer: airports with a point except `closed`; canonical cities of 5,000+ people
+or of kind `city` with unknown population; for postal, one code per country and
+normalized code (the first located row in bytewise `source`, `source_id` order),
+then one row per distinct point, grouping the codes by country and microdegree
+coordinates (codes ordered by byte length, then bytewise; the first is the
+primary and supplies the row's display fields). It scans every admitted row with
 the haversine the core uses. Half the origins are uniform on the sphere, half
-fall near an admitted row; odd origins widen the default filters. An answer
-whose top k+1 holds two different points within `TIE_KM` is not applicable:
-its order depends on the last bits of the platform's maths library.
+fall near an admitted row; in turn they use the default filters, wider filters,
+a `country` filter or a `max_km` limit. An answer whose top k+1 holds two
+different points within `TIE_KM`, or a distance within `TIE_KM` of `max_km`, is
+not applicable: it depends on the last bits of the platform's maths library.
 """
 
 import itertools
 import math
 import random
 import string
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 import numpy as np
@@ -32,6 +36,9 @@ CITY_FLOOR = 5_000
 DEFAULT_TYPES = ("large_airport", "medium_airport")
 DEFAULT_MIN_POPULATION = 100_000
 DEFAULT_K = 3
+# Codes listed beside the primary in a postal item.
+OTHER_CODES = 9
+MAX_KM = (1.0, 10.0, 100.0, 1000.0)
 EARTH_RADIUS_KM = 6371.0088
 TIE_KM = 1e-6
 # Rust's char::is_ascii_whitespace, which the postal normalization strips.
@@ -77,16 +84,24 @@ class Layer:
     table: pa.Table
     keys: list[bytes]
     filter: list[Any]
+    country: NDArray[np.str_]
     lat: NDArray[np.float64]
     lon: NDArray[np.float64]
     cos_lat: NDArray[np.float64]
+    # Postal: every code at the row's point, primary first; absent for one code.
+    codes: dict[int, list[str]] = field(default_factory=dict)
 
     def __len__(self) -> int:
         return len(self.keys)
 
     def item(self, index: int) -> Row:
         row = self.table.slice(index, 1).to_pylist()[0]
-        return {name: row[column] for name, column in DISPLAY[self.kind].items()}
+        value = {name: row[column] for name, column in DISPLAY[self.kind].items()}
+        if self.kind == "postal":
+            codes = self.codes.get(index, [value["code"]])
+            value["codes_at_point"] = len(codes)
+            value["other_codes"] = codes[1 : 1 + OTHER_CODES]
+        return value
 
 
 def micro(values: list[float]) -> NDArray[np.float64]:
@@ -115,7 +130,8 @@ def layer(
     lat = micro([values["latitude"][i] for i in rows]) / 1e6
     lon = micro([values["longitude"][i] for i in rows]) / 1e6
     cos_lat: NDArray[np.float64] = np.cos(lat * (math.pi / 180.0))
-    return Layer(kind, table, keys, filter_, lat, lon, cos_lat)
+    country = np.asarray([values["country_code"][i] for i in rows], dtype=str)
+    return Layer(kind, table, keys, filter_, country, lat, lon, cos_lat)
 
 
 def has_point(values: Row, index: int) -> bool:
@@ -125,7 +141,9 @@ def has_point(values: Row, index: int) -> bool:
 
 
 def airports(data: Dataset) -> Layer:
-    table, values = columns(data, "airport", {"source", "source_id", "type"})
+    table, values = columns(
+        data, "airport", {"source", "source_id", "type", "country_code"}
+    )
     rows = [
         i
         for i, kind in enumerate(values["type"])
@@ -138,7 +156,9 @@ def airports(data: Dataset) -> Layer:
 
 
 def cities(data: Dataset) -> Layer:
-    table, values = columns(data, "city", {"city_id", "kind", "population"})
+    table, values = columns(
+        data, "city", {"city_id", "kind", "population", "country_code"}
+    )
     population, kinds = values["population"], values["kind"]
     rows = [
         i
@@ -166,9 +186,47 @@ def postal(data: Dataset) -> Layer:
     for i in order:
         key = (values["country_code"][i] + normalize(values["postal_code"][i])).encode()
         first.setdefault(key, i)
-    return layer(
-        "postal", table, list(first.values()), list(first), [None] * len(first), values
+    lats = micro([values["latitude"][i] for i in first.values()])
+    lons = micro([values["longitude"][i] for i in first.values()])
+    points: dict[tuple[str, float, float], list[int]] = {}
+    for number, i in enumerate(first.values()):
+        point = (values["country_code"][i], lats[number], lons[number])
+        points.setdefault(point, []).append(i)
+    groups = sorted(
+        (
+            sorted(group, key=lambda i: ordered(group_code(values, i)))
+            for group in points.values()
+        ),
+        key=lambda group: (
+            values["country_code"][group[0]].encode(),
+            group_code(values, group[0]).encode(),
+        ),
     )
+    rows = [group[0] for group in groups]
+    keys = [(values["country_code"][i] + group_code(values, i)).encode() for i in rows]
+    result = layer("postal", table, rows, keys, [None] * len(rows), values)
+    result.codes = {
+        number: [display_code(values, i) for i in group]
+        for number, group in enumerate(groups)
+        if len(group) > 1
+    }
+    return result
+
+
+def ordered(code: str) -> tuple[int, bytes]:
+    """Group order: byte length, then bytewise."""
+    encoded = code.encode()
+    return len(encoded), encoded
+
+
+def group_code(values: Row, index: int) -> str:
+    """The code string that orders a group and keys its row."""
+    return normalize(values["postal_code"][index])
+
+
+def display_code(values: Row, index: int) -> str:
+    """The code string shown as `code` and in `other_codes`."""
+    return str(values["postal_code"][index])
 
 
 LOADERS = {"airport": airports, "city": cities, "postal": postal}
@@ -190,15 +248,17 @@ def distances(layer: Layer, lat: float, lon: float) -> NDArray[np.float64]:
 
 
 def admitted(layer: Layer, request: Row) -> NDArray[np.bool_]:
+    mask: NDArray[np.bool_] = np.ones(len(layer), dtype=bool)
     if layer.kind == "airport":
         types = request.get("airport_types") or list(DEFAULT_TYPES)
         if "any" not in types:
-            return np.asarray([kind in types for kind in layer.filter], dtype=bool)
+            mask = np.asarray([kind in types for kind in layer.filter], dtype=bool)
     elif layer.kind == "city":
         floor = request.get("min_population", DEFAULT_MIN_POPULATION)
-        floors: NDArray[np.bool_] = np.asarray(layer.filter, dtype=np.int64) >= floor
-        return floors
-    return np.ones(len(layer), dtype=bool)
+        mask = np.asarray(layer.filter, dtype=np.int64) >= floor
+    if request.get("country"):
+        mask &= layer.country == request["country"]
+    return mask
 
 
 def brute(layer: Layer, request: Row) -> Row | None:
@@ -206,7 +266,13 @@ def brute(layer: Layer, request: Row) -> Row | None:
     lat, lon = request["values"]
     k = request.get("k", DEFAULT_K)
     distance = distances(layer, lat, lon)
-    candidates = np.flatnonzero(admitted(layer, request))
+    mask = admitted(layer, request)
+    limit = request.get("max_km")
+    if limit is not None:
+        if np.any(mask & (np.abs(distance - limit) < TIE_KM)):
+            return None
+        mask &= distance <= limit
+    candidates = np.flatnonzero(mask)
     if len(candidates) > k + 1:
         cut = np.partition(distance[candidates], k)[k]
         candidates = candidates[distance[candidates] <= cut]
@@ -252,16 +318,21 @@ def origin(random_: random.Random, layer: Layer, number: int) -> tuple[float, fl
     return round(lat, 6), round(lon, 6)
 
 
-def variant(kind: str, number: int) -> Row:
-    """Every other origin widens the default filters or asks for more items."""
-    if number % 4 < 2:
+def variant(random_: random.Random, layer: Layer, number: int) -> Row:
+    """In turn: defaults, wider filters, one country, or a distance limit."""
+    turn = number // 2 % 4
+    if turn == 0 or not len(layer):
         return {}
-    wider: dict[str, Row] = {
-        "airport": {"airport_types": ["any"]},
-        "city": {"min_population": 0},
-        "postal": {"k": 10},
-    }
-    return wider[kind]
+    if turn == 1:
+        wider: dict[str, Row] = {
+            "airport": {"airport_types": ["any"]},
+            "city": {"min_population": 0},
+            "postal": {"k": 10},
+        }
+        return wider[layer.kind]
+    if turn == 2:
+        return {"country": str(layer.country[random_.randrange(len(layer))])}
+    return {"max_km": random_.choice(MAX_KM)}
 
 
 def queries(data: Dataset, settings: AcceptanceSettings) -> list[Query]:
@@ -275,7 +346,7 @@ def queries(data: Dataset, settings: AcceptanceSettings) -> list[Query]:
                 "kind": "nearest",
                 "values": list(origin(random_, current, number)),
                 "layer": kind,
-                **variant(kind, number),
+                **variant(random_, current, number),
             }
             expected = brute(current, request)
             result.append(
@@ -292,5 +363,8 @@ def queries(data: Dataset, settings: AcceptanceSettings) -> list[Query]:
 
 
 def counts(data: Dataset) -> dict[str, int]:
-    """Rows per layer as the writer admits them."""
-    return {kind: len(LOADERS[kind](data)) for kind in TABLES}
+    """Rows per layer as the design admits them, plus the postal codes."""
+    layers = {kind: LOADERS[kind](data) for kind in TABLES}
+    postal = layers["postal"]
+    codes = len(postal) + sum(len(c) - 1 for c in postal.codes.values())
+    return {**{kind: len(rows) for kind, rows in layers.items()}, "postal_codes": codes}

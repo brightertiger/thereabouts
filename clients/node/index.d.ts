@@ -280,6 +280,10 @@ export interface NearestPostal {
   readonly place_name: string | null;
   /** The source's accuracy category, not metres. */
   readonly accuracy: string | null;
+  /** How many codes share this point, the primary `code` included. */
+  readonly codes_at_point: number;
+  /** Up to 9 more codes at this point, in group order; empty when there are none. */
+  readonly other_codes: readonly string[];
 }
 /** One record and its straight-line distance; exactly one place key is present. */
 export interface NearestItem {

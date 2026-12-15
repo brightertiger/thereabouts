@@ -170,6 +170,52 @@ def dataset(rng: random.Random) -> tuple[list[Row], list[Row], list[Row]]:
                 }
             )
             serial += 1
+    # Codes sharing one point: a group above ten, groups of two to ten, a group of
+    # one, and one point used by two countries.
+    shared = [
+        (
+            "FR",
+            48_860_000,
+            2_340_000,
+            ["75"]
+            + [f"750{j:02d}" if j % 3 else f"750{j:02d} CEDEX {j}" for j in range(13)],
+        ),
+        (
+            "US",
+            40_712_000,
+            -74_006_000,
+            ["10004", "10001", "10003", "10002", "1000 0", "1000b"],
+        ),
+        ("FR", 43_738_000, 7_424_000, ["06320", "06240"]),
+        ("MC", 43_738_000, 7_424_000, ["98000"]),
+    ]
+    for country, lat, lon, codes in shared:
+        for j, code in enumerate(codes):
+            postal.append(
+                {
+                    "source": "geonames",
+                    "source_id": f"s{country}{lat}{j:02d}",
+                    "country_code": country,
+                    "postal_code": code,
+                    "place_name": f"Shared {country} {j}",
+                    "accuracy": str(1 + j % 6),
+                    "lat": lat,
+                    "lon": lon,
+                }
+            )
+    # A later row elsewhere does not move a code out of its group.
+    postal.append(
+        {
+            "source": "zzz",
+            "source_id": "late",
+            "country_code": "FR",
+            "postal_code": "75004",
+            "place_name": "Elsewhere",
+            "accuracy": None,
+            "lat": 48_500_000,
+            "lon": 2_000_000,
+        }
+    )
     return airports, cities, postal
 
 
@@ -234,19 +280,31 @@ def layers(
     ):
         key = (row["country_code"] + normalize(row["postal_code"])).encode()
         primary.setdefault(key, row)
-    for key, row in primary.items():
+    groups: dict[tuple[str, int, int], list[Row]] = {}
+    for row in primary.values():
+        groups.setdefault((row["country_code"], row["lat"], row["lon"]), []).append(row)
+    for (country, lat, lon), rows in groups.items():
+        rows.sort(
+            key=lambda r: (
+                len(normalize(r["postal_code"]).encode()),
+                normalize(r["postal_code"]).encode(),
+            )
+        )
+        first = rows[0]
         out["postal"].append(
             {
-                "key": key,
-                "lat": row["lat"],
-                "lon": row["lon"],
-                "country": row["country_code"],
+                "key": (country + normalize(first["postal_code"])).encode(),
+                "lat": lat,
+                "lon": lon,
+                "country": country,
                 "item": {
                     "postal": {
-                        "country": row["country_code"],
-                        "code": row["postal_code"],
-                        "place_name": row["place_name"],
-                        "accuracy": row["accuracy"],
+                        "country": country,
+                        "code": first["postal_code"],
+                        "place_name": first["place_name"],
+                        "accuracy": first["accuracy"],
+                        "codes_at_point": len(rows),
+                        "other_codes": [r["postal_code"] for r in rows[1:10]],
                     }
                 },
             }
@@ -480,6 +538,18 @@ def requests(rng: random.Random, spots: list[tuple[int, int]]) -> list[tuple[str
         (
             "postal four nearest",
             {"lat": 48.8566, "lon": 2.3522, "kind": "postal", "k": 4},
+        ),
+        (
+            "postal codes sharing a point count as one",
+            {"lat": 48.86, "lon": 2.34, "kind": "postal", "k": 3},
+        ),
+        (
+            "postal point shared by two countries",
+            {"lat": 43.7, "lon": 7.4, "kind": "postal", "k": 3},
+        ),
+        (
+            "postal country filter at a shared point",
+            {"lat": 43.7, "lon": 7.4, "kind": "postal", "k": 2, "country": "MC"},
         ),
         (
             "postal across the antimeridian",

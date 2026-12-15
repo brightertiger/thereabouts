@@ -42,8 +42,10 @@ pub struct Schema {
     pub airport_types: Vec<String>,
     /// Smallest known population admitted to the cities layer.
     pub city_min_population: u64,
-    /// How one postal row is chosen per country and normalized code.
+    /// How postal rows are chosen per code and grouped per point.
     pub postal_primary: String,
+    /// Distinct postal codes; `rows.postal` counts their points.
+    pub postal_codes: u64,
 }
 
 /// One decoded point row.

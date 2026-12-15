@@ -93,7 +93,7 @@ nearest {"lat": 48.8566, "lon": 2.3522, "kind": "airport", "k": 1}
 }
 ```
 
-Say "straight-line distance", never travel distance or time. A postal point is a GeoNames place point, not the centre of the postal area, several codes can share it, `accuracy` is a source category, not metres, and postal coverage is partial in some countries. `not_found` means nothing passed the filters within `max_km`. `reverse` never picks a nearest city; use `nearest` for that.
+Say "straight-line distance", never travel distance or time. A postal point is a GeoNames place point, not the centre of the postal area; codes that share it come back as one item (`code`, plus `codes_at_point` and up to 9 `other_codes`), `accuracy` is a source category, not metres, and postal coverage is partial in some countries. `not_found` means nothing passed the filters within `max_km`. `reverse` never picks a nearest city; use `nearest` for that.
 
 **`not_found` is an answer.** Open water, land outside the installed coverage and unassigned land all give `not_found` with null geography. Request evidence to tell them apart: `no_land` is water inside covered blocks (a world pack reports ocean this way), `outside_coverage` is a block the pack does not contain, as in a subset pack.
 

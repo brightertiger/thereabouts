@@ -76,7 +76,7 @@ The k nearest airports, cities or postal codes to a coordinate, by straight-line
 - Tools: `nearest`
 - Inputs: Coordinates in WGS84 degrees and one kind: airport, city or postal.
 - Built from tables: `airports`, `canonical_cities`, `postal_codes`
-- Notes: Standalone: needs no other pack and does not read core. Airports exclude closed ones; cities are canonical cities and towns of 5,000 people or more. Postal points are GeoNames place points, not area centres.
+- Notes: Standalone: needs no other pack and does not read core. Airports exclude closed ones; cities are canonical cities and towns of 5,000 people or more. Postal points are GeoNames place points, not area centres; codes that share a point are one item (codes_at_point, other_codes).
 
 ## Tools
 
@@ -259,7 +259,10 @@ Needs the nearest pack. Returns status, kind, origin, rank_basis
 one of airport (ident, iata, icao, name, type, municipality, country,
 region), city (city_id, the same id reverse returns, name, name_en,
 country, kind, population) or postal (country, code, place_name, accuracy:
-the source category, not metres). distance_km is the straight-line
+the source category, not metres, codes_at_point, other_codes). Postal
+codes that share one point are one item: code is the primary,
+codes_at_point counts them all and other_codes lists up to 9 more; k
+counts points. distance_km is the straight-line
 (great-circle) distance to the source's point, rounded to 0.001 km, not
 travel distance; a postal point is a GeoNames place point, which several
 codes can share, not the centre of the area. status is matched with at

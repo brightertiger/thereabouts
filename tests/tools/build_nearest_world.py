@@ -118,6 +118,9 @@ def build(dataset: Path, packs: Path, version: str) -> Row:
         "family": FAMILY,
         "data_version": version,
         "rows": written[FAMILY]["rows"],
+        # The postal layer holds one row per point; codes sharing it are grouped.
+        "postal_points": written[FAMILY]["rows"]["postal"],
+        "postal_codes": written[FAMILY]["postal_codes"],
         "files": len(written["files"]) + 1,
         "bytes_packed": archive.stat().st_size,
         "bytes_unpacked": sum(r["size"] for r in bundle.members(output)),

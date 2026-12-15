@@ -19,9 +19,8 @@ use thereabouts_core::{
 
 /// Smallest known population admitted to the cities layer.
 pub(crate) const CITY_MIN_POPULATION: u64 = 5_000;
-/// The postal row kept per country and normalized code.
-pub(crate) const POSTAL_PRIMARY: &str =
-    "first row with a point, ordered bytewise by source then source_id";
+/// How postal rows become one layer row per point.
+pub(crate) const POSTAL_PRIMARY: &str = "per country and normalized code, the first row with a point by source then source_id; codes grouped by country and microdegree point, ordered by normalized code, byte length then bytes; the first is the primary; codes are shown as published";
 /// The postal lookup's code normalization, so both families agree on what one code is.
 const POSTAL_NORMALIZATION: [&str; 3] = crate::postal::NORMALIZATION;
 
@@ -31,7 +30,7 @@ pub(crate) const TABLES: [&str; 3] = ["airports", "canonical_cities", "postal_co
 pub(crate) fn load(db: &Connection, data: &Dataset) -> Result<()> {
     db.execute_batch(
         "CREATE TABLE nearest(layer INTEGER,key BLOB,band INTEGER,lat INTEGER,lon INTEGER,country INTEGER,filter INTEGER,type TEXT,display TEXT);
-         CREATE TABLE postal_rows(key BLOB,source BLOB,source_id BLOB,band INTEGER,lat INTEGER,lon INTEGER,country INTEGER,display TEXT);",
+         CREATE TABLE postal_rows(key BLOB,source BLOB,source_id BLOB,lat INTEGER,lon INTEGER,country INTEGER,cc TEXT,code BLOB,place_name TEXT,accuracy TEXT);",
     )?;
     let mut rows = Inserts::new(db, "INSERT INTO nearest", 9);
     airports(data, &mut rows)?;
@@ -123,46 +122,120 @@ fn cities(data: &Dataset, rows: &mut Inserts<'_>) -> Result<()> {
 }
 fn postal(db: &Connection, data: &Dataset) -> Result<()> {
     let rules: Vec<String> = POSTAL_NORMALIZATION.iter().map(|s| (*s).into()).collect();
-    let mut postal = Inserts::new(db, "INSERT INTO postal_rows", 8);
+    let mut postal = Inserts::new(db, "INSERT INTO postal_rows", 10);
     for table in data.tables("postal_codes") {
         data.scan(table, |row| {
             let country = country(row)?;
+            let cc = row.required("country_code")?;
             let published = row.required("postal_code")?;
             let code = normalize_code(published, &rules)
                 .ok_or_else(|| Error::Input("Invalid postal code".into()))?;
             let Some((lat, lon)) = point(row)? else {
                 return Ok(());
             };
-            let display = json!([
-                row.required("country_code")?,
-                published,
-                row.text("place_name")?,
-                row.text("accuracy")?,
-            ]);
             postal.push([
-                Value::Blob(
-                    [row.required("country_code")?, code.as_str()]
-                        .concat()
-                        .into_bytes(),
-                ),
+                Value::Blob([cc, code.as_str()].concat().into_bytes()),
                 Value::Blob(row.required("source")?.as_bytes().to_vec()),
                 Value::Blob(row.required("source_id")?.as_bytes().to_vec()),
-                integer(wire::band(lat) as u64)?,
                 Value::Integer(i64::from(lat)),
                 Value::Integer(i64::from(lon)),
                 integer(country)?,
-                Value::Text(display.to_string()),
+                Value::Text(cc.into()),
+                Value::Blob(published.as_bytes().to_vec()),
+                row.sql_text("place_name")?,
+                row.sql_text("accuracy")?,
             ])
         })?;
     }
     postal.flush()?;
+    // One row per country and normalized code, then one layer row per shared point.
     db.execute_batch(
-        "INSERT INTO nearest SELECT 2,key,band,lat,lon,country,0,'',display FROM (
+        "CREATE TABLE postal_codes_kept AS SELECT key,cc,code,lat,lon,country,place_name,accuracy FROM (
             SELECT *,ROW_NUMBER() OVER (PARTITION BY key ORDER BY source,source_id) AS n FROM postal_rows
          ) WHERE n=1;
          DROP TABLE postal_rows;",
     )?;
-    Ok(())
+    let mut rows = Inserts::new(db, "INSERT INTO nearest", 9);
+    let mut query = db.prepare(
+        "SELECT cc,code,lat,lon,country,place_name,accuracy,key FROM postal_codes_kept
+         ORDER BY cc,lat,lon,length(key),key",
+    )?;
+    let mut codes = query.query([])?;
+    let mut group: Option<PostalPoint> = None;
+    while let Some(row) = codes.next()? {
+        let cc: String = row.get(0)?;
+        let code = String::from_utf8(row.get(1)?)
+            .map_err(|_| Error::Input("Invalid postal code text".into()))?;
+        let (lat, lon): (i32, i32) = (row.get(2)?, row.get(3)?);
+        if let Some(point) = group.as_mut()
+            && point.cc == cc
+            && point.lat == lat
+            && point.lon == lon
+        {
+            point.count += 1;
+            if point.others.len() < POSTAL_OTHER_CODES {
+                point.others.push(code);
+            }
+            continue;
+        }
+        if let Some(point) = group.take() {
+            rows.push(point.stage())?;
+        }
+        group = Some(PostalPoint {
+            key: row.get(7)?,
+            cc,
+            code,
+            lat,
+            lon,
+            country: unsigned(row.get(4)?)?,
+            place_name: row.get(5)?,
+            accuracy: row.get(6)?,
+            count: 1,
+            others: vec![],
+        });
+    }
+    if let Some(point) = group.take() {
+        rows.push(point.stage())?;
+    }
+    rows.flush()
+}
+/// Codes listed after the primary in a postal item.
+const POSTAL_OTHER_CODES: usize = 9;
+/// Postal codes at one point of one country, ordered by normalized code (byte length, then bytes).
+struct PostalPoint {
+    /// Country followed by the primary's normalized code.
+    key: Vec<u8>,
+    cc: String,
+    code: String,
+    lat: i32,
+    lon: i32,
+    country: u64,
+    place_name: Option<String>,
+    accuracy: Option<String>,
+    count: u64,
+    others: Vec<String>,
+}
+impl PostalPoint {
+    fn stage(self) -> [Value; 9] {
+        let display = json!([
+            self.cc,
+            self.code,
+            self.place_name,
+            self.accuracy,
+            self.count,
+            self.others,
+        ]);
+        stage(
+            2,
+            self.key,
+            self.lat,
+            self.lon,
+            self.country,
+            0,
+            "",
+            &display,
+        )
+    }
 }
 
 pub(crate) fn emit(
@@ -258,6 +331,11 @@ pub(crate) fn emit(
         airport_types,
         city_min_population: CITY_MIN_POPULATION,
         postal_primary: POSTAL_PRIMARY.into(),
+        postal_codes: unsigned(db.query_row(
+            "SELECT COUNT(*) FROM postal_codes_kept",
+            [],
+            |r| r.get(0),
+        )?)?,
     });
     Ok(())
 }

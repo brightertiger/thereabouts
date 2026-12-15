@@ -2575,6 +2575,31 @@
    "result": {
     "items": [
      {
+      "distance_km": 0.9692957571970753,
+      "point": {
+       "lat": 48.86,
+       "lon": 2.34
+      },
+      "postal": {
+       "accuracy": "1",
+       "code": "75",
+       "codes_at_point": 14,
+       "country": "FR",
+       "other_codes": [
+        "75001",
+        "75002",
+        "75004",
+        "75005",
+        "75007",
+        "75008",
+        "75010",
+        "75011",
+        "75000 CEDEX 0"
+       ],
+       "place_name": "Shared FR 0"
+      }
+     },
+     {
       "distance_km": 23.128780492452808,
       "point": {
        "lat": 48.964879,
@@ -2583,7 +2608,9 @@
       "postal": {
        "accuracy": null,
        "code": "00105",
+       "codes_at_point": 1,
        "country": "FR",
+       "other_codes": [],
        "place_name": "Place 105/0"
       }
      },
@@ -2596,7 +2623,9 @@
       "postal": {
        "accuracy": null,
        "code": "00154",
+       "codes_at_point": 1,
        "country": "FR",
+       "other_codes": [],
        "place_name": "Place 154/0"
       }
      },
@@ -2609,21 +2638,10 @@
       "postal": {
        "accuracy": null,
        "code": "00042",
+       "codes_at_point": 1,
        "country": "FR",
+       "other_codes": [],
        "place_name": "Place 42/0"
-      }
-     },
-     {
-      "distance_km": 33.65808162252047,
-      "point": {
-       "lat": 49.061611,
-       "lon": 2.69137
-      },
-      "postal": {
-       "accuracy": null,
-       "code": "00168",
-       "country": "FR",
-       "place_name": "Place 168/0"
       }
      }
     ],
@@ -2631,6 +2649,184 @@
     "origin": {
      "lat": 48.8566,
      "lon": 2.3522
+    },
+    "rank_basis": "distance",
+    "status": "matched"
+   }
+  },
+  {
+   "id": "postal codes sharing a point count as one",
+   "request": {
+    "k": 3,
+    "kind": "postal",
+    "lat": 48.86,
+    "lon": 2.34
+   },
+   "result": {
+    "items": [
+     {
+      "distance_km": 0.0,
+      "point": {
+       "lat": 48.86,
+       "lon": 2.34
+      },
+      "postal": {
+       "accuracy": "1",
+       "code": "75",
+       "codes_at_point": 14,
+       "country": "FR",
+       "other_codes": [
+        "75001",
+        "75002",
+        "75004",
+        "75005",
+        "75007",
+        "75008",
+        "75010",
+        "75011",
+        "75000 CEDEX 0"
+       ],
+       "place_name": "Shared FR 0"
+      }
+     },
+     {
+      "distance_km": 22.170622068552564,
+      "point": {
+       "lat": 48.964879,
+       "lon": 2.081982
+      },
+      "postal": {
+       "accuracy": null,
+       "code": "00105",
+       "codes_at_point": 1,
+       "country": "FR",
+       "other_codes": [],
+       "place_name": "Place 105/0"
+      }
+     },
+     {
+      "distance_km": 26.356848818602618,
+      "point": {
+       "lat": 48.889374,
+       "lon": 1.982386
+      },
+      "postal": {
+       "accuracy": null,
+       "code": "00154",
+       "codes_at_point": 1,
+       "country": "FR",
+       "other_codes": [],
+       "place_name": "Place 154/0"
+      }
+     }
+    ],
+    "kind": "postal",
+    "origin": {
+     "lat": 48.86,
+     "lon": 2.34
+    },
+    "rank_basis": "distance",
+    "status": "matched"
+   }
+  },
+  {
+   "id": "postal point shared by two countries",
+   "request": {
+    "k": 3,
+    "kind": "postal",
+    "lat": 43.7,
+    "lon": 7.4
+   },
+   "result": {
+    "items": [
+     {
+      "distance_km": 4.644805884223778,
+      "point": {
+       "lat": 43.738,
+       "lon": 7.424
+      },
+      "postal": {
+       "accuracy": "2",
+       "code": "06240",
+       "codes_at_point": 2,
+       "country": "FR",
+       "other_codes": [
+        "06320"
+       ],
+       "place_name": "Shared FR 1"
+      }
+     },
+     {
+      "distance_km": 4.644805884223778,
+      "point": {
+       "lat": 43.738,
+       "lon": 7.424
+      },
+      "postal": {
+       "accuracy": "1",
+       "code": "98000",
+       "codes_at_point": 1,
+       "country": "MC",
+       "other_codes": [],
+       "place_name": "Shared MC 0"
+      }
+     },
+     {
+      "distance_km": 587.9753091488825,
+      "point": {
+       "lat": 48.066985,
+       "lon": 3.111925
+      },
+      "postal": {
+       "accuracy": "1",
+       "code": "00070",
+       "codes_at_point": 1,
+       "country": "FR",
+       "other_codes": [],
+       "place_name": "Place 70/2"
+      }
+     }
+    ],
+    "kind": "postal",
+    "origin": {
+     "lat": 43.7,
+     "lon": 7.4
+    },
+    "rank_basis": "distance",
+    "status": "matched"
+   }
+  },
+  {
+   "id": "postal country filter at a shared point",
+   "request": {
+    "country": "MC",
+    "k": 2,
+    "kind": "postal",
+    "lat": 43.7,
+    "lon": 7.4
+   },
+   "result": {
+    "items": [
+     {
+      "distance_km": 4.644805884223778,
+      "point": {
+       "lat": 43.738,
+       "lon": 7.424
+      },
+      "postal": {
+       "accuracy": "1",
+       "code": "98000",
+       "codes_at_point": 1,
+       "country": "MC",
+       "other_codes": [],
+       "place_name": "Shared MC 0"
+      }
+     }
+    ],
+    "kind": "postal",
+    "origin": {
+     "lat": 43.7,
+     "lon": 7.4
     },
     "rank_basis": "distance",
     "status": "matched"
@@ -2655,7 +2851,9 @@
       "postal": {
        "accuracy": "6",
        "code": "00083",
+       "codes_at_point": 1,
        "country": "FJ",
+       "other_codes": [],
        "place_name": "Place 83/0"
       }
      },
@@ -2668,7 +2866,9 @@
       "postal": {
        "accuracy": "6",
        "code": "00125",
+       "codes_at_point": 1,
        "country": "FJ",
+       "other_codes": [],
        "place_name": "Place 125/0"
       }
      },
@@ -2681,7 +2881,9 @@
       "postal": {
        "accuracy": "1",
        "code": "00160",
+       "codes_at_point": 1,
        "country": "FJ",
+       "other_codes": [],
        "place_name": "Place 160/2"
       }
      },
@@ -2694,7 +2896,9 @@
       "postal": {
        "accuracy": "5",
        "code": "00230",
+       "codes_at_point": 1,
        "country": "FJ",
+       "other_codes": [],
        "place_name": "Place 230/2"
       }
      },
@@ -2707,7 +2911,9 @@
       "postal": {
        "accuracy": "1",
        "code": "00132",
+       "codes_at_point": 1,
        "country": "FJ",
+       "other_codes": [],
        "place_name": "Place 132/0"
       }
      }
@@ -2733,6 +2939,27 @@
    "result": {
     "items": [
      {
+      "distance_km": 1.4269752132085085,
+      "point": {
+       "lat": 40.712,
+       "lon": -74.006
+      },
+      "postal": {
+       "accuracy": "5",
+       "code": "1000 0",
+       "codes_at_point": 6,
+       "country": "US",
+       "other_codes": [
+        "10001",
+        "10002",
+        "10003",
+        "10004",
+        "1000b"
+       ],
+       "place_name": "Shared US 4"
+      }
+     },
+     {
       "distance_km": 4.390708674231637,
       "point": {
        "lat": 40.734102,
@@ -2741,7 +2968,9 @@
       "postal": {
        "accuracy": "4",
        "code": "00087",
+       "codes_at_point": 1,
        "country": "US",
+       "other_codes": [],
        "place_name": "Place 87/0"
       }
      },
@@ -2754,7 +2983,9 @@
       "postal": {
        "accuracy": "4",
        "code": "00213",
+       "codes_at_point": 1,
        "country": "US",
+       "other_codes": [],
        "place_name": "Place 213/0"
       }
      },
@@ -2767,7 +2998,9 @@
       "postal": {
        "accuracy": "6",
        "code": "00227",
+       "codes_at_point": 1,
        "country": "US",
+       "other_codes": [],
        "place_name": "Place 227/0"
       }
      },
@@ -2780,7 +3013,9 @@
       "postal": {
        "accuracy": "5",
        "code": "00094",
+       "codes_at_point": 1,
        "country": "US",
+       "other_codes": [],
        "place_name": "Place 94/0"
       }
      },
@@ -2793,7 +3028,9 @@
       "postal": {
        "accuracy": "6",
        "code": "00059",
+       "codes_at_point": 1,
        "country": "US",
+       "other_codes": [],
        "place_name": "Place 59/0"
       }
      },
@@ -2806,7 +3043,9 @@
       "postal": {
        "accuracy": "4",
        "code": "00171",
+       "codes_at_point": 1,
        "country": "US",
+       "other_codes": [],
        "place_name": "Place 171/0"
       }
      },
@@ -2819,7 +3058,9 @@
       "postal": {
        "accuracy": "6",
        "code": "00017",
+       "codes_at_point": 1,
        "country": "US",
+       "other_codes": [],
        "place_name": "Place 17/0"
       }
      },
@@ -2832,7 +3073,9 @@
       "postal": {
        "accuracy": "3",
        "code": "00150",
+       "codes_at_point": 1,
        "country": "US",
+       "other_codes": [],
        "place_name": "Place 150/2"
       }
      },
@@ -2845,7 +3088,9 @@
       "postal": {
        "accuracy": "1",
        "code": "00066",
+       "codes_at_point": 1,
        "country": "US",
+       "other_codes": [],
        "place_name": "Place 66/0"
       }
      },
@@ -2858,7 +3103,9 @@
       "postal": {
        "accuracy": "4",
        "code": "00003",
+       "codes_at_point": 1,
        "country": "US",
+       "other_codes": [],
        "place_name": "Place 3/0"
       }
      },
@@ -2871,7 +3118,9 @@
       "postal": {
        "accuracy": "4",
        "code": "00045",
+       "codes_at_point": 1,
        "country": "US",
+       "other_codes": [],
        "place_name": "Place 45/0"
       }
      },
@@ -2884,7 +3133,9 @@
       "postal": {
        "accuracy": "6",
        "code": "00143",
+       "codes_at_point": 1,
        "country": "US",
+       "other_codes": [],
        "place_name": "Place 143/0"
       }
      },
@@ -2897,7 +3148,9 @@
       "postal": {
        "accuracy": "3",
        "code": "00206",
+       "codes_at_point": 1,
        "country": "US",
+       "other_codes": [],
        "place_name": "Place 206/0"
       }
      },
@@ -2910,7 +3163,9 @@
       "postal": {
        "accuracy": "1",
        "code": "00108",
+       "codes_at_point": 1,
        "country": "US",
+       "other_codes": [],
        "place_name": "Place 108/0"
       }
      },
@@ -2923,7 +3178,9 @@
       "postal": {
        "accuracy": "5",
        "code": "00178",
+       "codes_at_point": 1,
        "country": "US",
+       "other_codes": [],
        "place_name": "Place 178/0"
       }
      },
@@ -2936,7 +3193,9 @@
       "postal": {
        "accuracy": "2",
        "code": "00157",
+       "codes_at_point": 1,
        "country": "US",
+       "other_codes": [],
        "place_name": "Place 157/0"
       }
      },
@@ -2949,7 +3208,9 @@
       "postal": {
        "accuracy": "1",
        "code": "00192",
+       "codes_at_point": 1,
        "country": "US",
+       "other_codes": [],
        "place_name": "Place 192/0"
       }
      },
@@ -2962,7 +3223,9 @@
       "postal": {
        "accuracy": "1",
        "code": "00220",
+       "codes_at_point": 1,
        "country": "US",
+       "other_codes": [],
        "place_name": "Place 220/2"
       }
      },
@@ -2975,7 +3238,9 @@
       "postal": {
        "accuracy": "6",
        "code": "00185",
+       "codes_at_point": 1,
        "country": "US",
+       "other_codes": [],
        "place_name": "Place 185/0"
       }
      },
@@ -2988,7 +3253,9 @@
       "postal": {
        "accuracy": "2",
        "code": "00031",
+       "codes_at_point": 1,
        "country": "US",
+       "other_codes": [],
        "place_name": "Place 31/0"
       }
      },
@@ -3001,7 +3268,9 @@
       "postal": {
        "accuracy": "5",
        "code": "00052",
+       "codes_at_point": 1,
        "country": "US",
+       "other_codes": [],
        "place_name": "Place 52/0"
       }
      },
@@ -3014,7 +3283,9 @@
       "postal": {
        "accuracy": "1",
        "code": "00234",
+       "codes_at_point": 1,
        "country": "US",
+       "other_codes": [],
        "place_name": "Place 234/0"
       }
      }
@@ -3067,7 +3338,9 @@
       "postal": {
        "accuracy": "3",
        "code": "00122",
+       "codes_at_point": 1,
        "country": "US",
+       "other_codes": [],
        "place_name": "Place 122/0"
       }
      },
@@ -3080,7 +3353,9 @@
       "postal": {
        "accuracy": "6",
        "code": "00101",
+       "codes_at_point": 1,
        "country": "US",
+       "other_codes": [],
        "place_name": "Place 101/0"
       }
      },
@@ -3093,7 +3368,9 @@
       "postal": {
        "accuracy": "3",
        "code": "00164",
+       "codes_at_point": 1,
        "country": "US",
+       "other_codes": [],
        "place_name": "Place 164/0"
       }
      },
@@ -3106,7 +3383,9 @@
       "postal": {
        "accuracy": "1",
        "code": "00010",
+       "codes_at_point": 1,
        "country": "US",
+       "other_codes": [],
        "place_name": "Place 10/2"
       }
      },
@@ -3119,7 +3398,9 @@
       "postal": {
        "accuracy": "2",
        "code": "00199",
+       "codes_at_point": 1,
        "country": "US",
+       "other_codes": [],
        "place_name": "Place 199/0"
       }
      },
@@ -3132,7 +3413,9 @@
       "postal": {
        "accuracy": "1",
        "code": "00234",
+       "codes_at_point": 1,
        "country": "US",
+       "other_codes": [],
        "place_name": "Place 234/0"
       }
      },
@@ -3145,7 +3428,9 @@
       "postal": {
        "accuracy": "5",
        "code": "00080",
+       "codes_at_point": 1,
        "country": "US",
+       "other_codes": [],
        "place_name": "Place 80/2"
       }
      },
@@ -3158,7 +3443,9 @@
       "postal": {
        "accuracy": "3",
        "code": "00038",
+       "codes_at_point": 1,
        "country": "US",
+       "other_codes": [],
        "place_name": "Place 38/0"
       }
      },
@@ -3171,7 +3458,9 @@
       "postal": {
        "accuracy": "6",
        "code": "00185",
+       "codes_at_point": 1,
        "country": "US",
+       "other_codes": [],
        "place_name": "Place 185/0"
       }
      },
@@ -3184,7 +3473,9 @@
       "postal": {
        "accuracy": "2",
        "code": "00157",
+       "codes_at_point": 1,
        "country": "US",
+       "other_codes": [],
        "place_name": "Place 157/0"
       }
      },
@@ -3197,7 +3488,9 @@
       "postal": {
        "accuracy": "5",
        "code": "00052",
+       "codes_at_point": 1,
        "country": "US",
+       "other_codes": [],
        "place_name": "Place 52/0"
       }
      },
@@ -3210,7 +3503,9 @@
       "postal": {
        "accuracy": "4",
        "code": "00045",
+       "codes_at_point": 1,
        "country": "US",
+       "other_codes": [],
        "place_name": "Place 45/0"
       }
      },
@@ -3223,7 +3518,9 @@
       "postal": {
        "accuracy": "6",
        "code": "00017",
+       "codes_at_point": 1,
        "country": "US",
+       "other_codes": [],
        "place_name": "Place 17/0"
       }
      },
@@ -3236,7 +3533,9 @@
       "postal": {
        "accuracy": "4",
        "code": "00129",
+       "codes_at_point": 1,
        "country": "US",
+       "other_codes": [],
        "place_name": "Place 129/0"
       }
      },
@@ -3249,7 +3548,9 @@
       "postal": {
        "accuracy": "3",
        "code": "00206",
+       "codes_at_point": 1,
        "country": "US",
+       "other_codes": [],
        "place_name": "Place 206/0"
       }
      },
@@ -3262,7 +3563,9 @@
       "postal": {
        "accuracy": "6",
        "code": "00059",
+       "codes_at_point": 1,
        "country": "US",
+       "other_codes": [],
        "place_name": "Place 59/0"
       }
      },
@@ -3275,7 +3578,9 @@
       "postal": {
        "accuracy": "6",
        "code": "00227",
+       "codes_at_point": 1,
        "country": "US",
+       "other_codes": [],
        "place_name": "Place 227/0"
       }
      },
@@ -3288,7 +3593,9 @@
       "postal": {
        "accuracy": "5",
        "code": "00094",
+       "codes_at_point": 1,
        "country": "US",
+       "other_codes": [],
        "place_name": "Place 94/0"
       }
      },
@@ -3301,8 +3608,31 @@
       "postal": {
        "accuracy": "4",
        "code": "00087",
+       "codes_at_point": 1,
        "country": "US",
+       "other_codes": [],
        "place_name": "Place 87/0"
+      }
+     },
+     {
+      "distance_km": 8667.063777757152,
+      "point": {
+       "lat": 40.712,
+       "lon": -74.006
+      },
+      "postal": {
+       "accuracy": "5",
+       "code": "1000 0",
+       "codes_at_point": 6,
+       "country": "US",
+       "other_codes": [
+        "10001",
+        "10002",
+        "10003",
+        "10004",
+        "1000b"
+       ],
+       "place_name": "Shared US 4"
       }
      },
      {
@@ -3314,7 +3644,9 @@
       "postal": {
        "accuracy": "4",
        "code": "00213",
+       "codes_at_point": 1,
        "country": "US",
+       "other_codes": [],
        "place_name": "Place 213/0"
       }
      },
@@ -3327,7 +3659,9 @@
       "postal": {
        "accuracy": "6",
        "code": "00143",
+       "codes_at_point": 1,
        "country": "US",
+       "other_codes": [],
        "place_name": "Place 143/0"
       }
      },
@@ -3340,7 +3674,9 @@
       "postal": {
        "accuracy": "4",
        "code": "00171",
+       "codes_at_point": 1,
        "country": "US",
+       "other_codes": [],
        "place_name": "Place 171/0"
       }
      },
@@ -3353,7 +3689,9 @@
       "postal": {
        "accuracy": "4",
        "code": "00003",
+       "codes_at_point": 1,
        "country": "US",
+       "other_codes": [],
        "place_name": "Place 3/0"
       }
      },
@@ -3366,7 +3704,9 @@
       "postal": {
        "accuracy": "3",
        "code": "00150",
+       "codes_at_point": 1,
        "country": "US",
+       "other_codes": [],
        "place_name": "Place 150/2"
       }
      },
@@ -3379,7 +3719,9 @@
       "postal": {
        "accuracy": "1",
        "code": "00066",
+       "codes_at_point": 1,
        "country": "US",
+       "other_codes": [],
        "place_name": "Place 66/0"
       }
      },
@@ -3392,7 +3734,9 @@
       "postal": {
        "accuracy": "1",
        "code": "00192",
+       "codes_at_point": 1,
        "country": "US",
+       "other_codes": [],
        "place_name": "Place 192/0"
       }
      },
@@ -3405,7 +3749,9 @@
       "postal": {
        "accuracy": "1",
        "code": "00220",
+       "codes_at_point": 1,
        "country": "US",
+       "other_codes": [],
        "place_name": "Place 220/2"
       }
      },
@@ -3418,7 +3764,9 @@
       "postal": {
        "accuracy": "1",
        "code": "00024",
+       "codes_at_point": 1,
        "country": "US",
+       "other_codes": [],
        "place_name": "Place 24/0"
       }
      },
@@ -3431,7 +3779,9 @@
       "postal": {
        "accuracy": "1",
        "code": "00108",
+       "codes_at_point": 1,
        "country": "US",
+       "other_codes": [],
        "place_name": "Place 108/0"
       }
      },
@@ -3444,7 +3794,9 @@
       "postal": {
        "accuracy": "5",
        "code": "00178",
+       "codes_at_point": 1,
        "country": "US",
+       "other_codes": [],
        "place_name": "Place 178/0"
       }
      },
@@ -3457,7 +3809,9 @@
       "postal": {
        "accuracy": "2",
        "code": "00031",
+       "codes_at_point": 1,
        "country": "US",
+       "other_codes": [],
        "place_name": "Place 31/0"
       }
      },
@@ -3470,7 +3824,9 @@
       "postal": {
        "accuracy": "2",
        "code": "00073",
+       "codes_at_point": 1,
        "country": "US",
+       "other_codes": [],
        "place_name": "Place 73/0"
       }
      },
@@ -3483,7 +3839,9 @@
       "postal": {
        "accuracy": "5",
        "code": "00136",
+       "codes_at_point": 1,
        "country": "US",
+       "other_codes": [],
        "place_name": "Place 136/0"
       }
      },
@@ -3496,7 +3854,9 @@
       "postal": {
        "accuracy": "2",
        "code": "00115",
+       "codes_at_point": 1,
        "country": "US",
+       "other_codes": [],
        "place_name": "Place 115/0"
       }
      }
@@ -3761,7 +4121,9 @@
       "postal": {
        "accuracy": "1",
        "code": "00130",
+       "codes_at_point": 1,
        "country": "BR",
+       "other_codes": [],
        "place_name": "Place 130/2"
       }
      }
@@ -4600,7 +4962,9 @@
       "postal": {
        "accuracy": "6",
        "code": "00137",
+       "codes_at_point": 1,
        "country": "BR",
+       "other_codes": [],
        "place_name": "Place 137/0"
       }
      },
@@ -4613,7 +4977,9 @@
       "postal": {
        "accuracy": "4",
        "code": "00129",
+       "codes_at_point": 1,
        "country": "US",
+       "other_codes": [],
        "place_name": "Place 129/0"
       }
      },
@@ -4626,7 +4992,9 @@
       "postal": {
        "accuracy": "5",
        "code": "00080",
+       "codes_at_point": 1,
        "country": "US",
+       "other_codes": [],
        "place_name": "Place 80/2"
       }
      },
@@ -4639,7 +5007,9 @@
       "postal": {
        "accuracy": "2",
        "code": "00073",
+       "codes_at_point": 1,
        "country": "US",
+       "other_codes": [],
        "place_name": "Place 73/0"
       }
      },
@@ -4652,7 +5022,9 @@
       "postal": {
        "accuracy": "3",
        "code": "00038",
+       "codes_at_point": 1,
        "country": "US",
+       "other_codes": [],
        "place_name": "Place 38/0"
       }
      },
@@ -4665,7 +5037,9 @@
       "postal": {
        "accuracy": "2",
        "code": "00115",
+       "codes_at_point": 1,
        "country": "US",
+       "other_codes": [],
        "place_name": "Place 115/0"
       }
      },
@@ -4678,7 +5052,9 @@
       "postal": {
        "accuracy": "1",
        "code": "00192",
+       "codes_at_point": 1,
        "country": "US",
+       "other_codes": [],
        "place_name": "Place 192/0"
       }
      },
@@ -4691,7 +5067,9 @@
       "postal": {
        "accuracy": "5",
        "code": "00052",
+       "codes_at_point": 1,
        "country": "US",
+       "other_codes": [],
        "place_name": "Place 52/0"
       }
      },
@@ -4704,7 +5082,9 @@
       "postal": {
        "accuracy": "4",
        "code": "00003",
+       "codes_at_point": 1,
        "country": "US",
+       "other_codes": [],
        "place_name": "Place 3/0"
       }
      },
@@ -4717,7 +5097,9 @@
       "postal": {
        "accuracy": "6",
        "code": "00185",
+       "codes_at_point": 1,
        "country": "US",
+       "other_codes": [],
        "place_name": "Place 185/0"
       }
      },
@@ -4730,7 +5112,9 @@
       "postal": {
        "accuracy": "1",
        "code": "00066",
+       "codes_at_point": 1,
        "country": "US",
+       "other_codes": [],
        "place_name": "Place 66/0"
       }
      },
@@ -4743,7 +5127,9 @@
       "postal": {
        "accuracy": "6",
        "code": "00059",
+       "codes_at_point": 1,
        "country": "US",
+       "other_codes": [],
        "place_name": "Place 59/0"
       }
      },
@@ -4756,7 +5142,9 @@
       "postal": {
        "accuracy": "1",
        "code": "00108",
+       "codes_at_point": 1,
        "country": "US",
+       "other_codes": [],
        "place_name": "Place 108/0"
       }
      },
@@ -4769,7 +5157,9 @@
       "postal": {
        "accuracy": "1",
        "code": "00234",
+       "codes_at_point": 1,
        "country": "US",
+       "other_codes": [],
        "place_name": "Place 234/0"
       }
      },
@@ -4782,7 +5172,9 @@
       "postal": {
        "accuracy": "5",
        "code": "00178",
+       "codes_at_point": 1,
        "country": "US",
+       "other_codes": [],
        "place_name": "Place 178/0"
       }
      },
@@ -4795,8 +5187,31 @@
       "postal": {
        "accuracy": "4",
        "code": "00087",
+       "codes_at_point": 1,
        "country": "US",
+       "other_codes": [],
        "place_name": "Place 87/0"
+      }
+     },
+     {
+      "distance_km": 1715.7944511607832,
+      "point": {
+       "lat": 40.712,
+       "lon": -74.006
+      },
+      "postal": {
+       "accuracy": "5",
+       "code": "1000 0",
+       "codes_at_point": 6,
+       "country": "US",
+       "other_codes": [
+        "10001",
+        "10002",
+        "10003",
+        "10004",
+        "1000b"
+       ],
+       "place_name": "Shared US 4"
       }
      },
      {
@@ -4808,7 +5223,9 @@
       "postal": {
        "accuracy": "4",
        "code": "00171",
+       "codes_at_point": 1,
        "country": "US",
+       "other_codes": [],
        "place_name": "Place 171/0"
       }
      },
@@ -4821,7 +5238,9 @@
       "postal": {
        "accuracy": "3",
        "code": "00150",
+       "codes_at_point": 1,
        "country": "US",
+       "other_codes": [],
        "place_name": "Place 150/2"
       }
      },
@@ -4834,21 +5253,10 @@
       "postal": {
        "accuracy": "4",
        "code": "00213",
+       "codes_at_point": 1,
        "country": "US",
+       "other_codes": [],
        "place_name": "Place 213/0"
-      }
-     },
-     {
-      "distance_km": 1724.8116670143772,
-      "point": {
-       "lat": 40.620232,
-       "lon": -73.575002
-      },
-      "postal": {
-       "accuracy": "6",
-       "code": "00017",
-       "country": "US",
-       "place_name": "Place 17/0"
       }
      }
     ],
@@ -5223,7 +5631,9 @@
       "postal": {
        "accuracy": "3",
        "code": "00158",
+       "codes_at_point": 1,
        "country": "BR",
+       "other_codes": [],
        "place_name": "Place 158/0"
       }
      },
@@ -5236,7 +5646,9 @@
       "postal": {
        "accuracy": "6",
        "code": "00179",
+       "codes_at_point": 1,
        "country": "BR",
+       "other_codes": [],
        "place_name": "Place 179/0"
       }
      },
@@ -5249,7 +5661,9 @@
       "postal": {
        "accuracy": "4",
        "code": "00039",
+       "codes_at_point": 1,
        "country": "BR",
+       "other_codes": [],
        "place_name": "Place 39/0"
       }
      }
@@ -5340,7 +5754,9 @@
       "postal": {
        "accuracy": "1",
        "code": "00096",
+       "codes_at_point": 1,
        "country": "NO",
+       "other_codes": [],
        "place_name": "Place 96/0"
       }
      },
@@ -5353,7 +5769,9 @@
       "postal": {
        "accuracy": "5",
        "code": "00208",
+       "codes_at_point": 1,
        "country": "NO",
+       "other_codes": [],
        "place_name": "Place 208/0"
       }
      },
@@ -5366,7 +5784,9 @@
       "postal": {
        "accuracy": "1",
        "code": "00012",
+       "codes_at_point": 1,
        "country": "NO",
+       "other_codes": [],
        "place_name": "Place 12/0"
       }
      }
@@ -5669,7 +6089,9 @@
       "postal": {
        "accuracy": "6",
        "code": "00137",
+       "codes_at_point": 1,
        "country": "BR",
+       "other_codes": [],
        "place_name": "Place 137/0"
       }
      },
@@ -5682,7 +6104,9 @@
       "postal": {
        "accuracy": "5",
        "code": "00124",
+       "codes_at_point": 1,
        "country": "NO",
+       "other_codes": [],
        "place_name": "Place 124/0"
       }
      },
@@ -5695,7 +6119,9 @@
       "postal": {
        "accuracy": "2",
        "code": "00229",
+       "codes_at_point": 1,
        "country": "NO",
+       "other_codes": [],
        "place_name": "Place 229/0"
       }
      },
@@ -5708,7 +6134,9 @@
       "postal": {
        "accuracy": "3",
        "code": "00068",
+       "codes_at_point": 1,
        "country": "NO",
+       "other_codes": [],
        "place_name": "Place 68/0"
       }
      },
@@ -5721,7 +6149,9 @@
       "postal": {
        "accuracy": "6",
        "code": "00173",
+       "codes_at_point": 1,
        "country": "NO",
+       "other_codes": [],
        "place_name": "Place 173/0"
       }
      },
@@ -5734,7 +6164,9 @@
       "postal": {
        "accuracy": "2",
        "code": "00061",
+       "codes_at_point": 1,
        "country": "NO",
+       "other_codes": [],
        "place_name": "Place 61/0"
       }
      },
@@ -5747,7 +6179,9 @@
       "postal": {
        "accuracy": null,
        "code": "00180",
+       "codes_at_point": 1,
        "country": "NO",
+       "other_codes": [],
        "place_name": "Place 180/2"
       }
      },
@@ -5760,7 +6194,9 @@
       "postal": {
        "accuracy": "2",
        "code": "00019",
+       "codes_at_point": 1,
        "country": "NO",
+       "other_codes": [],
        "place_name": "Place 19/0"
       }
      },
@@ -5773,7 +6209,9 @@
       "postal": {
        "accuracy": "4",
        "code": "00201",
+       "codes_at_point": 1,
        "country": "NO",
+       "other_codes": [],
        "place_name": "Place 201/0"
       }
      },
@@ -5786,7 +6224,9 @@
       "postal": {
        "accuracy": "4",
        "code": "00075",
+       "codes_at_point": 1,
        "country": "NO",
+       "other_codes": [],
        "place_name": "Place 75/0"
       }
      },
@@ -5799,7 +6239,9 @@
       "postal": {
        "accuracy": "3",
        "code": "00026",
+       "codes_at_point": 1,
        "country": "NO",
+       "other_codes": [],
        "place_name": "Place 26/0"
       }
      },
@@ -5812,7 +6254,9 @@
       "postal": {
        "accuracy": "4",
        "code": "00159",
+       "codes_at_point": 1,
        "country": "NO",
+       "other_codes": [],
        "place_name": "Place 159/0"
       }
      },
@@ -5825,7 +6269,9 @@
       "postal": {
        "accuracy": "3",
        "code": "00236",
+       "codes_at_point": 1,
        "country": "NO",
+       "other_codes": [],
        "place_name": "Place 236/0"
       }
      },
@@ -5838,7 +6284,9 @@
       "postal": {
        "accuracy": "1",
        "code": "00054",
+       "codes_at_point": 1,
        "country": "NO",
+       "other_codes": [],
        "place_name": "Place 54/0"
       }
      },
@@ -5851,7 +6299,9 @@
       "postal": {
        "accuracy": "5",
        "code": "00082",
+       "codes_at_point": 1,
        "country": "NO",
+       "other_codes": [],
        "place_name": "Place 82/0"
       }
      },
@@ -5864,7 +6314,9 @@
       "postal": {
        "accuracy": "3",
        "code": "00152",
+       "codes_at_point": 1,
        "country": "NO",
+       "other_codes": [],
        "place_name": "Place 152/0"
       }
      },
@@ -5877,7 +6329,9 @@
       "postal": {
        "accuracy": "1",
        "code": "00138",
+       "codes_at_point": 1,
        "country": "NO",
+       "other_codes": [],
        "place_name": "Place 138/0"
       }
      },
@@ -5890,7 +6344,9 @@
       "postal": {
        "accuracy": "6",
        "code": "00047",
+       "codes_at_point": 1,
        "country": "NO",
+       "other_codes": [],
        "place_name": "Place 47/0"
       }
      },
@@ -5903,7 +6359,9 @@
       "postal": {
        "accuracy": "2",
        "code": "00187",
+       "codes_at_point": 1,
        "country": "NO",
+       "other_codes": [],
        "place_name": "Place 187/0"
       }
      },
@@ -5916,7 +6374,9 @@
       "postal": {
        "accuracy": null,
        "code": "00110",
+       "codes_at_point": 1,
        "country": "NO",
+       "other_codes": [],
        "place_name": "Place 110/2"
       }
      }
@@ -6067,7 +6527,9 @@
       "postal": {
        "accuracy": "1",
        "code": "00006",
+       "codes_at_point": 1,
        "country": "FJ",
+       "other_codes": [],
        "place_name": "Place 6/0"
       }
      },
@@ -6080,7 +6542,9 @@
       "postal": {
        "accuracy": "1",
        "code": "00174",
+       "codes_at_point": 1,
        "country": "FJ",
+       "other_codes": [],
        "place_name": "Place 174/0"
       }
      },
@@ -6093,7 +6557,9 @@
       "postal": {
        "accuracy": "1",
        "code": "00160",
+       "codes_at_point": 1,
        "country": "FJ",
+       "other_codes": [],
        "place_name": "Place 160/2"
       }
      }
@@ -6405,7 +6871,7 @@
  "layers": {
   "airport": 272,
   "city": 200,
-  "postal": 240
+  "postal": 244
  },
  "note": "distance_km is unrounded here; the pack rounds to 0.001 km",
  "pack": "packs/nearest-sample"
