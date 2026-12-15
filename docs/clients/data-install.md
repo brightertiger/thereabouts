@@ -47,10 +47,11 @@ A source is a directory, or an HTTP(S) base URL, that holds `index.json` and the
 archives it lists. A directory of files downloaded from a GitHub release works
 as a source.
 
-While the repository is private, set `THEREABOUTS_RELEASE_TOKEN` (or
+The project's releases are public, so no token is needed. To install from a
+private copy of the releases, set `THEREABOUTS_RELEASE_TOKEN` (or
 `GITHUB_TOKEN`) to a token that can read its contents. The token is sent only to
 the GitHub API origin and never across a redirect, and only for GitHub-shaped
-release URLs. Once the repository is public, no token is needed.
+release URLs.
 
 ## Environment variables
 

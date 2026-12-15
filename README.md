@@ -1,7 +1,7 @@
 # Thereabouts
 
-Thereabouts adds geographic context to a place reference without a network
-call or an API key. Give it a coordinate, an H3 cell, a town name, a postal
+Thereabouts is an offline geocoding library: it adds geographic context to a
+place reference without a network call or an API key. Give it a coordinate, an H3 cell, a town name, a postal
 code, an airport code, a UN/LOCODE, a phone number, an IP address or a vehicle
 plate. It returns the country, subdivision, city and timezone it belongs to,
 with an explicit status when there is no answer or several. Queries run offline
@@ -51,9 +51,8 @@ thereabouts data list
 ~~~
 
 Packs download from this repository's GitHub Releases, are checked by SHA-256
-and are activated atomically. While the repository is private, set
-`THEREABOUTS_RELEASE_TOKEN` (or `GITHUB_TOKEN`) to a token with read access to
-it. `--from DIR_OR_URL` installs from a local directory or another URL, and
+and are activated atomically. No account or token is needed.
+`--from DIR_OR_URL` installs from a local directory or another URL, and
 `--data-dir` or `THEREABOUTS_DATA` chooses the store. See
 [data installation](docs/clients/data-install.md).
 
@@ -174,7 +173,7 @@ If you use Thereabouts in research, cite the software:
   title        = {Thereabouts: offline geographic context from a shared Rust core},
   year         = {2026},
   howpublished = {\url{https://github.com/brightertiger/thereabouts}},
-  note         = {Version 0.3.0}
+  note         = {Version 0.3.1}
 }
 ```
 

@@ -3,7 +3,8 @@
 Version 0.2.0 adds `standardize` to every client (see the
 [changelog](../changelog.md)); 0.1.0 was the first published client release and
 superseded the old 0.0.1 registry placeholders. 0.2.1 is a packaging release
-with the same code as 0.2.0. An existing immutable registry version is never
+with the same code as 0.2.0, and 0.3.1 a metadata-only release with the same
+code as 0.3.0. An existing immutable registry version is never
 overwritten.
 
 ## Artifacts
@@ -32,7 +33,7 @@ workflow runs lint, types and synthetic tests without real data.
 uv sync --locked --all-extras
 uv run maturin build --locked --release --out .tmp/artifacts
 uv run maturin sdist --out .tmp/artifacts
-python -m pip install /path/to/thereabouts-0.3.0-wheel.whl
+python -m pip install /path/to/thereabouts-0.3.1-wheel.whl
 python tests/wheel_smoke.py
 cd clients/node
 npm ci --ignore-scripts
@@ -59,6 +60,20 @@ The workflows use OIDC permissions rather than stored tokens. No token or
 credential was added. Environment protection and registry configuration are
 external prerequisites, not settings a workflow file can enforce by itself.
 Nothing is published on a normal push, pull request or unapproved tag.
+
+## MCP registry
+
+`server.json` at the repository root lists the MCP server in the official MCP
+registry as `io.github.brightertiger/thereabouts`, as a PyPI package run with
+`uvx`. Bump its three version strings (`version`, the package `version` and
+the `thereabouts[mcp]==X.Y.Z` runtime argument) with every release. The
+registry checks ownership through the `mcp-name:` comment in the PyPI readme,
+so publish to the registry only after the matching version is live on PyPI:
+
+~~~sh
+mcp-publisher login github     # or: login github --token "$TOKEN"; in Actions: login github-oidc
+mcp-publisher publish
+~~~
 
 The code licence is MIT; review the data redistribution requirements described
 in docs/licenses.md before approving artifacts.

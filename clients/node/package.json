@@ -1,7 +1,8 @@
 {
   "name": "thereabouts",
-  "version": "0.3.0",
-  "description": "Offline geographic context from the shared Thereabouts Rust/WASM core",
+  "version": "0.3.1",
+  "description": "Offline geocoding without an API key: country, region, city and timezone for coordinates, place names, postal codes, IPs and more (Node, WASM)",
+  "mcpName": "io.github.brightertiger/thereabouts",
   "type": "module",
   "exports": {
     ".": {
@@ -62,7 +63,12 @@
     "postal-codes",
     "ip-geolocation",
     "webassembly",
-    "mcp"
+    "mcp",
+    "offline-geocoding",
+    "geocoder",
+    "reverse-geocoder",
+    "timezone-lookup",
+    "mcp-server"
   ],
   "bugs": {
     "url": "https://github.com/brightertiger/thereabouts/issues"

@@ -1,8 +1,9 @@
 # Thereabouts for Python
 
-Offline geographic context through the shared Thereabouts Rust core: coordinates,
-H3 cells, town names, postal codes, airports, UN/LOCODEs, phone numbers, IP
-addresses and vehicle plates. Python 3.11+; abi3 wheels; NumPy is the only
+Thereabouts is an offline geocoding library: country, subdivision, city and
+timezone for coordinates, H3 cells, town names, postal codes, airports,
+UN/LOCODEs, phone numbers, IP addresses and vehicle plates, with no API key,
+through the shared Thereabouts Rust core. Python 3.11+; abi3 wheels; NumPy is the only
 mandatory dependency. The code is MIT licensed; the embedded ISO 3166 table is LGPL-2.1-or-later data from Debian iso-codes.
 
 ~~~sh
@@ -11,8 +12,7 @@ thereabouts data install core postal airports
 ~~~
 
 No data is bundled. `data install` reads the project's GitHub releases by
-default (set THEREABOUTS_RELEASE_TOKEN or GITHUB_TOKEN while the repository is
-private), or an explicit local release directory or URL with `--from`;
+default (public, no token needed), or an explicit local release directory or URL with `--from`;
 `data install dataset` restores the Parquet dataset. Opening and querying never
 download data. The families are core, postal, airports, locode, phone, ip and
 plates; core is the largest (about 460 MB to download).
@@ -74,6 +74,8 @@ with Node. Guides in the repository: [Python client](https://github.com/brighter
 [installing data](https://github.com/brightertiger/thereabouts/blob/main/docs/clients/data-install.md),
 [command line](https://github.com/brightertiger/thereabouts/blob/main/docs/clients/cli.md) and
 [MCP server](https://github.com/brightertiger/thereabouts/blob/main/docs/clients/mcp.md).
+
+<!-- mcp-name: io.github.brightertiger/thereabouts -->
 
 The MCP server also describes the dataset. Its read-only describe tool and the
 thereabouts://dictionary resources (JSON, and /markdown) serve the data

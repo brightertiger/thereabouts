@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.1 — 2026-12-15
+
+- Package metadata only: clearer summaries on PyPI and npm, MCP registry entry.
+  No code or data changes.
+
 ## 0.3.0 — 2026-12-15
 
 - New `nearest` lookup in the Python and Node clients, the command line and the
