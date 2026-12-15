@@ -25,14 +25,18 @@ pub(crate) fn preflight(data: &Dataset, stage: &Path, output: &Path, family: &st
 pub(crate) fn sqlite_preflight(data: &Dataset, directory: &Path, family: &str) -> Result<()> {
     fs::create_dir_all(directory)?;
     let mut bytes = 0_u64;
-    let mut kinds = vec![
-        crate::primary_table(family),
-        "places",
-        "canonical_cities",
-        "place_to_city",
-        "countries",
-        "subdivisions",
-    ];
+    let mut kinds = if family == "nearest" {
+        crate::nearest::TABLES.to_vec()
+    } else {
+        vec![
+            crate::primary_table(family),
+            "places",
+            "canonical_cities",
+            "place_to_city",
+            "countries",
+            "subdivisions",
+        ]
+    };
     match family {
         "core" => kinds.extend(["timezone_cells", "zone_tables"]),
         "phone" => kinds.push("phone_metadata"),

@@ -50,6 +50,7 @@ pub struct Pack {
     pub(crate) tries: Vec<super::trie::Trie>,
     pub(crate) names: Vec<super::names::Names>,
     pub(crate) plates: Option<crate::plates_index::PlateIndex>,
+    pub(crate) nearest: Option<super::nearest::Index>,
     intervals: Vec<super::intervals::Intervals>,
     // One MiB bounds repeated exact-address queries without retaining full interval tables.
     address_cache: Mutex<Cache<super::intervals::Address, Vec<(usize, usize)>>>,
@@ -129,7 +130,8 @@ impl Pack {
                 "names" => names.push(super::names::Names::open(&path, root)?),
                 "notice" | "keys" => {}
                 role if super::compact::ROLES.contains(&role)
-                    || super::plate_columns::ROLES.contains(&role) => {}
+                    || super::plate_columns::ROLES.contains(&role)
+                    || super::nearest::ROLES.contains(&role) => {}
                 _ => return Err(Error::Incompatible("Unknown artifact kind".into())),
             }
         }
@@ -144,6 +146,7 @@ impl Pack {
                 "phone" => compact.is_some() || !tries.is_empty(),
                 "ip" => compact.is_some() || !intervals.is_empty(),
                 "plates" => manifest.plate_columns.is_some(),
+                "nearest" => manifest.nearest.is_some(),
                 _ => compact.is_some() || !exacts.is_empty(),
             },
             "Missing required exact index",
@@ -159,6 +162,11 @@ impl Pack {
                 evidence,
                 metadata.countries.len(),
             )?)
+        } else {
+            None
+        };
+        let nearest = if manifest.nearest.is_some() {
+            Some(super::nearest::Index::open(root, &manifest)?)
         } else {
             None
         };
@@ -178,6 +186,7 @@ impl Pack {
             tries,
             intervals,
             plates,
+            nearest,
             names,
             address_cache: Mutex::new(Cache::new(1024 * 1024)),
             block_cache: Mutex::new(Cache::new(BLOCK_CACHE_BYTES)),

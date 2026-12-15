@@ -22,6 +22,7 @@ mod inserts;
 mod ip;
 mod locode;
 mod names;
+mod nearest;
 mod packed_staging;
 mod phone;
 mod plate_columns;
@@ -99,7 +100,7 @@ pub fn write_pack(
 ) -> Result<Manifest> {
     if !matches!(
         family,
-        "core" | "postal" | "airports" | "locode" | "phone" | "ip" | "plates"
+        "core" | "postal" | "airports" | "locode" | "phone" | "ip" | "plates" | "nearest"
     ) {
         return Err(Error::Input("Unsupported export family".into()));
     }
@@ -107,6 +108,8 @@ pub fn write_pack(
     let data = Dataset::open(dataset_dir)?;
     if family == "core" {
         data.validate_core(&options.allow_missing_tables)?;
+    } else if family == "nearest" {
+        data.require_tables(&nearest::TABLES, &options.allow_missing_tables)?;
     } else {
         let mut required = vec![
             primary_table(family),
@@ -129,7 +132,7 @@ pub fn write_pack(
     } else {
         WRITER_REVISION
     };
-    let core_pin = if family == "core" {
+    let core_pin = if matches!(family, "core" | "nearest") {
         None
     } else {
         let path = options
@@ -143,7 +146,9 @@ pub fn write_pack(
         && let Some(fields) = identity.as_object_mut()
     {
         fields.insert("family".into(), family.into());
-        fields.insert("core_catalogue".into(), serde_json::to_value(core_pin)?);
+        if family != "nearest" {
+            fields.insert("core_catalogue".into(), serde_json::to_value(core_pin)?);
+        }
     }
     let input_digest = format!("{:x}", Sha256::digest(serde_json::to_vec(&identity)?));
     if output.exists() {
@@ -217,12 +222,9 @@ fn build(
     staging::sqlite_preflight(data, sqlite_parent, family)?;
     let db_file = tempfile::NamedTempFile::new_in(sqlite_parent)?;
     let db = Connection::open(db_file.path())?;
-    catalogue::initialize(&db)?;
-    db.execute_batch("BEGIN")?;
-    catalogue::load(&db, data, primary_table(family))?;
-    let core_catalogue = load_family(&db, data, options, family)?;
-    let mut metadata = metadata(data, family)?;
-    if !matches!(family, "core" | "plates") {
+    let nearest = family == "nearest";
+    let (core_catalogue, mut metadata) = stage_inputs(&db, data, options, family)?;
+    if !matches!(family, "core" | "plates" | "nearest") {
         compact_metadata::trim(&db, &mut metadata, family)?;
     }
     let policy = source::field(source::field(&data.manifest, "normalization"), "policy");
@@ -231,6 +233,7 @@ fn build(
         format_minor: 2,
         forward_columns: None,
         plate_columns: None,
+        nearest: None,
         storage: None,
         schema: "thereabouts-pack-2".into(),
         format_version: 2,
@@ -266,6 +269,8 @@ fn build(
     if family == "core" {
         emission::cells(data, &db, stage, &mut manifest, &mut metadata, target)?;
         names::emit(data, &db, stage, &mut manifest)?;
+    } else if nearest {
+        nearest::emit(&db, stage, &mut manifest)?;
     } else if family == "plates" {
         plates::emit(
             data,
@@ -306,6 +311,28 @@ fn build(
     fs::write(stage.join("manifest.json"), json)?;
     format::verify::verify(stage)?;
     Ok(manifest)
+}
+/// Load the family's inputs into the open transaction; nearest needs no catalogue.
+fn stage_inputs(
+    db: &Connection,
+    data: &Dataset,
+    options: &Options,
+    family: &str,
+) -> Result<(Option<format::manifest::CoreCatalogue>, Metadata)> {
+    if family == "nearest" {
+        db.execute_batch("BEGIN")?;
+        nearest::load(db, data)?;
+        let metadata = Metadata {
+            timezone_sets: vec![vec![]],
+            ..Metadata::default()
+        };
+        return Ok((None, metadata));
+    }
+    catalogue::initialize(db)?;
+    db.execute_batch("BEGIN")?;
+    catalogue::load(db, data, primary_table(family))?;
+    let core_catalogue = load_family(db, data, options, family)?;
+    Ok((core_catalogue, metadata(data, family)?))
 }
 fn metadata(data: &Dataset, family: &str) -> Result<Metadata> {
     let mut metadata = Metadata {

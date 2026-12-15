@@ -24,6 +24,7 @@ pub fn verify_with(root: &super::reader::Reader) -> Result<Manifest> {
         manifest.family == "core"
             || manifest.forward_columns.is_some()
             || manifest.plate_columns.is_some()
+            || manifest.nearest.is_some()
             || manifest.files.iter().any(|f| {
                 f.kind
                     == match manifest.family.as_str() {
@@ -57,7 +58,8 @@ pub fn verify_with(root: &super::reader::Reader) -> Result<Manifest> {
             }
             "cells" | "exact" | "trie" | "intervals" | "plates" | "names" | "notice" | "keys" => {}
             role if super::compact::ROLES.contains(&role)
-                || super::plate_columns::ROLES.contains(&role) => {}
+                || super::plate_columns::ROLES.contains(&role)
+                || super::nearest::ROLES.contains(&role) => {}
             _ => return Err(Error::Incompatible("Unknown artifact kind".into())),
         }
         root.release(&path)?;
@@ -124,6 +126,9 @@ fn verify_forward(
             .as_ref()
             .map_or(total, |p| p.place_count as usize);
         super::compact::Compact::open(root, manifest)?.verify(count)?;
+    }
+    if manifest.nearest.is_some() {
+        super::nearest::Index::open(root, manifest)?.verify()?;
     }
     if manifest.plate_columns.is_some() {
         let evidence = super::plate_columns::PlateColumns::open(root, manifest)?;

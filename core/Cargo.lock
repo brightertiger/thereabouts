@@ -1576,6 +1576,7 @@ version = "0.2.1"
 dependencies = [
  "fst",
  "h3o",
+ "libm",
  "lz4_flex",
  "proptest",
  "regex",

@@ -172,7 +172,7 @@ impl Table {
             .map_err(crate::error::poisoned("table cache"))?
             .insert((self.identity, number), data, size + size_of::<Data>()))
     }
-    fn locate(&self, row: usize) -> Result<(Arc<Data>, usize)> {
+    pub(crate) fn locate(&self, row: usize) -> Result<(Arc<Data>, usize)> {
         ensure(row < self.rows, "Dangling table row")?;
         let number = self
             .blocks

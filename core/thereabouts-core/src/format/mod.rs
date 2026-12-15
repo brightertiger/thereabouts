@@ -30,6 +30,7 @@ pub mod compact;
 mod fst;
 pub(crate) mod name_search;
 pub mod names;
+pub mod nearest;
 pub mod table;
 
 pub(crate) mod plate_columns;
