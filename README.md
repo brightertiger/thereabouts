@@ -166,7 +166,7 @@ If you use Thereabouts in research, cite the software:
   title        = {Thereabouts: offline geographic context from a shared Rust core},
   year         = {2026},
   howpublished = {\url{https://github.com/brightertiger/thereabouts}},
-  note         = {Version 0.2.0}
+  note         = {Version 0.2.1}
 }
 ```
 
