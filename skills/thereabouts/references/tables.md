@@ -8,9 +8,9 @@ Plain Parquet files, one directory per table. Directory labels (`country=XX`, `g
 
 | Table | Grain | Key | Feeds packs |
 | --- | --- | --- | --- |
-| [`airports`](#airports) | One row per airport record in the pinned OurAirports file; duplicate observations are retained. | `source`, `source_id` | `airports` |
+| [`airports`](#airports) | One row per airport record in the pinned OurAirports file; duplicate observations are retained. | `source`, `source_id` | `airports`, `nearest` |
 | [`blocks`](#blocks) | One row per covered resolution 3 block, including blocks that store no cells. A block absent from this table is outside the coverage of this export. | `block` | none |
-| [`canonical_cities`](#canonical_cities) | One row per canonical city or town; city_id is the place identifier of its anchor. | `city_id` | `core`, `postal`, `airports`, `locode`, `phone`, `ip`, `plates` |
+| [`canonical_cities`](#canonical_cities) | One row per canonical city or town; city_id is the place identifier of its anchor. | `city_id` | `core`, `postal`, `airports`, `locode`, `phone`, `ip`, `plates`, `nearest` |
 | [`cells`](#cells) | One row per stored H3 cell: a resolution 8 cell, or a coarser ancestor (resolution 3 to 7) that stands for all its resolution 8 descendants when they share one label. | `h3_uint64` | `core` |
 | [`countries`](#countries) | One row per country or territory code in the pinned sources. | `country_code` | `core`, `postal`, `airports`, `locode`, `phone`, `ip`, `plates` |
 | [`ip_ranges`](#ip_ranges) | One row per published IP interval, from ip_start to ip_end inclusive. | `source`, `source_id` | `ip` |
@@ -23,7 +23,7 @@ Plain Parquet files, one directory per table. Directory labels (`country=XX`, `g
 | [`plate_formats`](#plate_formats) | One row per source rule; a country has one row per modeled series and source. | none | `plates` |
 | [`plate_policy`](#plate_policy) | Exactly one row. | none | `plates` |
 | [`plate_priors`](#plate_priors) | One row per country with a published count. | `country_code` | `plates` |
-| [`postal_codes`](#postal_codes) | One row per postal-code observation; a code can repeat for different place names or variants. | `source`, `source_id` | `postal` |
+| [`postal_codes`](#postal_codes) | One row per postal-code observation; a code can repeat for different place names or variants. | `source`, `source_id` | `postal`, `nearest` |
 | [`subdivisions`](#subdivisions) | One row per GeoNames first-level division code. | `code` | `core`, `postal`, `airports`, `locode`, `phone`, `ip`, `plates` |
 | [`timezone_cells`](#timezone_cells) | One row per timezone and H3 cell; a cell in overlapping zones has several rows, and cells are stored at resolutions 0 to 8. | `source`, `source_id` | `core` |
 | [`trade_locations`](#trade_locations) | One row per UN/LOCODE entry in the pinned files; source_id names its file and row, and a location code can repeat across entries. | `source`, `source_id` | `locode` |
@@ -35,7 +35,7 @@ Airports and airfields from OurAirports, placed on the H3 grid and joined to the
 
 - Grain: One row per airport record in the pinned OurAirports file; duplicate observations are retained.
 - Primary key: `source`, `source_id`
-- Feeds packs: `airports`
+- Feeds packs: `airports`, `nearest`
 
 Joins:
 
@@ -104,7 +104,7 @@ The cities and towns that can absorb other settlements, the anchors for urban ar
 
 - Grain: One row per canonical city or town; city_id is the place identifier of its anchor.
 - Primary key: `city_id`
-- Feeds packs: `core`, `postal`, `airports`, `locode`, `phone`, `ip`, `plates`
+- Feeds packs: `core`, `postal`, `airports`, `locode`, `phone`, `ip`, `plates`, `nearest`
 
 Joins:
 
@@ -649,7 +649,7 @@ GeoNames postal codes with place names, administrative names and a located point
 
 - Grain: One row per postal-code observation; a code can repeat for different place names or variants.
 - Primary key: `source`, `source_id`
-- Feeds packs: `postal`
+- Feeds packs: `postal`, `nearest`
 
 Joins:
 

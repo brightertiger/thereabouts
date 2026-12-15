@@ -253,7 +253,7 @@ A `city` item and a `postal` item, each inside `items`:
 | --- | --- |
 | `matched` | at least one item, nearest first; with `max_km` there can be fewer than k |
 | `not_found` | nothing passes the filters within `max_km`; an ordinary miss |
-| `invalid_input` | a coordinate out of range or not finite, `k` outside 1 to 50, `max_km` not above 0, or an unknown kind |
+| `invalid_input` | a coordinate out of range or not finite, `k` outside 1 to 50, `max_km` not above 0, a filter that does not belong to the kind, or an unknown airport type; an unknown `--kind` is a usage error (exit 2) |
 
 `nearest` takes one coordinate and no file; there is no CSV batch form. Exit
 codes follow the table below: `not_found` exits 0, or 1 with `--strict`;

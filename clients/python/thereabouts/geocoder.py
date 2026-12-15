@@ -12,7 +12,7 @@ from numpy.typing import NDArray
 from . import standardize as std
 from .forward_queries import ForwardQueries
 from .handles import Handles
-from .results import Result
+from .results import Nearest, Result
 from .standardize import Parser, Standard
 
 
@@ -144,6 +144,48 @@ class Geocoder(ForwardQueries):
         self._ensure_open()
         opts = std.options(level, resolution, country, prefer, parser)
         return std.standardize_many(self, texts, opts)
+
+    def nearest(  # noqa: PLR0913 (the designed keyword-only signature)
+        self,
+        lat: float,
+        lon: float,
+        kind: str,
+        *,
+        k: int = 3,
+        max_km: float | None = None,
+        country: str | None = None,
+        airport_types: str | Iterable[str] | None = None,
+        min_population: int | None = None,
+    ) -> Nearest:
+        """Return the k nearest airports, cities or postal codes, nearest first.
+
+        Needs only the nearest pack. kind is "airport", "city" or "postal".
+        airport_types (airport only) takes OurAirports type names or "any";
+        None means large_airport and medium_airport. min_population (city only)
+        defaults to 100,000. Out-of-range input has status invalid_input.
+        """
+        self._ensure_open()
+        if kind not in ("airport", "city", "postal"):
+            raise ValueError("kind must be airport, city or postal")
+        if any(
+            isinstance(v, (bool, np.bool_))
+            or not isinstance(v, (int, float, np.integer, np.floating))
+            for v in (lat, lon)
+        ):
+            lat, lon = float("nan"), 0.0
+        types = [airport_types] if isinstance(airport_types, str) else airport_types
+        return Nearest.from_dict(
+            self._handles.get("nearest").nearest(
+                float(lat),
+                float(lon),
+                kind,
+                k=k,
+                max_km=max_km,
+                country=country,
+                airport_types=None if types is None else list(types),
+                min_population=min_population,
+            )
+        )
 
     def close(self) -> None:
         """Release this handle; repeated close calls are harmless."""

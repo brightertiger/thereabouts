@@ -141,7 +141,7 @@ A `city` item and a `postal` item, each inside `items`:
 | --- | --- |
 | `matched` | at least one item, nearest first; with `max_km` there can be fewer than k |
 | `not_found` | nothing passes the filters within `max_km`; an ordinary miss |
-| `invalid_input` | a coordinate out of range or not finite, `k` outside 1 to 50, `max_km` not above 0, or an unknown kind |
+| `invalid_input` | a coordinate out of range or not finite, `k` outside 1 to 50, `max_km` not above 0, a filter that does not belong to the kind, or an unknown airport type; an unknown `kind` fails the tool's argument check |
 
 `distance_km` is the straight-line (great-circle) distance to the source's
 point, rounded to 0.001 km: the airport's reference point, the canonical city

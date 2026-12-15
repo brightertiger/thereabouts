@@ -54,7 +54,7 @@ def test_every_verb_returns_the_public_json() -> None:
         async def check() -> None:
             async with Client(create_server(geo)) as client:
                 tools = (await client.list_tools()).tools
-                names = {c[0] for c in cases} | {"describe"}
+                names = {c[0] for c in cases} | {"describe", "nearest"}
                 assert {tool.name for tool in tools} == names
                 for tool in tools:
                     assert tool.annotations is not None
@@ -88,3 +88,17 @@ def test_closed_handle_error_has_stable_code() -> None:
             assert "closed_geocoder" in str(result.content)
 
     asyncio.run(check())
+
+
+def test_nearest_tool_returns_the_client_json() -> None:
+    arguments = {"lat": 48.8566, "lon": 2.3522, "kind": "airport", "k": 2}
+    with Geocoder(PACKS / "nearest-sample") as geo:
+        expected = geo.nearest(48.8566, 2.3522, "airport", k=2).to_dict()
+
+        async def call() -> Any:
+            async with Client(create_server(geo)) as client:
+                return await client.call_tool("nearest", arguments)
+
+        result = asyncio.run(call())
+    assert not result.is_error
+    assert result.structured_content == expected

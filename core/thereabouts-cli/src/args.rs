@@ -132,6 +132,25 @@ pub(crate) enum Command {
         #[arg(long)]
         series: Option<String>,
     },
+    /// Find the k nearest airports, cities or postal codes to a coordinate.
+    Nearest {
+        #[arg(long, allow_hyphen_values = true)]
+        lat: f64,
+        #[arg(long, allow_hyphen_values = true)]
+        lon: f64,
+        #[arg(long, value_parser=["airport", "city", "postal"])]
+        kind: String,
+        #[arg(short = 'k', default_value_t = 3)]
+        k: usize,
+        #[arg(long, allow_hyphen_values = true)]
+        max_km: Option<f64>,
+        #[arg(long)]
+        country: Option<String>,
+        #[arg(long = "airport-type")]
+        airport_type: Vec<String>,
+        #[arg(long)]
+        min_population: Option<u64>,
+    },
     /// Explicitly manage installed data.
     Data {
         #[command(subcommand)]

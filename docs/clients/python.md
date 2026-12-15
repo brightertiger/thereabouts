@@ -136,7 +136,7 @@ A `city` item and a `postal` item, each inside `items`:
 | --- | --- |
 | `matched` | at least one item, nearest first; with `max_km` there can be fewer than k |
 | `not_found` | nothing passes the filters within `max_km`; an ordinary miss |
-| `invalid_input` | a coordinate out of range or not finite, `k` outside 1 to 50, `max_km` not above 0, or an unknown kind |
+| `invalid_input` | a coordinate out of range or not finite, `k` outside 1 to 50, `max_km` not above 0, a filter that does not belong to the kind, or an unknown airport type; an unknown `kind` raises `ValueError` |
 
 Without the pack, `nearest` raises `DataNotInstalledError` whose message names
 `thereabouts data install nearest`.

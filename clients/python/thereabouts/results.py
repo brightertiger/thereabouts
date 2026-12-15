@@ -114,3 +114,95 @@ class Result:
                 dict(source) for source in self.evidence.source_ids
             ]
         return data
+
+
+@dataclass(frozen=True, slots=True)
+class NearestAirport:
+    ident: str | None
+    iata: str | None
+    icao: str | None
+    name: str | None
+    type: str | None
+    municipality: str | None
+    country: str
+    region: str | None
+
+
+@dataclass(frozen=True, slots=True)
+class NearestCity:
+    city_id: str
+    name: str
+    name_en: str | None
+    country: str
+    kind: str
+    population: int | None
+
+
+@dataclass(frozen=True, slots=True)
+class NearestPostal:
+    country: str
+    code: str
+    place_name: str | None
+    accuracy: str | None
+
+
+@dataclass(frozen=True, slots=True)
+class NearestItem:
+    """One record and its straight-line distance; exactly one place field is set."""
+
+    distance_km: float
+    point: Point
+    airport: NearestAirport | None = None
+    city: NearestCity | None = None
+    postal: NearestPostal | None = None
+
+    def to_dict(self) -> dict[str, Any]:
+        data = asdict(self)
+        return {key: value for key, value in data.items() if value is not None}
+
+
+@dataclass(frozen=True, slots=True)
+class Nearest:
+    """The k nearest records of one kind, nearest first."""
+
+    status: str
+    kind: str
+    origin: Point
+    rank_basis: str
+    items: tuple[NearestItem, ...]
+
+    @classmethod
+    def from_dict(cls, value: dict[str, Any]) -> "Nearest":
+        """Convert the native core's detached JSON tree without guessing fields."""
+        places = {
+            "airport": NearestAirport,
+            "city": NearestCity,
+            "postal": NearestPostal,
+        }
+        items = []
+        for item in value["items"]:
+            fields: dict[str, Any] = {
+                "distance_km": item["distance_km"],
+                "point": Point(**item["point"]),
+            }
+            for key, kind in places.items():
+                if key in item:
+                    fields[key] = kind(**item[key])
+            items.append(NearestItem(**fields))
+        return cls(
+            status=value["status"],
+            kind=value["kind"],
+            origin=Point(**value["origin"]),
+            rank_basis=value["rank_basis"],
+            items=tuple(items),
+        )
+
+    def to_dict(self) -> dict[str, Any]:
+        """Return the snake_case JSON shared with Node and the command line."""
+        return {
+            "status": self.status,
+            "kind": self.kind,
+            "origin": asdict(self.origin),
+            "rank_basis": self.rank_basis,
+            "items": [item.to_dict() for item in self.items],
+        }

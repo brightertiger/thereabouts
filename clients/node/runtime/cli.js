@@ -123,7 +123,8 @@ async function execute(parsed, io) {
       plate: "plates",
     }[command] ?? command;
   const packs = { [selected]: await installed(root, selected) };
-  for (const family of command === "standardize" ? ["postal"] : ["core"])
+  const extra = { standardize: ["postal"], nearest: [] }[command] ?? ["core"];
+  for (const family of extra)
     if (family !== selected)
       try {
         packs[family] = await installed(root, family);
@@ -164,6 +165,30 @@ async function execute(parsed, io) {
       } finally {
         if (fd !== undefined) fs.closeSync(fd);
       }
+    }
+    if (command === "nearest") {
+      const record = await geo.nearest({
+        lat: Number(o.lat),
+        lon: Number(o.lon),
+        kind: o.kind,
+        k: o.k === undefined ? 3 : Number(o.k),
+        ...(o["max-km"] === undefined ? {} : { maxKm: Number(o["max-km"]) }),
+        ...(o.country === undefined ? {} : { country: o.country }),
+        ...(o["airport-type"] === undefined
+          ? {}
+          : { airportTypes: o["airport-type"] }),
+        ...(o["min-population"] === undefined
+          ? {}
+          : { minPopulation: Number(o["min-population"]) }),
+      });
+      return withIo(io, () =>
+        module.renderNearest(
+          JSON.stringify(record),
+          format,
+          o.fields,
+          !!o.strict,
+        ),
+      );
     }
     if (command === "standardize") {
       const parser = o.parser ?? "auto";

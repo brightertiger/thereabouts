@@ -6,6 +6,7 @@
 
 - [Home](https://brightertiger.github.io/thereabouts/): what it looks up, install, quick start
 - [Offline reverse geocoding in Python](https://brightertiger.github.io/thereabouts/guides/offline-reverse-geocoding-python/): coordinates to country, region, city and timezone, single and batch
+- [Find the nearest airport, city or postal code](https://brightertiger.github.io/thereabouts/guides/nearest-airport-city-postal-code/): the k closest airports, cities or postal codes to a coordinate, with straight-line distances
 - [Python client](https://brightertiger.github.io/thereabouts/clients/python/): Geocoder, lookups, results, batches, errors
 - [Standardize](https://brightertiger.github.io/thereabouts/clients/standardize/): messy place text to one ISO-coded record
 - [Node client](https://brightertiger.github.io/thereabouts/clients/node/): the WebAssembly library for Node 22 and 24

@@ -14,7 +14,7 @@ from .errors import (
     WriterInputError,
 )
 from .geocoder import Geocoder, reverse
-from .results import Result
+from .results import Nearest, Result
 
 __all__ = [
     "ClosedGeocoderError",
@@ -25,6 +25,7 @@ __all__ = [
     "IncompatibleDataError",
     "InternalError",
     "InvalidInputError",
+    "Nearest",
     "PackNotFoundError",
     "ResourceLimitError",
     "Result",

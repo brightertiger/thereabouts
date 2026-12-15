@@ -33,11 +33,20 @@ impl Parsed {
                     continue;
                 }
                 // Equals protects a value beginning with '-' from clap's flag lexer.
-                args.push(
-                    value
-                        .as_str()
-                        .map_or_else(|| format!("--{key}"), |v| format!("--{key}={v}")),
-                );
+                let spell = |v: &str| {
+                    if grammar.short(&self.command, key).is_some() {
+                        format!("-{key}={v}")
+                    } else {
+                        format!("--{key}={v}")
+                    }
+                };
+                match value {
+                    Value::String(v) => args.push(spell(v)),
+                    Value::Array(values) => {
+                        args.extend(values.iter().filter_map(Value::as_str).map(spell));
+                    }
+                    _ => args.push(format!("--{key}")),
+                }
             }
         }
         if !self.values.is_empty() {
@@ -69,14 +78,27 @@ pub fn parse(argv: &[String]) -> Result<Parsed> {
             output.version = true;
             return Ok(output);
         }
-        if !terminated && let Some(flag) = token.strip_prefix("--") {
+        let flag = if terminated {
+            None
+        } else if let Some(flag) = token.strip_prefix("--") {
+            Some((flag, false))
+        } else {
+            token
+                .strip_prefix('-')
+                .filter(|f| grammar.short(&output.command, f).is_some())
+                .map(|f| (f, true))
+        };
+        if let Some((flag, dash)) = flag {
             let (name, given) = flag
                 .split_once('=')
                 .map_or((flag, None), |(k, v)| (k, Some(v)));
-            let spec = grammar.flag(&output.command, name).ok_or_else(|| {
-                grammar.error("unknown_option", &[("option", &format!("--{name}"))])
-            })?;
-            if output.options.contains_key(name) {
+            let spec = grammar
+                .flag(&output.command, name)
+                .filter(|spec| spec.short == dash)
+                .ok_or_else(|| {
+                    grammar.error("unknown_option", &[("option", &format!("--{name}"))])
+                })?;
+            if output.options.contains_key(name) && !spec.repeat {
                 return Err(grammar.error("repeated_option", &[("name", name)]));
             }
             let value = if spec.value.is_empty() {
@@ -96,6 +118,16 @@ pub fn parse(argv: &[String]) -> Result<Parsed> {
                     .ok_or_else(|| grammar.error("needs_value", &[("name", name)]))?;
                 Value::String(value.into())
             };
+            if spec.repeat {
+                if let Some(Value::Array(values)) = output.options.get_mut(name) {
+                    values.push(value);
+                } else {
+                    output
+                        .options
+                        .insert(name.into(), Value::Array(vec![value]));
+                }
+                continue;
+            }
             output.options.insert(name.into(), value);
         } else if !terminated && token.starts_with('-') && token != "-" {
             return Err(grammar.error("unknown_option", &[("option", token)]));

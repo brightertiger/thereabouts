@@ -22,8 +22,14 @@ struct Flag {
     ignore_case: bool,
     #[serde(default)]
     numeric: String,
-    minimum: Option<u16>,
-    maximum: Option<u16>,
+    minimum: Option<u64>,
+    maximum: Option<u64>,
+    /// A one-letter flag spelled `-k`, not `--k`.
+    #[serde(default)]
+    short: bool,
+    /// The flag may repeat; its values collect into an array.
+    #[serde(default)]
+    repeat: bool,
     #[serde(default)]
     error: String,
     required: Option<String>,
@@ -43,6 +49,8 @@ enum Arity {
     One,
     Many,
     Reverse,
+    /// One coordinate from flags; a positional (a batch file) is refused.
+    Point,
 }
 #[derive(Deserialize)]
 struct Description {
@@ -63,6 +71,12 @@ impl Description {
             .iter()
             .chain(self.command(command).into_iter().flat_map(|c| &c.options))
             .find(|f| f.name == name)
+    }
+    fn short(&self, command: &str, letter: &str) -> Option<&Flag> {
+        self.command(command)
+            .into_iter()
+            .flat_map(|c| &c.options)
+            .find(|f| f.short && f.name == letter)
     }
     fn error(&self, key: &str, args: &[(&str, &str)]) -> Error {
         let mut text = self
@@ -115,7 +129,13 @@ pub fn help(command: &str) -> Result<String> {
             "?" => " [FIELDS]".into(),
             value => format!(" {value}"),
         };
-        let _ = writeln!(output, "  --{}{value}  {}", flag.name, flag.description);
+        let dashes = if flag.short { "-" } else { "--" };
+        let more = if flag.repeat { " \u{2026}" } else { "" };
+        let _ = writeln!(
+            output,
+            "  {dashes}{}{value}{more}  {}",
+            flag.name, flag.description
+        );
     }
     output.push_str("  --help  Print command help.\n");
     if command != "data install" {

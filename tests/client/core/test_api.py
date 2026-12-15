@@ -57,6 +57,7 @@ def test_public_exports_and_keyword_coordinates() -> None:
         "Geocoder",
         "reverse",
         "Result",
+        "Nearest",
         "GeocoderError",
         "DataNotInstalledError",
         "IncompatibleDataError",

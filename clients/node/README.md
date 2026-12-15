@@ -25,6 +25,7 @@ try {
   console.log(await geo.ip("8.8.8.8"));
   console.log(await geo.plate("AB-123-CD", { country: "FR" }));
   console.log(await geo.standardize("12 MG Road, Indiranagar, Bengaluru, Karnataka 560038"));
+  console.log(await geo.nearest({ lat: 48.8566, lon: 2.3522, kind: "airport" }));
   for await (const result of geo.reverseMany([{ lat: 48.8566, lon: 2.3522 }])) {
     console.log(result.city?.name);
   }
@@ -38,6 +39,13 @@ with ISO-coded country, subdivision and city, an H3 cell and a timezone. The
 address parser is optional: npm install repostal adds it, and its first use
 downloads an 82 MB model once; parser: null never imports it. See the
 [standardize guide](https://github.com/brightertiger/thereabouts/blob/main/docs/clients/standardize.md).
+
+nearest({lat, lon, kind, k, maxKm, country, airportTypes, minPopulation}) returns
+the k (default 3, at most 50) nearest airports, cities or postal codes to a
+coordinate, each with its straight-line distance_km, from the standalone
+nearest pack (npx thereabouts data install nearest). Its result is its own
+object: status, kind, origin, rank_basis and items, nearest first. See the
+[Node guide](https://github.com/brightertiger/thereabouts/blob/main/docs/clients/node.md#nearest).
 
 fromH3(cell, {evidence}) resolves stored ancestors at resolutions zero through
 eight. geocode finds towns and cities; street addresses are unsupported.
@@ -71,6 +79,7 @@ manifests, inventory and sizes. Keep pack files immutable.
 npx thereabouts --data-dir ./store data install core postal
 npx thereabouts --data-dir ./store reverse --lat 48.8566 --lon 2.3522 --json
 npx thereabouts --data-dir ./store reverse points.csv --csv
+npx thereabouts --data-dir ./store nearest --lat 48.8566 --lon 2.3522 --kind city -k 1
 npx thereabouts --data-dir ./store data verify --full
 ~~~
 

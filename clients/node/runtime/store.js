@@ -18,6 +18,7 @@ export const FAMILIES = [
   "phone",
   "ip",
   "plates",
+  "nearest",
 ];
 export const MAX_METADATA = 16 * 1024 * 1024;
 export function family(value) {
@@ -200,8 +201,9 @@ export async function activate(root, pin) {
   const core = paths.core ? module.Geocoder.open(paths.core, false) : null;
   try {
     if (core)
+      // The nearest pack is standalone: it has no core pin to check.
       for (const [name, filename] of Object.entries(paths))
-        if (name !== "core") {
+        if (name !== "core" && name !== "nearest") {
           const pack = module.Geocoder.openWithCore(filename, false, core);
           pack.free();
         }

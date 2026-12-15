@@ -259,6 +259,89 @@ pub fn standard(
     Ok(crate::exit(status, strict))
 }
 
+/// Table and CSV columns of a `nearest` result, one row per item.
+pub const NEAREST_COLUMNS: &[&str] = &[
+    "rank",
+    "distance_km",
+    "name",
+    "code",
+    "type",
+    "country",
+    "lat",
+    "lon",
+];
+/// One table or CSV row of a nearest item; `code` is the identifier a person reads.
+fn nearest_row(rank: usize, item: &thereabouts_core::nearest::NearestItem) -> Value {
+    use thereabouts_core::nearest::NearestPlace;
+    let (name, code, kind, country) = match &item.place {
+        NearestPlace::Airport(a) => (
+            a.name.clone(),
+            a.iata
+                .clone()
+                .or_else(|| a.icao.clone())
+                .or_else(|| a.ident.clone()),
+            a.airport_type.clone(),
+            a.country.clone(),
+        ),
+        NearestPlace::City(c) => (
+            Some(c.name.clone()),
+            Some(c.city_id.clone()),
+            Some(c.kind.clone()),
+            c.country.clone(),
+        ),
+        NearestPlace::Postal(p) => (
+            p.place_name.clone(),
+            Some(p.code.clone()),
+            None,
+            p.country.clone(),
+        ),
+    };
+    serde_json::json!({
+        "rank": rank,
+        "distance_km": item.distance_km,
+        "name": name,
+        "code": code,
+        "type": kind,
+        "country": country,
+        "lat": item.point.lat,
+        "lon": item.point.lon,
+    })
+}
+/// Render one `nearest` result and return its exit status. JSON keeps the core's
+/// field order; a table or CSV has one row per item, or only the status when empty.
+pub fn nearest(
+    record: &Value,
+    format: Format,
+    fields: Option<&str>,
+    strict: bool,
+    io: &mut dyn Io,
+) -> Result<i32> {
+    if fields.is_some() {
+        return Err(Error::Usage(
+            "--fields applies to lookup verbs, not nearest".into(),
+        ));
+    }
+    let result: thereabouts_core::nearest::NearestResult = serde_json::from_value(record.clone())?;
+    match format {
+        Format::Json => io.stdout(&format!("{}\n", serde_json::to_string_pretty(&result)?))?,
+        Format::Ndjson => io.stdout(&format!("{}\n", serde_json::to_string(&result)?))?,
+        Format::Table | Format::Csv => {
+            let mut renderer = Renderer::new(format, false);
+            if result.items.is_empty() {
+                renderer.columns(vec!["status".into()]);
+                renderer.row(&serde_json::json!({"status": result.status}), io)?;
+            } else {
+                renderer.columns(NEAREST_COLUMNS.iter().map(|c| (*c).to_owned()).collect());
+                for (index, item) in result.items.iter().enumerate() {
+                    renderer.row(&nearest_row(index + 1, item), io)?;
+                }
+            }
+            renderer.finish(io)?;
+        }
+    }
+    Ok(crate::exit(result.status, strict))
+}
+
 /// Public result order, independent of JSON object storage order.
 pub(crate) fn ordered(value: &Value) -> Vec<String> {
     let Some(object) = value.as_object() else {

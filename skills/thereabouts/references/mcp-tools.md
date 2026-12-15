@@ -252,17 +252,22 @@ explains how much geography the code supports.
 
 ### `nearest`
 
-Find the k nearest airports, cities or postal codes to a latitude and longitude.
+Find the k nearest airports, cities or postal codes to a coordinate.
 
 Needs the nearest pack. Returns status, kind, origin, rank_basis
 (distance) and items, nearest first; each item has distance_km, point and
-one of airport, city or postal (see Nearest result below). distance_km is
-the straight-line (great-circle) distance to the source's point, rounded
-to 0.001 km, not travel distance. status is matched with at least one item,
-not_found when nothing passes the filters within max_km, and invalid_input
-for an out-of-range coordinate, k outside 1 to 50 or max_km not above 0.
-To start from a postal or airport code, look it up first and pass its
-point. reverse never picks a nearest city; this tool does.
+one of airport (ident, iata, icao, name, type, municipality, country,
+region), city (city_id, the same id reverse returns, name, name_en,
+country, kind, population) or postal (country, code, place_name, accuracy:
+the source category, not metres). distance_km is the straight-line
+(great-circle) distance to the source's point, rounded to 0.001 km, not
+travel distance; a postal point is a GeoNames place point, which several
+codes can share, not the centre of the area. status is matched with at
+least one item, not_found when nothing passes the filters within max_km,
+and invalid_input for an out-of-range coordinate, k outside 1 to 50 or
+max_km not above 0. To start from a postal or airport code, look it up
+first and pass its point. reverse never picks a nearest city; this tool
+does.
 
 | Parameter | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
@@ -272,7 +277,7 @@ point. reverse never picks a nearest city; this tool does.
 | `k` | integer | no | `3` | How many results, 1 to 50 |
 | `max_km` | number or null | no | `null` | Drop anything farther than this many kilometres |
 | `country` | string or null | no | `null` | Two-letter country code; a hard filter |
-| `airport_types` | array of string or string or null | no | `null` | Airport only: OurAirports type names, or "any"; null means large_airport and medium_airport |
+| `airport_types` | array or string or null | no | `null` | Airport only: OurAirports type names, or "any"; null means large_airport and medium_airport |
 | `min_population` | integer or null | no | `null` | City only: smallest population; null means 100,000 |
 
 ### `describe`
@@ -313,26 +318,6 @@ Every lookup tool returns one result object. `evidence` appears only when reques
 | `rank_basis` | string or null (values: `rank_basis`) | Forward ranking rule, absent for reverse lookups |
 | `evidence` | Evidence or null | Opt-in audit fields, omitted from JSON when not requested |
 | `hint` | string or null | Actionable input guidance, emitted only when a query needs correction |
-
-### Nearest result
-
-`nearest` returns its own object, not the result above.
-
-| Field | Type | Meaning |
-| --- | --- | --- |
-| `status` | string | matched, not_found or invalid_input |
-| `kind` | string | airport, city or postal, as requested |
-| `origin` | Point | The query coordinate |
-| `rank_basis` | string | Always distance |
-| `items` | array of NearestItem | Nearest first; ties by unrounded distance, then key |
-
-`NearestItem` has `distance_km` (number, rounded to 0.001), `point` (Point, the source's point) and exactly one of:
-
-| Key | Fields |
-| --- | --- |
-| `airport` | `ident`, `iata`, `icao`, `name`, `type`, `municipality`, `country`, `region`; the point is the OurAirports reference point |
-| `city` | `city_id` (the same id reverse returns), `name`, `name_en`, `country`, `kind`, `population`; the point is the canonical city point |
-| `postal` | `country`, `code`, `place_name`, `accuracy` (the source category, not metres); the point is a GeoNames place point, which several codes can share |
 
 ### `Country`
 
