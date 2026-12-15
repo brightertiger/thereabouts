@@ -92,6 +92,18 @@ class Geocoder:
         prefer: str | None = None,
         scope: str = "cities",
     ) -> dict[str, NDArray[Any]]: ...
+    def nearest(
+        self,
+        lat: float,
+        lon: float,
+        kind: str,
+        *,
+        k: int = 3,
+        max_km: float | None = None,
+        country: str | None = None,
+        airport_types: list[str] | None = None,
+        min_population: int | None = None,
+    ) -> dict[str, Any]: ...
     def close(self) -> None: ...
 
 def open(

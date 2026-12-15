@@ -1,0 +1,92 @@
+name: Data nearest
+# Builds the optional nearest pack for the whole world from a published dataset
+# release's three tables, accepts it against a brute-force scan and uploads it as
+# a workflow artifact. Read-only: it publishes nothing and changes no release.
+# It also runs on pull requests that change the pack writer or this build, so a
+# change is accepted against the world tables before it merges.
+on:
+  pull_request:
+    paths:
+      - .github/workflows/data-nearest.yml
+      - core/thereabouts-writer/src/nearest.rs
+      - core/thereabouts-core/src/nearest.rs
+      - core/thereabouts-core/src/format/nearest.rs
+      - pipeline/release/nearest.py
+      - tests/tools/build_nearest_world.py
+  workflow_dispatch:
+    inputs:
+      data_version:
+        description: Dataset version whose tables build the pack
+        type: string
+        required: true
+        default: "2026.10"
+      release_tag:
+        description: Release that holds that version's dataset assets
+        type: string
+        required: true
+        default: v2026.10
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      DATA_VERSION: ${{ inputs.data_version || '2026.10' }}
+      RELEASE_TAG: ${{ inputs.release_tag || 'v2026.10' }}
+    steps:
+      - name: Check the inputs
+        run: |
+          [[ "$DATA_VERSION" =~ ^[0-9]{4}\.(0[1-9]|1[0-2])(\.[1-9][0-9]*)?$ ]] || { echo "Bad data_version: $DATA_VERSION"; exit 1; }
+          [[ "$RELEASE_TAG" =~ ^[A-Za-z0-9._-]+$ ]] || { echo "Bad release_tag: $RELEASE_TAG"; exit 1; }
+          echo "ASSETS=$RUNNER_TEMP/assets" >> "$GITHUB_ENV"
+          echo "WORK=$RUNNER_TEMP/work" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: "1.99"
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - name: Build the package with the pack writer
+        # The editable build includes the `writer` feature (pyproject.toml); the
+        # release profile keeps a world write to minutes.
+        env:
+          MATURIN_PEP517_ARGS: --profile release
+        run: uv sync --locked --all-extras
+      - name: Download the three tables and their manifests
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$ASSETS"
+          gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --dir "$ASSETS" \
+            --pattern index.json \
+            --pattern dataset-manifest.json \
+            --pattern manifest.json \
+            --pattern DATA_LICENSES.md \
+            --pattern dataset-airports.zip \
+            --pattern dataset-canonical_cities.zip \
+            --pattern dataset-postal_codes.zip
+          ls -l "$ASSETS"
+          df -h "$RUNNER_TEMP"
+      - name: Verify, unpack, write, accept and archive
+        run: >-
+          uv run --no-sync python -m tests.tools.build_nearest_world
+          --assets "$ASSETS" --version "$DATA_VERSION" --work "$WORK"
+      - name: Disk after the build
+        if: always()
+        run: df -h "$RUNNER_TEMP"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nearest-${{ env.DATA_VERSION }}
+          path: ${{ runner.temp }}/work/out/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Keep a failed acceptance report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nearest-${{ env.DATA_VERSION }}-failed-acceptance
+          path: ${{ runner.temp }}/work/packs/*/acceptance/
+          if-no-files-found: ignore
+          retention-days: 30

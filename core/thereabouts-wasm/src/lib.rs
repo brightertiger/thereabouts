@@ -1,5 +1,6 @@
 //! Node supplies positioned IO; WASM owns pack admission, lookups and CLI policy.
 mod host;
+mod nearest;
 mod query;
 mod standardize;
 use std::sync::Arc;
@@ -101,6 +102,16 @@ impl Geocoder {
     #[wasm_bindgen(js_name = standardizeWithPostal)]
     pub fn standardize_with_postal(&self, postal: &Self, request: &str) -> Result<String, JsValue> {
         standardize::run(self.get()?, Some(postal.get()?), request)
+    }
+    /// The k nearest records of one kind; `max_km` stays numeric for the core's checks.
+    pub fn nearest(
+        &self,
+        lat: f64,
+        lon: f64,
+        max_km: Option<f64>,
+        request: &str,
+    ) -> Result<String, JsValue> {
+        nearest::run(self.get()?, lat, lon, max_km, request)
     }
     /// Stream CSV or NDJSON through the portable parser and renderer.
     pub fn batch(&self, options: &str, path: Option<String>) -> Result<i32, JsValue> {

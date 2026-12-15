@@ -13,8 +13,8 @@ use std::{
 use thereabouts_core::format::manifest::{self, Manifest};
 
 /// Families accepted by install and discovery; names remain in the core pack.
-pub const FAMILIES: [&str; 7] = [
-    "core", "postal", "airports", "locode", "phone", "ip", "plates",
+pub const FAMILIES: [&str; 8] = [
+    "core", "postal", "airports", "locode", "phone", "ip", "plates", "nearest",
 ];
 
 /// Immutable identity of a selected pack.
@@ -228,20 +228,29 @@ pub fn remove(root: &Path, name: &str) -> Result<()> {
 fn validate_core_pins(root: &Path, pin: &Active) -> Result<()> {
     use std::sync::Arc;
     use thereabouts_core::format::Pack;
-    let Some(pointer) = pin.packs.get("core") else {
-        return Ok(());
-    };
-    let core = Arc::new(Pack::open(
-        &resolve(root, "core", pointer, Some(&pin.data_version))?,
-        false,
-    )?);
-    for (family, pointer) in &pin.packs {
-        if family != "core" {
+    let core = pin
+        .packs
+        .get("core")
+        .map(|pointer| {
             Pack::open(
-                &resolve(root, family, pointer, Some(&pin.data_version))?,
+                &resolve(root, "core", pointer, Some(&pin.data_version))?,
                 false,
-            )?
-            .with_core(Arc::clone(&core))?;
+            )
+            .map(Arc::new)
+            .map_err(Error::from)
+        })
+        .transpose()?;
+    for (family, pointer) in &pin.packs {
+        let path = || resolve(root, family, pointer, Some(&pin.data_version));
+        match (family.as_str(), &core) {
+            // The nearest pack is standalone: it must open, but has no core pin to check.
+            ("nearest", _) => {
+                Pack::open(&path()?, false)?;
+            }
+            ("core", _) | (_, None) => {}
+            (_, Some(core)) => {
+                Pack::open(&path()?, false)?.with_core(Arc::clone(core))?;
+            }
         }
     }
     Ok(())

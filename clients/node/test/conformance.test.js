@@ -18,7 +18,10 @@ import {
 } from "./helpers.js";
 const bundles = fs
   .readdirSync(FIXTURES)
-  .filter((name) => name.endsWith("-vectors.json"))
+  // nearest-vectors.json has its own request shape; test/nearest.test.js reads it.
+  .filter(
+    (name) => name.endsWith("-vectors.json") && name !== "nearest-vectors.json",
+  )
   .sort();
 for (const name of bundles) {
   const bundle = json(path.join(FIXTURES, name));

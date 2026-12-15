@@ -42,7 +42,9 @@ test("JSON grammar supplies identical native and Node help and argument errors",
     const output = parity(root, [...command.name.split(" "), "--help"]);
     assert.equal(output.status, 0);
     for (const flag of command.options)
-      assert.ok(output.stdout.includes(`--${flag.name}`));
+      assert.ok(
+        output.stdout.includes(`${flag.short ? "-" : "--"}${flag.name}`),
+      );
   }
   for (const args of [
     [],

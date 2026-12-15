@@ -48,7 +48,7 @@ from tests.client.cli.test_vectors import USAGE_CASES, arguments
 from tests.skill import examples
 
 Row = dict[str, Any]
-FAMILIES = ("core", "postal", "airports", "locode", "phone", "ip", "plates")
+FAMILIES = ("core", "postal", "airports", "locode", "phone", "ip", "plates", "nearest")
 NODE = REPOSITORY / "clients/node"
 SKILL = REPOSITORY / "skills/thereabouts"
 DOCUMENTS = [SKILL / "SKILL.md", SKILL / "references/query-recipes.md"]
@@ -551,6 +551,18 @@ def tool_arguments(query: Query, schema: Row) -> Row:
     values = query.request["values"]
     if query.request["kind"] == "coordinates":
         return {"lat": values[0], "lon": values[1]}
+    if query.request["kind"] == "nearest":
+        options = {
+            key: item
+            for key, item in query.request.items()
+            if key not in {"kind", "values", "layer"} and item is not None
+        }
+        return {
+            "lat": values[0],
+            "lon": values[1],
+            "kind": query.request["layer"],
+            **options,
+        }
     properties = schema.get("properties", {})
     value = next(iter(schema.get("required") or properties))
     options = {

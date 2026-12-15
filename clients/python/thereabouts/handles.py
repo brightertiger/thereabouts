@@ -43,6 +43,7 @@ class Handles:
                 "phone",
                 "ip",
                 "plates",
+                "nearest",
             ):
                 try:
                     self.get(family)
@@ -70,7 +71,9 @@ class Handles:
                 path = active_pack(self.data_dir, family=family)
             self._identity(family, path)
             core = None
-            if family != "core" and (not self.explicit or "core" in self.paths):
+            # The nearest pack is standalone: it has no core pin to check.
+            standalone = family in ("core", "nearest")
+            if not standalone and (not self.explicit or "core" in self.paths):
                 with suppress(DataNotInstalledError):
                     core = self.get("core")
             self.readers[family] = _core.open(str(path), verify=self.verify, core=core)

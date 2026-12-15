@@ -115,7 +115,8 @@ export class Geocoder {
         if (!fs.existsSync(filename))
           throw new PackNotFoundError(`Pack not found: ${filename}`);
         const pack =
-          family !== "core" && this.#paths.core
+          // The nearest pack is standalone: it has no core pin to check.
+          !["core", "nearest"].includes(family) && this.#paths.core
             ? this.#module.Geocoder.openWithCore(
                 filename,
                 this.#verify,
@@ -215,6 +216,69 @@ export class Geocoder {
   /** Finds towns and cities by name. Street addresses are not supported. */
   async geocode(text, options) {
     return this.#query("geocode", text, options);
+  }
+  /** The k nearest airports, cities or postal codes to a coordinate, nearest first. */
+  async nearest(options) {
+    if (!options || typeof options !== "object" || Array.isArray(options))
+      throw new TypeError("Use a {lat, lon, kind} options object");
+    const allowed = [
+      "lat",
+      "lon",
+      "kind",
+      "k",
+      "maxKm",
+      "country",
+      "airportTypes",
+      "minPopulation",
+    ];
+    for (const key of Object.keys(options))
+      if (!allowed.includes(key))
+        throw new TypeError(`Unknown nearest option: ${key}`);
+    const { lat, lon, kind, k, maxKm, country, airportTypes, minPopulation } =
+      options;
+    if (!["airport", "city", "postal"].includes(kind))
+      throw new RangeError("kind must be airport, city or postal");
+    if (country != null && typeof country !== "string")
+      throw new TypeError("Invalid country option type");
+    if (maxKm != null && typeof maxKm !== "number")
+      throw new TypeError("Invalid maxKm option type");
+    const types =
+      typeof airportTypes === "string" ? [airportTypes] : airportTypes;
+    if (
+      types != null &&
+      (!Array.isArray(types) || types.some((t) => typeof t !== "string"))
+    )
+      throw new TypeError(
+        "airportTypes must be a string or an array of strings",
+      );
+    if (
+      minPopulation != null &&
+      (!Number.isSafeInteger(minPopulation) || minPopulation < 0)
+    )
+      throw new RangeError("minPopulation must be a non-negative integer");
+    const request = {
+      kind,
+      // A k that is not a whole number from 1 to 50 is the core's invalid_input.
+      k: k == null ? 3 : Number.isSafeInteger(k) && k > 0 ? k : 0,
+      country: country ?? null,
+      airport_types: types ?? null,
+      min_population: minPopulation ?? null,
+    };
+    try {
+      return freeze(
+        JSON.parse(
+          this.handle("nearest").nearest(
+            typeof lat === "number" ? lat : NaN,
+            typeof lon === "number" ? lon : NaN,
+            maxKm ?? undefined,
+            JSON.stringify(request),
+          ),
+        ),
+      );
+    } catch (e) {
+      if (e.code === "invalid_option") throw new RangeError(e.message);
+      throw convert(e);
+    }
   }
   #standardize(body) {
     const core = this.handle("core");

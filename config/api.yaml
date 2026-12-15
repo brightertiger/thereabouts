@@ -51,6 +51,12 @@ families:
     tables: [plate_formats, plate_codes, plate_policy, plate_priors, places, canonical_cities, place_to_city, countries, subdivisions]
     inputs: Plate text and an optional country and series.
     notes: Format evidence, not a vehicle registry. Without a country the result is usually ambiguous across countries.
+  nearest:
+    answers: The k nearest airports, cities or postal codes to a coordinate, by straight-line distance.
+    tools: [nearest]
+    tables: [airports, canonical_cities, postal_codes]
+    inputs: 'Coordinates in WGS84 degrees and one kind: airport, city or postal.'
+    notes: 'Standalone: needs no other pack and does not read core. Airports exclude closed ones; cities are canonical cities and towns of 5,000 people or more. Postal points are GeoNames place points, not area centres; codes that share a point are one item (codes_at_point, other_codes).'
 vocabularies:
   evidence_reason:
     meaning: Why a lookup produced its answer or its miss. It appears only in evidence and never changes status.
@@ -142,3 +148,7 @@ vocabularies:
       applies_to: [plate]
       source: core/thereabouts-core/src/plates.rs
       meaning: Candidate countries are ordered by format evidence alone because the pack has no vehicle prior
+    - value: distance
+      applies_to: [nearest]
+      source: core/thereabouts-core/src/nearest.rs
+      meaning: Items are ordered by straight-line distance from the origin, nearest first

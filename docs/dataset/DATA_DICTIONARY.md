@@ -71,6 +71,15 @@ Vehicle registration plate text to the countries, and sometimes the region, whos
 - Built from tables: `plate_formats`, `plate_codes`, `plate_policy`, `plate_priors`, `places`, `canonical_cities`, `place_to_city`, `countries`, `subdivisions`
 - Notes: Format evidence, not a vehicle registry. Without a country the result is usually ambiguous across countries.
 
+### `nearest`
+
+The k nearest airports, cities or postal codes to a coordinate, by straight-line distance.
+
+- Tools: `nearest`
+- Inputs: Coordinates in WGS84 degrees and one kind: airport, city or postal.
+- Built from tables: `airports`, `canonical_cities`, `postal_codes`
+- Notes: Standalone: needs no other pack and does not read core. Airports exclude closed ones; cities are canonical cities and towns of 5,000 people or more. Postal points are GeoNames place points, not area centres; codes that share a point are one item (codes_at_point, other_codes).
+
 ## Tools
 
 Every tool is read-only, never installs data and never uses the network. Lookup tools return the result object described below.
@@ -243,6 +252,39 @@ explains how much geography the code supports.
 | `series` | string or null | no | `null` | Series or subdivision context for series-based plates |
 | `evidence` | boolean | no | `false` | Add the audit evidence: why the answer or the miss, and sources |
 
+### `nearest`
+
+Find the k nearest airports, cities or postal codes to a coordinate.
+
+Needs the nearest pack. Returns status, kind, origin, rank_basis
+(distance) and items, nearest first; each item has distance_km, point and
+one of airport (ident, iata, icao, name, type, municipality, country,
+region), city (city_id, the same id reverse returns, name, name_en,
+country, kind, population) or postal (country, code, place_name, accuracy:
+the source category, not metres, codes_at_point, other_codes). Postal
+codes that share one point are one item: code is the primary,
+codes_at_point counts them all and other_codes lists up to 9 more; k
+counts points. distance_km is the straight-line
+(great-circle) distance to the source's point, rounded to 0.001 km, not
+travel distance; a postal point is a GeoNames place point, which several
+codes can share, not the centre of the area. status is matched with at
+least one item, not_found when nothing passes the filters within max_km,
+and invalid_input for an out-of-range coordinate, k outside 1 to 50 or
+max_km not above 0. To start from a postal or airport code, look it up
+first and pass its point. reverse never picks a nearest city; this tool
+does.
+
+| Parameter | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `lat` | number | yes |  | Latitude in degrees, -90 to 90 |
+| `lon` | number | yes |  | Longitude in degrees, -180 to 180 |
+| `kind` | string | yes |  | airport, city or postal |
+| `k` | integer | no | `3` | How many results, 1 to 50 |
+| `max_km` | number or null | no | `null` | Drop anything farther than this many kilometres |
+| `country` | string or null | no | `null` | Two-letter country code; a hard filter |
+| `airport_types` | array or string or null | no | `null` | Airport only: OurAirports type names, or "any"; null means large_airport and medium_airport |
+| `min_population` | integer or null | no | `null` | City only: smallest population; null means 100,000 |
+
 ### `describe`
 
 Describe the open Parquet dataset behind the answers.
@@ -390,6 +432,7 @@ Every lookup tool returns one result object. `evidence` appears only when reques
 - `population` (geocode, postal, airport, locode, phone, ip): Candidates are ordered by city population, largest first, with a stable order for ties
 - `plate_evidence` (plate): Candidate countries are ordered by format evidence and a vehicle-registration prior
 - `plate_evidence_without_vehicle_prior` (plate): Candidate countries are ordered by format evidence alone because the pack has no vehicle prior
+- `distance` (nearest): Items are ordered by straight-line distance from the origin, nearest first
 
 ### Error codes
 
@@ -411,9 +454,9 @@ Plain Parquet files, one directory per table. Directory labels (`country=XX`, `g
 
 | Table | Grain | Key | Feeds packs |
 | --- | --- | --- | --- |
-| [`airports`](#airports) | One row per airport record in the pinned OurAirports file; duplicate observations are retained. | `source`, `source_id` | `airports` |
+| [`airports`](#airports) | One row per airport record in the pinned OurAirports file; duplicate observations are retained. | `source`, `source_id` | `airports`, `nearest` |
 | [`blocks`](#blocks) | One row per covered resolution 3 block, including blocks that store no cells. A block absent from this table is outside the coverage of this export. | `block` | none |
-| [`canonical_cities`](#canonical_cities) | One row per canonical city or town; city_id is the place identifier of its anchor. | `city_id` | `core`, `postal`, `airports`, `locode`, `phone`, `ip`, `plates` |
+| [`canonical_cities`](#canonical_cities) | One row per canonical city or town; city_id is the place identifier of its anchor. | `city_id` | `core`, `postal`, `airports`, `locode`, `phone`, `ip`, `plates`, `nearest` |
 | [`cells`](#cells) | One row per stored H3 cell: a resolution 8 cell, or a coarser ancestor (resolution 3 to 7) that stands for all its resolution 8 descendants when they share one label. | `h3_uint64` | `core` |
 | [`countries`](#countries) | One row per country or territory code in the pinned sources. | `country_code` | `core`, `postal`, `airports`, `locode`, `phone`, `ip`, `plates` |
 | [`ip_ranges`](#ip_ranges) | One row per published IP interval, from ip_start to ip_end inclusive. | `source`, `source_id` | `ip` |
@@ -426,7 +469,7 @@ Plain Parquet files, one directory per table. Directory labels (`country=XX`, `g
 | [`plate_formats`](#plate_formats) | One row per source rule; a country has one row per modeled series and source. | none | `plates` |
 | [`plate_policy`](#plate_policy) | Exactly one row. | none | `plates` |
 | [`plate_priors`](#plate_priors) | One row per country with a published count. | `country_code` | `plates` |
-| [`postal_codes`](#postal_codes) | One row per postal-code observation; a code can repeat for different place names or variants. | `source`, `source_id` | `postal` |
+| [`postal_codes`](#postal_codes) | One row per postal-code observation; a code can repeat for different place names or variants. | `source`, `source_id` | `postal`, `nearest` |
 | [`subdivisions`](#subdivisions) | One row per GeoNames first-level division code. | `code` | `core`, `postal`, `airports`, `locode`, `phone`, `ip`, `plates` |
 | [`timezone_cells`](#timezone_cells) | One row per timezone and H3 cell; a cell in overlapping zones has several rows, and cells are stored at resolutions 0 to 8. | `source`, `source_id` | `core` |
 | [`trade_locations`](#trade_locations) | One row per UN/LOCODE entry in the pinned files; source_id names its file and row, and a location code can repeat across entries. | `source`, `source_id` | `locode` |
@@ -438,7 +481,7 @@ Airports and airfields from OurAirports, placed on the H3 grid and joined to the
 
 - Grain: One row per airport record in the pinned OurAirports file; duplicate observations are retained.
 - Primary key: `source`, `source_id`
-- Feeds packs: `airports`
+- Feeds packs: `airports`, `nearest`
 
 Joins:
 
@@ -507,7 +550,7 @@ The cities and towns that can absorb other settlements, the anchors for urban ar
 
 - Grain: One row per canonical city or town; city_id is the place identifier of its anchor.
 - Primary key: `city_id`
-- Feeds packs: `core`, `postal`, `airports`, `locode`, `phone`, `ip`, `plates`
+- Feeds packs: `core`, `postal`, `airports`, `locode`, `phone`, `ip`, `plates`, `nearest`
 
 Joins:
 
@@ -1052,7 +1095,7 @@ GeoNames postal codes with place names, administrative names and a located point
 
 - Grain: One row per postal-code observation; a code can repeat for different place names or variants.
 - Primary key: `source`, `source_id`
-- Feeds packs: `postal`
+- Feeds packs: `postal`, `nearest`
 
 Joins:
 

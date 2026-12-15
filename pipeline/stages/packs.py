@@ -1,9 +1,18 @@
-"""Build core before forward packs, accept each with the real reader, then index."""
+"""Build core before forward packs, accept each with the real reader, then index.
+
+Standalone families (core, nearest) read only the dataset; forward families pin
+the release's core pack and are built after it.
+"""
 
 from dataclasses import asdict
 from pathlib import Path
 from typing import cast
 
+from pipeline.config.release import (
+    NEAREST_CHECKS,
+    STANDALONE_FAMILIES,
+    AcceptanceSettings,
+)
 from pipeline.release import acceptance, bundle, client, samples
 from pipeline.runtime.jsonio import Object
 from pipeline.runtime.paths import located
@@ -13,28 +22,48 @@ from .contract import Context, Unit
 from .release import ReleaseStage
 
 
+def acceptance_parameters(settings: AcceptanceSettings, family: str) -> Object:
+    """Acceptance settings in a family's recipe; nearest-only ones stay in nearest's.
+
+    So adding the optional family leaves every other family's recipe unchanged.
+    """
+    value = cast(Object, asdict(settings))
+    if family != "nearest":
+        del value["nearest_origins"]
+        minimum = cast(dict[str, float], value["minimum"])
+        value["minimum"] = {
+            name: share for name, share in minimum.items() if name not in NEAREST_CHECKS
+        }
+    return value
+
+
 class PacksStage(ReleaseStage):
     def units(self, ctx: Context) -> list[Unit]:
         if not ctx.config.release.enabled:
             return []
         version = ctx.config.release.version
         families = ctx.config.release.packs.families
-        if families and "core" not in families:
+        pinned = [family for family in families if family not in STANDALONE_FAMILIES]
+        if pinned and "core" not in families:
             raise ValueError("Forward pack releases must include the core family")
-        checks: Object = {
-            # Thresholds, sample sizes and the shared vectors decide acceptance.
-            "acceptance": cast(Object, asdict(ctx.config.release.acceptance)),
-            "vectors": samples.vectors_digest(),
-        }
+        vectors = samples.vectors_digest()
         units = [
             self.unit(
                 ctx,
                 f"{version}/{family}",
-                {"family": family, "version": version, **checks},
+                {
+                    "family": family,
+                    "version": version,
+                    # Thresholds, sample sizes and the shared vectors decide acceptance.
+                    "acceptance": acceptance_parameters(
+                        ctx.config.release.acceptance, family
+                    ),
+                    "vectors": vectors,
+                },
                 (Dependency("dataset", version),)
                 + (
                     ()
-                    if family == "core"
+                    if family in STANDALONE_FAMILIES
                     else (Dependency("packs", f"{version}/core"),)
                 ),
             )

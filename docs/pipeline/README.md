@@ -680,6 +680,44 @@ report, `packs/<version>/acceptance/<family>.json`, has no timings (those go to
 the run log), so a rebuild writes the same bytes. Thresholds, sample sizes and
 the vector files are part of the unit parameters.
 
+### The optional nearest family
+
+`nearest` (k nearest airports, cities or postal codes) is supported but not in
+the default `release.packs.families`; name it to build it, for example
+`'release.packs.families=[core,postal,airports,locode,phone,ip,plates,nearest]'`.
+Like core it is standalone: it reads only the `airports`, `canonical_cities` and
+`postal_codes` tables, gets no `core_pack` option and has no dependency on the
+core unit, so `'release.packs.families=[nearest]'` alone is valid. Its
+acceptance (`pipeline/release/nearest.py`) draws `release.acceptance.nearest_origins`
+(1,000) seeded origins per layer, half uniform on the sphere and half near an
+admitted row. Pairs of origins take turns: default filters, wider filters (any
+airport type, any population, k=10), one `country`, or a `max_km` of 1, 10, 100
+or 1,000 km. It compares the reader's answer with a brute-force haversine over
+every admitted input row, applying the design's rules on its own: same places,
+points and order, `distance_km` within its 0.001 km rounding. Postal rows are
+grouped as the design requires: one code per country and normalized code, then
+one row per country and microdegree point, the codes in byte-length then bytewise
+order, so the whole postal item, `codes_at_point` and `other_codes` included, is
+compared. An origin whose top k+1 holds two different points less than 1 mm
+apart, or a distance within 1 mm of `max_km`, is not applicable. The checks are
+`nearest_airport`, `nearest_city` and `nearest_postal`.
+
+The world pack is built on GitHub, never on a laptop: the **Data nearest**
+workflow (`.github/workflows/data-nearest.yml`, run by hand with `data_version`,
+default `2026.10`, and `release_tag`, default `v2026.10`). With a read-only
+token it downloads `index.json`, `dataset-manifest.json`, `manifest.json`,
+`DATA_LICENSES.md` and the three table zips from the release, then runs
+`tests/tools/build_nearest_world.py`. That script checks every download by size and
+SHA-256 against `dataset-manifest.json` (itself against `index.json`), lists each
+zip with the clients' reader, re-checks each extracted file, writes the pack with
+the packs stage's own writer options, accepts it as above and archives it as
+the stage does, so the bytes equal what `release packs` would build from the
+same dataset. The workflow artifact `nearest-<version>` holds `nearest.tar.zst`,
+its `.sha256`, `acceptance-nearest.json`, `index-nearest.json` (the family's
+release-index record) and `nearest-stats.json` (rows per layer, postal points
+and postal codes separately, packed and unpacked bytes, acceptance counts). It publishes nothing; adding the pack to a
+release is a separate, owner-approved step.
+
 Publication reads a verified dataset and uploads `dataset/<version>/`, then
 `packs/<version>/` with the archives, the version index and the acceptance
 reports; loose pack artifacts are not uploaded. Each object is uploaded through

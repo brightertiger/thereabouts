@@ -51,6 +51,9 @@ pub struct Manifest {
     /// Plate policy for columnar format/code assertions with cold provenance.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub plate_columns: Option<super::plates::Schema>,
+    /// Nearest layout and build policy; present only in the standalone nearest family.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub nearest: Option<super::nearest::Schema>,
     /// Physical writer accounting; checked independently by measurement tools.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub storage: Option<Storage>,
@@ -143,7 +146,7 @@ pub fn read_with(root: &super::reader::Reader) -> Result<Manifest> {
     if version.is_none()
         || !matches!(
             value.get("family").and_then(serde_json::Value::as_str),
-            Some("core" | "postal" | "airports" | "locode" | "phone" | "ip" | "plates")
+            Some("core" | "postal" | "airports" | "locode" | "phone" | "ip" | "plates" | "nearest")
         )
         || value.get("schema").and_then(serde_json::Value::as_str) != Some("thereabouts-pack-2")
     {
@@ -268,6 +271,22 @@ fn compatible_minor(m: &Manifest) -> Result<()> {
         return Err(Error::Incompatible(
             "Unsupported family/container revision".into(),
         ));
+    }
+    if m.family == "nearest" || m.nearest.is_some() {
+        // Standalone: no core pin, no forward or plate columns, no catalogue.
+        if m.family != "nearest"
+            || m.nearest.is_none()
+            || m.core_catalogue.is_some()
+            || m.forward_columns.is_some()
+            || m.plate_columns.is_some()
+            || !m.normalization.is_empty()
+            || m.files.iter().any(|f| f.kind == "catalogue")
+        {
+            return Err(Error::Incompatible(
+                "Unsupported nearest pack layout".into(),
+            ));
+        }
+        return Ok(());
     }
     if m.family != "core"
         && (m.format_minor != 2

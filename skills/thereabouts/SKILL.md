@@ -1,11 +1,11 @@
 ---
 name: thereabouts
-description: Answer geographic questions offline with the Thereabouts MCP server and its open Parquet dataset. Use for reverse geocoding (latitude and longitude to country, state, city and timezone), city-name geocoding, postal-code lookup, airport lookup by IATA or ICAO code, UN/LOCODE port lookup, IP-address geolocation, phone calling-code prefixes and vehicle licence-plate origin, and for analytical questions about cities, postal codes, airports, ports, IP ranges or timezones answered with DuckDB SQL over the dataset tables. Not for street addresses, routing, distances or live data.
+description: Answer geographic questions offline with the Thereabouts MCP server and its open Parquet dataset. Use for reverse geocoding (latitude and longitude to country, state, city and timezone), city-name geocoding, postal-code lookup, airport lookup by IATA or ICAO code, UN/LOCODE port lookup, IP-address geolocation, phone calling-code prefixes, vehicle licence-plate origin and the nearest airports, cities or postal codes to a coordinate by straight-line distance, and for analytical questions about cities, postal codes, airports, ports, IP ranges or timezones answered with DuckDB SQL over the dataset tables. Not for street addresses, routing, travel distances or live data.
 ---
 
 # Thereabouts: offline geographic context
 
-Thereabouts answers from local data with no network and no API key. There are two interfaces. The MCP server (`thereabouts mcp`) looks up one thing at a time. The Parquet dataset, read with DuckDB, answers questions about many places. Street addresses, routing and live data are out of scope.
+Thereabouts answers from local data with no network and no API key. There are two interfaces. The MCP server (`thereabouts mcp`) looks up one thing at a time. The Parquet dataset, read with DuckDB, answers questions about many places. Street addresses, routing, travel time and live data are out of scope.
 
 Examples are written as `tool {arguments}` followed by an abridged result.
 
@@ -22,6 +22,7 @@ Examples are written as `tool {arguments}` followed by an abridged result.
 | an IP address | `ip` | ip |
 | a phone number with a leading `+` | `phone` | phone |
 | a vehicle plate | `plate` | plates |
+| a coordinate, and you want the nearest airports, cities or postal codes | `nearest` | nearest |
 | counts, rankings, joins over many places | DuckDB SQL, see below | the dataset, not a pack |
 | what the dataset tables mean | `describe` | none |
 
@@ -76,6 +77,23 @@ h3 {"cell": "8827912101fffff", "evidence": true}
   "evidence": {"city_method": "rural_nearest_distant"}
 }
 ```
+
+**`nearest` has its own result shape.** It returns `status`, `kind`, `origin`, `rank_basis: "distance"` and `items`, nearest first; each item has `distance_km`, `point` and one of `airport`, `city` or `postal`. One kind per call; `k` is 1 to 50 (default 3); `max_km` and `country` filter; airports default to large and medium (`airport_types`), cities to 100,000 people or more (`min_population`). To start from a postal or airport code, look the code up first and pass its `point`.
+
+```mcp
+nearest {"lat": 48.8566, "lon": 2.3522, "kind": "airport", "k": 1}
+```
+
+```json
+{
+  "status": "matched",
+  "kind": "airport",
+  "rank_basis": "distance",
+  "items": [{"distance_km": 7.174, "airport": {"ident": "X175", "name": "Airport 175", "type": "large_airport"}}]
+}
+```
+
+Say "straight-line distance", never travel distance or time. A postal point is a GeoNames place point, not the centre of the postal area; codes that share it come back as one item (`code`, plus `codes_at_point` and up to 9 `other_codes`), `accuracy` is a source category, not metres, and postal coverage is partial in some countries. `not_found` means nothing passed the filters within `max_km`. `reverse` never picks a nearest city; use `nearest` for that.
 
 **`not_found` is an answer.** Open water, land outside the installed coverage and unassigned land all give `not_found` with null geography. Request evidence to tell them apart: `no_land` is water inside covered blocks (a world pack reports ocean this way), `outside_coverage` is a block the pack does not contain, as in a subset pack.
 

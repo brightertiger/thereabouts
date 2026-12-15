@@ -268,6 +268,72 @@
       "arity": "one"
     },
     {
+      "name": "nearest",
+      "about": "Find the k nearest airports, cities or postal codes to a coordinate.",
+      "args": "--lat LAT --lon LON --kind KIND",
+      "options": [
+        {
+          "name": "lat",
+          "value": "LAT",
+          "description": "Latitude in decimal degrees.",
+          "numeric": "float",
+          "required": "nearest"
+        },
+        {
+          "name": "lon",
+          "value": "LON",
+          "description": "Longitude in decimal degrees.",
+          "numeric": "float",
+          "required": "nearest"
+        },
+        {
+          "name": "kind",
+          "value": "airport|city|postal",
+          "description": "What to find.",
+          "choices": [
+            "airport",
+            "city",
+            "postal"
+          ],
+          "error": "kind",
+          "required": "nearest"
+        },
+        {
+          "name": "k",
+          "short": true,
+          "value": "N",
+          "description": "How many, 1\u201350 (default 3).",
+          "numeric": "integer",
+          "error": "k"
+        },
+        {
+          "name": "max-km",
+          "value": "N",
+          "description": "Drop anything farther than N kilometres.",
+          "numeric": "float"
+        },
+        {
+          "name": "country",
+          "value": "CC",
+          "description": "Filter by ISO country code."
+        },
+        {
+          "name": "airport-type",
+          "value": "TYPE",
+          "repeat": true,
+          "description": "Airport only: an OurAirports type, or any (default large_airport and medium_airport)."
+        },
+        {
+          "name": "min-population",
+          "value": "N",
+          "description": "City only: smallest population (default 100000).",
+          "numeric": "integer",
+          "error": "min_population"
+        }
+      ],
+      "arity": "point"
+    },
+    {
       "name": "info",
       "about": "Report active pack identities and capabilities.",
       "args": "",
@@ -393,6 +459,11 @@
     "prefer": "Use --prefer population",
     "limit": "geocode --limit must be 1..100",
     "level": "Use --level country|state|city",
-    "resolution": "standardize --resolution must be 0..8"
+    "resolution": "standardize --resolution must be 0..8",
+    "nearest": "nearest requires --lat, --lon and --kind",
+    "kind": "Use --kind airport|city|postal",
+    "k": "nearest -k must be a whole number",
+    "min_population": "nearest --min-population must be a whole number",
+    "batch": "{command} takes one coordinate (--lat, --lon), not a file; there is no CSV batch form"
   }
 }

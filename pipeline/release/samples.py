@@ -606,4 +606,8 @@ def queries(
         result += phone(data, settings)
     if "plates" in wanted:
         result += plates(data, settings)
+    if "nearest" in wanted:
+        from . import nearest
+
+        result += nearest.queries(data, settings)
     return result + vectors(wanted)

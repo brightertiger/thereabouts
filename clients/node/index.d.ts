@@ -28,7 +28,8 @@ export type Family =
   | "locode"
   | "phone"
   | "ip"
-  | "plates";
+  | "plates"
+  | "nearest";
 export interface Point {
   readonly lat: number;
   readonly lon: number;
@@ -128,6 +129,9 @@ export class Geocoder {
       scope?: "cities";
     },
   ): Promise<Result>;
+  /** The k nearest airports, cities or postal codes to a coordinate, nearest first.
+   * Needs only the nearest pack. */
+  nearest(options: NearestOptions): Promise<Nearest>;
   /** Free text, structured parts, a coordinate pair or an H3 cell to one standard
    * record: country, subdivision and city with ISO codes, and an H3 cell. */
   standardize(
@@ -233,3 +237,67 @@ export class ResourceLimitError extends ThereaboutsError {}
 export class InvalidInputError extends ThereaboutsError {}
 /** A library invariant failed, such as a poisoned lock; please report it. */
 export class InternalError extends ThereaboutsError {}
+export type NearestKind = "airport" | "city" | "postal";
+export interface NearestOptions {
+  /** Origin latitude, WGS84 degrees. */
+  lat: number;
+  /** Origin longitude, WGS84 degrees. */
+  lon: number;
+  kind: NearestKind;
+  /** How many, 1 to 50 (default 3). */
+  k?: number;
+  /** Drop anything farther than this many kilometres. */
+  maxKm?: number | null;
+  /** Two-letter ISO country code filter. */
+  country?: string | null;
+  /** Airport only: OurAirports type names, or "any" (default large and medium). */
+  airportTypes?: string | readonly string[] | null;
+  /** City only: smallest population (default 100,000). */
+  minPopulation?: number | null;
+}
+export interface NearestAirport {
+  readonly ident: string | null;
+  readonly iata: string | null;
+  readonly icao: string | null;
+  readonly name: string | null;
+  readonly type: string | null;
+  readonly municipality: string | null;
+  readonly country: string;
+  readonly region: string | null;
+}
+export interface NearestCity {
+  /** The same id reverse returns as `city.id`. */
+  readonly city_id: string;
+  readonly name: string;
+  readonly name_en: string | null;
+  readonly country: string;
+  readonly kind: string;
+  readonly population: number | null;
+}
+export interface NearestPostal {
+  readonly country: string;
+  readonly code: string;
+  readonly place_name: string | null;
+  /** The source's accuracy category, not metres. */
+  readonly accuracy: string | null;
+  /** How many codes share this point, the primary `code` included. */
+  readonly codes_at_point: number;
+  /** Up to 9 more codes at this point, in group order; empty when there are none. */
+  readonly other_codes: readonly string[];
+}
+/** One record and its straight-line distance; exactly one place key is present. */
+export interface NearestItem {
+  readonly distance_km: number;
+  readonly point: Point;
+  readonly airport?: NearestAirport;
+  readonly city?: NearestCity;
+  readonly postal?: NearestPostal;
+}
+/** The shape of Python's `Nearest.to_dict()`. */
+export interface Nearest {
+  readonly status: "matched" | "not_found" | "invalid_input";
+  readonly kind: NearestKind;
+  readonly origin: Point;
+  readonly rank_basis: "distance";
+  readonly items: readonly NearestItem[];
+}

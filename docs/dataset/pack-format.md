@@ -24,7 +24,7 @@ Required fields:
 | --- | --- |
 | `schema` | `thereabouts-pack-2` |
 | `format_version`, `format_minor`, `required_features` | Integers 2, 2 and 0 |
-| `family` | `core`, `postal`, `airports`, `locode`, `phone`, `ip`, or `plates` |
+| `family` | `core`, `postal`, `airports`, `locode`, `phone`, `ip`, `plates`, or `nearest` |
 | `data_version` | Nonempty immutable dataset release, such as `2026.10` |
 | `reference_resolution`, `block_resolution` | Integers 8 and 3 |
 | `input_digest` | Lowercase SHA-256 of the compact JSON `inputs` object |
@@ -878,6 +878,71 @@ placeholder and returns not_found without a country hint; it must not trigger
 a permissive personalised-serial rule. rank_basis is plate_evidence, or
 plate_evidence_without_vehicle_prior for an explicitly incomplete fixture.
 Source series, score, capture and geographic assertions are opt-in evidence.
+
+## Nearest family
+
+`nearest` is standalone: it has no `core_catalogue` pin, no catalogue, no
+forward or plate columns and an empty `normalization`. Its identity `inputs`
+add `family` but not `core_catalogue`. It reads three dataset tables only:
+`airports`, `canonical_cities` and `postal_codes`. The manifest carries a
+`nearest` object:
+
+| Field | Meaning |
+| --- | --- |
+| `band_microdegrees` | Band height, 250000 (0.25 degrees); readers reject other values |
+| `rows` | Rows per layer: `airports`, `cities`, `postal` (postal counts points) |
+| `airport_types` | Sorted airport type names; the airports filter column indexes it (at most 64) |
+| `city_min_population` | 5000 |
+| `postal_primary` | How postal rows are kept per code and grouped per point, in words |
+| `postal_codes` | Distinct postal codes in the postal layer |
+
+Layers, in wire order 0, 1, 2:
+
+- `airports`: every row with a point except type `closed`. Key: `source` NUL `source_id`.
+- `cities`: canonical cities with population of at least 5,000, plus rows of kind
+  `city` whose population is null. Key: `city_id`.
+- `postal`: one row per country and distinct point. First one row is kept per
+  country and code, where the code is normalized as the postal family does
+  (`strip_ascii`, `upper_ascii`, `remove_ascii_spaces`): the first row with a point
+  in bytewise (`source`, `source_id`) order, which is the postal family's record
+  order for a key. Rows without a point are skipped. The kept codes are then
+  grouped by (country, latitude µdeg, longitude µdeg) and ordered by normalized
+  code, byte length first, then bytewise; the first is the primary, whose
+  `place_name` and `accuracy` the row shows. Codes are displayed as published
+  (the kept row's `postal_code`). Key: country followed by the primary's
+  normalized code.
+
+Rows without a point are skipped; an invalid two-letter country code is rejected,
+as in the forward families. A point is stored as i32 microdegrees, rounded once.
+The band of a latitude is `min((lat_µdeg + 90,000,000) div 250,000, 719)`, so the
+north pole joins band 719. Within a layer, rows are ordered by band, then longitude,
+then key bytes.
+
+Each layer has two compressed tables (the same directory, block and string-pool
+encoding as forward tables, kinds 9 and 10):
+
+| Role | Kind | Row |
+| --- | --- | --- |
+| `<layer>_points` | 9 | `lat + 90e6`, `lon + 180e6`, key rank, country, filter |
+| `<layer>_names` | 10 | JSON array of display fields, same row number |
+| `nearest_bands` | 9 | layer, band, first row, row count; nonempty bands only, ascending |
+
+Key rank is the row's position among the layer's keys in bytewise order, so ties
+in distance break by key without reading strings. Country is the two ASCII
+letters as `(first << 8) | second`. Filter is the `airport_types` index for
+airports, the population (0 when unknown) for cities, and 0 for postal. Display
+arrays are `[ident, iata_code, icao_code, name, type, municipality, country_code,
+region_code]`, `[city_id, name, name_en, country_code, kind, population]` and
+`[country_code, primary code as published, place_name, accuracy, codes at the
+point, next codes in group order (at most 9)]`, with JSON nulls.
+Block keys in the point tables are the first row number and carry no meaning.
+A metadata artifact with empty tables keeps the generic open path. Full
+verification decodes every block and checks the band directory, band membership,
+the (longitude, rank) order inside each band and that ranks are a permutation.
+
+A query reads the band directory once, then only the point blocks of the bands
+and longitude windows it visits, and one display row per result. Worst case
+(remote origin, strict filter, no `max_km`) reads a layer's whole point table.
 
 ## Canonical-city names in core (kind 8)
 

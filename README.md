@@ -23,11 +23,14 @@ as an open Parquet dataset.
 | an international phone number | `phone` | phone |
 | an IPv4 or IPv6 address | `ip` | ip |
 | a vehicle registration plate | `plate` | plates |
+| a coordinate, for the nearest airports, cities or postal codes | `nearest` | nearest |
 
 Geocoding finds towns and cities, not street addresses. `standardize` reads messy text (a full address works too) into ISO-coded country,
 subdivision and city; see [standardize](docs/clients/standardize.md). A phone result is a
 calling-code prefix, an IP result is the provider's location for the range, and
-a plate result is format evidence, not a vehicle register.
+a plate result is format evidence, not a vehicle register. A `nearest` distance
+is straight-line, not travel distance; see
+[find the nearest airport, city or postal code](docs/guides/nearest-airport-city-postal-code.md).
 
 ## Install
 
@@ -63,8 +66,10 @@ it. `--from DIR_OR_URL` installs from a local directory or another URL, and
 | `locode` | UN/LOCODE | 3.3 MB | 6.5 MB |
 | `phone` | phone calling-code prefixes | 1.2 MB | 4.4 MB |
 | `plates` | vehicle plate formats | 1.2 MB | 3.8 MB |
+| `nearest` | nearest airports, cities and postal codes | 38 MB | 46 MB |
 
-Sizes are from the world build of release 2026.10. Forward packs work alone;
+Sizes are from the world build of release 2026.10. The `nearest` pack is new in
+client 0.3.0 and needs no other pack. Forward packs work alone;
 with `core` installed they also return the canonical city and timezone.
 
 ## Quick start
@@ -80,6 +85,7 @@ with Geocoder() as geo:
     print(geo.geocode("Paris", country="FR").to_dict())
     print(geo.postal("75001", country="FR").to_dict())
     print(geo.airport("CDG").to_dict())
+    print(geo.nearest(lat=48.8566, lon=2.3522, kind="airport").to_dict())
     address = "12 MG Road, Indiranagar, Bengaluru, Karnataka 560038"
     print(geo.standardize(address).to_dict())
 ~~~
@@ -95,6 +101,7 @@ try {
   console.log(r.status, r.city?.name, r.country?.code, r.timezone);
   console.log(await geo.geocode("Paris", { country: "FR" }));
   console.log(await geo.airport("CDG"));
+  console.log(await geo.nearest({ lat: 48.8566, lon: 2.3522, kind: "airport" }));
 } finally {
   await geo.close();
 }
@@ -106,6 +113,7 @@ Command line:
 thereabouts reverse --lat 48.8566 --lon 2.3522 --json
 thereabouts geocode "Paris" --country FR
 thereabouts airport CDG
+thereabouts nearest --lat 48.8566 --lon 2.3522 --kind postal -k 4
 thereabouts standardize "12 MG Road, Indiranagar, Bengaluru, Karnataka 560038" --json
 thereabouts reverse points.csv --csv      # batch: input columns kept, results appended
 ~~~
@@ -166,7 +174,7 @@ If you use Thereabouts in research, cite the software:
   title        = {Thereabouts: offline geographic context from a shared Rust core},
   year         = {2026},
   howpublished = {\url{https://github.com/brightertiger/thereabouts}},
-  note         = {Version 0.2.1}
+  note         = {Version 0.3.0}
 }
 ```
 

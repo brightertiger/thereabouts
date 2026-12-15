@@ -193,7 +193,10 @@ def test_status_values_and_enumerations_are_in_the_document() -> None:
     assert "rural_nearest_distant" in [
         v["value"] for v in columns["city_method"]["values"]
     ]
-    assert document["tables"]["places"]["used_by"] == list(document["packs"])
+    # Every family but standalone nearest reads places.
+    assert document["tables"]["places"]["used_by"] == [
+        family for family in document["packs"] if family != "nearest"
+    ]
 
 
 def test_committed_outputs_are_current() -> None:

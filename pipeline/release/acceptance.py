@@ -17,7 +17,7 @@ from collections.abc import Callable, Iterable
 from pathlib import Path
 from typing import Any
 
-from pipeline.config.release import AcceptanceSettings
+from pipeline.config.release import STANDALONE_FAMILIES, AcceptanceSettings
 from pipeline.engines.artifacts import read_json
 from pipeline.runtime.jsonio import encode, write_json
 
@@ -30,6 +30,8 @@ IDS = ("country_id", "state_id", "city_id")
 FOUND = {"matched", "ambiguous"}
 REFUSED = {"invalid_input", "unsupported_granularity"}
 COORDINATE_TOLERANCE = 1e-9
+# The reader rounds distance_km to 0.001; the oracle's is unrounded.
+DISTANCE_TOLERANCE_KM = 0.0005 + 1e-9
 
 
 def answers(result: Row) -> list[Row]:
@@ -133,6 +135,31 @@ def vectors(query: Query, result: Row) -> bool | None:
     return difference(result, query.expect["result"]) is None
 
 
+def undistanced(result: Row) -> Row:
+    items = [
+        {key: value for key, value in item.items() if key != "distance_km"}
+        for item in result.get("items") or []
+    ]
+    return {**result, "items": items}
+
+
+def nearest(query: Query, result: Row) -> bool | None:
+    """The brute-force answer: same places, points, order; distance within rounding."""
+    if not query.expect["stable"]:
+        return None
+    expected = query.expect["result"]
+    items = result.get("items")
+    if not isinstance(items, list) or len(items) != len(expected["items"]):
+        return False
+    for actual, wanted in zip(items, expected["items"], strict=True):
+        distance = actual.get("distance_km")
+        if not isinstance(distance, int | float) or (
+            abs(distance - wanted["distance_km"]) > DISTANCE_TOLERANCE_KM
+        ):
+            return False
+    return difference(undistanced(result), undistanced(expected)) is None
+
+
 JUDGES: dict[str, Callable[[Query, Row], bool | None]] = {
     "reverse": reverse,
     "ocean": ocean,
@@ -147,6 +174,9 @@ JUDGES: dict[str, Callable[[Query, Row], bool | None]] = {
     "phone": phone,
     "plates": plates,
     "vectors": vectors,
+    "nearest_airport": nearest,
+    "nearest_city": nearest,
+    "nearest_postal": nearest,
 }
 
 
@@ -229,7 +259,7 @@ def accept(
     """Probe `packs/<family>`; return its report, or raise naming the failures."""
     queries = samples.queries(dataset, settings, [family])
     selection = {family: str(packs / family)}
-    if family != "core":
+    if family not in STANDALONE_FAMILIES:
         # Forward answers are enriched from the release's core catalogue.
         selection["core"] = str(packs / "core")
     job = {

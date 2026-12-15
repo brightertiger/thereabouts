@@ -1,0 +1,6878 @@
+{
+ "cases": [
+  {
+   "id": "airport default near Paris",
+   "request": {
+    "kind": "airport",
+    "lat": 48.8566,
+    "lon": 2.3522
+   },
+   "result": {
+    "items": [
+     {
+      "airport": {
+       "country": "FR",
+       "iata": null,
+       "icao": "Z175",
+       "ident": "X175",
+       "municipality": null,
+       "name": "Airport 175",
+       "region": "FR-3",
+       "type": "large_airport"
+      },
+      "distance_km": 7.173790269868105,
+      "point": {
+       "lat": 48.803025,
+       "lon": 2.406801
+      }
+     },
+     {
+      "airport": {
+       "country": "FR",
+       "iata": null,
+       "icao": "Z154",
+       "ident": "X154",
+       "municipality": "Town 6",
+       "name": "Airport 154",
+       "region": "FR-2",
+       "type": "medium_airport"
+      },
+      "distance_km": 8.214897052267965,
+      "point": {
+       "lat": 48.83157,
+       "lon": 2.246581
+      }
+     },
+     {
+      "airport": {
+       "country": "FR",
+       "iata": null,
+       "icao": "Z091",
+       "ident": "X091",
+       "municipality": "Town 17",
+       "name": "Airport 91",
+       "region": "FR-3",
+       "type": "large_airport"
+      },
+      "distance_km": 11.746591926971915,
+      "point": {
+       "lat": 48.878509,
+       "lon": 2.195097
+      }
+     }
+    ],
+    "kind": "airport",
+    "origin": {
+     "lat": 48.8566,
+     "lon": 2.3522
+    },
+    "rank_basis": "distance",
+    "status": "matched"
+   }
+  },
+  {
+   "id": "airport any type, k=10",
+   "request": {
+    "airport_types": [
+     "any"
+    ],
+    "k": 10,
+    "kind": "airport",
+    "lat": 48.8566,
+    "lon": 2.3522
+   },
+   "result": {
+    "items": [
+     {
+      "airport": {
+       "country": "FR",
+       "iata": null,
+       "icao": "Z112",
+       "ident": "X112",
+       "municipality": "Town 1",
+       "name": "Airport 112",
+       "region": "FR-0",
+       "type": "heliport"
+      },
+      "distance_km": 6.185539101889291,
+      "point": {
+       "lat": 48.801083,
+       "lon": 2.346869
+      }
+     },
+     {
+      "airport": {
+       "country": "FR",
+       "iata": null,
+       "icao": "Z175",
+       "ident": "X175",
+       "municipality": null,
+       "name": "Airport 175",
+       "region": "FR-3",
+       "type": "large_airport"
+      },
+      "distance_km": 7.173790269868105,
+      "point": {
+       "lat": 48.803025,
+       "lon": 2.406801
+      }
+     },
+     {
+      "airport": {
+       "country": "FR",
+       "iata": null,
+       "icao": "Z154",
+       "ident": "X154",
+       "municipality": "Town 6",
+       "name": "Airport 154",
+       "region": "FR-2",
+       "type": "medium_airport"
+      },
+      "distance_km": 8.214897052267965,
+      "point": {
+       "lat": 48.83157,
+       "lon": 2.246581
+      }
+     },
+     {
+      "airport": {
+       "country": "FR",
+       "iata": null,
+       "icao": "Z091",
+       "ident": "X091",
+       "municipality": "Town 17",
+       "name": "Airport 91",
+       "region": "FR-3",
+       "type": "large_airport"
+      },
+      "distance_km": 11.746591926971915,
+      "point": {
+       "lat": 48.878509,
+       "lon": 2.195097
+      }
+     },
+     {
+      "airport": {
+       "country": "FR",
+       "iata": null,
+       "icao": "Z196",
+       "ident": "X196",
+       "municipality": "Town 11",
+       "name": "Airport 196",
+       "region": "FR-0",
+       "type": "medium_airport"
+      },
+      "distance_km": 14.541116181291146,
+      "point": {
+       "lat": 48.725901,
+       "lon": 2.358796
+      }
+     },
+     {
+      "airport": {
+       "country": "FR",
+       "iata": null,
+       "icao": "Z007",
+       "ident": "X007",
+       "municipality": "Town 7",
+       "name": "Airport 7",
+       "region": "FR-3",
+       "type": "large_airport"
+      },
+      "distance_km": 15.07092052565919,
+      "point": {
+       "lat": 48.940353,
+       "lon": 2.190103
+      }
+     },
+     {
+      "airport": {
+       "country": "FR",
+       "iata": "Q63",
+       "icao": "Z063",
+       "ident": "X063",
+       "municipality": "Town 26",
+       "name": "Airport 63",
+       "region": "FR-3",
+       "type": "heliport"
+      },
+      "distance_km": 18.996733595223883,
+      "point": {
+       "lat": 48.829777,
+       "lon": 2.60857
+      }
+     },
+     {
+      "airport": {
+       "country": "FR",
+       "iata": null,
+       "icao": "Z280",
+       "ident": "X280",
+       "municipality": null,
+       "name": "Airport 280",
+       "region": "FR-0",
+       "type": "medium_airport"
+      },
+      "distance_km": 19.601415683196418,
+      "point": {
+       "lat": 48.812254,
+       "lon": 2.093007
+      }
+     },
+     {
+      "airport": {
+       "country": "FR",
+       "iata": null,
+       "icao": "Z224",
+       "ident": "X224",
+       "municipality": "Town 2",
+       "name": "Airport 224",
+       "region": "FR-0",
+       "type": "medium_airport"
+      },
+      "distance_km": 28.80752501652683,
+      "point": {
+       "lat": 48.607444,
+       "lon": 2.244571
+      }
+     },
+     {
+      "airport": {
+       "country": "FR",
+       "iata": "168",
+       "icao": "Z168",
+       "ident": "X168",
+       "municipality": "Town 20",
+       "name": "Airport 168",
+       "region": "FR-0",
+       "type": "heliport"
+      },
+      "distance_km": 33.621450135789395,
+      "point": {
+       "lat": 48.581512,
+       "lon": 2.161972
+      }
+     }
+    ],
+    "kind": "airport",
+    "origin": {
+     "lat": 48.8566,
+     "lon": 2.3522
+    },
+    "rank_basis": "distance",
+    "status": "matched"
+   }
+  },
+  {
+   "id": "airport heliports only",
+   "request": {
+    "airport_types": [
+     "heliport"
+    ],
+    "k": 5,
+    "kind": "airport",
+    "lat": 40.7,
+    "lon": -74.0
+   },
+   "result": {
+    "items": [
+     {
+      "airport": {
+       "country": "US",
+       "iata": null,
+       "icao": "Z316",
+       "ident": "X316",
+       "municipality": "Town 20",
+       "name": "Airport 316",
+       "region": "US-0",
+       "type": "heliport"
+      },
+      "distance_km": 26.365580893935437,
+      "point": {
+       "lat": 40.537829,
+       "lon": -73.772111
+      }
+     },
+     {
+      "airport": {
+       "country": "US",
+       "iata": "183",
+       "icao": "Z183",
+       "ident": "X183",
+       "municipality": "Town 35",
+       "name": "Airport 183",
+       "region": "US-3",
+       "type": "heliport"
+      },
+      "distance_km": 47.95117351187055,
+      "point": {
+       "lat": 41.090427,
+       "lon": -73.757757
+      }
+     },
+     {
+      "airport": {
+       "country": "US",
+       "iata": null,
+       "icao": "Z218",
+       "ident": "X218",
+       "municipality": "Town 33",
+       "name": "Airport 218",
+       "region": "US-2",
+       "type": "heliport"
+      },
+      "distance_km": 50.93448405925964,
+      "point": {
+       "lat": 41.103498,
+       "lon": -74.286868
+      }
+     },
+     {
+      "airport": {
+       "country": "US",
+       "iata": "Q15",
+       "icao": "Z015",
+       "ident": "X015",
+       "municipality": null,
+       "name": "Airport 15",
+       "region": "US-3",
+       "type": "heliport"
+      },
+      "distance_km": 60.657985849240994,
+      "point": {
+       "lat": 40.236616,
+       "lon": -73.621631
+      }
+     },
+     {
+      "airport": {
+       "country": "US",
+       "iata": null,
+       "icao": "Z071",
+       "ident": "X071",
+       "municipality": "Town 34",
+       "name": "Airport 71",
+       "region": "US-3",
+       "type": "heliport"
+      },
+      "distance_km": 77.78886018825123,
+      "point": {
+       "lat": 41.143384,
+       "lon": -73.283852
+      }
+     }
+    ],
+    "kind": "airport",
+    "origin": {
+     "lat": 40.7,
+     "lon": -74.0
+    },
+    "rank_basis": "distance",
+    "status": "matched"
+   }
+  },
+  {
+   "id": "airport type spelling is normalized",
+   "request": {
+    "airport_types": [
+     " Small_Airport ",
+     "seaplane_base"
+    ],
+    "kind": "airport",
+    "lat": 40.7,
+    "lon": -74.0
+   },
+   "result": {
+    "items": [
+     {
+      "airport": {
+       "country": "US",
+       "iata": "Q99",
+       "icao": "Z099",
+       "ident": "X099",
+       "municipality": "Town 25",
+       "name": "Airport 99",
+       "region": "US-3",
+       "type": "seaplane_base"
+      },
+      "distance_km": 43.59014589698687,
+      "point": {
+       "lat": 41.062211,
+       "lon": -73.801697
+      }
+     },
+     {
+      "airport": {
+       "country": "US",
+       "iata": null,
+       "icao": "Z022",
+       "ident": "X022",
+       "municipality": "Town 22",
+       "name": "Airport 22",
+       "region": "US-2",
+       "type": "small_airport"
+      },
+      "distance_km": 48.3360089230244,
+      "point": {
+       "lat": 40.750965,
+       "lon": -74.56964
+      }
+     },
+     {
+      "airport": {
+       "country": "US",
+       "iata": "225",
+       "icao": null,
+       "ident": "X225",
+       "municipality": null,
+       "name": "Airport 225",
+       "region": "US-1",
+       "type": "seaplane_base"
+      },
+      "distance_km": 64.23590389545048,
+      "point": {
+       "lat": 40.138255,
+       "lon": -74.17703
+      }
+     }
+    ],
+    "kind": "airport",
+    "origin": {
+     "lat": 40.7,
+     "lon": -74.0
+    },
+    "rank_basis": "distance",
+    "status": "matched"
+   }
+  },
+  {
+   "id": "airport country filter crosses the globe",
+   "request": {
+    "country": "fj",
+    "k": 4,
+    "kind": "airport",
+    "lat": 48.8566,
+    "lon": 2.3522
+   },
+   "result": {
+    "items": [
+     {
+      "airport": {
+       "country": "FJ",
+       "iata": null,
+       "icao": "Z247",
+       "ident": "X247",
+       "municipality": "Town 25",
+       "name": "Airport 247",
+       "region": "FJ-3",
+       "type": "large_airport"
+      },
+      "distance_km": 16423.525641452074,
+      "point": {
+       "lat": -16.590951,
+       "lon": -179.470914
+      }
+     },
+     {
+      "airport": {
+       "country": "FJ",
+       "iata": "Q51",
+       "icao": "Z051",
+       "ident": "X051",
+       "municipality": "Town 14",
+       "name": "Airport 51",
+       "region": "FJ-3",
+       "type": "medium_airport"
+      },
+      "distance_km": 16446.88139248181,
+      "point": {
+       "lat": -16.892738,
+       "lon": 178.864394
+      }
+     },
+     {
+      "airport": {
+       "country": "FJ",
+       "iata": "177",
+       "icao": null,
+       "ident": "X177",
+       "municipality": "Town 29",
+       "name": "Airport 177",
+       "region": "FJ-1",
+       "type": "large_airport"
+      },
+      "distance_km": 16453.187437850534,
+      "point": {
+       "lat": -16.846176,
+       "lon": -179.128175
+      }
+     },
+     {
+      "airport": {
+       "country": "FJ",
+       "iata": null,
+       "icao": null,
+       "ident": "E2",
+       "municipality": null,
+       "name": "Edge 2",
+       "region": null,
+       "type": "medium_airport"
+      },
+      "distance_km": 16466.42297807705,
+      "point": {
+       "lat": -17.0,
+       "lon": 180.0
+      }
+     }
+    ],
+    "kind": "airport",
+    "origin": {
+     "lat": 48.8566,
+     "lon": 2.3522
+    },
+    "rank_basis": "distance",
+    "status": "matched"
+   }
+  },
+  {
+   "id": "airport at the north pole",
+   "request": {
+    "k": 6,
+    "kind": "airport",
+    "lat": 90.0,
+    "lon": 0.0
+   },
+   "result": {
+    "items": [
+     {
+      "airport": {
+       "country": "NO",
+       "iata": null,
+       "icao": null,
+       "ident": "E0",
+       "municipality": null,
+       "name": "Edge 0",
+       "region": null,
+       "type": "medium_airport"
+      },
+      "distance_km": 0.0,
+      "point": {
+       "lat": 90.0,
+       "lon": 0.0
+      }
+     },
+     {
+      "airport": {
+       "country": "NO",
+       "iata": "249",
+       "icao": null,
+       "ident": "X249",
+       "municipality": "Town 27",
+       "name": "Airport 249",
+       "region": "NO-1",
+       "type": "medium_airport"
+      },
+      "distance_km": 19.779158481781305,
+      "point": {
+       "lat": 89.822122,
+       "lon": -56.574845
+      }
+     },
+     {
+      "airport": {
+       "country": "NO",
+       "iata": null,
+       "icao": null,
+       "ident": "X193",
+       "municipality": "Town 8",
+       "name": "Airport 193",
+       "region": "NO-1",
+       "type": "large_airport"
+      },
+      "distance_km": 23.54322314276705,
+      "point": {
+       "lat": 89.788271,
+       "lon": 162.360863
+      }
+     },
+     {
+      "airport": {
+       "country": "NO",
+       "iata": "Q39",
+       "icao": "Z039",
+       "ident": "X039",
+       "municipality": "Town 2",
+       "name": "Airport 39",
+       "region": "NO-3",
+       "type": "large_airport"
+      },
+      "distance_km": 29.634823223200595,
+      "point": {
+       "lat": 89.733488,
+       "lon": -125.480247
+      }
+     },
+     {
+      "airport": {
+       "country": "NO",
+       "iata": null,
+       "icao": "Z032",
+       "ident": "X032",
+       "municipality": "Town 32",
+       "name": "Airport 32",
+       "region": "NO-0",
+       "type": "large_airport"
+      },
+      "distance_km": 29.9936497471137,
+      "point": {
+       "lat": 89.730261,
+       "lon": -126.864907
+      }
+     },
+     {
+      "airport": {
+       "country": "NO",
+       "iata": null,
+       "icao": null,
+       "ident": "X305",
+       "municipality": null,
+       "name": "Airport 305",
+       "region": "NO-1",
+       "type": "large_airport"
+      },
+      "distance_km": 31.86939955557259,
+      "point": {
+       "lat": 89.713392,
+       "lon": -35.603161
+      }
+     }
+    ],
+    "kind": "airport",
+    "origin": {
+     "lat": 90.0,
+     "lon": 0.0
+    },
+    "rank_basis": "distance",
+    "status": "matched"
+   }
+  },
+  {
+   "id": "airport near the north pole",
+   "request": {
+    "airport_types": [
+     "any"
+    ],
+    "k": 6,
+    "kind": "airport",
+    "lat": 89.7,
+    "lon": -120.0
+   },
+   "result": {
+    "items": [
+     {
+      "airport": {
+       "country": "NO",
+       "iata": "Q39",
+       "icao": "Z039",
+       "ident": "X039",
+       "municipality": "Town 2",
+       "name": "Airport 39",
+       "region": "NO-3",
+       "type": "large_airport"
+      },
+      "distance_km": 4.785713858700172,
+      "point": {
+       "lat": 89.733488,
+       "lon": -125.480247
+      }
+     },
+     {
+      "airport": {
+       "country": "NO",
+       "iata": null,
+       "icao": "Z032",
+       "ident": "X032",
+       "municipality": "Town 32",
+       "name": "Airport 32",
+       "region": "NO-0",
+       "type": "large_airport"
+      },
+      "distance_km": 5.066417277120518,
+      "point": {
+       "lat": 89.730261,
+       "lon": -126.864907
+      }
+     },
+     {
+      "airport": {
+       "country": "NO",
+       "iata": null,
+       "icao": "Z095",
+       "ident": "X095",
+       "municipality": null,
+       "name": "Airport 95",
+       "region": "NO-3",
+       "type": "small_airport"
+      },
+      "distance_km": 22.001068358524957,
+      "point": {
+       "lat": 89.874994,
+       "lon": -92.415497
+      }
+     },
+     {
+      "airport": {
+       "country": "NO",
+       "iata": null,
+       "icao": "Z130",
+       "ident": "X130",
+       "municipality": null,
+       "name": "Airport 130",
+       "region": "NO-2",
+       "type": "heliport"
+      },
+      "distance_km": 25.524585801460304,
+      "point": {
+       "lat": 89.505316,
+       "lon": -101.836046
+      }
+     },
+     {
+      "airport": {
+       "country": "NO",
+       "iata": "102",
+       "icao": "Z102",
+       "ident": "X102",
+       "municipality": "Town 28",
+       "name": "Airport 102",
+       "region": "NO-2",
+       "type": "large_airport"
+      },
+      "distance_km": 29.624931613343534,
+      "point": {
+       "lat": 89.444977,
+       "lon": -130.842171
+      }
+     },
+     {
+      "airport": {
+       "country": "RU",
+       "iata": null,
+       "icao": "Z115",
+       "ident": "X115",
+       "municipality": null,
+       "name": "Airport 115",
+       "region": "RU-3",
+       "type": "large_airport"
+      },
+      "distance_km": 29.624931613343534,
+      "point": {
+       "lat": 89.444977,
+       "lon": -130.842171
+      }
+     }
+    ],
+    "kind": "airport",
+    "origin": {
+     "lat": 89.7,
+     "lon": -120.0
+    },
+    "rank_basis": "distance",
+    "status": "matched"
+   }
+  },
+  {
+   "id": "airport near the south pole",
+   "request": {
+    "airport_types": [
+     "any"
+    ],
+    "k": 6,
+    "kind": "airport",
+    "lat": -89.6,
+    "lon": 100.0
+   },
+   "result": {
+    "items": [
+     {
+      "airport": {
+       "country": "AQ",
+       "iata": null,
+       "icao": "Z026",
+       "ident": "X026",
+       "municipality": "Town 26",
+       "name": "Airport 26",
+       "region": "AQ-2",
+       "type": "large_airport"
+      },
+      "distance_km": 4.792101189255115,
+      "point": {
+       "lat": -89.620981,
+       "lon": 105.541583
+      }
+     },
+     {
+      "airport": {
+       "country": "AQ",
+       "iata": null,
+       "icao": null,
+       "ident": "X061",
+       "municipality": "Town 24",
+       "name": "Airport 61",
+       "region": "AQ-1",
+       "type": "medium_airport"
+      },
+      "distance_km": 16.54438758056729,
+      "point": {
+       "lat": -89.517652,
+       "lon": 116.218552
+      }
+     },
+     {
+      "airport": {
+       "country": "AQ",
+       "iata": null,
+       "icao": "Z040",
+       "ident": "X040",
+       "municipality": null,
+       "name": "Airport 40",
+       "region": "AQ-0",
+       "type": "large_airport"
+      },
+      "distance_km": 26.073497234889597,
+      "point": {
+       "lat": -89.718066,
+       "lon": 64.887677
+      }
+     },
+     {
+      "airport": {
+       "country": "AQ",
+       "iata": "201",
+       "icao": null,
+       "ident": "X201",
+       "municipality": "Town 16",
+       "name": "Airport 201",
+       "region": "AQ-1",
+       "type": "heliport"
+      },
+      "distance_km": 28.965078049006753,
+      "point": {
+       "lat": -89.611493,
+       "lon": 138.54638
+      }
+     },
+     {
+      "airport": {
+       "country": "AQ",
+       "iata": "Q96",
+       "icao": "Z096",
+       "ident": "X096",
+       "municipality": "Town 22",
+       "name": "Airport 96",
+       "region": "AQ-0",
+       "type": "medium_airport"
+      },
+      "distance_km": 29.58904297224957,
+      "point": {
+       "lat": -89.623902,
+       "lon": 139.954602
+      }
+     },
+     {
+      "airport": {
+       "country": "AQ",
+       "iata": null,
+       "icao": null,
+       "ident": "E1",
+       "municipality": null,
+       "name": "Edge 1",
+       "region": null,
+       "type": "medium_airport"
+      },
+      "distance_km": 44.47803209341396,
+      "point": {
+       "lat": -90.0,
+       "lon": 45.0
+      }
+     }
+    ],
+    "kind": "airport",
+    "origin": {
+     "lat": -89.6,
+     "lon": 100.0
+    },
+    "rank_basis": "distance",
+    "status": "matched"
+   }
+  },
+  {
+   "id": "airport east of the antimeridian",
+   "request": {
+    "airport_types": [
+     "any"
+    ],
+    "k": 8,
+    "kind": "airport",
+    "lat": -17.5,
+    "lon": 179.99
+   },
+   "result": {
+    "items": [
+     {
+      "airport": {
+       "country": "FJ",
+       "iata": null,
+       "icao": null,
+       "ident": "E3",
+       "municipality": null,
+       "name": "Edge 3",
+       "region": null,
+       "type": "medium_airport"
+      },
+      "distance_km": 22.26431447811433,
+      "point": {
+       "lat": -17.3,
+       "lon": -180.0
+      }
+     },
+     {
+      "airport": {
+       "country": "FJ",
+       "iata": "135",
+       "icao": "Z135",
+       "ident": "X135",
+       "municipality": null,
+       "name": "Airport 135",
+       "region": "FJ-3",
+       "type": "seaplane_base"
+      },
+      "distance_km": 33.61800717361337,
+      "point": {
+       "lat": -17.216505,
+       "lon": 179.879934
+      }
+     },
+     {
+      "airport": {
+       "country": "FJ",
+       "iata": null,
+       "icao": "Z107",
+       "ident": "X107",
+       "municipality": "Town 33",
+       "name": "Airport 107",
+       "region": "FJ-3",
+       "type": "large_airport"
+      },
+      "distance_km": 33.77905628348562,
+      "point": {
+       "lat": -17.758923,
+       "lon": -179.843292
+      }
+     },
+     {
+      "airport": {
+       "country": "FJ",
+       "iata": null,
+       "icao": null,
+       "ident": "X149",
+       "municipality": "Town 1",
+       "name": "Airport 149",
+       "region": "FJ-1",
+       "type": "small_airport"
+      },
+      "distance_km": 43.317530199597805,
+      "point": {
+       "lat": -17.722274,
+       "lon": -179.67434
+      }
+     },
+     {
+      "airport": {
+       "country": "FJ",
+       "iata": "Q09",
+       "icao": null,
+       "ident": "X009",
+       "municipality": "Town 9",
+       "name": "Airport 9",
+       "region": "FJ-1",
+       "type": "heliport"
+      },
+      "distance_km": 51.566905417021665,
+      "point": {
+       "lat": -17.963475,
+       "lon": 179.973184
+      }
+     },
+     {
+      "airport": {
+       "country": "FJ",
+       "iata": "282",
+       "icao": "Z282",
+       "ident": "X282",
+       "municipality": "Town 23",
+       "name": "Airport 282",
+       "region": "FJ-2",
+       "type": "seaplane_base"
+      },
+      "distance_km": 51.886887533361275,
+      "point": {
+       "lat": -17.428611,
+       "lon": -179.52658
+      }
+     },
+     {
+      "airport": {
+       "country": "FJ",
+       "iata": null,
+       "icao": null,
+       "ident": "E2",
+       "municipality": null,
+       "name": "Edge 2",
+       "region": null,
+       "type": "medium_airport"
+      },
+      "distance_km": 55.60768080187901,
+      "point": {
+       "lat": -17.0,
+       "lon": 180.0
+      }
+     },
+     {
+      "airport": {
+       "country": "FJ",
+       "iata": "Q30",
+       "icao": "Z030",
+       "ident": "X030",
+       "municipality": null,
+       "name": "Airport 30",
+       "region": "FJ-2",
+       "type": "medium_airport"
+      },
+      "distance_km": 63.17122738090952,
+      "point": {
+       "lat": -17.514325,
+       "lon": 179.394484
+      }
+     }
+    ],
+    "kind": "airport",
+    "origin": {
+     "lat": -17.5,
+     "lon": 179.99
+    },
+    "rank_basis": "distance",
+    "status": "matched"
+   }
+  },
+  {
+   "id": "airport west of the antimeridian",
+   "request": {
+    "airport_types": [
+     "any"
+    ],
+    "k": 8,
+    "kind": "airport",
+    "lat": 65.5,
+    "lon": -179.995
+   },
+   "result": {
+    "items": [
+     {
+      "airport": {
+       "country": "RU",
+       "iata": "171",
+       "icao": "Z171",
+       "ident": "X171",
+       "municipality": "Town 23",
+       "name": "Airport 171",
+       "region": "RU-3",
+       "type": "heliport"
+      },
+      "distance_km": 24.039991553091117,
+      "point": {
+       "lat": 65.405538,
+       "lon": 179.5369
+      }
+     },
+     {
+      "airport": {
+       "country": "RU",
+       "iata": null,
+       "icao": "Z178",
+       "ident": "X178",
+       "municipality": "Town 30",
+       "name": "Airport 178",
+       "region": "RU-2",
+       "type": "large_airport"
+      },
+      "distance_km": 28.138642681857114,
+      "point": {
+       "lat": 65.707427,
+       "lon": 179.654057
+      }
+     },
+     {
+      "airport": {
+       "country": "RU",
+       "iata": null,
+       "icao": "Z122",
+       "ident": "X122",
+       "municipality": "Town 11",
+       "name": "Airport 122",
+       "region": "RU-2",
+       "type": "small_airport"
+      },
+      "distance_km": 28.222460874227842,
+      "point": {
+       "lat": 65.590434,
+       "lon": 179.43213
+      }
+     },
+     {
+      "airport": {
+       "country": "RU",
+       "iata": null,
+       "icao": "Z094",
+       "ident": "X094",
+       "municipality": "Town 20",
+       "name": "Airport 94",
+       "region": "RU-2",
+       "type": "large_airport"
+      },
+      "distance_km": 28.228282478542422,
+      "point": {
+       "lat": 65.476506,
+       "lon": 179.395729
+      }
+     },
+     {
+      "airport": {
+       "country": "RU",
+       "iata": null,
+       "icao": null,
+       "ident": "X073",
+       "municipality": "Town 36",
+       "name": "Airport 73",
+       "region": "RU-1",
+       "type": "large_airport"
+      },
+      "distance_km": 30.50947856938802,
+      "point": {
+       "lat": 65.705994,
+       "lon": 179.566206
+      }
+     },
+     {
+      "airport": {
+       "country": "RU",
+       "iata": null,
+       "icao": "Z164",
+       "ident": "X164",
+       "municipality": "Town 16",
+       "name": "Airport 164",
+       "region": "RU-0",
+       "type": "large_airport"
+      },
+      "distance_km": 42.15236588367278,
+      "point": {
+       "lat": 65.328697,
+       "lon": -179.182179
+      }
+     },
+     {
+      "airport": {
+       "country": "RU",
+       "iata": null,
+       "icao": "Z136",
+       "ident": "X136",
+       "municipality": "Town 25",
+       "name": "Airport 136",
+       "region": "RU-0",
+       "type": "seaplane_base"
+      },
+      "distance_km": 43.844340691682376,
+      "point": {
+       "lat": 65.653756,
+       "lon": 179.126846
+      }
+     },
+     {
+      "airport": {
+       "country": "RU",
+       "iata": "213",
+       "icao": null,
+       "ident": "X213",
+       "municipality": "Town 28",
+       "name": "Airport 213",
+       "region": "RU-1",
+       "type": "large_airport"
+      },
+      "distance_km": 46.45549928352203,
+      "point": {
+       "lat": 65.85117,
+       "lon": 179.455523
+      }
+     }
+    ],
+    "kind": "airport",
+    "origin": {
+     "lat": 65.5,
+     "lon": -179.995
+    },
+    "rank_basis": "distance",
+    "status": "matched"
+   }
+  },
+  {
+   "id": "airport on the antimeridian",
+   "request": {
+    "k": 3,
+    "kind": "airport",
+    "lat": -17.0,
+    "lon": -180.0
+   },
+   "result": {
+    "items": [
+     {
+      "airport": {
+       "country": "FJ",
+       "iata": null,
+       "icao": null,
+       "ident": "E2",
+       "municipality": null,
+       "name": "Edge 2",
+       "region": null,
+       "type": "medium_airport"
+      },
+      "distance_km": 1.4922629897112538e-12,
+      "point": {
+       "lat": -17.0,
+       "lon": 180.0
+      }
+     },
+     {
+      "airport": {
+       "country": "FJ",
+       "iata": null,
+       "icao": null,
+       "ident": "E3",
+       "municipality": null,
+       "name": "Edge 3",
+       "region": null,
+       "type": "medium_airport"
+      },
+      "distance_km": 33.35852407005995,
+      "point": {
+       "lat": -17.3,
+       "lon": -180.0
+      }
+     },
+     {
+      "airport": {
+       "country": "FJ",
+       "iata": null,
+       "icao": "Z247",
+       "ident": "X247",
+       "municipality": "Town 25",
+       "name": "Airport 247",
+       "region": "FJ-3",
+       "type": "large_airport"
+      },
+      "distance_km": 72.39460939419266,
+      "point": {
+       "lat": -16.590951,
+       "lon": -179.470914
+      }
+     }
+    ],
+    "kind": "airport",
+    "origin": {
+     "lat": -17.0,
+     "lon": -180.0
+    },
+    "rank_basis": "distance",
+    "status": "matched"
+   }
+  },
+  {
+   "id": "airport with max_km",
+   "request": {
+    "airport_types": [
+     "any"
+    ],
+    "k": 50,
+    "kind": "airport",
+    "lat": 48.8566,
+    "lon": 2.3522,
+    "max_km": 60.0
+   },
+   "result": {
+    "items": [
+     {
+      "airport": {
+       "country": "FR",
+       "iata": null,
+       "icao": "Z112",
+       "ident": "X112",
+       "municipality": "Town 1",
+       "name": "Airport 112",
+       "region": "FR-0",
+       "type": "heliport"
+      },
+      "distance_km": 6.185539101889291,
+      "point": {
+       "lat": 48.801083,
+       "lon": 2.346869
+      }
+     },
+     {
+      "airport": {
+       "country": "FR",
+       "iata": null,
+       "icao": "Z175",
+       "ident": "X175",
+       "municipality": null,
+       "name": "Airport 175",
+       "region": "FR-3",
+       "type": "large_airport"
+      },
+      "distance_km": 7.173790269868105,
+      "point": {
+       "lat": 48.803025,
+       "lon": 2.406801
+      }
+     },
+     {
+      "airport": {
+       "country": "FR",
+       "iata": null,
+       "icao": "Z154",
+       "ident": "X154",
+       "municipality": "Town 6",
+       "name": "Airport 154",
+       "region": "FR-2",
+       "type": "medium_airport"
+      },
+      "distance_km": 8.214897052267965,
+      "point": {
+       "lat": 48.83157,
+       "lon": 2.246581
+      }
+     },
+     {
+      "airport": {
+       "country": "FR",
+       "iata": null,
+       "icao": "Z091",
+       "ident": "X091",
+       "municipality": "Town 17",
+       "name": "Airport 91",
+       "region": "FR-3",
+       "type": "large_airport"
+      },
+      "distance_km": 11.746591926971915,
+      "point": {
+       "lat": 48.878509,
+       "lon": 2.195097
+      }
+     },
+     {
+      "airport": {
+       "country": "FR",
+       "iata": null,
+       "icao": "Z196",
+       "ident": "X196",
+       "municipality": "Town 11",
+       "name": "Airport 196",
+       "region": "FR-0",
+       "type": "medium_airport"
+      },
+      "distance_km": 14.541116181291146,
+      "point": {
+       "lat": 48.725901,
+       "lon": 2.358796
+      }
+     },
+     {
+      "airport": {
+       "country": "FR",
+       "iata": null,
+       "icao": "Z007",
+       "ident": "X007",
+       "municipality": "Town 7",
+       "name": "Airport 7",
+       "region": "FR-3",
+       "type": "large_airport"
+      },
+      "distance_km": 15.07092052565919,
+      "point": {
+       "lat": 48.940353,
+       "lon": 2.190103
+      }
+     },
+     {
+      "airport": {
+       "country": "FR",
+       "iata": "Q63",
+       "icao": "Z063",
+       "ident": "X063",
+       "municipality": "Town 26",
+       "name": "Airport 63",
+       "region": "FR-3",
+       "type": "heliport"
+      },
+      "distance_km": 18.996733595223883,
+      "point": {
+       "lat": 48.829777,
+       "lon": 2.60857
+      }
+     },
+     {
+      "airport": {
+       "country": "FR",
+       "iata": null,
+       "icao": "Z280",
+       "ident": "X280",
+       "municipality": null,
+       "name": "Airport 280",
+       "region": "FR-0",
+       "type": "medium_airport"
+      },
+      "distance_km": 19.601415683196418,
+      "point": {
+       "lat": 48.812254,
+       "lon": 2.093007
+      }
+     },
+     {
+      "airport": {
+       "country": "FR",
+       "iata": null,
+       "icao": "Z224",
+       "ident": "X224",
+       "municipality": "Town 2",
+       "name": "Airport 224",
+       "region": "FR-0",
+       "type": "medium_airport"
+      },
+      "distance_km": 28.80752501652683,
+      "point": {
+       "lat": 48.607444,
+       "lon": 2.244571
+      }
+     },
+     {
+      "airport": {
+       "country": "FR",
+       "iata": "168",
+       "icao": "Z168",
+       "ident": "X168",
+       "municipality": "Town 20",
+       "name": "Airport 168",
+       "region": "FR-0",
+       "type": "heliport"
+      },
+      "distance_km": 33.621450135789395,
+      "point": {
+       "lat": 48.581512,
+       "lon": 2.161972
+      }
+     },
+     {
+      "airport": {
+       "country": "FR",
+       "iata": null,
+       "icao": "Z266",
+       "ident": "X266",
+       "municipality": "Town 7",
+       "name": "Airport 266",
+       "region": "FR-2",
+       "type": "heliport"
+      },
+      "distance_km": 39.52529553024925,
+      "point": {
+       "lat": 48.672047,
+       "lon": 1.891315
+      }
+     },
+     {
+      "airport": {
+       "country": "FR",
+       "iata": null,
+       "icao": null,
+       "ident": "X133",
+       "municipality": "Town 22",
+       "name": "Airport 133",
+       "region": "FR-1",
+       "type": "heliport"
+      },
+      "distance_km": 43.40070546238399,
+      "point": {
+       "lat": 49.134043,
+       "lon": 2.770621
+      }
+     },
+     {
+      "airport": {
+       "country": "FR",
+       "iata": "147",
+       "icao": "Z147",
+       "ident": "X147",
+       "municipality": "Town 36",
+       "name": "Airport 147",
+       "region": "FR-3",
+       "type": "heliport"
+      },
+      "distance_km": 46.65101027459549,
+      "point": {
+       "lat": 48.650308,
+       "lon": 2.906306
+      }
+     },
+     {
+      "airport": {
+       "country": "FR",
+       "iata": null,
+       "icao": "Z035",
+       "ident": "X035",
+       "municipality": null,
+       "name": "Airport 35",
+       "region": "FR-3",
+       "type": "seaplane_base"
+      },
+      "distance_km": 46.8173310430016,
+      "point": {
+       "lat": 49.276661,
+       "lon": 2.308451
+      }
+     },
+     {
+      "airport": {
+       "country": "FR",
+       "iata": null,
+       "icao": "Z098",
+       "ident": "X098",
+       "municipality": "Town 24",
+       "name": "Airport 98",
+       "region": "FR-2",
+       "type": "heliport"
+      },
+      "distance_km": 46.89693753942715,
+      "point": {
+       "lat": 48.899247,
+       "lon": 2.990204
+      }
+     },
+     {
+      "airport": {
+       "country": "FR",
+       "iata": "Q21",
+       "icao": null,
+       "ident": "X021",
+       "municipality": "Town 21",
+       "name": "Airport 21",
+       "region": "FR-1",
+       "type": "heliport"
+      },
+      "distance_km": 46.900002097891736,
+      "point": {
+       "lat": 48.58311,
+       "lon": 1.865497
+      }
+     },
+     {
+      "airport": {
+       "country": "FR",
+       "iata": "Q42",
+       "icao": "Z042",
+       "ident": "X042",
+       "municipality": "Town 5",
+       "name": "Airport 42",
+       "region": "FR-2",
+       "type": "small_airport"
+      },
+      "distance_km": 49.89592960121615,
+      "point": {
+       "lat": 49.125499,
+       "lon": 2.899664
+      }
+     },
+     {
+      "airport": {
+       "country": "FR",
+       "iata": null,
+       "icao": "Z203",
+       "ident": "X203",
+       "municipality": "Town 18",
+       "name": "Airport 203",
+       "region": "FR-3",
+       "type": "seaplane_base"
+      },
+      "distance_km": 51.99593546738367,
+      "point": {
+       "lat": 49.163207,
+       "lon": 1.813936
+      }
+     },
+     {
+      "airport": {
+       "country": "FR",
+       "iata": null,
+       "icao": null,
+       "ident": "X245",
+       "municipality": null,
+       "name": "Airport 245",
+       "region": "FR-1",
+       "type": "seaplane_base"
+      },
+      "distance_km": 58.0002675668443,
+      "point": {
+       "lat": 49.350673,
+       "lon": 2.096758
+      }
+     },
+     {
+      "airport": {
+       "country": "FR",
+       "iata": null,
+       "icao": "Z259",
+       "ident": "X259",
+       "municipality": "Town 0",
+       "name": "Airport 259",
+       "region": "FR-3",
+       "type": "small_airport"
+      },
+      "distance_km": 58.86171825581546,
+      "point": {
+       "lat": 48.713535,
+       "lon": 1.578683
+      }
+     }
+    ],
+    "kind": "airport",
+    "origin": {
+     "lat": 48.8566,
+     "lon": 2.3522
+    },
+    "rank_basis": "distance",
+    "status": "matched"
+   }
+  },
+  {
+   "id": "airport type absent from the data",
+   "request": {
+    "airport_types": [
+     "balloonport"
+    ],
+    "k": 50,
+    "kind": "airport",
+    "lat": 10.0,
+    "lon": 10.0
+   },
+   "result": {
+    "items": [],
+    "kind": "airport",
+    "origin": {
+     "lat": 10.0,
+     "lon": 10.0
+    },
+    "rank_basis": "distance",
+    "status": "not_found"
+   }
+  },
+  {
+   "id": "city default floor",
+   "request": {
+    "kind": "city",
+    "lat": 48.8566,
+    "lon": 2.3522
+   },
+   "result": {
+    "items": [
+     {
+      "city": {
+       "city_id": "city:syn:0196",
+       "country": "FR",
+       "kind": "city",
+       "name": "City 196",
+       "name_en": "City 196 (en)",
+       "population": 307131
+      },
+      "distance_km": 46.97400671302204,
+      "point": {
+       "lat": 49.085828,
+       "lon": 1.811634
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0252",
+       "country": "FR",
+       "kind": "city",
+       "name": "City 252",
+       "name_en": "City 252 (en)",
+       "population": 4007869
+      },
+      "distance_km": 54.917270761773324,
+      "point": {
+       "lat": 48.469964,
+       "lon": 1.886932
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0126",
+       "country": "FR",
+       "kind": "city",
+       "name": "City 126",
+       "name_en": "City 126 (en)",
+       "population": 7067173
+      },
+      "distance_km": 56.7943767404726,
+      "point": {
+       "lat": 48.70679,
+       "lon": 3.093253
+      }
+     }
+    ],
+    "kind": "city",
+    "origin": {
+     "lat": 48.8566,
+     "lon": 2.3522
+    },
+    "rank_basis": "distance",
+    "status": "matched"
+   }
+  },
+  {
+   "id": "city floor zero includes unknown populations",
+   "request": {
+    "k": 12,
+    "kind": "city",
+    "lat": 48.8566,
+    "lon": 2.3522,
+    "min_population": 0
+   },
+   "result": {
+    "items": [
+     {
+      "city": {
+       "city_id": "city:syn:0133",
+       "country": "FR",
+       "kind": "town",
+       "name": "City 133",
+       "name_en": null,
+       "population": 16970
+      },
+      "distance_km": 34.860857924985126,
+      "point": {
+       "lat": 48.851175,
+       "lon": 1.875797
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0196",
+       "country": "FR",
+       "kind": "city",
+       "name": "City 196",
+       "name_en": "City 196 (en)",
+       "population": 307131
+      },
+      "distance_km": 46.97400671302204,
+      "point": {
+       "lat": 49.085828,
+       "lon": 1.811634
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0147",
+       "country": "FR",
+       "kind": "city",
+       "name": "City 147",
+       "name_en": null,
+       "population": null
+      },
+      "distance_km": 51.62126976069119,
+      "point": {
+       "lat": 48.654254,
+       "lon": 1.718436
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0007",
+       "country": "FR",
+       "kind": "town",
+       "name": "City 7",
+       "name_en": null,
+       "population": 25580
+      },
+      "distance_km": 54.66025545629969,
+      "point": {
+       "lat": 48.49686,
+       "lon": 2.859554
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0252",
+       "country": "FR",
+       "kind": "city",
+       "name": "City 252",
+       "name_en": "City 252 (en)",
+       "population": 4007869
+      },
+      "distance_km": 54.917270761773324,
+      "point": {
+       "lat": 48.469964,
+       "lon": 1.886932
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0126",
+       "country": "FR",
+       "kind": "city",
+       "name": "City 126",
+       "name_en": "City 126 (en)",
+       "population": 7067173
+      },
+      "distance_km": 56.7943767404726,
+      "point": {
+       "lat": 48.70679,
+       "lon": 3.093253
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0105",
+       "country": "FR",
+       "kind": "city",
+       "name": "City 105",
+       "name_en": null,
+       "population": null
+      },
+      "distance_km": 59.79187818162258,
+      "point": {
+       "lat": 48.3719,
+       "lon": 2.704376
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0049",
+       "country": "FR",
+       "kind": "town",
+       "name": "City 49",
+       "name_en": null,
+       "population": 6340
+      },
+      "distance_km": 63.46150051460278,
+      "point": {
+       "lat": 49.329491,
+       "lon": 1.864239
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0021",
+       "country": "FR",
+       "kind": "city",
+       "name": "City 21",
+       "name_en": null,
+       "population": null
+      },
+      "distance_km": 66.35219403148164,
+      "point": {
+       "lat": 48.860825,
+       "lon": 3.259163
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0084",
+       "country": "FR",
+       "kind": "city",
+       "name": "City 84",
+       "name_en": "City 84 (en)",
+       "population": 4137483
+      },
+      "distance_km": 66.36754999563847,
+      "point": {
+       "lat": 49.214161,
+       "lon": 1.623233
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0028",
+       "country": "FR",
+       "kind": "city",
+       "name": "City 28",
+       "name_en": "City 28 (en)",
+       "population": 396355
+      },
+      "distance_km": 67.71791732548279,
+      "point": {
+       "lat": 49.450736,
+       "lon": 2.55668
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0280",
+       "country": "FR",
+       "kind": "city",
+       "name": "City 280",
+       "name_en": "City 280 (en)",
+       "population": 189164
+      },
+      "distance_km": 68.05894434219404,
+      "point": {
+       "lat": 48.403103,
+       "lon": 2.974155
+      }
+     }
+    ],
+    "kind": "city",
+    "origin": {
+     "lat": 48.8566,
+     "lon": 2.3522
+    },
+    "rank_basis": "distance",
+    "status": "matched"
+   }
+  },
+  {
+   "id": "city floor 5000 in one country",
+   "request": {
+    "country": "FJ",
+    "k": 7,
+    "kind": "city",
+    "lat": -17.8,
+    "lon": 178.4,
+    "min_population": 5000
+   },
+   "result": {
+    "items": [
+     {
+      "city": {
+       "city_id": "city:syn:0010",
+       "country": "FJ",
+       "kind": "city",
+       "name": "City 10",
+       "name_en": "City 10 (en)",
+       "population": 205797
+      },
+      "distance_km": 57.184597560968626,
+      "point": {
+       "lat": -17.983452,
+       "lon": 178.904855
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0150",
+       "country": "FJ",
+       "kind": "city",
+       "name": "City 150",
+       "name_en": "City 150 (en)",
+       "population": 5456821
+      },
+      "distance_km": 77.51993603068955,
+      "point": {
+       "lat": -17.239843,
+       "lon": 178.835216
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0192",
+       "country": "FJ",
+       "kind": "city",
+       "name": "City 192",
+       "name_en": "City 192 (en)",
+       "population": 1910330
+      },
+      "distance_km": 96.87896016472581,
+      "point": {
+       "lat": -17.120191,
+       "lon": 177.828754
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0031",
+       "country": "FJ",
+       "kind": "town",
+       "name": "City 31",
+       "name_en": null,
+       "population": 26110
+      },
+      "distance_km": 97.45002590639442,
+      "point": {
+       "lat": -17.592709,
+       "lon": 177.506184
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0283",
+       "country": "FJ",
+       "kind": "town",
+       "name": "City 283",
+       "name_en": null,
+       "population": 80092
+      },
+      "distance_km": 123.42642701438032,
+      "point": {
+       "lat": -18.359225,
+       "lon": 177.391358
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0136",
+       "country": "FJ",
+       "kind": "city",
+       "name": "City 136",
+       "name_en": "City 136 (en)",
+       "population": 439679
+      },
+      "distance_km": 132.86307696339387,
+      "point": {
+       "lat": -18.45176,
+       "lon": 179.453755
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0066",
+       "country": "FJ",
+       "kind": "city",
+       "name": "City 66",
+       "name_en": "City 66 (en)",
+       "population": 414794
+      },
+      "distance_km": 133.37438238406625,
+      "point": {
+       "lat": -18.139469,
+       "lon": 177.190577
+      }
+     }
+    ],
+    "kind": "city",
+    "origin": {
+     "lat": -17.8,
+     "lon": 178.4
+    },
+    "rank_basis": "distance",
+    "status": "matched"
+   }
+  },
+  {
+   "id": "city floor 1 excludes unknown populations",
+   "request": {
+    "k": 12,
+    "kind": "city",
+    "lat": 48.8566,
+    "lon": 2.3522,
+    "min_population": 1
+   },
+   "result": {
+    "items": [
+     {
+      "city": {
+       "city_id": "city:syn:0133",
+       "country": "FR",
+       "kind": "town",
+       "name": "City 133",
+       "name_en": null,
+       "population": 16970
+      },
+      "distance_km": 34.860857924985126,
+      "point": {
+       "lat": 48.851175,
+       "lon": 1.875797
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0196",
+       "country": "FR",
+       "kind": "city",
+       "name": "City 196",
+       "name_en": "City 196 (en)",
+       "population": 307131
+      },
+      "distance_km": 46.97400671302204,
+      "point": {
+       "lat": 49.085828,
+       "lon": 1.811634
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0007",
+       "country": "FR",
+       "kind": "town",
+       "name": "City 7",
+       "name_en": null,
+       "population": 25580
+      },
+      "distance_km": 54.66025545629969,
+      "point": {
+       "lat": 48.49686,
+       "lon": 2.859554
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0252",
+       "country": "FR",
+       "kind": "city",
+       "name": "City 252",
+       "name_en": "City 252 (en)",
+       "population": 4007869
+      },
+      "distance_km": 54.917270761773324,
+      "point": {
+       "lat": 48.469964,
+       "lon": 1.886932
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0126",
+       "country": "FR",
+       "kind": "city",
+       "name": "City 126",
+       "name_en": "City 126 (en)",
+       "population": 7067173
+      },
+      "distance_km": 56.7943767404726,
+      "point": {
+       "lat": 48.70679,
+       "lon": 3.093253
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0049",
+       "country": "FR",
+       "kind": "town",
+       "name": "City 49",
+       "name_en": null,
+       "population": 6340
+      },
+      "distance_km": 63.46150051460278,
+      "point": {
+       "lat": 49.329491,
+       "lon": 1.864239
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0084",
+       "country": "FR",
+       "kind": "city",
+       "name": "City 84",
+       "name_en": "City 84 (en)",
+       "population": 4137483
+      },
+      "distance_km": 66.36754999563847,
+      "point": {
+       "lat": 49.214161,
+       "lon": 1.623233
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0028",
+       "country": "FR",
+       "kind": "city",
+       "name": "City 28",
+       "name_en": "City 28 (en)",
+       "population": 396355
+      },
+      "distance_km": 67.71791732548279,
+      "point": {
+       "lat": 49.450736,
+       "lon": 2.55668
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0280",
+       "country": "FR",
+       "kind": "city",
+       "name": "City 280",
+       "name_en": "City 280 (en)",
+       "population": 189164
+      },
+      "distance_km": 68.05894434219404,
+      "point": {
+       "lat": 48.403103,
+       "lon": 2.974155
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0210",
+       "country": "FR",
+       "kind": "city",
+       "name": "City 210",
+       "name_en": "City 210 (en)",
+       "population": 299212
+      },
+      "distance_km": 69.86884570849939,
+      "point": {
+       "lat": 48.349143,
+       "lon": 1.791838
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0091",
+       "country": "FR",
+       "kind": "town",
+       "name": "City 91",
+       "name_en": null,
+       "population": 95043
+      },
+      "distance_km": 72.32507898018144,
+      "point": {
+       "lat": 49.451132,
+       "lon": 1.948828
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0217",
+       "country": "FR",
+       "kind": "town",
+       "name": "City 217",
+       "name_en": null,
+       "population": 11517
+      },
+      "distance_km": 74.59663726073384,
+      "point": {
+       "lat": 49.328675,
+       "lon": 1.624286
+      }
+     }
+    ],
+    "kind": "city",
+    "origin": {
+     "lat": 48.8566,
+     "lon": 2.3522
+    },
+    "rank_basis": "distance",
+    "status": "matched"
+   }
+  },
+  {
+   "id": "city max_km",
+   "request": {
+    "k": 10,
+    "kind": "city",
+    "lat": 48.8566,
+    "lon": 2.3522,
+    "max_km": 55.0,
+    "min_population": 0
+   },
+   "result": {
+    "items": [
+     {
+      "city": {
+       "city_id": "city:syn:0133",
+       "country": "FR",
+       "kind": "town",
+       "name": "City 133",
+       "name_en": null,
+       "population": 16970
+      },
+      "distance_km": 34.860857924985126,
+      "point": {
+       "lat": 48.851175,
+       "lon": 1.875797
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0196",
+       "country": "FR",
+       "kind": "city",
+       "name": "City 196",
+       "name_en": "City 196 (en)",
+       "population": 307131
+      },
+      "distance_km": 46.97400671302204,
+      "point": {
+       "lat": 49.085828,
+       "lon": 1.811634
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0147",
+       "country": "FR",
+       "kind": "city",
+       "name": "City 147",
+       "name_en": null,
+       "population": null
+      },
+      "distance_km": 51.62126976069119,
+      "point": {
+       "lat": 48.654254,
+       "lon": 1.718436
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0007",
+       "country": "FR",
+       "kind": "town",
+       "name": "City 7",
+       "name_en": null,
+       "population": 25580
+      },
+      "distance_km": 54.66025545629969,
+      "point": {
+       "lat": 48.49686,
+       "lon": 2.859554
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0252",
+       "country": "FR",
+       "kind": "city",
+       "name": "City 252",
+       "name_en": "City 252 (en)",
+       "population": 4007869
+      },
+      "distance_km": 54.917270761773324,
+      "point": {
+       "lat": 48.469964,
+       "lon": 1.886932
+      }
+     }
+    ],
+    "kind": "city",
+    "origin": {
+     "lat": 48.8566,
+     "lon": 2.3522
+    },
+    "rank_basis": "distance",
+    "status": "matched"
+   }
+  },
+  {
+   "id": "city near the south pole",
+   "request": {
+    "k": 4,
+    "kind": "city",
+    "lat": -90.0,
+    "lon": 0.0,
+    "min_population": 0
+   },
+   "result": {
+    "items": [
+     {
+      "city": {
+       "city_id": "city:syn:0039",
+       "country": "AQ",
+       "kind": "city",
+       "name": "City 39",
+       "name_en": null,
+       "population": null
+      },
+      "distance_km": 0.17146281372066077,
+      "point": {
+       "lat": -89.998458,
+       "lon": 104.304698
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0270",
+       "country": "AQ",
+       "kind": "city",
+       "name": "City 270",
+       "name_en": "City 270 (en)",
+       "population": 2514539
+      },
+      "distance_km": 7.457854031263294,
+      "point": {
+       "lat": -89.93293,
+       "lon": -46.676685
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0256",
+       "country": "AQ",
+       "kind": "city",
+       "name": "City 256",
+       "name_en": "City 256 (en)",
+       "population": 468258
+      },
+      "distance_km": 13.960764713481007,
+      "point": {
+       "lat": -89.874448,
+       "lon": 121.423894
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0102",
+       "country": "AQ",
+       "kind": "city",
+       "name": "City 102",
+       "name_en": "City 102 (en)",
+       "population": 2147057
+      },
+      "distance_km": 17.725607740027378,
+      "point": {
+       "lat": -89.84059,
+       "lon": 116.019547
+      }
+     }
+    ],
+    "kind": "city",
+    "origin": {
+     "lat": -90.0,
+     "lon": 0.0
+    },
+    "rank_basis": "distance",
+    "status": "matched"
+   }
+  },
+  {
+   "id": "city k larger than matches",
+   "request": {
+    "country": "AQ",
+    "k": 50,
+    "kind": "city",
+    "lat": 0.0,
+    "lon": 0.0,
+    "min_population": 1000000
+   },
+   "result": {
+    "items": [
+     {
+      "city": {
+       "city_id": "city:syn:0270",
+       "country": "AQ",
+       "kind": "city",
+       "name": "City 270",
+       "name_en": "City 270 (en)",
+       "population": 2514539
+      },
+      "distance_km": 10002.440280264453,
+      "point": {
+       "lat": -89.93293,
+       "lon": -46.676685
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0102",
+       "country": "AQ",
+       "kind": "city",
+       "name": "City 102",
+       "name_en": "City 102 (en)",
+       "population": 2147057
+      },
+      "distance_km": 10015.333042697792,
+      "point": {
+       "lat": -89.84059,
+       "lon": 116.019547
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0228",
+       "country": "AQ",
+       "kind": "city",
+       "name": "City 228",
+       "name_en": "City 228 (en)",
+       "population": 4446276
+      },
+      "distance_km": 10026.35601807341,
+      "point": {
+       "lat": -89.191825,
+       "lon": -102.075225
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0144",
+       "country": "AQ",
+       "kind": "city",
+       "name": "City 144",
+       "name_en": "City 144 (en)",
+       "population": 7548323
+      },
+      "distance_km": 10059.926525968292,
+      "point": {
+       "lat": -89.383053,
+       "lon": 139.764036
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0186",
+       "country": "AQ",
+       "kind": "city",
+       "name": "City 186",
+       "name_en": "City 186 (en)",
+       "population": 8988496
+      },
+      "distance_km": 10069.255881638317,
+      "point": {
+       "lat": -89.150587,
+       "lon": 130.787198
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0060",
+       "country": "AQ",
+       "kind": "city",
+       "name": "City 60",
+       "name_en": "City 60 (en)",
+       "population": 7332914
+      },
+      "distance_km": 10099.607495780225,
+      "point": {
+       "lat": -89.119217,
+       "lon": -160.031479
+      }
+     }
+    ],
+    "kind": "city",
+    "origin": {
+     "lat": 0.0,
+     "lon": 0.0
+    },
+    "rank_basis": "distance",
+    "status": "matched"
+   }
+  },
+  {
+   "id": "postal four nearest",
+   "request": {
+    "k": 4,
+    "kind": "postal",
+    "lat": 48.8566,
+    "lon": 2.3522
+   },
+   "result": {
+    "items": [
+     {
+      "distance_km": 0.9692957571970753,
+      "point": {
+       "lat": 48.86,
+       "lon": 2.34
+      },
+      "postal": {
+       "accuracy": "1",
+       "code": "75",
+       "codes_at_point": 14,
+       "country": "FR",
+       "other_codes": [
+        "75001",
+        "75002",
+        "75004",
+        "75005",
+        "75007",
+        "75008",
+        "75010",
+        "75011",
+        "75000 CEDEX 0"
+       ],
+       "place_name": "Shared FR 0"
+      }
+     },
+     {
+      "distance_km": 23.128780492452808,
+      "point": {
+       "lat": 48.964879,
+       "lon": 2.081982
+      },
+      "postal": {
+       "accuracy": null,
+       "code": "00105",
+       "codes_at_point": 1,
+       "country": "FR",
+       "other_codes": [],
+       "place_name": "Place 105/0"
+      }
+     },
+     {
+      "distance_km": 27.29124644012284,
+      "point": {
+       "lat": 48.889374,
+       "lon": 1.982386
+      },
+      "postal": {
+       "accuracy": null,
+       "code": "00154",
+       "codes_at_point": 1,
+       "country": "FR",
+       "other_codes": [],
+       "place_name": "Place 154/0"
+      }
+     },
+     {
+      "distance_km": 31.923641555277324,
+      "point": {
+       "lat": 48.601515,
+       "lon": 2.551923
+      },
+      "postal": {
+       "accuracy": null,
+       "code": "00042",
+       "codes_at_point": 1,
+       "country": "FR",
+       "other_codes": [],
+       "place_name": "Place 42/0"
+      }
+     }
+    ],
+    "kind": "postal",
+    "origin": {
+     "lat": 48.8566,
+     "lon": 2.3522
+    },
+    "rank_basis": "distance",
+    "status": "matched"
+   }
+  },
+  {
+   "id": "postal codes sharing a point count as one",
+   "request": {
+    "k": 3,
+    "kind": "postal",
+    "lat": 48.86,
+    "lon": 2.34
+   },
+   "result": {
+    "items": [
+     {
+      "distance_km": 0.0,
+      "point": {
+       "lat": 48.86,
+       "lon": 2.34
+      },
+      "postal": {
+       "accuracy": "1",
+       "code": "75",
+       "codes_at_point": 14,
+       "country": "FR",
+       "other_codes": [
+        "75001",
+        "75002",
+        "75004",
+        "75005",
+        "75007",
+        "75008",
+        "75010",
+        "75011",
+        "75000 CEDEX 0"
+       ],
+       "place_name": "Shared FR 0"
+      }
+     },
+     {
+      "distance_km": 22.170622068552564,
+      "point": {
+       "lat": 48.964879,
+       "lon": 2.081982
+      },
+      "postal": {
+       "accuracy": null,
+       "code": "00105",
+       "codes_at_point": 1,
+       "country": "FR",
+       "other_codes": [],
+       "place_name": "Place 105/0"
+      }
+     },
+     {
+      "distance_km": 26.356848818602618,
+      "point": {
+       "lat": 48.889374,
+       "lon": 1.982386
+      },
+      "postal": {
+       "accuracy": null,
+       "code": "00154",
+       "codes_at_point": 1,
+       "country": "FR",
+       "other_codes": [],
+       "place_name": "Place 154/0"
+      }
+     }
+    ],
+    "kind": "postal",
+    "origin": {
+     "lat": 48.86,
+     "lon": 2.34
+    },
+    "rank_basis": "distance",
+    "status": "matched"
+   }
+  },
+  {
+   "id": "postal point shared by two countries",
+   "request": {
+    "k": 3,
+    "kind": "postal",
+    "lat": 43.7,
+    "lon": 7.4
+   },
+   "result": {
+    "items": [
+     {
+      "distance_km": 4.644805884223778,
+      "point": {
+       "lat": 43.738,
+       "lon": 7.424
+      },
+      "postal": {
+       "accuracy": "2",
+       "code": "06240",
+       "codes_at_point": 2,
+       "country": "FR",
+       "other_codes": [
+        "06320"
+       ],
+       "place_name": "Shared FR 1"
+      }
+     },
+     {
+      "distance_km": 4.644805884223778,
+      "point": {
+       "lat": 43.738,
+       "lon": 7.424
+      },
+      "postal": {
+       "accuracy": "1",
+       "code": "98000",
+       "codes_at_point": 1,
+       "country": "MC",
+       "other_codes": [],
+       "place_name": "Shared MC 0"
+      }
+     },
+     {
+      "distance_km": 587.9753091488825,
+      "point": {
+       "lat": 48.066985,
+       "lon": 3.111925
+      },
+      "postal": {
+       "accuracy": "1",
+       "code": "00070",
+       "codes_at_point": 1,
+       "country": "FR",
+       "other_codes": [],
+       "place_name": "Place 70/2"
+      }
+     }
+    ],
+    "kind": "postal",
+    "origin": {
+     "lat": 43.7,
+     "lon": 7.4
+    },
+    "rank_basis": "distance",
+    "status": "matched"
+   }
+  },
+  {
+   "id": "postal country filter at a shared point",
+   "request": {
+    "country": "MC",
+    "k": 2,
+    "kind": "postal",
+    "lat": 43.7,
+    "lon": 7.4
+   },
+   "result": {
+    "items": [
+     {
+      "distance_km": 4.644805884223778,
+      "point": {
+       "lat": 43.738,
+       "lon": 7.424
+      },
+      "postal": {
+       "accuracy": "1",
+       "code": "98000",
+       "codes_at_point": 1,
+       "country": "MC",
+       "other_codes": [],
+       "place_name": "Shared MC 0"
+      }
+     }
+    ],
+    "kind": "postal",
+    "origin": {
+     "lat": 43.7,
+     "lon": 7.4
+    },
+    "rank_basis": "distance",
+    "status": "matched"
+   }
+  },
+  {
+   "id": "postal across the antimeridian",
+   "request": {
+    "k": 5,
+    "kind": "postal",
+    "lat": -17.2,
+    "lon": -179.9
+   },
+   "result": {
+    "items": [
+     {
+      "distance_km": 47.40460865820673,
+      "point": {
+       "lat": -17.538491,
+       "lon": -179.628441
+      },
+      "postal": {
+       "accuracy": "6",
+       "code": "00083",
+       "codes_at_point": 1,
+       "country": "FJ",
+       "other_codes": [],
+       "place_name": "Place 83/0"
+      }
+     },
+     {
+      "distance_km": 70.10237570155847,
+      "point": {
+       "lat": -17.492522,
+       "lon": 179.514917
+      },
+      "postal": {
+       "accuracy": "6",
+       "code": "00125",
+       "codes_at_point": 1,
+       "country": "FJ",
+       "other_codes": [],
+       "place_name": "Place 125/0"
+      }
+     },
+     {
+      "distance_km": 71.50257369286449,
+      "point": {
+       "lat": -16.605742,
+       "lon": -179.643235
+      },
+      "postal": {
+       "accuracy": "1",
+       "code": "00160",
+       "codes_at_point": 1,
+       "country": "FJ",
+       "other_codes": [],
+       "place_name": "Place 160/2"
+      }
+     },
+     {
+      "distance_km": 72.42935645422428,
+      "point": {
+       "lat": -16.593745,
+       "lon": 179.851049
+      },
+      "postal": {
+       "accuracy": "5",
+       "code": "00230",
+       "codes_at_point": 1,
+       "country": "FJ",
+       "other_codes": [],
+       "place_name": "Place 230/2"
+      }
+     },
+     {
+      "distance_km": 78.26828007962588,
+      "point": {
+       "lat": -16.675904,
+       "lon": -179.408825
+      },
+      "postal": {
+       "accuracy": "1",
+       "code": "00132",
+       "codes_at_point": 1,
+       "country": "FJ",
+       "other_codes": [],
+       "place_name": "Place 132/0"
+      }
+     }
+    ],
+    "kind": "postal",
+    "origin": {
+     "lat": -17.2,
+     "lon": -179.9
+    },
+    "rank_basis": "distance",
+    "status": "matched"
+   }
+  },
+  {
+   "id": "postal max_km",
+   "request": {
+    "k": 50,
+    "kind": "postal",
+    "lat": 40.7,
+    "lon": -74.0,
+    "max_km": 75.5
+   },
+   "result": {
+    "items": [
+     {
+      "distance_km": 1.4269752132085085,
+      "point": {
+       "lat": 40.712,
+       "lon": -74.006
+      },
+      "postal": {
+       "accuracy": "5",
+       "code": "1000 0",
+       "codes_at_point": 6,
+       "country": "US",
+       "other_codes": [
+        "10001",
+        "10002",
+        "10003",
+        "10004",
+        "1000b"
+       ],
+       "place_name": "Shared US 4"
+      }
+     },
+     {
+      "distance_km": 4.390708674231637,
+      "point": {
+       "lat": 40.734102,
+       "lon": -73.973737
+      },
+      "postal": {
+       "accuracy": "4",
+       "code": "00087",
+       "codes_at_point": 1,
+       "country": "US",
+       "other_codes": [],
+       "place_name": "Place 87/0"
+      }
+     },
+     {
+      "distance_km": 17.366187303193605,
+      "point": {
+       "lat": 40.663626,
+       "lon": -74.200283
+      },
+      "postal": {
+       "accuracy": "4",
+       "code": "00213",
+       "codes_at_point": 1,
+       "country": "US",
+       "other_codes": [],
+       "place_name": "Place 213/0"
+      }
+     },
+     {
+      "distance_km": 21.406244171135537,
+      "point": {
+       "lat": 40.517872,
+       "lon": -73.917847
+      },
+      "postal": {
+       "accuracy": "6",
+       "code": "00227",
+       "codes_at_point": 1,
+       "country": "US",
+       "other_codes": [],
+       "place_name": "Place 227/0"
+      }
+     },
+     {
+      "distance_km": 24.651690625484466,
+      "point": {
+       "lat": 40.485169,
+       "lon": -73.9279
+      },
+      "postal": {
+       "accuracy": "5",
+       "code": "00094",
+       "codes_at_point": 1,
+       "country": "US",
+       "other_codes": [],
+       "place_name": "Place 94/0"
+      }
+     },
+     {
+      "distance_km": 33.07599832660657,
+      "point": {
+       "lat": 40.921371,
+       "lon": -73.737488
+      },
+      "postal": {
+       "accuracy": "6",
+       "code": "00059",
+       "codes_at_point": 1,
+       "country": "US",
+       "other_codes": [],
+       "place_name": "Place 59/0"
+      }
+     },
+     {
+      "distance_km": 33.19159232194833,
+      "point": {
+       "lat": 40.697086,
+       "lon": -74.393701
+      },
+      "postal": {
+       "accuracy": "4",
+       "code": "00171",
+       "codes_at_point": 1,
+       "country": "US",
+       "other_codes": [],
+       "place_name": "Place 171/0"
+      }
+     },
+     {
+      "distance_km": 36.930063692240246,
+      "point": {
+       "lat": 40.620232,
+       "lon": -73.575002
+      },
+      "postal": {
+       "accuracy": "6",
+       "code": "00017",
+       "codes_at_point": 1,
+       "country": "US",
+       "other_codes": [],
+       "place_name": "Place 17/0"
+      }
+     },
+     {
+      "distance_km": 38.68088281538379,
+      "point": {
+       "lat": 40.682848,
+       "lon": -74.458227
+      },
+      "postal": {
+       "accuracy": "3",
+       "code": "00150",
+       "codes_at_point": 1,
+       "country": "US",
+       "other_codes": [],
+       "place_name": "Place 150/2"
+      }
+     },
+     {
+      "distance_km": 45.05083304685132,
+      "point": {
+       "lat": 40.95155,
+       "lon": -74.419719
+      },
+      "postal": {
+       "accuracy": "1",
+       "code": "00066",
+       "codes_at_point": 1,
+       "country": "US",
+       "other_codes": [],
+       "place_name": "Place 66/0"
+      }
+     },
+     {
+      "distance_km": 49.465772124507744,
+      "point": {
+       "lat": 41.054559,
+       "lon": -74.355335
+      },
+      "postal": {
+       "accuracy": "4",
+       "code": "00003",
+       "codes_at_point": 1,
+       "country": "US",
+       "other_codes": [],
+       "place_name": "Place 3/0"
+      }
+     },
+     {
+      "distance_km": 49.81171487884646,
+      "point": {
+       "lat": 40.387438,
+       "lon": -73.577706
+      },
+      "postal": {
+       "accuracy": "4",
+       "code": "00045",
+       "codes_at_point": 1,
+       "country": "US",
+       "other_codes": [],
+       "place_name": "Place 45/0"
+      }
+     },
+     {
+      "distance_km": 50.80162229337251,
+      "point": {
+       "lat": 40.361986,
+       "lon": -74.404407
+      },
+      "postal": {
+       "accuracy": "6",
+       "code": "00143",
+       "codes_at_point": 1,
+       "country": "US",
+       "other_codes": [],
+       "place_name": "Place 143/0"
+      }
+     },
+     {
+      "distance_km": 51.15975147597634,
+      "point": {
+       "lat": 40.259692,
+       "lon": -73.824539
+      },
+      "postal": {
+       "accuracy": "3",
+       "code": "00206",
+       "codes_at_point": 1,
+       "country": "US",
+       "other_codes": [],
+       "place_name": "Place 206/0"
+      }
+     },
+     {
+      "distance_km": 51.921154598499214,
+      "point": {
+       "lat": 40.824,
+       "lon": -74.594344
+      },
+      "postal": {
+       "accuracy": "1",
+       "code": "00108",
+       "codes_at_point": 1,
+       "country": "US",
+       "other_codes": [],
+       "place_name": "Place 108/0"
+      }
+     },
+     {
+      "distance_km": 52.95277534925404,
+      "point": {
+       "lat": 40.794209,
+       "lon": -74.616164
+      },
+      "postal": {
+       "accuracy": "5",
+       "code": "00178",
+       "codes_at_point": 1,
+       "country": "US",
+       "other_codes": [],
+       "place_name": "Place 178/0"
+      }
+     },
+     {
+      "distance_km": 53.613528271166594,
+      "point": {
+       "lat": 40.370206,
+       "lon": -73.537204
+      },
+      "postal": {
+       "accuracy": "2",
+       "code": "00157",
+       "codes_at_point": 1,
+       "country": "US",
+       "other_codes": [],
+       "place_name": "Place 157/0"
+      }
+     },
+     {
+      "distance_km": 54.74347257744106,
+      "point": {
+       "lat": 41.061961,
+       "lon": -74.441377
+      },
+      "postal": {
+       "accuracy": "1",
+       "code": "00192",
+       "codes_at_point": 1,
+       "country": "US",
+       "other_codes": [],
+       "place_name": "Place 192/0"
+      }
+     },
+     {
+      "distance_km": 55.94370174405547,
+      "point": {
+       "lat": 40.507314,
+       "lon": -74.612139
+      },
+      "postal": {
+       "accuracy": "1",
+       "code": "00220",
+       "codes_at_point": 1,
+       "country": "US",
+       "other_codes": [],
+       "place_name": "Place 220/2"
+      }
+     },
+     {
+      "distance_km": 59.56199882704852,
+      "point": {
+       "lat": 40.956876,
+       "lon": -73.3788
+      },
+      "postal": {
+       "accuracy": "6",
+       "code": "00185",
+       "codes_at_point": 1,
+       "country": "US",
+       "other_codes": [],
+       "place_name": "Place 185/0"
+      }
+     },
+     {
+      "distance_km": 61.052097340516255,
+      "point": {
+       "lat": 40.529569,
+       "lon": -74.687567
+      },
+      "postal": {
+       "accuracy": "2",
+       "code": "00031",
+       "codes_at_point": 1,
+       "country": "US",
+       "other_codes": [],
+       "place_name": "Place 31/0"
+      }
+     },
+     {
+      "distance_km": 64.32439774934137,
+      "point": {
+       "lat": 41.031152,
+       "lon": -73.372792
+      },
+      "postal": {
+       "accuracy": "5",
+       "code": "00052",
+       "codes_at_point": 1,
+       "country": "US",
+       "other_codes": [],
+       "place_name": "Place 52/0"
+      }
+     },
+     {
+      "distance_km": 68.93004490226707,
+      "point": {
+       "lat": 40.774991,
+       "lon": -73.187877
+      },
+      "postal": {
+       "accuracy": "1",
+       "code": "00234",
+       "codes_at_point": 1,
+       "country": "US",
+       "other_codes": [],
+       "place_name": "Place 234/0"
+      }
+     }
+    ],
+    "kind": "postal",
+    "origin": {
+     "lat": 40.7,
+     "lon": -74.0
+    },
+    "rank_basis": "distance",
+    "status": "matched"
+   }
+  },
+  {
+   "id": "postal max_km with nothing in range",
+   "request": {
+    "kind": "postal",
+    "lat": 0.0,
+    "lon": -150.0,
+    "max_km": 5.0
+   },
+   "result": {
+    "items": [],
+    "kind": "postal",
+    "origin": {
+     "lat": 0.0,
+     "lon": -150.0
+    },
+    "rank_basis": "distance",
+    "status": "not_found"
+   }
+  },
+  {
+   "id": "postal k larger than matches",
+   "request": {
+    "country": "US",
+    "k": 50,
+    "kind": "postal",
+    "lat": 0.0,
+    "lon": 0.0
+   },
+   "result": {
+    "items": [
+     {
+      "distance_km": 8580.528910470584,
+      "point": {
+       "lat": 40.425861,
+       "lon": -73.035188
+      },
+      "postal": {
+       "accuracy": "3",
+       "code": "00122",
+       "codes_at_point": 1,
+       "country": "US",
+       "other_codes": [],
+       "place_name": "Place 122/0"
+      }
+     },
+     {
+      "distance_km": 8581.700981988266,
+      "point": {
+       "lat": 40.276616,
+       "lon": -73.087903
+      },
+      "postal": {
+       "accuracy": "6",
+       "code": "00101",
+       "codes_at_point": 1,
+       "country": "US",
+       "other_codes": [],
+       "place_name": "Place 101/0"
+      }
+     },
+     {
+      "distance_km": 8588.763642012485,
+      "point": {
+       "lat": 40.473454,
+       "lon": -73.122039
+      },
+      "postal": {
+       "accuracy": "3",
+       "code": "00164",
+       "codes_at_point": 1,
+       "country": "US",
+       "other_codes": [],
+       "place_name": "Place 164/0"
+      }
+     },
+     {
+      "distance_km": 8591.673077041924,
+      "point": {
+       "lat": 40.448903,
+       "lon": -73.163432
+      },
+      "postal": {
+       "accuracy": "1",
+       "code": "00010",
+       "codes_at_point": 1,
+       "country": "US",
+       "other_codes": [],
+       "place_name": "Place 10/2"
+      }
+     },
+     {
+      "distance_km": 8593.385875217531,
+      "point": {
+       "lat": 40.102062,
+       "lon": -73.272631
+      },
+      "postal": {
+       "accuracy": "2",
+       "code": "00199",
+       "codes_at_point": 1,
+       "country": "US",
+       "other_codes": [],
+       "place_name": "Place 199/0"
+      }
+     },
+     {
+      "distance_km": 8600.700242118388,
+      "point": {
+       "lat": 40.774991,
+       "lon": -73.187877
+      },
+      "postal": {
+       "accuracy": "1",
+       "code": "00234",
+       "codes_at_point": 1,
+       "country": "US",
+       "other_codes": [],
+       "place_name": "Place 234/0"
+      }
+     },
+     {
+      "distance_km": 8601.779489543575,
+      "point": {
+       "lat": 41.406276,
+       "lon": -73.03386
+      },
+      "postal": {
+       "accuracy": "5",
+       "code": "00080",
+       "codes_at_point": 1,
+       "country": "US",
+       "other_codes": [],
+       "place_name": "Place 80/2"
+      }
+     },
+     {
+      "distance_km": 8617.659652964127,
+      "point": {
+       "lat": 41.210175,
+       "lon": -73.279912
+      },
+      "postal": {
+       "accuracy": "3",
+       "code": "00038",
+       "codes_at_point": 1,
+       "country": "US",
+       "other_codes": [],
+       "place_name": "Place 38/0"
+      }
+     },
+     {
+      "distance_km": 8620.353417101878,
+      "point": {
+       "lat": 40.956876,
+       "lon": -73.3788
+      },
+      "postal": {
+       "accuracy": "6",
+       "code": "00185",
+       "codes_at_point": 1,
+       "country": "US",
+       "other_codes": [],
+       "place_name": "Place 185/0"
+      }
+     },
+     {
+      "distance_km": 8621.075441839894,
+      "point": {
+       "lat": 40.370206,
+       "lon": -73.537204
+      },
+      "postal": {
+       "accuracy": "2",
+       "code": "00157",
+       "codes_at_point": 1,
+       "country": "US",
+       "other_codes": [],
+       "place_name": "Place 157/0"
+      }
+     },
+     {
+      "distance_km": 8621.446036105583,
+      "point": {
+       "lat": 41.031152,
+       "lon": -73.372792
+      },
+      "postal": {
+       "accuracy": "5",
+       "code": "00052",
+       "codes_at_point": 1,
+       "country": "US",
+       "other_codes": [],
+       "place_name": "Place 52/0"
+      }
+     },
+     {
+      "distance_km": 8624.804993707767,
+      "point": {
+       "lat": 40.387438,
+       "lon": -73.577706
+      },
+      "postal": {
+       "accuracy": "4",
+       "code": "00045",
+       "codes_at_point": 1,
+       "country": "US",
+       "other_codes": [],
+       "place_name": "Place 45/0"
+      }
+     },
+     {
+      "distance_km": 8629.447818783807,
+      "point": {
+       "lat": 40.620232,
+       "lon": -73.575002
+      },
+      "postal": {
+       "accuracy": "6",
+       "code": "00017",
+       "codes_at_point": 1,
+       "country": "US",
+       "other_codes": [],
+       "place_name": "Place 17/0"
+      }
+     },
+     {
+      "distance_km": 8636.422091277613,
+      "point": {
+       "lat": 41.427543,
+       "lon": -73.451817
+      },
+      "postal": {
+       "accuracy": "4",
+       "code": "00129",
+       "codes_at_point": 1,
+       "country": "US",
+       "other_codes": [],
+       "place_name": "Place 129/0"
+      }
+     },
+     {
+      "distance_km": 8642.724664966738,
+      "point": {
+       "lat": 40.259692,
+       "lon": -73.824539
+      },
+      "postal": {
+       "accuracy": "3",
+       "code": "00206",
+       "codes_at_point": 1,
+       "country": "US",
+       "other_codes": [],
+       "place_name": "Place 206/0"
+      }
+     },
+     {
+      "distance_km": 8649.184736250574,
+      "point": {
+       "lat": 40.921371,
+       "lon": -73.737488
+      },
+      "postal": {
+       "accuracy": "6",
+       "code": "00059",
+       "codes_at_point": 1,
+       "country": "US",
+       "other_codes": [],
+       "place_name": "Place 59/0"
+      }
+     },
+     {
+      "distance_km": 8655.779382457817,
+      "point": {
+       "lat": 40.517872,
+       "lon": -73.917847
+      },
+      "postal": {
+       "accuracy": "6",
+       "code": "00227",
+       "codes_at_point": 1,
+       "country": "US",
+       "other_codes": [],
+       "place_name": "Place 227/0"
+      }
+     },
+     {
+      "distance_km": 8655.94582945741,
+      "point": {
+       "lat": 40.485169,
+       "lon": -73.9279
+      },
+      "postal": {
+       "accuracy": "5",
+       "code": "00094",
+       "codes_at_point": 1,
+       "country": "US",
+       "other_codes": [],
+       "place_name": "Place 94/0"
+      }
+     },
+     {
+      "distance_km": 8664.843554587858,
+      "point": {
+       "lat": 40.734102,
+       "lon": -73.973737
+      },
+      "postal": {
+       "accuracy": "4",
+       "code": "00087",
+       "codes_at_point": 1,
+       "country": "US",
+       "other_codes": [],
+       "place_name": "Place 87/0"
+      }
+     },
+     {
+      "distance_km": 8667.063777757152,
+      "point": {
+       "lat": 40.712,
+       "lon": -74.006
+      },
+      "postal": {
+       "accuracy": "5",
+       "code": "1000 0",
+       "codes_at_point": 6,
+       "country": "US",
+       "other_codes": [
+        "10001",
+        "10002",
+        "10003",
+        "10004",
+        "1000b"
+       ],
+       "place_name": "Shared US 4"
+      }
+     },
+     {
+      "distance_km": 8682.187788497245,
+      "point": {
+       "lat": 40.663626,
+       "lon": -74.200283
+      },
+      "postal": {
+       "accuracy": "4",
+       "code": "00213",
+       "codes_at_point": 1,
+       "country": "US",
+       "other_codes": [],
+       "place_name": "Place 213/0"
+      }
+     },
+     {
+      "distance_km": 8693.13920895116,
+      "point": {
+       "lat": 40.361986,
+       "lon": -74.404407
+      },
+      "postal": {
+       "accuracy": "6",
+       "code": "00143",
+       "codes_at_point": 1,
+       "country": "US",
+       "other_codes": [],
+       "place_name": "Place 143/0"
+      }
+     },
+     {
+      "distance_km": 8698.901382082317,
+      "point": {
+       "lat": 40.697086,
+       "lon": -74.393701
+      },
+      "postal": {
+       "accuracy": "4",
+       "code": "00171",
+       "codes_at_point": 1,
+       "country": "US",
+       "other_codes": [],
+       "place_name": "Place 171/0"
+      }
+     },
+     {
+      "distance_km": 8702.88484497114,
+      "point": {
+       "lat": 41.054559,
+       "lon": -74.355335
+      },
+      "postal": {
+       "accuracy": "4",
+       "code": "00003",
+       "codes_at_point": 1,
+       "country": "US",
+       "other_codes": [],
+       "place_name": "Place 3/0"
+      }
+     },
+     {
+      "distance_km": 8703.971086147621,
+      "point": {
+       "lat": 40.682848,
+       "lon": -74.458227
+      },
+      "postal": {
+       "accuracy": "3",
+       "code": "00150",
+       "codes_at_point": 1,
+       "country": "US",
+       "other_codes": [],
+       "place_name": "Place 150/2"
+      }
+     },
+     {
+      "distance_km": 8706.13355245963,
+      "point": {
+       "lat": 40.95155,
+       "lon": -74.419719
+      },
+      "postal": {
+       "accuracy": "1",
+       "code": "00066",
+       "codes_at_point": 1,
+       "country": "US",
+       "other_codes": [],
+       "place_name": "Place 66/0"
+      }
+     },
+     {
+      "distance_km": 8710.129221459443,
+      "point": {
+       "lat": 41.061961,
+       "lon": -74.441377
+      },
+      "postal": {
+       "accuracy": "1",
+       "code": "00192",
+       "codes_at_point": 1,
+       "country": "US",
+       "other_codes": [],
+       "place_name": "Place 192/0"
+      }
+     },
+     {
+      "distance_km": 8713.302513325838,
+      "point": {
+       "lat": 40.507314,
+       "lon": -74.612139
+      },
+      "postal": {
+       "accuracy": "1",
+       "code": "00220",
+       "codes_at_point": 1,
+       "country": "US",
+       "other_codes": [],
+       "place_name": "Place 220/2"
+      }
+     },
+     {
+      "distance_km": 8713.656871267312,
+      "point": {
+       "lat": 40.094028,
+       "lon": -74.712517
+      },
+      "postal": {
+       "accuracy": "1",
+       "code": "00024",
+       "codes_at_point": 1,
+       "country": "US",
+       "other_codes": [],
+       "place_name": "Place 24/0"
+      }
+     },
+     {
+      "distance_km": 8718.045088769868,
+      "point": {
+       "lat": 40.824,
+       "lon": -74.594344
+      },
+      "postal": {
+       "accuracy": "1",
+       "code": "00108",
+       "codes_at_point": 1,
+       "country": "US",
+       "other_codes": [],
+       "place_name": "Place 108/0"
+      }
+     },
+     {
+      "distance_km": 8719.265802051561,
+      "point": {
+       "lat": 40.794209,
+       "lon": -74.616164
+      },
+      "postal": {
+       "accuracy": "5",
+       "code": "00178",
+       "codes_at_point": 1,
+       "country": "US",
+       "other_codes": [],
+       "place_name": "Place 178/0"
+      }
+     },
+     {
+      "distance_km": 8720.013898346018,
+      "point": {
+       "lat": 40.529569,
+       "lon": -74.687567
+      },
+      "postal": {
+       "accuracy": "2",
+       "code": "00031",
+       "codes_at_point": 1,
+       "country": "US",
+       "other_codes": [],
+       "place_name": "Place 31/0"
+      }
+     },
+     {
+      "distance_km": 8721.801895912775,
+      "point": {
+       "lat": 41.335355,
+       "lon": -74.516741
+      },
+      "postal": {
+       "accuracy": "2",
+       "code": "00073",
+       "codes_at_point": 1,
+       "country": "US",
+       "other_codes": [],
+       "place_name": "Place 73/0"
+      }
+     },
+     {
+      "distance_km": 8737.237798687866,
+      "point": {
+       "lat": 40.432325,
+       "lon": -74.916903
+      },
+      "postal": {
+       "accuracy": "5",
+       "code": "00136",
+       "codes_at_point": 1,
+       "country": "US",
+       "other_codes": [],
+       "place_name": "Place 136/0"
+      }
+     },
+     {
+      "distance_km": 8745.507549454955,
+      "point": {
+       "lat": 41.255427,
+       "lon": -74.824347
+      },
+      "postal": {
+       "accuracy": "2",
+       "code": "00115",
+       "codes_at_point": 1,
+       "country": "US",
+       "other_codes": [],
+       "place_name": "Place 115/0"
+      }
+     }
+    ],
+    "kind": "postal",
+    "origin": {
+     "lat": 0.0,
+     "lon": 0.0
+    },
+    "rank_basis": "distance",
+    "status": "matched"
+   }
+  },
+  {
+   "id": "duplicate coordinates tie by key",
+   "request": {
+    "airport_types": [
+     "any"
+    ],
+    "k": 5,
+    "kind": "airport",
+    "lat": 48.252217,
+    "lon": 2.517384
+   },
+   "result": {
+    "items": [
+     {
+      "airport": {
+       "country": "FR",
+       "iata": "Q00",
+       "icao": "Z000",
+       "ident": "X000",
+       "municipality": null,
+       "name": "Airport 0",
+       "region": "FR-0",
+       "type": "small_airport"
+      },
+      "distance_km": 0.0,
+      "point": {
+       "lat": 48.252217,
+       "lon": 2.517384
+      }
+     },
+     {
+      "airport": {
+       "country": "FJ",
+       "iata": null,
+       "icao": "Z023",
+       "ident": "X023",
+       "municipality": "Town 23",
+       "name": "Airport 23",
+       "region": "FJ-3",
+       "type": "seaplane_base"
+      },
+      "distance_km": 0.0,
+      "point": {
+       "lat": 48.252217,
+       "lon": 2.517384
+      }
+     },
+     {
+      "airport": {
+       "country": "BR",
+       "iata": null,
+       "icao": "Z230",
+       "ident": "X230",
+       "municipality": null,
+       "name": "Airport 230",
+       "region": "BR-2",
+       "type": "medium_airport"
+      },
+      "distance_km": 0.0,
+      "point": {
+       "lat": 48.252217,
+       "lon": 2.517384
+      }
+     },
+     {
+      "airport": {
+       "country": "FR",
+       "iata": null,
+       "icao": "Z014",
+       "ident": "X014",
+       "municipality": "Town 14",
+       "name": "Airport 14",
+       "region": "FR-2",
+       "type": "heliport"
+      },
+      "distance_km": 12.459599618825145,
+      "point": {
+       "lat": 48.16429,
+       "lon": 2.413159
+      }
+     },
+     {
+      "airport": {
+       "country": "FR",
+       "iata": "252",
+       "icao": "Z252",
+       "ident": "X252",
+       "municipality": "Town 30",
+       "name": "Airport 252",
+       "region": "FR-0",
+       "type": "large_airport"
+      },
+      "distance_km": 19.05537629650296,
+      "point": {
+       "lat": 48.261994,
+       "lon": 2.260411
+      }
+     }
+    ],
+    "kind": "airport",
+    "origin": {
+     "lat": 48.252217,
+     "lon": 2.517384
+    },
+    "rank_basis": "distance",
+    "status": "matched"
+   }
+  },
+  {
+   "id": "duplicate coordinates across layers",
+   "request": {
+    "k": 3,
+    "kind": "city",
+    "lat": 48.252217,
+    "lon": 2.517384,
+    "min_population": 0
+   },
+   "result": {
+    "items": [
+     {
+      "city": {
+       "city_id": "city:syn:0168",
+       "country": "FR",
+       "kind": "city",
+       "name": "City 168",
+       "name_en": "City 168 (en)",
+       "population": 8410415
+      },
+      "distance_km": 9.039043849444784,
+      "point": {
+       "lat": 48.179795,
+       "lon": 2.461975
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0105",
+       "country": "FR",
+       "kind": "city",
+       "name": "City 105",
+       "name_en": null,
+       "population": null
+      },
+      "distance_km": 19.192101184313007,
+      "point": {
+       "lat": 48.3719,
+       "lon": 2.704376
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0238",
+       "country": "FR",
+       "kind": "city",
+       "name": "City 238",
+       "name_en": "City 238 (en)",
+       "population": 145184
+      },
+      "distance_km": 19.579744734131612,
+      "point": {
+       "lat": 48.117799,
+       "lon": 2.687984
+      }
+     }
+    ],
+    "kind": "city",
+    "origin": {
+     "lat": 48.252217,
+     "lon": 2.517384
+    },
+    "rank_basis": "distance",
+    "status": "matched"
+   }
+  },
+  {
+   "id": "random 0",
+   "request": {
+    "k": 1,
+    "kind": "airport",
+    "lat": -55.056892,
+    "lon": -37.22159
+   },
+   "result": {
+    "items": [
+     {
+      "airport": {
+       "country": "AQ",
+       "iata": null,
+       "icao": null,
+       "ident": "X313",
+       "municipality": "Town 17",
+       "name": "Airport 313",
+       "region": "AQ-1",
+       "type": "medium_airport"
+      },
+      "distance_km": 3790.5292159234336,
+      "point": {
+       "lat": -89.145722,
+       "lon": -38.356106
+      }
+     }
+    ],
+    "kind": "airport",
+    "origin": {
+     "lat": -55.056892,
+     "lon": -37.22159
+    },
+    "rank_basis": "distance",
+    "status": "matched"
+   }
+  },
+  {
+   "id": "random 1",
+   "request": {
+    "k": 20,
+    "kind": "city",
+    "lat": -73.924822,
+    "lon": 34.070173,
+    "max_km": 1583.009,
+    "min_population": 5000
+   },
+   "result": {
+    "items": [],
+    "kind": "city",
+    "origin": {
+     "lat": -73.924822,
+     "lon": 34.070173
+    },
+    "rank_basis": "distance",
+    "status": "not_found"
+   }
+  },
+  {
+   "id": "random 2",
+   "request": {
+    "k": 1,
+    "kind": "postal",
+    "lat": -22.810674,
+    "lon": -135.04022
+   },
+   "result": {
+    "items": [
+     {
+      "distance_km": 1111.5581837633101,
+      "point": {
+       "lat": -12.836587,
+       "lon": -135.743661
+      },
+      "postal": {
+       "accuracy": "1",
+       "code": "00130",
+       "codes_at_point": 1,
+       "country": "BR",
+       "other_codes": [],
+       "place_name": "Place 130/2"
+      }
+     }
+    ],
+    "kind": "postal",
+    "origin": {
+     "lat": -22.810674,
+     "lon": -135.04022
+    },
+    "rank_basis": "distance",
+    "status": "matched"
+   }
+  },
+  {
+   "id": "random 3",
+   "request": {
+    "airport_types": [
+     "any"
+    ],
+    "k": 1,
+    "kind": "airport",
+    "lat": -26.964037,
+    "lon": -85.422611
+   },
+   "result": {
+    "items": [
+     {
+      "airport": {
+       "country": "BR",
+       "iata": null,
+       "icao": "Z034",
+       "ident": "X034",
+       "municipality": "Town 34",
+       "name": "Airport 34",
+       "region": "BR-2",
+       "type": "small_airport"
+      },
+      "distance_km": 4589.547930218577,
+      "point": {
+       "lat": -56.807834,
+       "lon": -45.117616
+      }
+     }
+    ],
+    "kind": "airport",
+    "origin": {
+     "lat": -26.964037,
+     "lon": -85.422611
+    },
+    "rank_basis": "distance",
+    "status": "matched"
+   }
+  },
+  {
+   "id": "random 4",
+   "request": {
+    "k": 20,
+    "kind": "city",
+    "lat": 18.911499,
+    "lon": 153.470189
+   },
+   "result": {
+    "items": [
+     {
+      "city": {
+       "city_id": "city:syn:0016",
+       "country": "BR",
+       "kind": "city",
+       "name": "City 16",
+       "name_en": "City 16 (en)",
+       "population": 470332
+      },
+      "distance_km": 674.4877546306711,
+      "point": {
+       "lat": 13.96412,
+       "lon": 149.809523
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0114",
+       "country": "BR",
+       "kind": "city",
+       "name": "City 114",
+       "name_en": "City 114 (en)",
+       "population": 6803695
+      },
+      "distance_km": 1208.8957738153972,
+      "point": {
+       "lat": 17.576438,
+       "lon": 164.832999
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0030",
+       "country": "BR",
+       "kind": "city",
+       "name": "City 30",
+       "name_en": "City 30 (en)",
+       "population": 4797046
+      },
+      "distance_km": 1345.586474769208,
+      "point": {
+       "lat": 29.903818,
+       "lon": 159.041329
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0184",
+       "country": "BR",
+       "kind": "city",
+       "name": "City 184",
+       "name_en": "City 184 (en)",
+       "population": 340882
+      },
+      "distance_km": 2225.9969085074813,
+      "point": {
+       "lat": 0.02873,
+       "lon": 146.696905
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0142",
+       "country": "BR",
+       "kind": "city",
+       "name": "City 142",
+       "name_en": "City 142 (en)",
+       "population": 148257
+      },
+      "distance_km": 3621.4990086700336,
+      "point": {
+       "lat": 49.973549,
+       "lon": 141.215332
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0178",
+       "country": "FJ",
+       "kind": "city",
+       "name": "City 178",
+       "name_en": "City 178 (en)",
+       "population": 182826
+      },
+      "distance_km": 4749.582032140217,
+      "point": {
+       "lat": -16.93531,
+       "lon": 177.0931
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0192",
+       "country": "FJ",
+       "kind": "city",
+       "name": "City 192",
+       "name_en": "City 192 (en)",
+       "population": 1910330
+      },
+      "distance_km": 4810.6780781208945,
+      "point": {
+       "lat": -17.120191,
+       "lon": 177.828754
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0066",
+       "country": "FJ",
+       "kind": "city",
+       "name": "City 66",
+       "name_en": "City 66 (en)",
+       "population": 414794
+      },
+      "distance_km": 4866.74190820643,
+      "point": {
+       "lat": -18.139469,
+       "lon": 177.190577
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0024",
+       "country": "FJ",
+       "kind": "city",
+       "name": "City 24",
+       "name_en": "City 24 (en)",
+       "population": 5989012
+      },
+      "distance_km": 4876.425785669018,
+      "point": {
+       "lat": -16.541164,
+       "lon": 179.716302
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0150",
+       "country": "FJ",
+       "kind": "city",
+       "name": "City 150",
+       "name_en": "City 150 (en)",
+       "population": 5456821
+      },
+      "distance_km": 4883.2225435465,
+      "point": {
+       "lat": -17.239843,
+       "lon": 178.835216
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0282",
+       "country": "BR",
+       "kind": "city",
+       "name": "City 282",
+       "name_en": "City 282 (en)",
+       "population": 3802133
+      },
+      "distance_km": 4884.322618129274,
+      "point": {
+       "lat": 47.012474,
+       "lon": -165.036927
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0010",
+       "country": "FJ",
+       "kind": "city",
+       "name": "City 10",
+       "name_en": "City 10 (en)",
+       "population": 205797
+      },
+      "distance_km": 4954.774517315215,
+      "point": {
+       "lat": -17.983452,
+       "lon": 178.904855
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0052",
+       "country": "FJ",
+       "kind": "city",
+       "name": "City 52",
+       "name_en": "City 52 (en)",
+       "population": 116344
+      },
+      "distance_km": 4980.965607736466,
+      "point": {
+       "lat": -17.396052,
+       "lon": -179.835881
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0276",
+       "country": "FJ",
+       "kind": "city",
+       "name": "City 276",
+       "name_en": "City 276 (en)",
+       "population": 6793981
+      },
+      "distance_km": 4990.944692927946,
+      "point": {
+       "lat": -17.367887,
+       "lon": -179.641507
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0234",
+       "country": "FJ",
+       "kind": "city",
+       "name": "City 234",
+       "name_en": "City 234 (en)",
+       "population": 8409477
+      },
+      "distance_km": 5008.991443513627,
+      "point": {
+       "lat": -16.928703,
+       "lon": -178.774933
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0136",
+       "country": "FJ",
+       "kind": "city",
+       "name": "City 136",
+       "name_en": "City 136 (en)",
+       "population": 439679
+      },
+      "distance_km": 5030.84870827855,
+      "point": {
+       "lat": -18.45176,
+       "lon": 179.453755
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0220",
+       "country": "FJ",
+       "kind": "city",
+       "name": "City 220",
+       "name_en": "City 220 (en)",
+       "population": 335898
+      },
+      "distance_km": 5032.197684313183,
+      "point": {
+       "lat": -18.46245,
+       "lon": 179.459989
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0094",
+       "country": "FJ",
+       "kind": "city",
+       "name": "City 94",
+       "name_en": "City 94 (en)",
+       "population": 258287
+      },
+      "distance_km": 5038.612476031226,
+      "point": {
+       "lat": -17.5091,
+       "lon": -179.096926
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0108",
+       "country": "FJ",
+       "kind": "city",
+       "name": "City 108",
+       "name_en": "City 108 (en)",
+       "population": 8610123
+      },
+      "distance_km": 5049.422467168136,
+      "point": {
+       "lat": -17.897863,
+       "lon": -179.461113
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0262",
+       "country": "FJ",
+       "kind": "city",
+       "name": "City 262",
+       "name_en": "City 262 (en)",
+       "population": 391657
+      },
+      "distance_km": 5121.32669091369,
+      "point": {
+       "lat": -18.010021,
+       "lon": -178.501323
+      }
+     }
+    ],
+    "kind": "city",
+    "origin": {
+     "lat": 18.911499,
+     "lon": 153.470189
+    },
+    "rank_basis": "distance",
+    "status": "matched"
+   }
+  },
+  {
+   "id": "random 5",
+   "request": {
+    "k": 20,
+    "kind": "postal",
+    "lat": 4.886963,
+    "lon": 172.048269,
+    "max_km": 898.44
+   },
+   "result": {
+    "items": [],
+    "kind": "postal",
+    "origin": {
+     "lat": 4.886963,
+     "lon": 172.048269
+    },
+    "rank_basis": "distance",
+    "status": "not_found"
+   }
+  },
+  {
+   "id": "random 6",
+   "request": {
+    "k": 5,
+    "kind": "airport",
+    "lat": -13.953496,
+    "lon": -130.982813
+   },
+   "result": {
+    "items": [
+     {
+      "airport": {
+       "country": "BR",
+       "iata": null,
+       "icao": null,
+       "ident": "X293",
+       "municipality": "Town 34",
+       "name": "Airport 293",
+       "region": "BR-1",
+       "type": "medium_airport"
+      },
+      "distance_km": 504.51356182055315,
+      "point": {
+       "lat": -18.474221,
+       "lon": -130.580462
+      }
+     },
+     {
+      "airport": {
+       "country": "BR",
+       "iata": "Q90",
+       "icao": "Z090",
+       "ident": "X090",
+       "municipality": null,
+       "name": "Airport 90",
+       "region": "BR-2",
+       "type": "medium_airport"
+      },
+      "distance_km": 2082.5498235068258,
+      "point": {
+       "lat": -17.489026,
+       "lon": -150.099975
+      }
+     },
+     {
+      "airport": {
+       "country": "BR",
+       "iata": null,
+       "icao": "Z104",
+       "ident": "X104",
+       "municipality": "Town 30",
+       "name": "Airport 104",
+       "region": "BR-0",
+       "type": "large_airport"
+      },
+      "distance_km": 2700.5588406892202,
+      "point": {
+       "lat": -27.908062,
+       "lon": -152.357195
+      }
+     },
+     {
+      "airport": {
+       "country": "BR",
+       "iata": "132",
+       "icao": "Z132",
+       "ident": "X132",
+       "municipality": "Town 21",
+       "name": "Airport 132",
+       "region": "BR-0",
+       "type": "medium_airport"
+      },
+      "distance_km": 4116.120798723139,
+      "point": {
+       "lat": 22.943841,
+       "lon": -134.021796
+      }
+     },
+     {
+      "airport": {
+       "country": "FJ",
+       "iata": null,
+       "icao": "Z268",
+       "ident": "X268",
+       "municipality": "Town 9",
+       "name": "Airport 268",
+       "region": "FJ-0",
+       "type": "medium_airport"
+      },
+      "distance_km": 5090.893732510538,
+      "point": {
+       "lat": -17.141539,
+       "lon": -178.501943
+      }
+     }
+    ],
+    "kind": "airport",
+    "origin": {
+     "lat": -13.953496,
+     "lon": -130.982813
+    },
+    "rank_basis": "distance",
+    "status": "matched"
+   }
+  },
+  {
+   "id": "random 7",
+   "request": {
+    "k": 20,
+    "kind": "city",
+    "lat": 18.994225,
+    "lon": -157.380462,
+    "min_population": 5000
+   },
+   "result": {
+    "items": [
+     {
+      "city": {
+       "city_id": "city:syn:0100",
+       "country": "BR",
+       "kind": "city",
+       "name": "City 100",
+       "name_en": "City 100 (en)",
+       "population": 236854
+      },
+      "distance_km": 2684.5826535740593,
+      "point": {
+       "lat": -1.910943,
+       "lon": -145.094047
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0282",
+       "country": "BR",
+       "kind": "city",
+       "name": "City 282",
+       "name_en": "City 282 (en)",
+       "population": 3802133
+      },
+      "distance_km": 3192.5715123534187,
+      "point": {
+       "lat": 47.012474,
+       "lon": -165.036927
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0114",
+       "country": "BR",
+       "kind": "city",
+       "name": "City 114",
+       "name_en": "City 114 (en)",
+       "population": 6803695
+      },
+      "distance_km": 3985.0968810730487,
+      "point": {
+       "lat": 17.576438,
+       "lon": 164.832999
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0030",
+       "country": "BR",
+       "kind": "city",
+       "name": "City 30",
+       "name_en": "City 30 (en)",
+       "population": 4797046
+      },
+      "distance_km": 4545.911792019538,
+      "point": {
+       "lat": 29.903818,
+       "lon": 159.041329
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0234",
+       "country": "FJ",
+       "kind": "city",
+       "name": "City 234",
+       "name_en": "City 234 (en)",
+       "population": 8409477
+      },
+      "distance_km": 4628.830764273521,
+      "point": {
+       "lat": -16.928703,
+       "lon": -178.774933
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0024",
+       "country": "FJ",
+       "kind": "city",
+       "name": "City 24",
+       "name_en": "City 24 (en)",
+       "population": 5989012
+      },
+      "distance_km": 4678.2541271347245,
+      "point": {
+       "lat": -16.541164,
+       "lon": 179.716302
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0241",
+       "country": "FJ",
+       "kind": "town",
+       "name": "City 241",
+       "name_en": null,
+       "population": 23264
+      },
+      "distance_km": 4695.997309799719,
+      "point": {
+       "lat": -16.989219,
+       "lon": -179.867779
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0157",
+       "country": "FJ",
+       "kind": "town",
+       "name": "City 157",
+       "name_en": null,
+       "population": 83830
+      },
+      "distance_km": 4699.46561270895,
+      "point": {
+       "lat": -17.315336,
+       "lon": -179.386516
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0094",
+       "country": "FJ",
+       "kind": "city",
+       "name": "City 94",
+       "name_en": "City 94 (en)",
+       "population": 258287
+      },
+      "distance_km": 4701.741819135857,
+      "point": {
+       "lat": -17.5091,
+       "lon": -179.096926
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0199",
+       "country": "FJ",
+       "kind": "town",
+       "name": "City 199",
+       "name_en": null,
+       "population": 42376
+      },
+      "distance_km": 4710.514680661364,
+      "point": {
+       "lat": -17.588723,
+       "lon": -179.118873
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0262",
+       "country": "FJ",
+       "kind": "city",
+       "name": "City 262",
+       "name_en": "City 262 (en)",
+       "population": 391657
+      },
+      "distance_km": 4717.240635748009,
+      "point": {
+       "lat": -18.010021,
+       "lon": -178.501323
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0276",
+       "country": "FJ",
+       "kind": "city",
+       "name": "City 276",
+       "name_en": "City 276 (en)",
+       "population": 6793981
+      },
+      "distance_km": 4718.7378792774325,
+      "point": {
+       "lat": -17.367887,
+       "lon": -179.641507
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0052",
+       "country": "FJ",
+       "kind": "city",
+       "name": "City 52",
+       "name_en": "City 52 (en)",
+       "population": 116344
+      },
+      "distance_km": 4732.37084498553,
+      "point": {
+       "lat": -17.396052,
+       "lon": -179.835881
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0108",
+       "country": "FJ",
+       "kind": "city",
+       "name": "City 108",
+       "name_en": "City 108 (en)",
+       "population": 8610123
+      },
+      "distance_km": 4758.746182725367,
+      "point": {
+       "lat": -17.897863,
+       "lon": -179.461113
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0150",
+       "country": "FJ",
+       "kind": "city",
+       "name": "City 150",
+       "name_en": "City 150 (en)",
+       "population": 5456821
+      },
+      "distance_km": 4794.847649012821,
+      "point": {
+       "lat": -17.239843,
+       "lon": 178.835216
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0115",
+       "country": "FJ",
+       "kind": "town",
+       "name": "City 115",
+       "name_en": null,
+       "population": 86301
+      },
+      "distance_km": 4818.325587032524,
+      "point": {
+       "lat": -18.462051,
+       "lon": -179.571081
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0037",
+       "country": "BR",
+       "kind": "town",
+       "name": "City 37",
+       "name_en": null,
+       "population": 25886
+      },
+      "distance_km": 4828.474698572393,
+      "point": {
+       "lat": -24.192858,
+       "lon": -162.022825
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0073",
+       "country": "FJ",
+       "kind": "town",
+       "name": "City 73",
+       "name_en": null,
+       "population": 53413
+      },
+      "distance_km": 4837.647722799316,
+      "point": {
+       "lat": -16.624335,
+       "lon": 177.215365
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0192",
+       "country": "FJ",
+       "kind": "city",
+       "name": "City 192",
+       "name_en": "City 192 (en)",
+       "population": 1910330
+      },
+      "distance_km": 4844.468934196558,
+      "point": {
+       "lat": -17.120191,
+       "lon": 177.828754
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0010",
+       "country": "FJ",
+       "kind": "city",
+       "name": "City 10",
+       "name_en": "City 10 (en)",
+       "population": 205797
+      },
+      "distance_km": 4859.587770960698,
+      "point": {
+       "lat": -17.983452,
+       "lon": 178.904855
+      }
+     }
+    ],
+    "kind": "city",
+    "origin": {
+     "lat": 18.994225,
+     "lon": -157.380462
+    },
+    "rank_basis": "distance",
+    "status": "matched"
+   }
+  },
+  {
+   "id": "random 8",
+   "request": {
+    "k": 20,
+    "kind": "postal",
+    "lat": 56.125513,
+    "lon": -72.899447
+   },
+   "result": {
+    "items": [
+     {
+      "distance_km": 153.5963785755414,
+      "point": {
+       "lat": 56.801533,
+       "lon": -70.718865
+      },
+      "postal": {
+       "accuracy": "6",
+       "code": "00137",
+       "codes_at_point": 1,
+       "country": "BR",
+       "other_codes": [],
+       "place_name": "Place 137/0"
+      }
+     },
+     {
+      "distance_km": 1634.8295432931995,
+      "point": {
+       "lat": 41.427543,
+       "lon": -73.451817
+      },
+      "postal": {
+       "accuracy": "4",
+       "code": "00129",
+       "codes_at_point": 1,
+       "country": "US",
+       "other_codes": [],
+       "place_name": "Place 129/0"
+      }
+     },
+     {
+      "distance_km": 1636.7355840190519,
+      "point": {
+       "lat": 41.406276,
+       "lon": -73.03386
+      },
+      "postal": {
+       "accuracy": "5",
+       "code": "00080",
+       "codes_at_point": 1,
+       "country": "US",
+       "other_codes": [],
+       "place_name": "Place 80/2"
+      }
+     },
+     {
+      "distance_km": 1648.748414177499,
+      "point": {
+       "lat": 41.335355,
+       "lon": -74.516741
+      },
+      "postal": {
+       "accuracy": "2",
+       "code": "00073",
+       "codes_at_point": 1,
+       "country": "US",
+       "other_codes": [],
+       "place_name": "Place 73/0"
+      }
+     },
+     {
+      "distance_km": 1658.7410156360202,
+      "point": {
+       "lat": 41.210175,
+       "lon": -73.279912
+      },
+      "postal": {
+       "accuracy": "3",
+       "code": "00038",
+       "codes_at_point": 1,
+       "country": "US",
+       "other_codes": [],
+       "place_name": "Place 38/0"
+      }
+     },
+     {
+      "distance_km": 1659.340298006614,
+      "point": {
+       "lat": 41.255427,
+       "lon": -74.824347
+      },
+      "postal": {
+       "accuracy": "2",
+       "code": "00115",
+       "codes_at_point": 1,
+       "country": "US",
+       "other_codes": [],
+       "place_name": "Place 115/0"
+      }
+     },
+     {
+      "distance_km": 1678.7193066915374,
+      "point": {
+       "lat": 41.061961,
+       "lon": -74.441377
+      },
+      "postal": {
+       "accuracy": "1",
+       "code": "00192",
+       "codes_at_point": 1,
+       "country": "US",
+       "other_codes": [],
+       "place_name": "Place 192/0"
+      }
+     },
+     {
+      "distance_km": 1678.769682568707,
+      "point": {
+       "lat": 41.031152,
+       "lon": -73.372792
+      },
+      "postal": {
+       "accuracy": "5",
+       "code": "00052",
+       "codes_at_point": 1,
+       "country": "US",
+       "other_codes": [],
+       "place_name": "Place 52/0"
+      }
+     },
+     {
+      "distance_km": 1679.1372900256445,
+      "point": {
+       "lat": 41.054559,
+       "lon": -74.355335
+      },
+      "postal": {
+       "accuracy": "4",
+       "code": "00003",
+       "codes_at_point": 1,
+       "country": "US",
+       "other_codes": [],
+       "place_name": "Place 3/0"
+      }
+     },
+     {
+      "distance_km": 1687.0364567574168,
+      "point": {
+       "lat": 40.956876,
+       "lon": -73.3788
+      },
+      "postal": {
+       "accuracy": "6",
+       "code": "00185",
+       "codes_at_point": 1,
+       "country": "US",
+       "other_codes": [],
+       "place_name": "Place 185/0"
+      }
+     },
+     {
+      "distance_km": 1690.8729686907925,
+      "point": {
+       "lat": 40.95155,
+       "lon": -74.419719
+      },
+      "postal": {
+       "accuracy": "1",
+       "code": "00066",
+       "codes_at_point": 1,
+       "country": "US",
+       "other_codes": [],
+       "place_name": "Place 66/0"
+      }
+     },
+     {
+      "distance_km": 1691.7198299028314,
+      "point": {
+       "lat": 40.921371,
+       "lon": -73.737488
+      },
+      "postal": {
+       "accuracy": "6",
+       "code": "00059",
+       "codes_at_point": 1,
+       "country": "US",
+       "other_codes": [],
+       "place_name": "Place 59/0"
+      }
+     },
+     {
+      "distance_km": 1705.9021548023368,
+      "point": {
+       "lat": 40.824,
+       "lon": -74.594344
+      },
+      "postal": {
+       "accuracy": "1",
+       "code": "00108",
+       "codes_at_point": 1,
+       "country": "US",
+       "other_codes": [],
+       "place_name": "Place 108/0"
+      }
+     },
+     {
+      "distance_km": 1707.0312344128595,
+      "point": {
+       "lat": 40.774991,
+       "lon": -73.187877
+      },
+      "postal": {
+       "accuracy": "1",
+       "code": "00234",
+       "codes_at_point": 1,
+       "country": "US",
+       "other_codes": [],
+       "place_name": "Place 234/0"
+      }
+     },
+     {
+      "distance_km": 1709.3233122549857,
+      "point": {
+       "lat": 40.794209,
+       "lon": -74.616164
+      },
+      "postal": {
+       "accuracy": "5",
+       "code": "00178",
+       "codes_at_point": 1,
+       "country": "US",
+       "other_codes": [],
+       "place_name": "Place 178/0"
+      }
+     },
+     {
+      "distance_km": 1713.2303063857858,
+      "point": {
+       "lat": 40.734102,
+       "lon": -73.973737
+      },
+      "postal": {
+       "accuracy": "4",
+       "code": "00087",
+       "codes_at_point": 1,
+       "country": "US",
+       "other_codes": [],
+       "place_name": "Place 87/0"
+      }
+     },
+     {
+      "distance_km": 1715.7944511607832,
+      "point": {
+       "lat": 40.712,
+       "lon": -74.006
+      },
+      "postal": {
+       "accuracy": "5",
+       "code": "1000 0",
+       "codes_at_point": 6,
+       "country": "US",
+       "other_codes": [
+        "10001",
+        "10002",
+        "10003",
+        "10004",
+        "1000b"
+       ],
+       "place_name": "Shared US 4"
+      }
+     },
+     {
+      "distance_km": 1719.0031949863796,
+      "point": {
+       "lat": 40.697086,
+       "lon": -74.393701
+      },
+      "postal": {
+       "accuracy": "4",
+       "code": "00171",
+       "codes_at_point": 1,
+       "country": "US",
+       "other_codes": [],
+       "place_name": "Place 171/0"
+      }
+     },
+     {
+      "distance_km": 1720.8868268340086,
+      "point": {
+       "lat": 40.682848,
+       "lon": -74.458227
+      },
+      "postal": {
+       "accuracy": "3",
+       "code": "00150",
+       "codes_at_point": 1,
+       "country": "US",
+       "other_codes": [],
+       "place_name": "Place 150/2"
+      }
+     },
+     {
+      "distance_km": 1721.8878064972935,
+      "point": {
+       "lat": 40.663626,
+       "lon": -74.200283
+      },
+      "postal": {
+       "accuracy": "4",
+       "code": "00213",
+       "codes_at_point": 1,
+       "country": "US",
+       "other_codes": [],
+       "place_name": "Place 213/0"
+      }
+     }
+    ],
+    "kind": "postal",
+    "origin": {
+     "lat": 56.125513,
+     "lon": -72.899447
+    },
+    "rank_basis": "distance",
+    "status": "matched"
+   }
+  },
+  {
+   "id": "random 9",
+   "request": {
+    "airport_types": [
+     "any"
+    ],
+    "k": 5,
+    "kind": "airport",
+    "lat": -58.630827,
+    "lon": -11.637411,
+    "max_km": 1105.443
+   },
+   "result": {
+    "items": [],
+    "kind": "airport",
+    "origin": {
+     "lat": -58.630827,
+     "lon": -11.637411
+    },
+    "rank_basis": "distance",
+    "status": "not_found"
+   }
+  },
+  {
+   "id": "random 10",
+   "request": {
+    "k": 20,
+    "kind": "city",
+    "lat": 28.296039,
+    "lon": 100.351682
+   },
+   "result": {
+    "items": [
+     {
+      "city": {
+       "city_id": "city:syn:0142",
+       "country": "BR",
+       "kind": "city",
+       "name": "City 142",
+       "name_en": "City 142 (en)",
+       "population": 148257
+      },
+      "distance_km": 4191.7322072378765,
+      "point": {
+       "lat": 49.973549,
+       "lon": 141.215332
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0016",
+       "country": "BR",
+       "kind": "city",
+       "name": "City 16",
+       "name_en": "City 16 (en)",
+       "population": 470332
+      },
+      "distance_km": 5331.508325254828,
+      "point": {
+       "lat": 13.96412,
+       "lon": 149.809523
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0030",
+       "country": "BR",
+       "kind": "city",
+       "name": "City 30",
+       "name_en": "City 30 (en)",
+       "population": 4797046
+      },
+      "distance_km": 5640.8763613346655,
+      "point": {
+       "lat": 29.903818,
+       "lon": 159.041329
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0184",
+       "country": "BR",
+       "kind": "city",
+       "name": "City 184",
+       "name_en": "City 184 (en)",
+       "population": 340882
+      },
+      "distance_km": 5843.3409981076275,
+      "point": {
+       "lat": 0.02873,
+       "lon": 146.696905
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0156",
+       "country": "BR",
+       "kind": "city",
+       "name": "City 156",
+       "name_en": "City 156 (en)",
+       "population": 609391
+      },
+      "distance_km": 6569.310286792437,
+      "point": {
+       "lat": -30.777479,
+       "lon": 99.496562
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0114",
+       "country": "BR",
+       "kind": "city",
+       "name": "City 114",
+       "name_en": "City 114 (en)",
+       "population": 6803695
+      },
+      "distance_km": 6636.592325036702,
+      "point": {
+       "lat": 17.576438,
+       "lon": 164.832999
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0288",
+       "country": "RU",
+       "kind": "city",
+       "name": "City 288",
+       "name_en": "City 288 (en)",
+       "population": 5885810
+      },
+      "distance_km": 6653.122855892071,
+      "point": {
+       "lat": 66.449465,
+       "lon": 179.210679
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0078",
+       "country": "RU",
+       "kind": "city",
+       "name": "City 78",
+       "name_en": "City 78 (en)",
+       "population": 5437305
+      },
+      "distance_km": 6653.947704692659,
+      "point": {
+       "lat": 65.813891,
+       "lon": 179.163751
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0162",
+       "country": "RU",
+       "kind": "city",
+       "name": "City 162",
+       "name_en": "City 162 (en)",
+       "population": 7069192
+      },
+      "distance_km": 6659.7242216613095,
+      "point": {
+       "lat": 66.336971,
+       "lon": 179.347711
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0246",
+       "country": "RU",
+       "kind": "city",
+       "name": "City 246",
+       "name_en": "City 246 (en)",
+       "population": 2415180
+      },
+      "distance_km": 6672.743376564924,
+      "point": {
+       "lat": 65.840189,
+       "lon": 179.58006
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0064",
+       "country": "RU",
+       "kind": "city",
+       "name": "City 64",
+       "name_en": "City 64 (en)",
+       "population": 119685
+      },
+      "distance_km": 6676.065467935929,
+      "point": {
+       "lat": 64.856787,
+       "lon": 179.521632
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0148",
+       "country": "RU",
+       "kind": "city",
+       "name": "City 148",
+       "name_en": "City 148 (en)",
+       "population": 107656
+      },
+      "distance_km": 6687.997061178449,
+      "point": {
+       "lat": 65.518823,
+       "lon": 179.871029
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0204",
+       "country": "RU",
+       "kind": "city",
+       "name": "City 204",
+       "name_en": "City 204 (en)",
+       "population": 303698
+      },
+      "distance_km": 6688.59971607806,
+      "point": {
+       "lat": 66.33983,
+       "lon": 179.995818
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0120",
+       "country": "RU",
+       "kind": "city",
+       "name": "City 120",
+       "name_en": "City 120 (en)",
+       "population": 271886
+      },
+      "distance_km": 6690.1589351188895,
+      "point": {
+       "lat": 65.973884,
+       "lon": 179.981698
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0036",
+       "country": "RU",
+       "kind": "city",
+       "name": "City 36",
+       "name_en": "City 36 (en)",
+       "population": 8405061
+      },
+      "distance_km": 6714.3880619242955,
+      "point": {
+       "lat": 66.320423,
+       "lon": -179.428314
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0274",
+       "country": "RU",
+       "kind": "city",
+       "name": "City 274",
+       "name_en": "City 274 (en)",
+       "population": 234968
+      },
+      "distance_km": 6721.76087056848,
+      "point": {
+       "lat": 64.839423,
+       "lon": -179.512028
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0022",
+       "country": "RU",
+       "kind": "city",
+       "name": "City 22",
+       "name_en": "City 22 (en)",
+       "population": 277528
+      },
+      "distance_km": 6725.254134965202,
+      "point": {
+       "lat": 65.359016,
+       "lon": -179.346316
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0106",
+       "country": "RU",
+       "kind": "city",
+       "name": "City 106",
+       "name_en": "City 106 (en)",
+       "population": 467457
+      },
+      "distance_km": 6727.121510461621,
+      "point": {
+       "lat": 64.996073,
+       "lon": -179.370169
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0190",
+       "country": "RU",
+       "kind": "city",
+       "name": "City 190",
+       "name_en": "City 190 (en)",
+       "population": 393352
+      },
+      "distance_km": 6740.606254136854,
+      "point": {
+       "lat": 65.060503,
+       "lon": -179.070203
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0076",
+       "country": "NO",
+       "kind": "city",
+       "name": "City 76",
+       "name_en": "City 76 (en)",
+       "population": 486462
+      },
+      "distance_km": 6752.848228519867,
+      "point": {
+       "lat": 89.001318,
+       "lon": 87.704521
+      }
+     }
+    ],
+    "kind": "city",
+    "origin": {
+     "lat": 28.296039,
+     "lon": 100.351682
+    },
+    "rank_basis": "distance",
+    "status": "matched"
+   }
+  },
+  {
+   "id": "random 11",
+   "request": {
+    "k": 3,
+    "kind": "postal",
+    "lat": 61.285226,
+    "lon": 69.815378
+   },
+   "result": {
+    "items": [
+     {
+      "distance_km": 2077.6368454865765,
+      "point": {
+       "lat": 44.501926,
+       "lon": 83.76594
+      },
+      "postal": {
+       "accuracy": "3",
+       "code": "00158",
+       "codes_at_point": 1,
+       "country": "BR",
+       "other_codes": [],
+       "place_name": "Place 158/0"
+      }
+     },
+     {
+      "distance_km": 2584.050854642378,
+      "point": {
+       "lat": 45.192207,
+       "lon": 98.637924
+      },
+      "postal": {
+       "accuracy": "6",
+       "code": "00179",
+       "codes_at_point": 1,
+       "country": "BR",
+       "other_codes": [],
+       "place_name": "Place 179/0"
+      }
+     },
+     {
+      "distance_km": 2882.274873186581,
+      "point": {
+       "lat": 56.449333,
+       "lon": 19.201149
+      },
+      "postal": {
+       "accuracy": "4",
+       "code": "00039",
+       "codes_at_point": 1,
+       "country": "BR",
+       "other_codes": [],
+       "place_name": "Place 39/0"
+      }
+     }
+    ],
+    "kind": "postal",
+    "origin": {
+     "lat": 61.285226,
+     "lon": 69.815378
+    },
+    "rank_basis": "distance",
+    "status": "matched"
+   }
+  },
+  {
+   "id": "random 12",
+   "request": {
+    "k": 1,
+    "kind": "airport",
+    "lat": -65.259912,
+    "lon": 15.079533
+   },
+   "result": {
+    "items": [
+     {
+      "airport": {
+       "country": "AQ",
+       "iata": null,
+       "icao": "Z019",
+       "ident": "X019",
+       "municipality": "Town 19",
+       "name": "Airport 19",
+       "region": "AQ-3",
+       "type": "medium_airport"
+      },
+      "distance_km": 2671.738564676436,
+      "point": {
+       "lat": -89.204692,
+       "lon": 41.055304
+      }
+     }
+    ],
+    "kind": "airport",
+    "origin": {
+     "lat": -65.259912,
+     "lon": 15.079533
+    },
+    "rank_basis": "distance",
+    "status": "matched"
+   }
+  },
+  {
+   "id": "random 13",
+   "request": {
+    "k": 3,
+    "kind": "city",
+    "lat": 33.411016,
+    "lon": -179.335906,
+    "max_km": 1533.753,
+    "min_population": 5000
+   },
+   "result": {
+    "items": [],
+    "kind": "city",
+    "origin": {
+     "lat": 33.411016,
+     "lon": -179.335906
+    },
+    "rank_basis": "distance",
+    "status": "not_found"
+   }
+  },
+  {
+   "id": "random 14",
+   "request": {
+    "k": 3,
+    "kind": "postal",
+    "lat": 89.403176,
+    "lon": 149.133146
+   },
+   "result": {
+    "items": [
+     {
+      "distance_km": 14.881449044932825,
+      "point": {
+       "lat": 89.531226,
+       "lon": 153.349237
+      },
+      "postal": {
+       "accuracy": "1",
+       "code": "00096",
+       "codes_at_point": 1,
+       "country": "NO",
+       "other_codes": [],
+       "place_name": "Place 96/0"
+      }
+     },
+     {
+      "distance_km": 15.1690812828489,
+      "point": {
+       "lat": 89.49038,
+       "lon": 138.217614
+      },
+      "postal": {
+       "accuracy": "5",
+       "code": "00208",
+       "codes_at_point": 1,
+       "country": "NO",
+       "other_codes": [],
+       "place_name": "Place 208/0"
+      }
+     },
+     {
+      "distance_km": 19.075996795532742,
+      "point": {
+       "lat": 89.344923,
+       "lon": 163.960847
+      },
+      "postal": {
+       "accuracy": "1",
+       "code": "00012",
+       "codes_at_point": 1,
+       "country": "NO",
+       "other_codes": [],
+       "place_name": "Place 12/0"
+      }
+     }
+    ],
+    "kind": "postal",
+    "origin": {
+     "lat": 89.403176,
+     "lon": 149.133146
+    },
+    "rank_basis": "distance",
+    "status": "matched"
+   }
+  },
+  {
+   "id": "random 15",
+   "request": {
+    "airport_types": [
+     "any"
+    ],
+    "k": 3,
+    "kind": "airport",
+    "lat": 46.414,
+    "lon": -49.556059
+   },
+   "result": {
+    "items": [
+     {
+      "airport": {
+       "country": "BR",
+       "iata": null,
+       "icao": "Z160",
+       "ident": "X160",
+       "municipality": null,
+       "name": "Airport 160",
+       "region": "BR-0",
+       "type": "medium_airport"
+      },
+      "distance_km": 1563.2575788669692,
+      "point": {
+       "lat": 39.720358,
+       "lon": -66.542971
+      }
+     },
+     {
+      "airport": {
+       "country": "US",
+       "iata": null,
+       "icao": "Z071",
+       "ident": "X071",
+       "municipality": "Town 34",
+       "name": "Airport 71",
+       "region": "US-3",
+       "type": "heliport"
+      },
+      "distance_km": 1984.3997864318849,
+      "point": {
+       "lat": 41.143384,
+       "lon": -73.283852
+      }
+     },
+     {
+      "airport": {
+       "country": "US",
+       "iata": null,
+       "icao": "Z050",
+       "ident": "X050",
+       "municipality": null,
+       "name": "Airport 50",
+       "region": "US-2",
+       "type": "seaplane_base"
+      },
+      "distance_km": 1986.1221630584153,
+      "point": {
+       "lat": 40.808595,
+       "lon": -73.093723
+      }
+     }
+    ],
+    "kind": "airport",
+    "origin": {
+     "lat": 46.414,
+     "lon": -49.556059
+    },
+    "rank_basis": "distance",
+    "status": "matched"
+   }
+  },
+  {
+   "id": "random 16",
+   "request": {
+    "k": 1,
+    "kind": "city",
+    "lat": -50.93285,
+    "lon": 95.271686
+   },
+   "result": {
+    "items": [
+     {
+      "city": {
+       "city_id": "city:syn:0268",
+       "country": "BR",
+       "kind": "city",
+       "name": "City 268",
+       "name_en": "City 268 (en)",
+       "population": 160062
+      },
+      "distance_km": 1380.333147250585,
+      "point": {
+       "lat": -50.639409,
+       "lon": 75.583624
+      }
+     }
+    ],
+    "kind": "city",
+    "origin": {
+     "lat": -50.93285,
+     "lon": 95.271686
+    },
+    "rank_basis": "distance",
+    "status": "matched"
+   }
+  },
+  {
+   "id": "random 17",
+   "request": {
+    "k": 1,
+    "kind": "postal",
+    "lat": 56.808398,
+    "lon": 54.471443,
+    "max_km": 1528.029
+   },
+   "result": {
+    "items": [],
+    "kind": "postal",
+    "origin": {
+     "lat": 56.808398,
+     "lon": 54.471443
+    },
+    "rank_basis": "distance",
+    "status": "not_found"
+   }
+  },
+  {
+   "id": "random 18",
+   "request": {
+    "k": 5,
+    "kind": "airport",
+    "lat": 25.171821,
+    "lon": -57.12397
+   },
+   "result": {
+    "items": [
+     {
+      "airport": {
+       "country": "BR",
+       "iata": null,
+       "icao": null,
+       "ident": "X013",
+       "municipality": "Town 13",
+       "name": "Airport 13",
+       "region": "BR-1",
+       "type": "medium_airport"
+      },
+      "distance_km": 472.60043281796294,
+      "point": {
+       "lat": 26.339691,
+       "lon": -52.586258
+      }
+     },
+     {
+      "airport": {
+       "country": "BR",
+       "iata": null,
+       "icao": "Z160",
+       "ident": "X160",
+       "municipality": null,
+       "name": "Airport 160",
+       "region": "BR-0",
+       "type": "medium_airport"
+      },
+      "distance_km": 1840.7612450493932,
+      "point": {
+       "lat": 39.720358,
+       "lon": -66.542971
+      }
+     },
+     {
+      "airport": {
+       "country": "US",
+       "iata": null,
+       "icao": "Z043",
+       "ident": "X043",
+       "municipality": "Town 6",
+       "name": "Airport 43",
+       "region": "US-3",
+       "type": "large_airport"
+      },
+      "distance_km": 2234.057807023436,
+      "point": {
+       "lat": 40.132014,
+       "lon": -73.170171
+      }
+     },
+     {
+      "airport": {
+       "country": "US",
+       "iata": null,
+       "icao": "Z134",
+       "ident": "X134",
+       "municipality": "Town 23",
+       "name": "Airport 134",
+       "region": "US-2",
+       "type": "large_airport"
+      },
+      "distance_km": 2255.2718324611924,
+      "point": {
+       "lat": 40.059545,
+       "lon": -73.59736
+      }
+     },
+     {
+      "airport": {
+       "country": "US",
+       "iata": null,
+       "icao": "Z008",
+       "ident": "X008",
+       "municipality": "Town 8",
+       "name": "Airport 8",
+       "region": "US-0",
+       "type": "large_airport"
+      },
+      "distance_km": 2279.65176332999,
+      "point": {
+       "lat": 40.133007,
+       "lon": -73.896602
+      }
+     }
+    ],
+    "kind": "airport",
+    "origin": {
+     "lat": 25.171821,
+     "lon": -57.12397
+    },
+    "rank_basis": "distance",
+    "status": "matched"
+   }
+  },
+  {
+   "id": "random 19",
+   "request": {
+    "k": 1,
+    "kind": "city",
+    "lat": -76.442122,
+    "lon": -117.067978,
+    "min_population": 5000
+   },
+   "result": {
+    "items": [
+     {
+      "city": {
+       "city_id": "city:syn:0228",
+       "country": "AQ",
+       "kind": "city",
+       "name": "City 228",
+       "name_en": "City 228 (en)",
+       "population": 4446276
+      },
+      "distance_km": 1420.9500136836725,
+      "point": {
+       "lat": -89.191825,
+       "lon": -102.075225
+      }
+     }
+    ],
+    "kind": "city",
+    "origin": {
+     "lat": -76.442122,
+     "lon": -117.067978
+    },
+    "rank_basis": "distance",
+    "status": "matched"
+   }
+  },
+  {
+   "id": "random 20",
+   "request": {
+    "k": 20,
+    "kind": "postal",
+    "lat": 69.856972,
+    "lon": -43.344063
+   },
+   "result": {
+    "items": [
+     {
+      "distance_km": 1960.263252038888,
+      "point": {
+       "lat": 56.801533,
+       "lon": -70.718865
+      },
+      "postal": {
+       "accuracy": "6",
+       "code": "00137",
+       "codes_at_point": 1,
+       "country": "BR",
+       "other_codes": [],
+       "place_name": "Place 137/0"
+      }
+     },
+     {
+      "distance_km": 2165.6894995152757,
+      "point": {
+       "lat": 89.290686,
+       "lon": -63.009248
+      },
+      "postal": {
+       "accuracy": "5",
+       "code": "00124",
+       "codes_at_point": 1,
+       "country": "NO",
+       "other_codes": [],
+       "place_name": "Place 124/0"
+      }
+     },
+     {
+      "distance_km": 2170.773619778161,
+      "point": {
+       "lat": 89.379083,
+       "lon": -44.347963
+      },
+      "postal": {
+       "accuracy": "2",
+       "code": "00229",
+       "codes_at_point": 1,
+       "country": "NO",
+       "other_codes": [],
+       "place_name": "Place 229/0"
+      }
+     },
+     {
+      "distance_km": 2173.189344019281,
+      "point": {
+       "lat": 89.393743,
+       "lon": -34.655337
+      },
+      "postal": {
+       "accuracy": "3",
+       "code": "00068",
+       "codes_at_point": 1,
+       "country": "NO",
+       "other_codes": [],
+       "place_name": "Place 68/0"
+      }
+     },
+     {
+      "distance_km": 2179.790418380584,
+      "point": {
+       "lat": 89.460211,
+       "lon": -44.188134
+      },
+      "postal": {
+       "accuracy": "6",
+       "code": "00173",
+       "codes_at_point": 1,
+       "country": "NO",
+       "other_codes": [],
+       "place_name": "Place 173/0"
+      }
+     },
+     {
+      "distance_km": 2187.036731974763,
+      "point": {
+       "lat": 89.394016,
+       "lon": -5.408825
+      },
+      "postal": {
+       "accuracy": "2",
+       "code": "00061",
+       "codes_at_point": 1,
+       "country": "NO",
+       "other_codes": [],
+       "place_name": "Place 61/0"
+      }
+     },
+     {
+      "distance_km": 2187.993945313158,
+      "point": {
+       "lat": 89.517772,
+       "lon": -28.586491
+      },
+      "postal": {
+       "accuracy": null,
+       "code": "00180",
+       "codes_at_point": 1,
+       "country": "NO",
+       "other_codes": [],
+       "place_name": "Place 180/2"
+      }
+     },
+     {
+      "distance_km": 2210.1067925912116,
+      "point": {
+       "lat": 89.679828,
+       "lon": -76.569823
+      },
+      "postal": {
+       "accuracy": "2",
+       "code": "00019",
+       "codes_at_point": 1,
+       "country": "NO",
+       "other_codes": [],
+       "place_name": "Place 19/0"
+      }
+     },
+     {
+      "distance_km": 2214.4044388946777,
+      "point": {
+       "lat": 89.771535,
+       "lon": -44.221013
+      },
+      "postal": {
+       "accuracy": "4",
+       "code": "00201",
+       "codes_at_point": 1,
+       "country": "NO",
+       "other_codes": [],
+       "place_name": "Place 201/0"
+      }
+     },
+     {
+      "distance_km": 2216.4879794638277,
+      "point": {
+       "lat": 89.686462,
+       "lon": -91.049387
+      },
+      "postal": {
+       "accuracy": "4",
+       "code": "00075",
+       "codes_at_point": 1,
+       "country": "NO",
+       "other_codes": [],
+       "place_name": "Place 75/0"
+      }
+     },
+     {
+      "distance_km": 2222.901104345916,
+      "point": {
+       "lat": 89.847391,
+       "lon": -38.351199
+      },
+      "postal": {
+       "accuracy": "3",
+       "code": "00026",
+       "codes_at_point": 1,
+       "country": "NO",
+       "other_codes": [],
+       "place_name": "Place 26/0"
+      }
+     },
+     {
+      "distance_km": 2224.9575140687502,
+      "point": {
+       "lat": 89.585339,
+       "lon": 27.334243
+      },
+      "postal": {
+       "accuracy": "4",
+       "code": "00159",
+       "codes_at_point": 1,
+       "country": "NO",
+       "other_codes": [],
+       "place_name": "Place 159/0"
+      }
+     },
+     {
+      "distance_km": 2226.7023290722414,
+      "point": {
+       "lat": 89.880264,
+       "lon": -33.164583
+      },
+      "postal": {
+       "accuracy": "3",
+       "code": "00236",
+       "codes_at_point": 1,
+       "country": "NO",
+       "other_codes": [],
+       "place_name": "Place 236/0"
+      }
+     },
+     {
+      "distance_km": 2240.3026642043283,
+      "point": {
+       "lat": 89.584583,
+       "lon": 46.706261
+      },
+      "postal": {
+       "accuracy": "1",
+       "code": "00054",
+       "codes_at_point": 1,
+       "country": "NO",
+       "other_codes": [],
+       "place_name": "Place 54/0"
+      }
+     },
+     {
+      "distance_km": 2240.35114961247,
+      "point": {
+       "lat": 89.994935,
+       "lon": 151.047019
+      },
+      "postal": {
+       "accuracy": "5",
+       "code": "00082",
+       "codes_at_point": 1,
+       "country": "NO",
+       "other_codes": [],
+       "place_name": "Place 82/0"
+      }
+     },
+     {
+      "distance_km": 2242.0466447430776,
+      "point": {
+       "lat": 89.832183,
+       "lon": 53.326503
+      },
+      "postal": {
+       "accuracy": "3",
+       "code": "00152",
+       "codes_at_point": 1,
+       "country": "NO",
+       "other_codes": [],
+       "place_name": "Place 152/0"
+      }
+     },
+     {
+      "distance_km": 2242.455419277629,
+      "point": {
+       "lat": 89.838139,
+       "lon": -141.592134
+      },
+      "postal": {
+       "accuracy": "1",
+       "code": "00138",
+       "codes_at_point": 1,
+       "country": "NO",
+       "other_codes": [],
+       "place_name": "Place 138/0"
+      }
+     },
+     {
+      "distance_km": 2243.995405964442,
+      "point": {
+       "lat": 89.527749,
+       "lon": 50.590908
+      },
+      "postal": {
+       "accuracy": "6",
+       "code": "00047",
+       "codes_at_point": 1,
+       "country": "NO",
+       "other_codes": [],
+       "place_name": "Place 47/0"
+      }
+     },
+     {
+      "distance_km": 2248.418545690227,
+      "point": {
+       "lat": 89.80859,
+       "lon": 70.28803
+      },
+      "postal": {
+       "accuracy": "2",
+       "code": "00187",
+       "codes_at_point": 1,
+       "country": "NO",
+       "other_codes": [],
+       "place_name": "Place 187/0"
+      }
+     },
+     {
+      "distance_km": 2249.4129838591716,
+      "point": {
+       "lat": 89.716465,
+       "lon": -150.718184
+      },
+      "postal": {
+       "accuracy": null,
+       "code": "00110",
+       "codes_at_point": 1,
+       "country": "NO",
+       "other_codes": [],
+       "place_name": "Place 110/2"
+      }
+     }
+    ],
+    "kind": "postal",
+    "origin": {
+     "lat": 69.856972,
+     "lon": -43.344063
+    },
+    "rank_basis": "distance",
+    "status": "matched"
+   }
+  },
+  {
+   "id": "random 21",
+   "request": {
+    "airport_types": [
+     "any"
+    ],
+    "k": 20,
+    "kind": "airport",
+    "lat": 73.429644,
+    "lon": 43.604394,
+    "max_km": 642.359
+   },
+   "result": {
+    "items": [],
+    "kind": "airport",
+    "origin": {
+     "lat": 73.429644,
+     "lon": 43.604394
+    },
+    "rank_basis": "distance",
+    "status": "not_found"
+   }
+  },
+  {
+   "id": "random 22",
+   "request": {
+    "k": 5,
+    "kind": "city",
+    "lat": 82.587585,
+    "lon": -42.081132
+   },
+   "result": {
+    "items": [
+     {
+      "city": {
+       "city_id": "city:syn:0244",
+       "country": "NO",
+       "kind": "city",
+       "name": "City 244",
+       "name_en": "City 244 (en)",
+       "population": 205097
+      },
+      "distance_km": 767.8778014049732,
+      "point": {
+       "lat": 89.352238,
+       "lon": -5.130165
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0090",
+       "country": "NO",
+       "kind": "city",
+       "name": "City 90",
+       "name_en": "City 90 (en)",
+       "population": 3310006
+      },
+      "distance_km": 778.2652649779683,
+      "point": {
+       "lat": 89.532138,
+       "lon": -14.993305
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0160",
+       "country": "NO",
+       "kind": "city",
+       "name": "City 160",
+       "name_en": "City 160 (en)",
+       "population": 498351
+      },
+      "distance_km": 782.4152087469757,
+      "point": {
+       "lat": 89.178061,
+       "lon": 17.848775
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0258",
+       "country": "NO",
+       "kind": "city",
+       "name": "City 258",
+       "name_en": "City 258 (en)",
+       "population": 3103437
+      },
+      "distance_km": 788.3629243118552,
+      "point": {
+       "lat": 89.675362,
+       "lon": -48.505796
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0216",
+       "country": "NO",
+       "kind": "city",
+       "name": "City 216",
+       "name_en": "City 216 (en)",
+       "population": 3205133
+      },
+      "distance_km": 799.3418391506731,
+      "point": {
+       "lat": 89.762,
+       "lon": -22.482711
+      }
+     }
+    ],
+    "kind": "city",
+    "origin": {
+     "lat": 82.587585,
+     "lon": -42.081132
+    },
+    "rank_basis": "distance",
+    "status": "matched"
+   }
+  },
+  {
+   "id": "random 23",
+   "request": {
+    "k": 3,
+    "kind": "postal",
+    "lat": 9.998104,
+    "lon": -172.535052
+   },
+   "result": {
+    "items": [
+     {
+      "distance_km": 3025.4638344814534,
+      "point": {
+       "lat": -16.505719,
+       "lon": -178.754178
+      },
+      "postal": {
+       "accuracy": "1",
+       "code": "00006",
+       "codes_at_point": 1,
+       "country": "FJ",
+       "other_codes": [],
+       "place_name": "Place 6/0"
+      }
+     },
+     {
+      "distance_km": 3046.5309830887254,
+      "point": {
+       "lat": -16.52957,
+       "lon": -179.460258
+      },
+      "postal": {
+       "accuracy": "1",
+       "code": "00174",
+       "codes_at_point": 1,
+       "country": "FJ",
+       "other_codes": [],
+       "place_name": "Place 174/0"
+      }
+     },
+     {
+      "distance_km": 3059.795620490513,
+      "point": {
+       "lat": -16.605742,
+       "lon": -179.643235
+      },
+      "postal": {
+       "accuracy": "1",
+       "code": "00160",
+       "codes_at_point": 1,
+       "country": "FJ",
+       "other_codes": [],
+       "place_name": "Place 160/2"
+      }
+     }
+    ],
+    "kind": "postal",
+    "origin": {
+     "lat": 9.998104,
+     "lon": -172.535052
+    },
+    "rank_basis": "distance",
+    "status": "matched"
+   }
+  },
+  {
+   "id": "latitude out of range",
+   "request": {
+    "kind": "airport",
+    "lat": 91.0,
+    "lon": 0.0
+   },
+   "result": {
+    "items": [],
+    "kind": "airport",
+    "origin": {
+     "lat": 91.0,
+     "lon": 0.0
+    },
+    "rank_basis": "distance",
+    "status": "invalid_input"
+   }
+  },
+  {
+   "id": "longitude out of range",
+   "request": {
+    "kind": "city",
+    "lat": 0.0,
+    "lon": -180.5
+   },
+   "result": {
+    "items": [],
+    "kind": "city",
+    "origin": {
+     "lat": 0.0,
+     "lon": -180.5
+    },
+    "rank_basis": "distance",
+    "status": "invalid_input"
+   }
+  },
+  {
+   "id": "k zero",
+   "request": {
+    "k": 0,
+    "kind": "postal",
+    "lat": 0.0,
+    "lon": 0.0
+   },
+   "result": {
+    "items": [],
+    "kind": "postal",
+    "origin": {
+     "lat": 0.0,
+     "lon": 0.0
+    },
+    "rank_basis": "distance",
+    "status": "invalid_input"
+   }
+  },
+  {
+   "id": "k above fifty",
+   "request": {
+    "k": 51,
+    "kind": "postal",
+    "lat": 0.0,
+    "lon": 0.0
+   },
+   "result": {
+    "items": [],
+    "kind": "postal",
+    "origin": {
+     "lat": 0.0,
+     "lon": 0.0
+    },
+    "rank_basis": "distance",
+    "status": "invalid_input"
+   }
+  },
+  {
+   "id": "max_km zero",
+   "request": {
+    "kind": "airport",
+    "lat": 0.0,
+    "lon": 0.0,
+    "max_km": 0.0
+   },
+   "result": {
+    "items": [],
+    "kind": "airport",
+    "origin": {
+     "lat": 0.0,
+     "lon": 0.0
+    },
+    "rank_basis": "distance",
+    "status": "invalid_input"
+   }
+  },
+  {
+   "id": "max_km negative",
+   "request": {
+    "kind": "airport",
+    "lat": 0.0,
+    "lon": 0.0,
+    "max_km": -5.0
+   },
+   "result": {
+    "items": [],
+    "kind": "airport",
+    "origin": {
+     "lat": 0.0,
+     "lon": 0.0
+    },
+    "rank_basis": "distance",
+    "status": "invalid_input"
+   }
+  },
+  {
+   "id": "country not alpha-2",
+   "request": {
+    "country": "FRA",
+    "kind": "city",
+    "lat": 0.0,
+    "lon": 0.0
+   },
+   "result": {
+    "items": [],
+    "kind": "city",
+    "origin": {
+     "lat": 0.0,
+     "lon": 0.0
+    },
+    "rank_basis": "distance",
+    "status": "invalid_input"
+   }
+  },
+  {
+   "id": "closed airports are not indexed",
+   "request": {
+    "airport_types": [
+     "closed"
+    ],
+    "kind": "airport",
+    "lat": 0.0,
+    "lon": 0.0
+   },
+   "result": {
+    "items": [],
+    "kind": "airport",
+    "origin": {
+     "lat": 0.0,
+     "lon": 0.0
+    },
+    "rank_basis": "distance",
+    "status": "invalid_input"
+   }
+  },
+  {
+   "id": "empty airport type list",
+   "request": {
+    "airport_types": [],
+    "kind": "airport",
+    "lat": 0.0,
+    "lon": 0.0
+   },
+   "result": {
+    "items": [],
+    "kind": "airport",
+    "origin": {
+     "lat": 0.0,
+     "lon": 0.0
+    },
+    "rank_basis": "distance",
+    "status": "invalid_input"
+   }
+  },
+  {
+   "id": "airport types on a city query",
+   "request": {
+    "airport_types": [
+     "any"
+    ],
+    "kind": "city",
+    "lat": 0.0,
+    "lon": 0.0
+   },
+   "result": {
+    "items": [],
+    "kind": "city",
+    "origin": {
+     "lat": 0.0,
+     "lon": 0.0
+    },
+    "rank_basis": "distance",
+    "status": "invalid_input"
+   }
+  },
+  {
+   "id": "unknown airport type",
+   "request": {
+    "airport_types": [
+     "spaceport"
+    ],
+    "kind": "airport",
+    "lat": 0.0,
+    "lon": 0.0
+   },
+   "result": {
+    "items": [],
+    "kind": "airport",
+    "origin": {
+     "lat": 0.0,
+     "lon": 0.0
+    },
+    "rank_basis": "distance",
+    "status": "invalid_input"
+   }
+  },
+  {
+   "id": "unknown airport type next to any",
+   "request": {
+    "airport_types": [
+     "bogus",
+     "any"
+    ],
+    "kind": "airport",
+    "lat": 0.0,
+    "lon": 0.0
+   },
+   "result": {
+    "items": [],
+    "kind": "airport",
+    "origin": {
+     "lat": 0.0,
+     "lon": 0.0
+    },
+    "rank_basis": "distance",
+    "status": "invalid_input"
+   }
+  },
+  {
+   "id": "airport types on a postal query",
+   "request": {
+    "airport_types": [
+     "heliport"
+    ],
+    "kind": "postal",
+    "lat": 0.0,
+    "lon": 0.0
+   },
+   "result": {
+    "items": [],
+    "kind": "postal",
+    "origin": {
+     "lat": 0.0,
+     "lon": 0.0
+    },
+    "rank_basis": "distance",
+    "status": "invalid_input"
+   }
+  },
+  {
+   "id": "population floor on an airport query",
+   "request": {
+    "kind": "airport",
+    "lat": 0.0,
+    "lon": 0.0,
+    "min_population": 0
+   },
+   "result": {
+    "items": [],
+    "kind": "airport",
+    "origin": {
+     "lat": 0.0,
+     "lon": 0.0
+    },
+    "rank_basis": "distance",
+    "status": "invalid_input"
+   }
+  },
+  {
+   "id": "population floor on a postal query",
+   "request": {
+    "kind": "postal",
+    "lat": 0.0,
+    "lon": 0.0,
+    "min_population": 10
+   },
+   "result": {
+    "items": [],
+    "kind": "postal",
+    "origin": {
+     "lat": 0.0,
+     "lon": 0.0
+    },
+    "rank_basis": "distance",
+    "status": "invalid_input"
+   }
+  }
+ ],
+ "layers": {
+  "airport": 272,
+  "city": 200,
+  "postal": 244
+ },
+ "note": "distance_km is unrounded here; the pack rounds to 0.001 km",
+ "pack": "packs/nearest-sample"
+}

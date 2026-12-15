@@ -307,6 +307,39 @@ impl Geocoder {
         };
         columns::forward(py, names, |name| pack.geocode(name, options))
     }
+    #[pyo3(signature=(lat, lon, kind, *, k=3, max_km=None, country=None, airport_types=None, min_population=None))]
+    #[allow(clippy::too_many_arguments)] // Mirrors the public keyword-only Python API.
+    fn nearest(
+        &self,
+        py: Python<'_>,
+        lat: f64,
+        lon: f64,
+        kind: &str,
+        k: i64,
+        max_km: Option<f64>,
+        country: Option<String>,
+        airport_types: Option<Vec<String>>,
+        min_population: Option<u64>,
+    ) -> PyResult<Py<PyAny>> {
+        use thereabouts_core::nearest::{NearestKind, NearestQuery};
+        let kind = NearestKind::parse(kind)
+            .ok_or_else(|| PyValueError::new_err("kind must be airport, city or postal"))?;
+        // A k below one or above the maximum is the core's invalid_input, not a TypeError.
+        let query = NearestQuery {
+            k: usize::try_from(k).unwrap_or(0),
+            max_km,
+            country,
+            airport_types,
+            min_population,
+            ..NearestQuery::new(lat, lon, kind)
+        };
+        let pack = self.pack(py)?;
+        let result = py
+            .detach(|| pack.nearest(&query))
+            .map_err(|e| error(py, &e))?;
+        let value = serde_json::to_value(result).map_err(|e| error(py, &Error::from(e)))?;
+        value_to_python(py, &value)
+    }
     fn close(&self, py: Python<'_>) -> PyResult<()> {
         *self
             .pack

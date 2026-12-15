@@ -123,6 +123,19 @@
       ],
       "inputs": "Plate text and an optional country and series.",
       "notes": "Format evidence, not a vehicle registry. Without a country the result is usually ambiguous across countries."
+    },
+    "nearest": {
+      "answers": "The k nearest airports, cities or postal codes to a coordinate, by straight-line distance.",
+      "tools": [
+        "nearest"
+      ],
+      "tables": [
+        "airports",
+        "canonical_cities",
+        "postal_codes"
+      ],
+      "inputs": "Coordinates in WGS84 degrees and one kind: airport, city or postal.",
+      "notes": "Standalone: needs no other pack and does not read core. Airports exclude closed ones; cities are canonical cities and towns of 5,000 people or more. Postal points are GeoNames place points, not area centres; codes that share a point are one item (codes_at_point, other_codes)."
     }
   },
   "tools": [
@@ -438,6 +451,67 @@
         }
       ],
       "pack": "plates"
+    },
+    {
+      "name": "nearest",
+      "description": "Find the k nearest airports, cities or postal codes to a coordinate.\n\nNeeds the nearest pack. Returns status, kind, origin, rank_basis\n(distance) and items, nearest first; each item has distance_km, point and\none of airport (ident, iata, icao, name, type, municipality, country,\nregion), city (city_id, the same id reverse returns, name, name_en,\ncountry, kind, population) or postal (country, code, place_name, accuracy:\nthe source category, not metres, codes_at_point, other_codes). Postal\ncodes that share one point are one item: code is the primary,\ncodes_at_point counts them all and other_codes lists up to 9 more; k\ncounts points. distance_km is the straight-line\n(great-circle) distance to the source's point, rounded to 0.001 km, not\ntravel distance; a postal point is a GeoNames place point, which several\ncodes can share, not the centre of the area. status is matched with at\nleast one item, not_found when nothing passes the filters within max_km,\nand invalid_input for an out-of-range coordinate, k outside 1 to 50 or\nmax_km not above 0. To start from a postal or airport code, look it up\nfirst and pass its point. reverse never picks a nearest city; this tool\ndoes.",
+      "read_only": true,
+      "parameters": [
+        {
+          "name": "lat",
+          "type": "number",
+          "required": true,
+          "description": "Latitude in degrees, -90 to 90"
+        },
+        {
+          "name": "lon",
+          "type": "number",
+          "required": true,
+          "description": "Longitude in degrees, -180 to 180"
+        },
+        {
+          "name": "kind",
+          "type": "string",
+          "required": true,
+          "description": "airport, city or postal"
+        },
+        {
+          "name": "k",
+          "type": "integer",
+          "required": false,
+          "description": "How many results, 1 to 50",
+          "default": 3
+        },
+        {
+          "name": "max_km",
+          "type": "number or null",
+          "required": false,
+          "description": "Drop anything farther than this many kilometres",
+          "default": null
+        },
+        {
+          "name": "country",
+          "type": "string or null",
+          "required": false,
+          "description": "Two-letter country code; a hard filter",
+          "default": null
+        },
+        {
+          "name": "airport_types",
+          "type": "array or string or null",
+          "required": false,
+          "description": "Airport only: OurAirports type names, or \"any\"; null means large_airport and medium_airport",
+          "default": null
+        },
+        {
+          "name": "min_population",
+          "type": "integer or null",
+          "required": false,
+          "description": "City only: smallest population; null means 100,000",
+          "default": null
+        }
+      ],
+      "pack": "nearest"
     },
     {
       "name": "describe",
@@ -921,6 +995,13 @@
           "plate"
         ],
         "meaning": "Candidate countries are ordered by format evidence alone because the pack has no vehicle prior"
+      },
+      {
+        "value": "distance",
+        "applies_to": [
+          "nearest"
+        ],
+        "meaning": "Items are ordered by straight-line distance from the origin, nearest first"
       }
     ],
     "errors": [
@@ -1223,7 +1304,8 @@
         }
       ],
       "used_by": [
-        "airports"
+        "airports",
+        "nearest"
       ]
     },
     "blocks": {
@@ -1453,7 +1535,8 @@
         "locode",
         "phone",
         "ip",
-        "plates"
+        "plates",
+        "nearest"
       ]
     },
     "cells": {
@@ -3790,7 +3873,8 @@
         }
       ],
       "used_by": [
-        "postal"
+        "postal",
+        "nearest"
       ]
     },
     "subdivisions": {

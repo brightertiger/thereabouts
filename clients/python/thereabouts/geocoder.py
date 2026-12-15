@@ -12,7 +12,7 @@ from numpy.typing import NDArray
 from . import standardize as std
 from .forward_queries import ForwardQueries
 from .handles import Handles
-from .results import Result
+from .results import Nearest, Result
 from .standardize import Parser, Standard
 
 
@@ -145,6 +145,50 @@ class Geocoder(ForwardQueries):
         opts = std.options(level, resolution, country, prefer, parser)
         return std.standardize_many(self, texts, opts)
 
+    def nearest(  # noqa: PLR0913 (the designed keyword-only signature)
+        self,
+        lat: float,
+        lon: float,
+        kind: str,
+        *,
+        k: int = 3,
+        max_km: float | None = None,
+        country: str | None = None,
+        airport_types: str | Iterable[str] | None = None,
+        min_population: int | None = None,
+    ) -> Nearest:
+        """Return the k nearest airports, cities or postal codes, nearest first.
+
+        Needs only the nearest pack. kind is "airport", "city" or "postal".
+        airport_types (airport only) takes OurAirports type names or "any";
+        None means large_airport and medium_airport. min_population (city only)
+        defaults to 100,000. Out-of-range input has status invalid_input.
+        """
+        self._ensure_open()
+        if kind not in ("airport", "city", "postal"):
+            raise ValueError("kind must be airport, city or postal")
+        if any(
+            isinstance(v, (bool, np.bool_))
+            or not isinstance(v, (int, float, np.integer, np.floating))
+            for v in (lat, lon)
+        ):
+            lat, lon = float("nan"), 0.0
+        types = [airport_types] if isinstance(airport_types, str) else airport_types
+        whole = _whole(k, "k")
+        return Nearest.from_dict(
+            self._handles.get("nearest").nearest(
+                float(lat),
+                float(lon),
+                kind,
+                # A k the binding cannot hold becomes 0: the core says invalid_input.
+                k=whole if whole is not None and 0 <= whole < 2**63 else 0,
+                max_km=max_km,
+                country=country,
+                airport_types=None if types is None else list(types),
+                min_population=_population(min_population),
+            )
+        )
+
     def close(self) -> None:
         """Release this handle; repeated close calls are harmless."""
         self._handles.close()
@@ -160,6 +204,28 @@ class Geocoder(ForwardQueries):
         traceback: TracebackType | None,
     ) -> None:
         self.close()
+
+
+def _whole(value: object, name: str) -> int | None:
+    """An integral number as int, None for a non-integral one; ValueError for a
+    value that is not a number at all."""
+    if isinstance(value, (bool, np.bool_)) or not isinstance(
+        value, (int, float, np.integer, np.floating)
+    ):
+        raise ValueError(f"{name} must be a whole number")
+    if isinstance(value, (float, np.floating)):
+        return int(value) if float(value).is_integer() else None
+    return int(value)
+
+
+def _population(value: object) -> int | None:
+    """min_population as the binding's unsigned integer, or ValueError."""
+    if value is None:
+        return None
+    whole = _whole(value, "min_population")
+    if whole is None or not 0 <= whole < 2**64:
+        raise ValueError("min_population must be a whole number of 0 or more")
+    return whole
 
 
 _default: Geocoder | None = None

@@ -14,6 +14,21 @@ function call(geo, request, evidence) {
     return geo.reverse({ lat: values[0], lon: values[1], evidence });
   if (kind === "h3") return geo.fromH3(values[0], { evidence });
   if (kind === "ip") return geo.ip(values[0], { evidence });
+  if (kind === "nearest") {
+    // `layer` is the nearest kind; the other options are snake_case as in Python.
+    const { layer, max_km, airport_types, min_population, ...more } = options;
+    return geo.nearest({
+      lat: values[0],
+      lon: values[1],
+      kind: layer,
+      ...more,
+      ...(max_km === undefined ? {} : { maxKm: max_km }),
+      ...(airport_types === undefined ? {} : { airportTypes: airport_types }),
+      ...(min_population === undefined
+        ? {}
+        : { minPopulation: min_population }),
+    });
+  }
   return geo[kind](values[0], { ...options, evidence });
 }
 

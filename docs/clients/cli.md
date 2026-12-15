@@ -30,6 +30,7 @@ global options may appear before or after a command.
 | ip | ADDRESS | IPv4 or IPv6 literal |
 | phone | NUMBER; --country CC | Telephone prefix context |
 | plate | TEXT; --country CC --series NAME | Registration format context |
+| nearest | --lat LAT --lon LON --kind airport\|city\|postal; -k N --max-km N --country CC --airport-type T --min-population N | The k nearest airports, cities or postal codes; see [nearest](#nearest) |
 | data install | PACK…; --version V --from URL\|DIR --yes | Explicit install transaction |
 | data install dataset | --version V --from URL\|DIR | Restore the Parquet dataset to dataset/<version>/ |
 | data list | --remote | Local inventory or available releases |
@@ -40,7 +41,7 @@ global options may appear before or after a command.
 | info | none | Installed data identities and capabilities |
 | mcp | none | Optional read-only Python MCP server on stdio |
 
-PACK is core, postal, airports, locode, phone, ip or plates. Names are part of
+PACK is core, postal, airports, locode, phone, ip, plates or nearest. Names are part of
 core. Reverse coordinates and batch input are mutually exclusive; both
 coordinate flags are required. Negative coordinates are values.
 
@@ -172,6 +173,7 @@ Single-query examples:
     thereabouts ip 8.8.8.8
     thereabouts phone "+32 2 555 1234"
     thereabouts plate "AB-123-CD" --country FR
+    thereabouts nearest --lat 48.8566 --lon 2.3522 --kind airport
 
 Batch and management examples:
 
@@ -184,6 +186,90 @@ Batch and management examples:
     thereabouts data update --check
     thereabouts data remove postal --yes
     thereabouts data path
+
+## Nearest
+
+~~~sh
+thereabouts nearest --lat LAT --lon LON --kind airport|city|postal [-k 3] [--max-km N] [--country CC] [--airport-type T ...] [--min-population N] [--json]
+~~~
+
+Returns the k closest airports, cities or postal codes to a coordinate, each
+with its straight-line distance. It needs only the `nearest` pack.
+
+| Option | Meaning | Default |
+| --- | --- | --- |
+| `--lat`, `--lon` | origin, WGS84 degrees | required |
+| `--kind` | `airport`, `city` or `postal` | required |
+| `-k` | how many, 1 to 50 | 3 |
+| `--max-km N` | drop anything farther | none |
+| `--country CC` | two-letter ISO code filter | none |
+| `--airport-type T` | airport only; repeat for several OurAirports types, or `any` | `large_airport` and `medium_airport` |
+| `--min-population N` | city only | 100,000 |
+
+Examples:
+
+    thereabouts nearest --lat 48.8566 --lon 2.3522 --kind airport --json
+    thereabouts nearest --lat 48.8566 --lon 2.3522 --kind city -k 1
+    thereabouts nearest --lat 48.8566 --lon 2.3522 --kind postal -k 4 --max-km 10
+    thereabouts nearest --lat 48.8566 --lon 2.3522 --kind airport --airport-type small_airport --airport-type medium_airport
+
+JSON output is the shared result: `status`, `kind`, `origin`, `rank_basis`
+(always `distance`) and `items`, nearest first. Each item has `distance_km`,
+`point` and one of:
+
+| Item key | Fields |
+| --- | --- |
+| `airport` | `ident`, `iata`, `icao`, `name`, `type`, `municipality`, `country`, `region` |
+| `city` | `city_id` (the same id `reverse` returns as `city.id`), `name`, `name_en`, `country`, `kind`, `population` |
+| `postal` | `country`, `code` (the primary code at the point), `place_name`, `accuracy` (the source's category, not metres), `codes_at_point` (how many codes share this point, the primary included), `other_codes` (up to 9 more of them; empty when there are none) |
+
+The examples are illustrative: they show the shape, not real output.
+
+~~~json
+{"status": "matched", "kind": "airport", "origin": {"lat": 48.8566, "lon": 2.3522},
+ "rank_basis": "distance",
+ "items": [{"distance_km": 14.953,
+            "point": {"lat": 48.7233, "lon": 2.3794},
+            "airport": {"ident": "LFPO", "iata": "ORY", "icao": "LFPO",
+                        "name": "Paris-Orly Airport", "type": "large_airport",
+                        "municipality": "Paris", "country": "FR", "region": "FR-IDF"}}]}
+~~~
+
+A `city` item and a `postal` item, each inside `items`:
+
+~~~json
+{"distance_km": 2.104, "point": {"lat": 48.8534, "lon": 2.3488},
+ "city": {"city_id": "city:geonames:2988507", "name": "Paris", "name_en": "Paris",
+          "country": "FR", "kind": "city", "population": 2100000}}
+~~~
+
+~~~json
+{"distance_km": 0.871, "point": {"lat": 48.8592, "lon": 2.3417},
+ "postal": {"country": "FR", "code": "75001", "place_name": "Paris 01 Louvre",
+            "accuracy": "4", "codes_at_point": 2, "other_codes": ["75045"]}}
+~~~
+
+Codes that share one point come back as one postal item: `code` is the primary
+(shortest, then bytewise first) and `k` counts points, so `k=4` gives four
+different places. In a table or CSV, `code` is the primary and the `codes`
+column is `codes_at_point`.
+
+| `status` | Meaning |
+| --- | --- |
+| `matched` | at least one item, nearest first; with `max_km` there can be fewer than k |
+| `not_found` | nothing passes the filters within `max_km`; an ordinary miss |
+| `invalid_input` | a coordinate out of range or not finite, `k` outside 1 to 50, `max_km` not above 0, a filter that does not belong to the kind, or an unknown airport type; an unknown `--kind` is a usage error (exit 2) |
+
+`nearest` takes one coordinate and no file; there is no CSV batch form. Exit
+codes follow the table below: `not_found` exits 0, or 1 with `--strict`;
+`invalid_input` exits 2. Without the pack the command exits 3 and names
+`thereabouts data install nearest`.
+
+`distance_km` is the straight-line (great-circle) distance to the source's
+point, rounded to 0.001 km: the airport's reference point, the canonical city
+point, or a GeoNames place point for a postal code (not the centre of the postal
+area, and several codes can share one point). It is not travel distance. See
+[the guide](../guides/nearest-airport-city-postal-code.md#what-the-distance-means).
 
 ## Exit codes
 

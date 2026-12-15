@@ -14,6 +14,7 @@ mod data;
 mod dataset;
 mod http;
 mod lease;
+mod nearest;
 mod query;
 mod read_timeout;
 mod runner;

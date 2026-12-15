@@ -32,7 +32,7 @@ workflow runs lint, types and synthetic tests without real data.
 uv sync --locked --all-extras
 uv run maturin build --locked --release --out .tmp/artifacts
 uv run maturin sdist --out .tmp/artifacts
-python -m pip install /path/to/thereabouts-0.2.1-wheel.whl
+python -m pip install /path/to/thereabouts-0.3.0-wheel.whl
 python tests/wheel_smoke.py
 cd clients/node
 npm ci --ignore-scripts

@@ -5,6 +5,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any, cast
 
+from pipeline.config.release import STANDALONE_FAMILIES
 from pipeline.engines.artifacts import read_json
 from pipeline.runtime.jsonio import sha256_file
 from pipeline.runtime.paths import located
@@ -28,10 +29,8 @@ def binding() -> Writer:
     return cast(Writer, writer)
 
 
-def write(
-    dataset: Path, family: str, output: Path, version: str, writer: Writer
-) -> list[Path]:
-    manifest = verify_dataset(dataset)
+def options(dataset: Path, family: str, version: str, manifest: Row) -> Row:
+    """Writer options for one family; they are part of the pack's input identity."""
     notices = {"DATA_LICENSES.md": (dataset / "DATA_LICENSES.md").read_text()}
     if family == "core":
         # The MCP server reads the installed core pack's dictionary first.
@@ -41,7 +40,7 @@ def write(
             for name in (MARKDOWN_NAME, JSON_NAME)
             if name in listed
         }
-    options = {
+    value: Row = {
         "data_version": version,
         "sources": manifest["sources"],
         "attribution": notices["DATA_LICENSES.md"],
@@ -50,9 +49,17 @@ def write(
             "dataset_manifest_sha256": sha256_file(dataset / "manifest.json")
         },
     }
-    if family != "core":
-        options["core_pack"] = str(output.parent / "core")
-    value: Row = writer(str(dataset), family, str(output), options)
+    return value
+
+
+def write(
+    dataset: Path, family: str, output: Path, version: str, writer: Writer
+) -> list[Path]:
+    manifest = verify_dataset(dataset)
+    chosen = options(dataset, family, version, manifest)
+    if family not in STANDALONE_FAMILIES:
+        chosen["core_pack"] = str(output.parent / "core")
+    value: Row = writer(str(dataset), family, str(output), chosen)
     paths = []
     for record in value["files"]:
         path = located(output, record["path"])

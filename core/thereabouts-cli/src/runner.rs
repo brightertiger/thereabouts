@@ -116,6 +116,9 @@ fn execute(cli: &Cli, io: &mut dyn Io) -> Result<i32> {
         Command::Standardize { .. } => {
             return crate::standardize::run(command, &root, &cli.global, format, io);
         }
+        Command::Nearest { .. } => {
+            return crate::nearest::run(command, &root, &cli.global, format, io);
+        }
         Command::Mcp => {
             // A native host may supply its own MCP bridge; Python owns the optional SDK.
             return io.mcp(&root);

@@ -12,7 +12,11 @@ pub(super) fn run(grammar: &Description, parsed: &Parsed) -> Result<()> {
     {
         return Err(grammar.error("output_conflict", &[]));
     }
-    for (key, value) in options {
+    let values = options.iter().flat_map(|(key, value)| match value {
+        Value::Array(values) => values.iter().map(|v| (key, v)).collect::<Vec<_>>(),
+        value => vec![(key, value)],
+    });
+    for (key, value) in values {
         if let Some(flag) = grammar.flag(&parsed.command, key)
             && let Some(value) = value.as_str()
         {
@@ -32,7 +36,7 @@ pub(super) fn run(grammar: &Description, parsed: &Parsed) -> Result<()> {
             }
             if flag.numeric == "integer"
                 && (!value.bytes().all(|c| c.is_ascii_digit())
-                    || value.parse::<u16>().ok().is_none_or(|n| {
+                    || value.parse::<u64>().ok().is_none_or(|n| {
                         flag.minimum.is_some_and(|min| n < min)
                             || flag.maximum.is_some_and(|max| n > max)
                     }))
@@ -70,8 +74,11 @@ pub(super) fn run(grammar: &Description, parsed: &Parsed) -> Result<()> {
                 return Err(grammar.error("reverse_required", &[]));
             }
         }
+        Arity::Point if !parsed.values.is_empty() => {
+            return Err(grammar.error("batch", &[("command", &command.name)]));
+        }
         Arity::Many if parsed.values.is_empty() => return Err(grammar.error("install", &[])),
-        Arity::Many => (),
+        Arity::Point | Arity::Many => (),
         Arity::One | Arity::None => {
             let wanted = usize::from(matches!(command.arity, Arity::One));
             if parsed.values.len() != wanted {

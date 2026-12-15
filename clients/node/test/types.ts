@@ -3,6 +3,7 @@ import {
   reverse,
   Result,
   Standard,
+  Nearest,
   DataNotInstalledError,
 } from "thereabouts";
 async function examples(): Promise<void> {
@@ -38,6 +39,19 @@ async function examples(): Promise<void> {
     void s.status;
   // @ts-expect-error levels are enumerated
   await geo.standardize("Paris", { level: "street" });
+  const near: Nearest = await geo.nearest({
+    lat: 48.85,
+    lon: 2.35,
+    kind: "airport",
+    k: 2,
+    airportTypes: ["large_airport"],
+  });
+  void near.items[0]?.airport?.iata;
+  const others: readonly string[] | undefined =
+    near.items[0]?.postal?.other_codes;
+  void others;
+  // @ts-expect-error kinds are enumerated
+  await geo.nearest({ lat: 1, lon: 2, kind: "port" });
   const error: Error = new DataNotInstalledError();
   void error;
   void answers;
