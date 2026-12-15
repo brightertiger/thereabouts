@@ -95,10 +95,14 @@ def test_nearest_tool_returns_the_client_json() -> None:
     with Geocoder(PACKS / "nearest-sample") as geo:
         expected = geo.nearest(48.8566, 2.3522, "airport", k=2).to_dict()
 
-        async def call() -> Any:
+        async def call(request: dict[str, Any]) -> Any:
             async with Client(create_server(geo)) as client:
-                return await client.call_tool("nearest", arguments)
+                return await client.call_tool("nearest", request)
 
-        result = asyncio.run(call())
+        result = asyncio.run(call(arguments))
+        negative = asyncio.run(
+            call({**arguments, "kind": "city", "min_population": -1})
+        )
     assert not result.is_error
     assert result.structured_content == expected
+    assert negative.is_error and "invalid_input" in str(negative.content)

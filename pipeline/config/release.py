@@ -15,6 +15,8 @@ OPTIONAL_FAMILIES = ("nearest",)
 # Families written without the release's core pack.
 STANDALONE_FAMILIES = ("core", "nearest")
 MULTIPART_MIN_BYTES = 5 * 1024 * 1024
+# The nearest family's checks; only its pack unit's recipe carries them.
+NEAREST_CHECKS = ("nearest_airport", "nearest_city", "nearest_postal")
 # Sampled pack checks, each a share of applicable samples that must agree.
 ACCEPTANCE_CHECKS = (
     "reverse",
@@ -30,9 +32,7 @@ ACCEPTANCE_CHECKS = (
     "phone",
     "plates",
     "vectors",
-    "nearest_airport",
-    "nearest_city",
-    "nearest_postal",
+    *NEAREST_CHECKS,
 )
 
 

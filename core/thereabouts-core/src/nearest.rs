@@ -340,7 +340,12 @@ fn airport_mask(names: Option<&[String]>, published: &[String]) -> Option<u64> {
             .map(|n| n.trim().to_ascii_lowercase())
             .collect(),
     };
-    if requested.is_empty() {
+    // Every name must be known, `any` included, before `any` admits all types.
+    if requested.is_empty()
+        || requested
+            .iter()
+            .any(|n| n != "any" && !AIRPORT_TYPES.contains(&n.as_str()))
+    {
         return None;
     }
     if requested.iter().any(|n| n == "any") {
@@ -348,9 +353,6 @@ fn airport_mask(names: Option<&[String]>, published: &[String]) -> Option<u64> {
     }
     let mut mask = 0_u64;
     for name in &requested {
-        if !AIRPORT_TYPES.contains(&name.as_str()) {
-            return None;
-        }
         if let Some(i) = published.iter().position(|p| p == name) {
             mask |= 1 << i;
         }
@@ -422,7 +424,7 @@ impl Search {
         if count == 0 {
             return Ok(());
         }
-        let end = first + count;
+        let end = nearest::band_end(first, count)?;
         let ranges = self.windows(self.bound(best));
         for (low, high) in ranges {
             // First row of the band whose longitude reaches the window.

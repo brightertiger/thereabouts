@@ -96,6 +96,9 @@ geo.nearest(lat=48.8566, lon=2.3522, kind="postal", k=4, max_km=10)
 | `airport_types` | airport only: OurAirports type names, or `"any"` | `None`: `large_airport` and `medium_airport` |
 | `min_population` | city only | `None`: 100,000 |
 
+`max_km` is applied to the exact distance, so a reported `distance_km`, which is
+rounded to 0.001, can exceed `max_km` by under a metre.
+
 The result has `status`, `kind`, `origin`, `rank_basis` (always `"distance"`)
 and `items`, nearest first. `to_dict()` gives the JSON form shared with Node and
 the command line. Each item has `distance_km`, `point` and one of:

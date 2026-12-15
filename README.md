@@ -66,7 +66,7 @@ it. `--from DIR_OR_URL` installs from a local directory or another URL, and
 | `locode` | UN/LOCODE | 3.3 MB | 6.5 MB |
 | `phone` | phone calling-code prefixes | 1.2 MB | 4.4 MB |
 | `plates` | vehicle plate formats | 1.2 MB | 3.8 MB |
-| `nearest` | nearest airports, cities and postal codes | TBD | TBD |
+| `nearest` | nearest airports, cities and postal codes | 39 MB | 48 MB |
 
 Sizes are from the world build of release 2026.10. The `nearest` pack is new in
 client 0.3.0 and needs no other pack. Forward packs work alone;

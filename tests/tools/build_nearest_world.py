@@ -44,13 +44,21 @@ def checked(path: Path, size: int, sha256: str) -> Path:
 
 
 def transport_manifest(assets: Path, version: str) -> Row:
-    """`dataset-manifest.json`, checked against the index entry when present."""
+    """`dataset-manifest.json`, checked against the release's `index.json` entry.
+
+    The index is the anchor of the hash chain, so a missing index, version or
+    dataset record stops the build.
+    """
     core = bundle.transport()
     path = assets / str(core.DATASET_MANIFEST)
     index_path = assets / INDEX
-    if index_path.is_file():
-        entry = json.loads(index_path.read_text())["datasets"][version]["dataset"]
-        checked(path, entry["size"], entry["sha256"])
+    if not index_path.is_file():
+        raise ValueError(f"The release has no {INDEX}; nothing anchors the downloads")
+    listed = json.loads(index_path.read_text()).get("datasets", {}).get(version)
+    entry = (listed or {}).get("dataset")
+    if not isinstance(entry, dict):
+        raise ValueError(f"{INDEX} lists no dataset manifest for {version}")
+    checked(path, entry["size"], entry["sha256"])
     manifest: Row = json.loads(path.read_text())
     if manifest.get("format") != core.DATASET_MANIFEST_FORMAT:
         raise ValueError("Unsupported dataset-manifest.json format")

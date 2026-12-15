@@ -6321,6 +6321,28 @@
    }
   },
   {
+   "id": "unknown airport type next to any",
+   "request": {
+    "airport_types": [
+     "bogus",
+     "any"
+    ],
+    "kind": "airport",
+    "lat": 0.0,
+    "lon": 0.0
+   },
+   "result": {
+    "items": [],
+    "kind": "airport",
+    "origin": {
+     "lat": 0.0,
+     "lon": 0.0
+    },
+    "rank_basis": "distance",
+    "status": "invalid_input"
+   }
+  },
+  {
    "id": "airport types on a postal query",
    "request": {
     "airport_types": [

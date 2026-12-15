@@ -74,7 +74,9 @@ console.log(r.items[0]?.city.name, r.items[0]?.distance_km);
 ~~~
 
 Lower `minPopulation` (Python `min_population`) to reach towns; the pack holds
-cities and towns down to 5,000 people.
+cities and towns down to 5,000 people. It also holds places the source calls a
+city whose population is unknown; they count as population 0, so only
+`min_population=0` reaches them.
 
 **The four nearest postal codes within 10 km**, on the command line:
 
@@ -83,7 +85,9 @@ thereabouts nearest --lat 48.8566 --lon 2.3522 --kind postal -k 4 --max-km 10 --
 ~~~
 
 With `max_km`, fewer than k items can come back. If nothing is within reach
-the status is `not_found`, which is an ordinary answer, not an error.
+the status is `not_found`, which is an ordinary answer, not an error. `max_km`
+is applied to the exact distance, so a reported `distance_km`, which is rounded
+to 0.001, can exceed `max_km` by under a metre.
 
 ## Start from a postal code or an airport code
 

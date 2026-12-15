@@ -566,6 +566,10 @@ INVALID = [
         {"lat": 0.0, "lon": 0.0, "kind": "airport", "airport_types": ["spaceport"]},
     ),
     (
+        "unknown airport type next to any",
+        {"lat": 0.0, "lon": 0.0, "kind": "airport", "airport_types": ["bogus", "any"]},
+    ),
+    (
         "airport types on a postal query",
         {"lat": 0.0, "lon": 0.0, "kind": "postal", "airport_types": ["heliport"]},
     ),

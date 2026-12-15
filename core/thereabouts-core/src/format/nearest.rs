@@ -201,7 +201,7 @@ impl Index {
                 ends.get_mut(layer),
                 bands.get_mut(layer).and_then(|b| b.get_mut(band)),
             ) {
-                *end = first + count;
+                *end = band_end(first, count)?;
                 *slot = (first, count);
             }
         }
@@ -247,7 +247,7 @@ impl Index {
             let mut cursor = Cursor::new(&layer.points);
             for (band_number, &(first, count)) in layer.bands.iter().enumerate() {
                 let mut previous: Option<(i32, u64)> = None;
-                for row in first..first + count {
+                for row in first..band_end(first, count)? {
                     let point = cursor.get(row)?;
                     let rank = to_index(point.rank)?;
                     ensure(
@@ -285,6 +285,12 @@ fn sorted_layers() -> impl Iterator<Item = &'static str> {
     let mut layers = LAYERS;
     layers.sort_unstable();
     layers.into_iter()
+}
+/// End row of a band read from disk; overflow means a corrupt directory.
+pub(crate) fn band_end(first: usize, count: usize) -> Result<usize> {
+    first
+        .checked_add(count)
+        .ok_or_else(|| Error::Corrupt("Invalid nearest band directory".into()))
 }
 fn to_index(value: u64) -> Result<usize> {
     usize::try_from(value).map_err(|_| Error::Corrupt("Oversized nearest index".into()))
