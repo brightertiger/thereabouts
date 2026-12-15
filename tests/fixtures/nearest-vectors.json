@@ -2074,6 +2074,304 @@
    }
   },
   {
+   "id": "city floor 1 excludes unknown populations",
+   "request": {
+    "k": 12,
+    "kind": "city",
+    "lat": 48.8566,
+    "lon": 2.3522,
+    "min_population": 1
+   },
+   "result": {
+    "items": [
+     {
+      "city": {
+       "city_id": "city:syn:0133",
+       "country": "FR",
+       "kind": "town",
+       "name": "City 133",
+       "name_en": null,
+       "population": 16970
+      },
+      "distance_km": 34.860857924985126,
+      "point": {
+       "lat": 48.851175,
+       "lon": 1.875797
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0196",
+       "country": "FR",
+       "kind": "city",
+       "name": "City 196",
+       "name_en": "City 196 (en)",
+       "population": 307131
+      },
+      "distance_km": 46.97400671302204,
+      "point": {
+       "lat": 49.085828,
+       "lon": 1.811634
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0007",
+       "country": "FR",
+       "kind": "town",
+       "name": "City 7",
+       "name_en": null,
+       "population": 25580
+      },
+      "distance_km": 54.66025545629969,
+      "point": {
+       "lat": 48.49686,
+       "lon": 2.859554
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0252",
+       "country": "FR",
+       "kind": "city",
+       "name": "City 252",
+       "name_en": "City 252 (en)",
+       "population": 4007869
+      },
+      "distance_km": 54.917270761773324,
+      "point": {
+       "lat": 48.469964,
+       "lon": 1.886932
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0126",
+       "country": "FR",
+       "kind": "city",
+       "name": "City 126",
+       "name_en": "City 126 (en)",
+       "population": 7067173
+      },
+      "distance_km": 56.7943767404726,
+      "point": {
+       "lat": 48.70679,
+       "lon": 3.093253
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0049",
+       "country": "FR",
+       "kind": "town",
+       "name": "City 49",
+       "name_en": null,
+       "population": 6340
+      },
+      "distance_km": 63.46150051460278,
+      "point": {
+       "lat": 49.329491,
+       "lon": 1.864239
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0084",
+       "country": "FR",
+       "kind": "city",
+       "name": "City 84",
+       "name_en": "City 84 (en)",
+       "population": 4137483
+      },
+      "distance_km": 66.36754999563847,
+      "point": {
+       "lat": 49.214161,
+       "lon": 1.623233
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0028",
+       "country": "FR",
+       "kind": "city",
+       "name": "City 28",
+       "name_en": "City 28 (en)",
+       "population": 396355
+      },
+      "distance_km": 67.71791732548279,
+      "point": {
+       "lat": 49.450736,
+       "lon": 2.55668
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0280",
+       "country": "FR",
+       "kind": "city",
+       "name": "City 280",
+       "name_en": "City 280 (en)",
+       "population": 189164
+      },
+      "distance_km": 68.05894434219404,
+      "point": {
+       "lat": 48.403103,
+       "lon": 2.974155
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0210",
+       "country": "FR",
+       "kind": "city",
+       "name": "City 210",
+       "name_en": "City 210 (en)",
+       "population": 299212
+      },
+      "distance_km": 69.86884570849939,
+      "point": {
+       "lat": 48.349143,
+       "lon": 1.791838
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0091",
+       "country": "FR",
+       "kind": "town",
+       "name": "City 91",
+       "name_en": null,
+       "population": 95043
+      },
+      "distance_km": 72.32507898018144,
+      "point": {
+       "lat": 49.451132,
+       "lon": 1.948828
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0217",
+       "country": "FR",
+       "kind": "town",
+       "name": "City 217",
+       "name_en": null,
+       "population": 11517
+      },
+      "distance_km": 74.59663726073384,
+      "point": {
+       "lat": 49.328675,
+       "lon": 1.624286
+      }
+     }
+    ],
+    "kind": "city",
+    "origin": {
+     "lat": 48.8566,
+     "lon": 2.3522
+    },
+    "rank_basis": "distance",
+    "status": "matched"
+   }
+  },
+  {
+   "id": "city max_km",
+   "request": {
+    "k": 10,
+    "kind": "city",
+    "lat": 48.8566,
+    "lon": 2.3522,
+    "max_km": 55.0,
+    "min_population": 0
+   },
+   "result": {
+    "items": [
+     {
+      "city": {
+       "city_id": "city:syn:0133",
+       "country": "FR",
+       "kind": "town",
+       "name": "City 133",
+       "name_en": null,
+       "population": 16970
+      },
+      "distance_km": 34.860857924985126,
+      "point": {
+       "lat": 48.851175,
+       "lon": 1.875797
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0196",
+       "country": "FR",
+       "kind": "city",
+       "name": "City 196",
+       "name_en": "City 196 (en)",
+       "population": 307131
+      },
+      "distance_km": 46.97400671302204,
+      "point": {
+       "lat": 49.085828,
+       "lon": 1.811634
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0147",
+       "country": "FR",
+       "kind": "city",
+       "name": "City 147",
+       "name_en": null,
+       "population": null
+      },
+      "distance_km": 51.62126976069119,
+      "point": {
+       "lat": 48.654254,
+       "lon": 1.718436
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0007",
+       "country": "FR",
+       "kind": "town",
+       "name": "City 7",
+       "name_en": null,
+       "population": 25580
+      },
+      "distance_km": 54.66025545629969,
+      "point": {
+       "lat": 48.49686,
+       "lon": 2.859554
+      }
+     },
+     {
+      "city": {
+       "city_id": "city:syn:0252",
+       "country": "FR",
+       "kind": "city",
+       "name": "City 252",
+       "name_en": "City 252 (en)",
+       "population": 4007869
+      },
+      "distance_km": 54.917270761773324,
+      "point": {
+       "lat": 48.469964,
+       "lon": 1.886932
+      }
+     }
+    ],
+    "kind": "city",
+    "origin": {
+     "lat": 48.8566,
+     "lon": 2.3522
+    },
+    "rank_basis": "distance",
+    "status": "matched"
+   }
+  },
+  {
    "id": "city near the south pole",
    "request": {
     "k": 4,
@@ -5993,6 +6291,67 @@
    "result": {
     "items": [],
     "kind": "city",
+    "origin": {
+     "lat": 0.0,
+     "lon": 0.0
+    },
+    "rank_basis": "distance",
+    "status": "invalid_input"
+   }
+  },
+  {
+   "id": "unknown airport type",
+   "request": {
+    "airport_types": [
+     "spaceport"
+    ],
+    "kind": "airport",
+    "lat": 0.0,
+    "lon": 0.0
+   },
+   "result": {
+    "items": [],
+    "kind": "airport",
+    "origin": {
+     "lat": 0.0,
+     "lon": 0.0
+    },
+    "rank_basis": "distance",
+    "status": "invalid_input"
+   }
+  },
+  {
+   "id": "airport types on a postal query",
+   "request": {
+    "airport_types": [
+     "heliport"
+    ],
+    "kind": "postal",
+    "lat": 0.0,
+    "lon": 0.0
+   },
+   "result": {
+    "items": [],
+    "kind": "postal",
+    "origin": {
+     "lat": 0.0,
+     "lon": 0.0
+    },
+    "rank_basis": "distance",
+    "status": "invalid_input"
+   }
+  },
+  {
+   "id": "population floor on an airport query",
+   "request": {
+    "kind": "airport",
+    "lat": 0.0,
+    "lon": 0.0,
+    "min_population": 0
+   },
+   "result": {
+    "items": [],
+    "kind": "airport",
     "origin": {
      "lat": 0.0,
      "lon": 0.0

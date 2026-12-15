@@ -442,6 +442,27 @@ def requests(rng: random.Random, spots: list[tuple[int, int]]) -> list[tuple[str
             },
         ),
         (
+            "city floor 1 excludes unknown populations",
+            {
+                "lat": 48.8566,
+                "lon": 2.3522,
+                "kind": "city",
+                "k": 12,
+                "min_population": 1,
+            },
+        ),
+        (
+            "city max_km",
+            {
+                "lat": 48.8566,
+                "lon": 2.3522,
+                "kind": "city",
+                "k": 10,
+                "max_km": 55.0,
+                "min_population": 0,
+            },
+        ),
+        (
             "city near the south pole",
             {"lat": -90.0, "lon": 0.0, "kind": "city", "k": 4, "min_population": 0},
         ),
@@ -539,6 +560,18 @@ INVALID = [
     (
         "airport types on a city query",
         {"lat": 0.0, "lon": 0.0, "kind": "city", "airport_types": ["any"]},
+    ),
+    (
+        "unknown airport type",
+        {"lat": 0.0, "lon": 0.0, "kind": "airport", "airport_types": ["spaceport"]},
+    ),
+    (
+        "airport types on a postal query",
+        {"lat": 0.0, "lon": 0.0, "kind": "postal", "airport_types": ["heliport"]},
+    ),
+    (
+        "population floor on an airport query",
+        {"lat": 0.0, "lon": 0.0, "kind": "airport", "min_population": 0},
     ),
     (
         "population floor on a postal query",
