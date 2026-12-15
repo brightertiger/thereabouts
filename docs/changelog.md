@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.1 — 2026-12-15
+
+- The PyPI page now carries project links (documentation, repository, issues,
+  changelog) and keywords. The npm package has keywords too.
+- Documentation: a new guide, "Offline reverse geocoding in Python", and search
+  and sharing metadata on the docs site.
+- No code changes.
+- Client version 0.2.1. The data release is unchanged (2026.10).
+
 ## 0.2.0 — 2026-12-04
 
 - New `standardize` in the Python and Node clients, the command line and the MCP

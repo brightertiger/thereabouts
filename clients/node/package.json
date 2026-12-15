@@ -1,6 +1,6 @@
 {
   "name": "thereabouts",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Offline geographic context from the shared Thereabouts Rust/WASM core",
   "type": "module",
   "exports": {
