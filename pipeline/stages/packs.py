@@ -1,9 +1,14 @@
-"""Build core before forward packs, accept each with the real reader, then index."""
+"""Build core before forward packs, accept each with the real reader, then index.
+
+Standalone families (core, nearest) read only the dataset; forward families pin
+the release's core pack and are built after it.
+"""
 
 from dataclasses import asdict
 from pathlib import Path
 from typing import cast
 
+from pipeline.config.release import STANDALONE_FAMILIES
 from pipeline.release import acceptance, bundle, client, samples
 from pipeline.runtime.jsonio import Object
 from pipeline.runtime.paths import located
@@ -19,7 +24,8 @@ class PacksStage(ReleaseStage):
             return []
         version = ctx.config.release.version
         families = ctx.config.release.packs.families
-        if families and "core" not in families:
+        pinned = [family for family in families if family not in STANDALONE_FAMILIES]
+        if pinned and "core" not in families:
             raise ValueError("Forward pack releases must include the core family")
         checks: Object = {
             # Thresholds, sample sizes and the shared vectors decide acceptance.
@@ -34,7 +40,7 @@ class PacksStage(ReleaseStage):
                 (Dependency("dataset", version),)
                 + (
                     ()
-                    if family == "core"
+                    if family in STANDALONE_FAMILIES
                     else (Dependency("packs", f"{version}/core"),)
                 ),
             )

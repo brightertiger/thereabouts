@@ -30,6 +30,10 @@ def call(geo: Any, request: Row, evidence: bool) -> Any:
         return geo.from_h3(values[0], evidence=evidence)
     if kind == "ip":
         return geo.ip(values[0], evidence=evidence)
+    if kind == "nearest":
+        # `layer` is the nearest kind: airport, city or postal.
+        layer = options.pop("layer")
+        return geo.nearest(values[0], values[1], layer, **options)
     return getattr(geo, kind)(values[0], evidence=evidence, **options)
 
 

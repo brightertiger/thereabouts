@@ -14,6 +14,7 @@ TOOLS = {"reverse", "h3", "geocode", "postal", "airport", "locode"} | {
     "plate",
     "standardize",
     "describe",
+    "nearest",
 }
 
 
@@ -98,11 +99,11 @@ def test_every_evidence_reason_and_rank_basis_is_spelled_in_its_source() -> None
 
 
 def test_families_match_the_supported_set_and_the_schema() -> None:
-    from pipeline.config.release import PACK_FAMILIES
+    from pipeline.config.release import OPTIONAL_FAMILIES, PACK_FAMILIES
 
     families = api()["families"]
     assert isinstance(families, dict)
-    assert tuple(families) == PACK_FAMILIES
+    assert tuple(families) == PACK_FAMILIES + OPTIONAL_FAMILIES
     tables = schema_description(REPOSITORY / "config/dataset.yaml")
     for family in families.values():
         assert set(family["tables"]) <= set(tables)

@@ -22,6 +22,7 @@ def test_acceptance_defaults_follow_the_world_test() -> None:
     assert acceptance.open_files == 256
     assert (acceptance.land_cells, acceptance.ocean_points) == (10000, 1000)
     assert (acceptance.names, acceptance.forward_rows) == (1000, 500)
+    assert acceptance.nearest_origins == 1000
     assert set(acceptance.minimum) == {
         "reverse",
         "ocean",
@@ -36,6 +37,9 @@ def test_acceptance_defaults_follow_the_world_test() -> None:
         "phone",
         "plates",
         "vectors",
+        "nearest_airport",
+        "nearest_city",
+        "nearest_postal",
     }
     assert all(value == 1.0 for value in acceptance.minimum.values())
 
