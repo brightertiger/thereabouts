@@ -68,11 +68,15 @@ registry as `io.github.brightertiger/thereabouts`, as a PyPI package run with
 `uvx`. Bump its three version strings (`version`, the package `version` and
 the `thereabouts[mcp]==X.Y.Z` runtime argument) with every release. The
 registry checks ownership through the `mcp-name:` comment in the PyPI readme,
-so publish to the registry only after the matching version is live on PyPI:
+so publish to the registry only after the matching version is live on PyPI.
+
+The publish step is the `MCP registry` workflow (`mcp-registry.yml`). It runs
+only on a tag, checks that the tag matches `server.json`, installs the pinned,
+signature-checked `mcp-publisher`, logs in with GitHub OIDC and publishes. No
+token or secret is involved:
 
 ~~~sh
-mcp-publisher login github     # or: login github --token "$TOKEN"; in Actions: login github-oidc
-mcp-publisher publish
+gh workflow run mcp-registry.yml --ref vX.Y.Z
 ~~~
 
 The code licence is MIT; review the data redistribution requirements described

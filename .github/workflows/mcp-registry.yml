@@ -1,0 +1,49 @@
+name: MCP registry
+# Publishes server.json to the official MCP registry with GitHub OIDC: no token
+# or secret. Run it on a release tag after that version is live on PyPI, since
+# the registry reads the mcp-name line from the PyPI readme:
+#   gh workflow run mcp-registry.yml --ref vX.Y.Z
+# It can also run from main (no --ref) to publish the server.json on main.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      MCP_PUBLISHER_VERSION: v1.8.33
+    steps:
+      - uses: actions/checkout@v4
+      - name: Require the tag to match server.json
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          jq -e --arg v "${GITHUB_REF_NAME#v}" \
+            '.version == $v and all(.packages[]; .version == $v)' server.json
+      - name: Install cosign
+        uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.1.2
+      - name: Download and verify mcp-publisher
+        run: |
+          set -euo pipefail
+          os="$(uname -s | tr '[:upper:]' '[:lower:]')"
+          arch="$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/')"
+          archive="mcp-publisher_${os}_${arch}.tar.gz"
+          base_url="https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}"
+
+          curl --fail --location --silent --show-error --output "$archive" "$base_url/$archive"
+          curl --fail --location --silent --show-error --output "$archive.sigstore.json" "$base_url/$archive.sigstore.json"
+          cosign verify-blob \
+            --bundle "$archive.sigstore.json" \
+            --certificate-identity "https://github.com/modelcontextprotocol/registry/.github/workflows/release.yml@refs/tags/${MCP_PUBLISHER_VERSION}" \
+            --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
+            "$archive"
+          tar xzf "$archive" mcp-publisher
+          rm -f "$archive" "$archive.sigstore.json"
+      # The registry token lasts five minutes, so log in right before publishing.
+      - name: Authenticate to the MCP registry
+        run: ./mcp-publisher login github-oidc
+      - name: Publish server.json to the MCP registry
+        run: ./mcp-publisher publish
