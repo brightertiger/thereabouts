@@ -4,8 +4,8 @@ build-backend = "maturin"
 
 [project]
 name = "thereabouts"
-version = "0.3.0"
-description = "Offline geographic context from a shared Rust core"
+version = "0.3.1"
+description = "Offline geocoding without an API key: country, region, city and timezone for coordinates, place names, postal codes, IPs and more (Python, Rust core)"
 authors = [
     {name = "Ujjwal Singh Rao", email = "ujjwalsrao@gmail.com"},
     {name = "Ricky Singh", email = "rickragv@gmail.com"},
@@ -17,6 +17,7 @@ requires-python = ">=3.11"
 keywords = [
     "geocoding", "reverse-geocoding", "offline", "geospatial", "timezone", "h3",
     "postal-codes", "ip-geolocation", "airports", "rust", "mcp",
+    "offline-geocoding", "geocoder", "reverse-geocoder", "timezone-lookup", "mcp-server",
 ]
 dependencies = ["numpy>=2.0,<2.4"]
 

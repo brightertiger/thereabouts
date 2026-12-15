@@ -1,7 +1,7 @@
 site_name: Thereabouts
 site_description: >-
-  Thereabouts adds geographic context to a place reference without a network
-  call or an API key. Queries run offline against data you install once.
+  Thereabouts is an offline geocoding library: it adds geographic context to a
+  place reference without a network call or an API key. Queries run offline against data you install once.
 site_url: https://brightertiger.github.io/thereabouts/
 repo_url: https://github.com/brightertiger/thereabouts
 repo_name: brightertiger/thereabouts

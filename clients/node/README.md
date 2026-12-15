@@ -1,8 +1,9 @@
 # Thereabouts for Node
 
-Offline geographic context from one Rust core compiled to WebAssembly:
-coordinates, H3 cells, town names, postal codes, airports, UN/LOCODEs, phone
-numbers, IP addresses and vehicle plates. Node 22 or 24, ESM, with TypeScript
+Thereabouts is an offline geocoding library: country, subdivision, city and
+timezone for coordinates, H3 cells, town names, postal codes, airports,
+UN/LOCODEs, phone numbers, IP addresses and vehicle plates, with no API key,
+from one Rust core compiled to WebAssembly. Node 22 or 24, ESM, with TypeScript
 declarations. No compiler is needed to install. No geographic data is bundled,
 and lookups never download data. The code is MIT licensed; the embedded ISO 3166 table is LGPL-2.1-or-later data from Debian iso-codes.
 
@@ -95,9 +96,9 @@ MCP host (THEREABOUTS_PYTHON overrides the default python3 executable).
 The store is shared with Python/native: packs/<family>/<dataset-version>
 and active.json, with old family pointers still discoverable. Discovery uses
 dataDir, THEREABOUTS_DATA, then the platform user-data directory. The default
-release is the project's GitHub releases; THEREABOUTS_RELEASE_TOKEN (or
-GITHUB_TOKEN) reads them while the repository is private, and --from or
-THEREABOUTS_RELEASE_URL selects another source. `data install dataset` restores
+release is the project's public GitHub releases (no token needed;
+THEREABOUTS_RELEASE_TOKEN or GITHUB_TOKEN only serve a private copy), and
+--from or THEREABOUTS_RELEASE_URL selects another source. `data install dataset` restores
 the Parquet dataset under dataset/<version>/.
 Install uses Node fetch, exact Range resume, sha256, strict ustar extraction,
 WASM pack verification and atomic activation. An interrupted transfer resumes
