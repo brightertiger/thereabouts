@@ -131,8 +131,6 @@ string columns, numeric arrays and validity masks, with candidates omitted.
 Remove rows with missing or invalid coordinates first.
 
 ~~~python
-import numpy as np
-
 with Geocoder() as geo:
     cols = geo.reverse_columns(
         df["lat"].to_numpy(dtype=float), df["lon"].to_numpy(dtype=float)

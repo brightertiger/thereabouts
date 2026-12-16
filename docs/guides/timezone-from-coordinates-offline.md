@@ -78,10 +78,10 @@ network, though on Windows and in some slim containers you also need
 `pip install tzdata`.
 
 ~~~python
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from zoneinfo import ZoneInfo
 
-moment = datetime(2026, 7, 1, 12, 0, tzinfo=timezone.utc)
+moment = datetime(2026, 7, 1, 12, 0, tzinfo=UTC)
 
 for name in sites["timezone"].dropna().unique():
     print(name, moment.astimezone(ZoneInfo(name)).isoformat())
