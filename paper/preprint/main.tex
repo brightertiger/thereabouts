@@ -91,7 +91,9 @@ record, gets the city right on \stGParserLenient\,\% of the
 project's own \stGate\,\% bar. On \CP{}, \cpNAll{} hand-reviewed
 coordinates, Thereabouts names the expected city for \cpTbHoldCity{} of
 the \cpNHold{} holdout points and the \rg{} package for
-\cpRgHoldCity{}. The parsing, \code{standardize} and cost figures are
+\cpRgHoldCity{}; the set follows Thereabouts' convention of naming a
+large city over its districts, and most of \rg{}'s misses are
+districts and villages. The parsing, \code{standardize} and cost figures are
 quoted from the projects' documentation; only the coordinate benchmark is
 recomputed from saved predictions.
 \end{abstract}
@@ -619,14 +621,30 @@ By group over all points, Thereabouts names the expected city for
 \cpNRural{} rural points; \rg{} for \cpRgLargeCityCity{},
 \cpRgNeighbourCity{}, \cpRgTownCity{} and \cpRgRuralCity{}.
 
-The two tools answer different questions. \rg{} returns the nearest
-place in its GeoNames table, whatever its distance, and inside a
-large city that place can be a district the reference set does not
-accept. Thereabouts returns the city its data assigns to the cell, under
-the same convention the reference set was written to, and returns no
-city where its data assigns none. The large-city and neighbour groups
-test exactly that convention; the town and rural groups test whether a
-small settlement is found at all.
+Most of the gap is a difference of convention, not of error. \rg{}
+returns the nearest place in its bundled copy of GeoNames'
+\code{cities1000} table (places with more than 1,000 inhabitants, and
+administrative seats), whatever its distance. Inside a large city
+that place is usually a district: it answers Azimpur for central Dhaka,
+New Delhi for Delhi and Bara Bazar for Kolkata, and so names another
+place on \cpRgLargeCityWrong{} of the \cpNLargeCity{} large-city
+points. The reference set, like Thereabouts, expects the containing
+city there, so these counts understate how useful \rg{} is to a user
+who wants the district. The rural points are villages, which are
+likely to fall below that table's population floor: \rg{} names
+another place on \cpRgRuralWrong{} of the \cpNRural{} rural points
+and gets the country right on \cpRgRuralCountry{} of them. On the
+neighbour and town points the two tools are closer:
+\cpRgNeighbourCity{} of \cpNNeighbour{} and \cpRgTownCity{} of
+\cpNTown{} for \rg{}, against \cpTbNeighbourCity{} and
+\cpTbTownCity{}.
+
+Thereabouts is wrong on \cpTbAllWrong{} of the \cpNAll{} points. On
+three points at the edge of large cities it names a smaller place (Tongi for Dhaka, Bah\c{c}ek\"oy for Istanbul and
+Baoyuan for Tianjin), and on two rural points it names a neighbouring
+or containing settlement instead of the village (Shirakawa for
+Ogimachi, Kwa Noheleni for Nieu-Bethesda). Two of the five are holdout
+points.
 
 \subsection{Cost}
 \label{sec:res-cost}
@@ -687,9 +705,12 @@ lenient points more on \RP{} for the default model and
 \dvLargeSlower{} times the time. For turning text into a city record,
 the parser is what keeps \code{standardize} under its own wrong-answer
 bar on new text: with it, \stGParserWrong\,\% of answers on \FC{} are
-wrong, without it \stGNoneWrong\,\%. On coordinates, the \CP{} counts
-in Table~\ref{tab:cp} show how often each tool gives the city a
-human reviewer expects under one stated convention.
+wrong, without it \stGNoneWrong\,\%. On coordinates, Thereabouts gives the
+city a human reviewer expects, under one stated convention, on
+\cpTbHoldCity{} of \cpNHold{} holdout points against \cpRgHoldCity{}
+for \rg{}; the comparison says that a nearest-place lookup does not
+return the containing city inside large cities or name small villages,
+not that it is a poor nearest-place lookup.
 
 \paragraph{Where the libraries lose.} libpostal is about \dvSpeedup{}
 times faster per address, which decides the matter when the input is

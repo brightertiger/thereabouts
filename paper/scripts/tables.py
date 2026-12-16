@@ -184,8 +184,11 @@ def macros(num: Numbers, labels: list[str], metrics: dict | None) -> list[str]:
             f"cp{t}AllCityPct",
             f"cp{t}DevCity",
             f"cp{t}DevCityPct",
+            f"cp{t}AllWrong",
         ]
         names += [f"cp{t}{macro}City" for _, macro, _ in GROUPS]
+        names += [f"cp{t}{macro}Wrong" for _, macro, _ in GROUPS]
+        names += [f"cp{t}{macro}Country" for _, macro, _ in GROUPS]
         names += [f"cp{t}Ms", f"cp{t}Pnn"]
     if metrics is None:
         for name in names:
@@ -215,9 +218,12 @@ def macros(num: Numbers, labels: list[str], metrics: dict | None) -> list[str]:
         values[f"cp{t}AllCity"] = str(every["city_correct"])
         values[f"cp{t}AllCityPct"] = pct(every["city_correct"], every["n"])
         values[f"cp{t}DevCity"] = str(dev["city_correct"])
+        values[f"cp{t}AllWrong"] = str(every["city_wrong"])
         values[f"cp{t}DevCityPct"] = pct(dev["city_correct"], dev["n"])
         for key, macro, _ in GROUPS:
             values[f"cp{t}{macro}City"] = str(m["groups"][key]["city_correct"])
+            values[f"cp{t}{macro}Wrong"] = str(m["groups"][key]["city_wrong"])
+            values[f"cp{t}{macro}Country"] = str(m["groups"][key]["country_correct"])
         values[f"cp{t}Ms"] = ms(m["ms_median"])
         values[f"cp{t}Pnn"] = ms(m["ms_p99"])
     for name in names:
@@ -293,7 +299,7 @@ def table_standardize(num: Numbers) -> str:
 
 def table_citypoints(metrics: dict | None) -> str:
     out = [
-        r"\setlength{\tabcolsep}{4pt}",
+        r"\setlength{\tabcolsep}{3pt}",
         r"\begin{tabular}{@{}lrrrrr@{}}",
         r"\toprule",
         r"Tool & $n$ & Country & City right & Wrong & No city \\",
