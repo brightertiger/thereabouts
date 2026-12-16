@@ -1,6 +1,6 @@
 {
   "name": "thereabouts",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "description": "Offline geocoding without an API key: country, region, city and timezone for coordinates, place names, postal codes, IPs and more (Node, WASM)",
   "mcpName": "io.github.brightertiger/thereabouts",
   "type": "module",
@@ -19,7 +19,7 @@
     "LICENSES"
   ],
   "engines": {
-    "node": "^22.0.0 || ^24.0.0"
+    "node": ">=22"
   },
   "scripts": {
     "build": "node scripts/build-wasm.mjs",

@@ -14,7 +14,7 @@
 - [Get a timezone from coordinates in JavaScript, offline](https://brightertiger.github.io/thereabouts/guides/timezone-from-coordinates-javascript/): IANA timezone for a latitude and longitude in Node.js, one point or a list, with a local time
 - [Python client](https://brightertiger.github.io/thereabouts/clients/python/): Geocoder, lookups, results, batches, errors
 - [Standardize](https://brightertiger.github.io/thereabouts/clients/standardize/): messy place text to one ISO-coded record
-- [Node client](https://brightertiger.github.io/thereabouts/clients/node/): the WebAssembly library for Node 22 and 24
+- [Node client](https://brightertiger.github.io/thereabouts/clients/node/): the WebAssembly library for Node 22 or later
 - [Command line](https://brightertiger.github.io/thereabouts/clients/cli/): the thereabouts command, including CSV batches
 - [MCP server](https://brightertiger.github.io/thereabouts/clients/mcp/): lookups as tools for MCP clients
 - [Installing data](https://brightertiger.github.io/thereabouts/clients/data-install/): data packs, sources, store layout

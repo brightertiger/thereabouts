@@ -37,7 +37,7 @@ is straight-line, not travel distance; see
 ~~~sh
 pip install thereabouts            # Python 3.11+, installs the thereabouts command
 pip install "thereabouts[mcp]"     # adds the MCP server
-npm install thereabouts            # Node 22 or 24, ESM, WebAssembly, no compiler needed
+npm install thereabouts            # Node 22 or later (tested on 22, 24 and 26), ESM, WebAssembly, no compiler needed
 ~~~
 
 The npm package also provides `npx thereabouts`, the same command line. Nothing
@@ -188,7 +188,7 @@ If you use Thereabouts in research, cite the software:
   title        = {Thereabouts: offline geographic context from a shared Rust core},
   year         = {2026},
   howpublished = {\url{https://github.com/brightertiger/thereabouts}},
-  note         = {Version 0.3.2}
+  note         = {Version 0.3.3}
 }
 ```
 

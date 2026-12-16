@@ -3,7 +3,7 @@
 Thereabouts is an offline geocoding library: country, subdivision, city and
 timezone for coordinates, H3 cells, town names, postal codes, airports,
 UN/LOCODEs, phone numbers, IP addresses and vehicle plates, with no API key,
-from one Rust core compiled to WebAssembly. Node 22 or 24, ESM, with TypeScript
+from one Rust core compiled to WebAssembly. Node 22 or later (tested on 22, 24 and 26), ESM, with TypeScript
 declarations. No compiler is needed to install. No geographic data is bundled,
 and lookups never download data. The code is MIT licensed; the embedded ISO 3166 table is LGPL-2.1-or-later data from Debian iso-codes.
 

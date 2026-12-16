@@ -640,7 +640,7 @@ The Node binding uses this same portable policy through WASM.
 
 ## Node implementation
 
-The ESM package supports Node 22 and 24. Scalar library methods are async and
+The ESM package supports Node 22 or later (tested on 22, 24 and 26). Scalar library methods are async and
 return the same snake_case result objects. reverseMany is an async iterable.
 The host supplies stable file descriptors, sizes and exact positioned reads;
 the WASM module owns every pack decoder and lookup. There is no native addon.

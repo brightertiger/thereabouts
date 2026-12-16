@@ -8,7 +8,7 @@ You have a latitude and longitude and need the IANA timezone name, such as `Euro
 
 ## Install
 
-Node 22 or 24, ESM only.
+Node 22 or later (tested on 22, 24 and 26), ESM only.
 
 ~~~sh
 npm install thereabouts

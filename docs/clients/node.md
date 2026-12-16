@@ -1,6 +1,6 @@
 # Node client
 
-Offline geographic context for Node 22 or 24. ESM only, with TypeScript
+Offline geographic context for Node 22 or later (tested on 22, 24 and 26). ESM only, with TypeScript
 declarations. The Rust core ships as WebAssembly, so installing needs no
 compiler and there are no native add-ons. No data is bundled.
 

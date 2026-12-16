@@ -153,7 +153,7 @@ def create_server(geo: Geocoder | LazyGeocoder) -> MCPServer[None]:
     A LazyGeocoder is opened on the first tool call that needs data.
     """
     server: MCPServer[None] = MCPServer(
-        "Thereabouts", version="0.3.2", instructions=INSTRUCTIONS, log_level="WARNING"
+        "Thereabouts", version="0.3.3", instructions=INSTRUCTIONS, log_level="WARNING"
     )
     cache: list[dictionary.Dictionary] = []
 

@@ -3,7 +3,7 @@
   "name": "io.github.brightertiger/thereabouts",
   "title": "Thereabouts offline geocoding",
   "description": "Offline geocoding: country, city, timezone for places, postal codes, IPs. Install data packs first",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "websiteUrl": "https://brightertiger.github.io/thereabouts/clients/mcp/",
   "repository": {
     "url": "https://github.com/brightertiger/thereabouts",
@@ -15,13 +15,13 @@
       "registryType": "pypi",
       "registryBaseUrl": "https://pypi.org",
       "identifier": "thereabouts",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "runtimeHint": "uvx",
       "runtimeArguments": [
         {
           "type": "named",
           "name": "--with",
-          "value": "thereabouts[mcp]==0.3.2",
+          "value": "thereabouts[mcp]==0.3.3",
           "description": "The mcp extra holds the MCP SDK the server needs"
         }
       ],
