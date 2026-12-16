@@ -418,8 +418,11 @@ would give, not agreement with an outside gazetteer.
 \subsection{\CP{}}
 
 \CP{} is a reference set of \dsCpAll{} coordinates in
-\dsCpCountries{} countries, built by the Thereabouts authors to check
-the city field of a reverse geocoder. Each point is a landmark or a
+\dsCpCountries{} countries, built for the Thereabouts project to check
+the city field of a reverse geocoder. The authors set its scope and its
+city convention; an AI research agent did the desk research, choosing
+the points and reading the sources, without access to any Thereabouts
+answer. Each point is a landmark or a
 documented village centre chosen by geography before any grading, with
 an expected city under the convention of Section~\ref{sec:libs} and
 optional accepted aliases. There are four groups: \dsCpLargeCity{}
@@ -781,8 +784,9 @@ United States (\stWrongUs\,\%) and Japan (\stWrongJp\,\%), mostly
 districts, suburbs and post towns that the data does not hold as
 cities. Only repostal-small was measured inside \code{standardize}.
 
-\paragraph{\CP{}.} The \dsCpAll{} points were chosen by the
-Thereabouts authors, follow Thereabouts' city convention, and are not a
+\paragraph{\CP{}.} The \dsCpAll{} points were chosen for the
+Thereabouts project by an AI research agent working to the authors'
+scope, follow Thereabouts' city convention, and are not a
 random or population-weighted sample; points in the same settlement are
 correlated, and \dsCpTowns{} towns give fewer independent examples than
 their \dsCpTown{} points suggest. The dev points were seen while the city
@@ -834,7 +838,8 @@ The authors chose the four endpoints, the test sets and the
 baselines. Claude Code agents running Claude Opus 5.5, Claude Sonnet 5.5
 and Claude Fable 5.2 implemented the libraries' code and the evaluation
 scripts under the authors' direction, ran the coordinate benchmark and
-drafted the text. The authors are responsible for the methods, results
+drafted the text. The \CP{} reference set was researched by an AI
+agent to a scope and city convention the authors set. The authors are responsible for the methods, results
 and conclusions.
 
 \bibliographystyle{plainnat}
