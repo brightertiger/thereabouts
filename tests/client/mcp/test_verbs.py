@@ -4,10 +4,13 @@ import asyncio
 from pathlib import Path
 from typing import Any
 
+import pytest
 from mcp import Client
 
-from thereabouts import Geocoder
-from thereabouts.mcp_service.server import create_server
+from thereabouts import ClosedGeocoderError, Geocoder
+from thereabouts.mcp_service.server import LazyGeocoder, create_server
+
+from ..cli.helpers import install_fixture
 
 PACKS = Path(__file__).parents[2] / "fixtures/packs"
 
@@ -106,3 +109,34 @@ def test_nearest_tool_returns_the_client_json() -> None:
     assert not result.is_error
     assert result.structured_content == expected
     assert negative.is_error and "invalid_input" in str(negative.content)
+
+
+def test_server_starts_without_data_and_serves_data_installed_later(
+    tmp_path: Path,
+) -> None:
+    lazy = LazyGeocoder(tmp_path)
+
+    async def check() -> None:
+        with lazy:
+            async with Client(create_server(lazy)) as client:
+                assert "reverse" in {t.name for t in (await client.list_tools()).tools}
+                assert not (await client.call_tool("describe", {})).is_error
+                missing = await client.call_tool(
+                    "reverse", {"lat": 48.8566, "lon": 2.3522}
+                )
+                assert missing.is_error
+                assert "data_not_installed" in str(missing.content)
+                assert "thereabouts data install core" in str(missing.content)
+
+                install_fixture(tmp_path, PACKS / "core-sample")
+                found = await client.call_tool(
+                    "reverse", {"lat": 48.8566, "lon": 2.3522}
+                )
+                assert not found.is_error
+                assert found.structured_content is not None
+                assert found.structured_content["status"] == "matched"
+
+    asyncio.run(check())
+    assert lazy.geocoder is not None  # opened once, then closed with the server
+    with pytest.raises(ClosedGeocoderError):
+        lazy.geocoder.reverse(lat=0.0, lon=0.0)

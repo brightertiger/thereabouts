@@ -2,9 +2,18 @@
 
 `thereabouts mcp` serves the lookups to any Model Context Protocol client over
 stdio. It is read-only: no tool installs data, reads arbitrary paths or uses the
-network. Install data first with `thereabouts data install` (see
-[data-install.md](data-install.md)); a tool whose pack is missing returns a
-`data_not_installed` error that names the command to run.
+network. Install data with `thereabouts data install` (see
+[data-install.md](data-install.md)), for example
+`thereabouts data install core`.
+
+The server starts even when no data is installed, so a client can connect and
+list its tools and resources; `describe` and the dictionary resources work
+without data. A tool whose pack is missing returns a `data_not_installed` error
+that names the command to run, such as `data_not_installed: core data is not
+installed. Install it once with: thereabouts data install core`. Data installed
+while the server runs is used from the next tool call, without a restart. A
+store that is present but unusable (a corrupt pack, or a data directory that is
+a file) still stops the server at startup with an error.
 
 ~~~sh
 pip install "thereabouts[mcp]"

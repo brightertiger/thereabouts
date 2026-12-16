@@ -113,19 +113,16 @@ def test_real_console_mcp_returns_current_result_json(tmp_path: Path) -> None:
     assert eof.returncode == 0 and not eof.stdout
 
 
-def test_empty_ndjson_and_missing_mcp_data(tmp_path: Path) -> None:
+def test_empty_ndjson_and_mcp_without_data(tmp_path: Path) -> None:
     store = tmp_path / "store"
     install_fixture(store, FIXTURES / "packs/core-sample")
     empty = tmp_path / "empty.ndjson"
     empty.write_text("")
     result = console(store, "reverse", str(empty), "--json")
     assert result.returncode == 0 and json.loads(result.stdout) == {"results": []}
+    # Without data the server still starts; its tools report the install command.
     missing = console(tmp_path / "absent", "mcp")
-    assert missing.returncode == 3
-    assert missing.stderr.splitlines() == [
-        "core data is not installed. Install it with:",
-        "thereabouts data install core",
-    ]
+    assert missing.returncode == 0 and not missing.stdout and not missing.stderr
 
 
 def test_current_mcp_missing_extra_message(tmp_path: Path) -> None:
