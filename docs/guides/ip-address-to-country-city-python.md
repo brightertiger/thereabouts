@@ -15,13 +15,14 @@ address leaves your machine.
 
 ~~~sh
 pip install thereabouts pandas     # Python 3.11+
-thereabouts data install ip
+thereabouts data install core ip
 ~~~
 
-The `ip` pack is 34 MB to download and 42 MB unpacked in release 2026.10. See
-[installing data](../clients/data-install.md). With the `core` pack also
-installed, results carry the canonical city and timezone; without it the pack
-keeps its own source fields.
+The `ip` pack is 34 MB to download and 42 MB unpacked in release 2026.10. The
+`core` pack is 460 MB to download and 2.9 GB unpacked. With `core` installed,
+IP results carry the canonical city and timezone; with `ip` alone the pack keeps
+its own source fields and the city comes back empty. If you only need a
+country, install `ip` alone. See [installing data](../clients/data-install.md).
 
 ## One address
 
@@ -33,6 +34,8 @@ with Geocoder() as geo:
     print(r.status, r.country.code if r.country else None)
     print(r.city.name if r.city else None)
 ~~~
+
+<!-- TODO-OUTPUT: one-address output, from the CI run with core and ip installed -->
 
 IPv4 and IPv6 literals both work. The result is the usual `Result`: check
 `status` first, and read `country` and `city` as `None` when there is no answer
@@ -59,7 +62,7 @@ log = pd.DataFrame(
     }
 )
 
-def ip_columns(result):
+def place_of(result):
     return {
         "status": result.status,
         "country": result.country.code if result.country else None,
@@ -67,14 +70,16 @@ def ip_columns(result):
     }
 
 with Geocoder() as geo:
-    found = pd.DataFrame([ip_columns(geo.ip(a)) for a in log["address"]])
+    found = pd.DataFrame([place_of(geo.ip(a)) for a in log["address"]])
 
 print(log.join(found))
 ~~~
 
+<!-- TODO-OUTPUT: column output, from the CI run with core and ip installed -->
+
 Open the `Geocoder` once for the whole column. For very long columns,
-`geo.ip_columns(addresses)` returns NumPy columns; print its keys before you
-build a frame from them.
+`geo.ip_columns(addresses)` returns NumPy columns instead of one result per
+address.
 
 ## Read the status
 
@@ -82,7 +87,7 @@ build a frame from them.
 | --- | --- |
 | a public address in a published range | `matched`, with a country and often a city |
 | a documentation, private or loopback range | no country; the repository's sample data notes that release 2026.10 answers `matched` with no country and no city, not `not_found` |
-| text that is not an address | not a located answer; read `status` and `hint` |
+| text that is not an address | `invalid_input`; read `hint` |
 
 Test `country is not None`, not only `status == "matched"`, before you count a
 row as located. The repository's

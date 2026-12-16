@@ -70,6 +70,26 @@ out = df.join(found)
 print(out)
 ~~~
 
+~~~text
+         store      lat       lon country          state       city  \
+0        Paris  48.8566    2.3522      FR  Ile-de-France      Paris   
+1    Singapore   1.3521  103.8198      SG            NaN  Singapore   
+2       Mumbai  18.9220   72.8347      IN    Maharashtra     Mumbai   
+3  Lost at sea  19.0000   72.6000     NaN            NaN        NaN   
+4       No GPS      NaN       NaN     NaN            NaN        NaN   
+5      Bad row  95.0000    0.0000     NaN            NaN        NaN   
+
+         timezone         status  
+0    Europe/Paris        matched  
+1  Asia/Singapore        matched  
+2    Asia/Kolkata        matched  
+3             NaN      not_found  
+4             NaN            NaN  
+5             NaN  invalid_input  
+~~~
+
+Singapore has no state, so that cell is empty even though the row matched.
+
 Rows without a coordinate are left out of the call and come back with empty
 place columns, because `join` matches on the index. Every row that went in
 gets a `status`.
@@ -87,6 +107,15 @@ Each result has a `status`. A miss is an ordinary answer, not an exception.
 ~~~python
 print(out["status"].value_counts(dropna=False))
 needs_review = out[out["status"] != "matched"]
+~~~
+
+~~~text
+status
+matched          3
+not_found        1
+NaN              1
+invalid_input    1
+Name: count, dtype: int64
 ~~~
 
 A `matched` result can still be approximate. If you need to know, add
@@ -111,8 +140,15 @@ with Geocoder() as geo:
 print(cols.keys())
 ~~~
 
-Print the keys before you build a frame from them, and see the
-[Python client](../clients/python.md#batches).
+~~~text
+dict_keys(['status', 'status_categories', 'kind', 'kind_categories', 'match', 'match_categories', 'country_code', 'country_code_categories', 'country_code3', 'country_code3_categories', 'country_name', 'country_name_categories', 'state_code', 'state_code_categories', 'state_name', 'state_name_categories', 'city_id', 'city_id_categories', 'city_name', 'city_name_categories', 'city_name_en', 'city_name_en_categories', 'city_kind', 'city_kind_categories', 'timezone', 'timezone_categories', 'cell', 'cell_categories', 'rank_basis', 'rank_basis_categories', 'hint', 'hint_categories', 'point_lat', 'point_lat_valid', 'point_lon', 'point_lon_valid', 'city_point_lat', 'city_point_lat_valid', 'city_point_lon', 'city_point_lon_valid', 'distance_band_greater_than_km', 'distance_band_greater_than_km_valid', 'distance_band_at_most_km', 'distance_band_at_most_km_valid', 'city_population', 'city_population_valid'])
+~~~
+
+Each string field, such as `country_code` or `timezone`, comes with a
+`<field>_categories` entry that holds its dictionary. Numeric fields, such as
+`point_lat` and `city_population`, come with a `_valid` mask. Use
+`city_name`, `country_code` and `timezone` for the three columns this page
+builds. See the [Python client](../clients/python.md#batches).
 
 ## When this is the wrong tool
 

@@ -31,6 +31,10 @@ with Geocoder() as geo:
     print(r.status, r.timezone)
 ~~~
 
+~~~text
+matched Europe/Paris
+~~~
+
 `r.timezone` is an IANA timezone name, or `None` when the lookup has no
 timezone for the point. Check `r.status` first. A point in open water comes
 back as `not_found`.
@@ -56,6 +60,14 @@ sites["status"] = [r.status for r in results]
 print(sites)
 ~~~
 
+~~~text
+        site      lat       lon        timezone     status
+0      Paris  48.8566    2.3522    Europe/Paris    matched
+1  Singapore   1.3521  103.8198  Asia/Singapore    matched
+2     Mumbai  18.9220   72.8347    Asia/Kolkata    matched
+3   Open sea  19.0000   72.6000             NaN  not_found
+~~~
+
 `reverse_many` returns results in input order, so the lists line up with the
 rows. Open the `Geocoder` once for the whole frame.
 
@@ -73,6 +85,12 @@ moment = datetime(2026, 7, 1, 12, 0, tzinfo=timezone.utc)
 
 for name in sites["timezone"].dropna().unique():
     print(name, moment.astimezone(ZoneInfo(name)).isoformat())
+~~~
+
+~~~text
+Europe/Paris 2026-07-01T14:00:00+02:00
+Asia/Singapore 2026-07-01T20:00:00+08:00
+Asia/Kolkata 2026-07-01T17:30:00+05:30
 ~~~
 
 The offset depends on the date, because of daylight saving time. Always convert
