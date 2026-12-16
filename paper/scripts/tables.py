@@ -257,7 +257,7 @@ def table_standardize(num: Numbers) -> str:
     gate = num.f("stGate")
     sets = [
         ("Fresh Cities", "G", r"held out"),
-        ("New Cities", "F", r"one rule read"),
+        ("Reviewed Cities", "F", r"one rule read"),
         ("Real Places", "A", r"development"),
     ]
     runs = [("Parser", "repostal + rules"), ("None", "rules only")]
