@@ -8,6 +8,7 @@
 - [Offline reverse geocoding in Python](https://brightertiger.github.io/thereabouts/guides/offline-reverse-geocoding-python/): coordinates to country, region, city and timezone, single and batch
 - [Offline reverse geocoding in Node.js](https://brightertiger.github.io/thereabouts/guides/offline-reverse-geocoding-nodejs/): coordinates to country, region, city and timezone in Node.js, single and batch
 - [Find the nearest airport, city or postal code](https://brightertiger.github.io/thereabouts/guides/nearest-airport-city-postal-code/): the k closest airports, cities or postal codes to a coordinate, with straight-line distances
+- [Thereabouts compared with reverse_geocoder, geopy and timezonefinder](https://brightertiger.github.io/thereabouts/guides/reverse-geocoder-alternatives/): which offline geocoding library for which job, a feature table, and measured results against reverse_geocoder
 - [Add country, state and city columns to a pandas DataFrame](https://brightertiger.github.io/thereabouts/guides/reverse-geocode-pandas-dataframe/): reverse geocode a column of coordinates offline
 - [Get the timezone for coordinates without an API](https://brightertiger.github.io/thereabouts/guides/timezone-from-coordinates-offline/): IANA timezone for a latitude and longitude, one point or a column
 - [Geolocate IP addresses offline in Python](https://brightertiger.github.io/thereabouts/guides/ip-address-to-country-city-python/): country and city for IPv4 and IPv6 addresses, including a pandas column
