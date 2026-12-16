@@ -238,6 +238,7 @@ node_modules/
 
 # Operator scripts (VM bootstrap, delivery, e2e driver) stay local.
 scripts/
+!/paper/scripts/
 
 # Built documentation site
 /site/
