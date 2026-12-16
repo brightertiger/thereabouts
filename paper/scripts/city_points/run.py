@@ -60,7 +60,7 @@ def run_thereabouts(points):
 
     with geo:
         rows = time_lookups(points, lookup)
-        release = getattr(geo._handles, "version", None)  # noqa: SLF001
+        release = getattr(geo._handles, "version", None)
     return rows, release
 
 

@@ -23,7 +23,7 @@ COUNTS = ("n", "country_correct", "city_correct", "city_wrong", "city_none")
 def normalise(name: str) -> str:
     text = unicodedata.normalize("NFKD", name)
     text = "".join(c for c in text if not unicodedata.combining(c))
-    text = text.casefold().replace("-", " ").replace("‐", " ")
+    text = text.casefold().replace("-", " ").replace("\u2010", " ")
     return " ".join(text.split())
 
 
