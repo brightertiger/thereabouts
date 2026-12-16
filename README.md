@@ -180,7 +180,7 @@ developed on a branch for a later release.
 
 ## Citation
 
-If you use Thereabouts in research, cite the software:
+If you use Thereabouts in research, cite the software. The evaluation results are in a preprint, [Where Is This Place?](https://doi.org/10.5281/zenodo.25302722), archived on Zenodo, which always resolves to the latest version; its source and benchmark are in [`paper/`](paper/README.md). Cite the preprint for those results:
 
 ```bibtex
 @misc{thereabouts,
@@ -189,6 +189,15 @@ If you use Thereabouts in research, cite the software:
   year         = {2026},
   howpublished = {\url{https://github.com/brightertiger/thereabouts}},
   note         = {Version 0.3.3}
+}
+
+@misc{rao2026whereisthisplace,
+  author       = {Rao, Ujjwal Singh and Singh, Ricky},
+  title        = {Where Is This Place? Evaluating repostal and Thereabouts, Offline Libraries for Address Parsing and Place Lookup},
+  year         = {2026},
+  howpublished = {Preprint, Zenodo},
+  doi          = {10.5281/zenodo.25302722},
+  url          = {https://doi.org/10.5281/zenodo.25302722}
 }
 ```
 
