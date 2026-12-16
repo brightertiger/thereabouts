@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.3 — 2026-12-16
+
+- Fix: the npm package now declares `engines.node` as `>=22` (it was `^22 || ^24`). On any
+  other Node version, such as 23 or 26, `npm install thereabouts` previously fell back to
+  the 0.0.1 placeholder; it now installs the current release. Node 26 is added to the CI
+  test matrix.
+
 ## 0.3.2 — 2026-12-16
 
 - The MCP server now starts without data installed: clients and MCP directories

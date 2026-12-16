@@ -21,7 +21,7 @@ import/version smoke check. Platform matrix jobs are defined, not locally
 emulated or claimed as executed.
 
 The Node workflow builds WASM with the locked Rust workspace and
-wasm-bindgen-cli 0.2.129, runs node --test and TypeScript checks on Node 22/24,
+wasm-bindgen-cli 0.2.129, runs node --test and TypeScript checks on Node 22/24/26,
 and creates an npm tarball. Its whitelist includes the ESM runtime, bin,
 declarations, README and generated pkg/ WASM. WASM is not checked in; prepack
 builds it reproducibly. Consumers need no compiler. The separate pipeline
@@ -33,7 +33,7 @@ workflow runs lint, types and synthetic tests without real data.
 uv sync --locked --all-extras
 uv run maturin build --locked --release --out .tmp/artifacts
 uv run maturin sdist --out .tmp/artifacts
-python -m pip install /path/to/thereabouts-0.3.2-wheel.whl
+python -m pip install /path/to/thereabouts-0.3.3-wheel.whl
 python tests/wheel_smoke.py
 cd clients/node
 npm ci --ignore-scripts

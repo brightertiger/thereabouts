@@ -8,7 +8,7 @@ Reverse geocoding turns a coordinate into a place. With Thereabouts the lookup r
 
 ## Install
 
-Node 22 or 24, ESM only.
+Node 22 or later (tested on 22, 24 and 26), ESM only.
 
 ~~~sh
 npm install thereabouts

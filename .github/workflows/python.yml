@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       publish:
-        description: Publish the approved tagged 0.3.2 artifacts
+        description: Publish the approved tagged 0.3.3 artifacts
         type: boolean
         default: false
 permissions:

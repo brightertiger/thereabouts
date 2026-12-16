@@ -7,7 +7,7 @@ packs, and nothing in the default test run touches the network.
 
 - Rust 1.99 with the `wasm32-unknown-unknown` target (the workspace is in `core/`).
 - Python 3.11 or newer, and [uv](https://docs.astral.sh/uv/). CI uses Python 3.12.
-- Node 22 or 24, and `wasm-bindgen-cli` 0.2.129 for the Node package.
+- Node 22 or later, and `wasm-bindgen-cli` 0.2.129 for the Node package.
 
 ## Where things live
 

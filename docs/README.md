@@ -3,7 +3,7 @@
 ## Users
 
 - [Python client](clients/python.md) — open a geocoder, lookups, results, batches and errors.
-- [Node client](clients/node.md) — the same API for Node 22 and 24.
+- [Node client](clients/node.md) — the same API for Node 22 or later.
 - [Command line](clients/cli.md) — command grammar, output formats, batch input and exit codes.
 - [Installing data](clients/data-install.md) — packs, sources, the store layout and the offline guarantee.
 - [MCP server](clients/mcp.md) — setup for Claude Desktop, Claude Code and other clients, tools and resources.

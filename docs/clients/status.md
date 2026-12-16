@@ -7,7 +7,7 @@ earlier implementation and measurements remain in Git history and the JSON.
 ## Implemented and retired
 
 One Rust core owns format 2.2, all lookups and result semantics. Python uses
-PyO3 abi3-py311; Node 22/24 uses wasm-bindgen with host positioned reads.
+PyO3 abi3-py311; Node 22+ uses wasm-bindgen with host positioned reads.
 A separate native writer uses typed Arrow batches and disk-backed staging.
 Native clap dispatch and Node consume one JSON grammar through the same Rust
 argument parser, help renderer and errors. They also share batch parsing,
