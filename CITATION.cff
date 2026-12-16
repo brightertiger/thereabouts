@@ -1,0 +1,38 @@
+cff-version: 1.2.0
+message: >-
+  If you use Thereabouts, please cite the software. For the evaluation results,
+  cite the preprint given under preferred-citation.
+type: software
+title: Thereabouts
+abstract: >-
+  Offline geocoding without an API key: country, region, city and timezone for
+  coordinates, place names, postal codes, IPs and more (Python, Rust core).
+authors:
+  - given-names: Ujjwal Singh
+    family-names: Rao
+  - given-names: Ricky
+    family-names: Singh
+license: MIT
+repository-code: 'https://github.com/brightertiger/thereabouts'
+url: 'https://brightertiger.github.io/thereabouts/'
+keywords:
+  - geocoding
+  - reverse geocoding
+  - offline
+  - timezone
+  - postal codes
+preferred-citation:
+  type: report
+  title: >-
+    Where Is This Place? Evaluating repostal and Thereabouts, Offline
+    Libraries for Address Parsing and Place Lookup
+  authors:
+    - given-names: Ujjwal Singh
+      family-names: Rao
+    - given-names: Ricky
+      family-names: Singh
+  year: 2026
+  publisher:
+    name: Zenodo
+  doi: 10.5281/zenodo.25302722
+  url: 'https://doi.org/10.5281/zenodo.25302722'

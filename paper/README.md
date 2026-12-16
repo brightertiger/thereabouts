@@ -2,6 +2,10 @@
 
 Authors: Ujjwal Singh Rao and Ricky Singh
 
+The preprint is archived on Zenodo under DOI
+[10.5281/zenodo.25302722](https://doi.org/10.5281/zenodo.25302722), which always
+resolves to the latest version.
+
 This directory holds a preprint that evaluates two offline libraries,
 [repostal](https://github.com/brightertiger/repostal) (address parsing) and
 Thereabouts (place lookup), and the evidence behind it.
