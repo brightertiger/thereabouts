@@ -118,7 +118,11 @@ def table(metrics: dict) -> str:
                 f"| {c['city_correct']} ({pct(c['city_correct'], n)}) "
                 f"| {c['city_wrong']} | {c['city_none']} |"
             )
-    lines += ["", "| tool | version | median ms | p99 ms |", "| --- | --- | ---: | ---: |"]
+    lines += [
+        "",
+        "| tool | version | median ms | p99 ms |",
+        "| --- | --- | ---: | ---: |",
+    ]
     for tool, data in metrics["tools"].items():
         lines.append(
             f"| {tool} | {data['version']} | {data['ms_median']} | {data['ms_p99']} |"
