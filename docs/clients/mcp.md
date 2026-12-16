@@ -188,3 +188,10 @@ server with the open Parquet dataset. It tells an agent which tool fits an input
 how to read ambiguous and approximate answers, and how to answer questions about
 many places (counts, rankings, joins) with DuckDB over the dataset. Copy or link
 the `skills/thereabouts` directory into your agent's skills location.
+
+## Directory listings
+
+The server is in the [official MCP registry](https://registry.modelcontextprotocol.io/v0/servers?search=thereabouts)
+as `io.github.brightertiger/thereabouts`.
+
+<a href="https://serverdex.io/server/io-github-brightertiger-thereabouts?utm_source=badge"><img src="https://serverdex.io/brand/badge.svg" alt="Thereabouts offline geocoding — listed on Serverdex" width="123" height="40" loading="lazy"></a>

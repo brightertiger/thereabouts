@@ -171,3 +171,5 @@ developed on a branch for a later release.
 - [Documentation index](https://github.com/brightertiger/thereabouts/blob/main/docs/README.md)
 - [Contributing](https://github.com/brightertiger/thereabouts/blob/main/.github/CONTRIBUTING.md)
 - [Changelog](changelog.md)
+
+<a href="https://serverdex.io/server/io-github-brightertiger-thereabouts?utm_source=badge"><img src="https://serverdex.io/brand/badge.svg" alt="Thereabouts offline geocoding — listed on Serverdex" width="123" height="40" loading="lazy"></a>
