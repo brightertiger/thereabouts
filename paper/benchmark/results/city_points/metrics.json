@@ -1,0 +1,126 @@
+{
+  "points": {
+    "all": 120,
+    "holdout": 80,
+    "dev": 40
+  },
+  "tools": {
+    "thereabouts": {
+      "version": "0.3.3",
+      "data": "2026.10",
+      "splits": {
+        "holdout": {
+          "n": 80,
+          "country_correct": 80,
+          "city_correct": 78,
+          "city_wrong": 2,
+          "city_none": 0
+        },
+        "dev": {
+          "n": 40,
+          "country_correct": 40,
+          "city_correct": 37,
+          "city_wrong": 3,
+          "city_none": 0
+        },
+        "all": {
+          "n": 120,
+          "country_correct": 120,
+          "city_correct": 115,
+          "city_wrong": 5,
+          "city_none": 0
+        }
+      },
+      "groups": {
+        "large-city": {
+          "n": 60,
+          "country_correct": 60,
+          "city_correct": 57,
+          "city_wrong": 3,
+          "city_none": 0
+        },
+        "neighbour": {
+          "n": 24,
+          "country_correct": 24,
+          "city_correct": 24,
+          "city_wrong": 0,
+          "city_none": 0
+        },
+        "town": {
+          "n": 18,
+          "country_correct": 18,
+          "city_correct": 18,
+          "city_wrong": 0,
+          "city_none": 0
+        },
+        "rural": {
+          "n": 18,
+          "country_correct": 18,
+          "city_correct": 16,
+          "city_wrong": 2,
+          "city_none": 0
+        }
+      },
+      "ms_median": 0.0191,
+      "ms_p99": 0.0359
+    },
+    "reverse_geocoder": {
+      "version": "1.5.1",
+      "splits": {
+        "holdout": {
+          "n": 80,
+          "country_correct": 78,
+          "city_correct": 31,
+          "city_wrong": 49,
+          "city_none": 0
+        },
+        "dev": {
+          "n": 40,
+          "country_correct": 40,
+          "city_correct": 20,
+          "city_wrong": 20,
+          "city_none": 0
+        },
+        "all": {
+          "n": 120,
+          "country_correct": 118,
+          "city_correct": 51,
+          "city_wrong": 69,
+          "city_none": 0
+        }
+      },
+      "groups": {
+        "large-city": {
+          "n": 60,
+          "country_correct": 60,
+          "city_correct": 12,
+          "city_wrong": 48,
+          "city_none": 0
+        },
+        "neighbour": {
+          "n": 24,
+          "country_correct": 24,
+          "city_correct": 20,
+          "city_wrong": 4,
+          "city_none": 0
+        },
+        "town": {
+          "n": 18,
+          "country_correct": 18,
+          "city_correct": 17,
+          "city_wrong": 1,
+          "city_none": 0
+        },
+        "rural": {
+          "n": 18,
+          "country_correct": 16,
+          "city_correct": 2,
+          "city_wrong": 16,
+          "city_none": 0
+        }
+      },
+      "ms_median": 0.0295,
+      "ms_p99": 0.0503
+    }
+  }
+}

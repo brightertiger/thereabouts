@@ -1,0 +1,121 @@
+id,country,state,city,status,ms
+dhaka-01,BD,Dhaka Division,Dhaka,matched,0.0313
+dhaka-02,BD,Dhaka Division,Dhaka,matched,0.0230
+dhaka-03,BD,Dhaka Division,Dhaka,matched,0.0217
+dhaka-04,BD,Dhaka Division,Dhaka,matched,0.0219
+dhaka-05,BD,Dhaka Division,Dhaka,matched,0.0194
+dhaka-06,BD,Dhaka Division,Tongi,matched,0.0200
+istanbul-01,TR,Istanbul,Istanbul,matched,0.0303
+istanbul-02,TR,Istanbul,Istanbul,matched,0.0204
+istanbul-03,TR,Istanbul,Istanbul,matched,0.0193
+istanbul-04,TR,Istanbul,Istanbul,matched,0.0188
+istanbul-05,TR,Istanbul,Bahçeköy,matched,0.0369
+istanbul-06,TR,Istanbul,Istanbul,matched,0.0218
+mumbai-01,IN,Maharashtra,Mumbai,matched,0.0212
+mumbai-02,IN,Maharashtra,Mumbai,matched,0.0185
+mumbai-03,IN,,Mumbai,matched,0.0184
+mumbai-04,IN,Maharashtra,Mumbai,matched,0.0201
+mumbai-05,IN,Maharashtra,Mumbai,matched,0.0192
+mumbai-06,IN,Maharashtra,Mumbai,matched,0.0189
+delhi-01,IN,Delhi,Delhi,matched,0.0204
+delhi-02,IN,Delhi,Delhi,matched,0.0184
+delhi-03,IN,Delhi,Delhi,matched,0.0183
+delhi-04,IN,Delhi,Delhi,matched,0.0182
+delhi-05,IN,Delhi,Delhi,matched,0.0181
+delhi-06,IN,Delhi,Delhi,matched,0.0192
+kolkata-01,IN,West Bengal,Kolkata,matched,0.0202
+kolkata-02,IN,West Bengal,Kolkata,matched,0.0185
+kolkata-03,IN,West Bengal,Kolkata,matched,0.0185
+kolkata-04,IN,West Bengal,Kolkata,matched,0.0182
+kolkata-05,IN,West Bengal,Kolkata,matched,0.0189
+kolkata-06,IN,West Bengal,Kolkata,matched,0.0180
+tianjin-01,CN,Tianjin,Tianjin,matched,0.0224
+tianjin-02,CN,Tianjin,Tianjin,matched,0.0188
+tianjin-03,CN,Tianjin,Tianjin,matched,0.0184
+tianjin-04,CN,Tianjin,Tianjin,matched,0.0184
+tianjin-05,CN,Tianjin,Tianjin,matched,0.0184
+tianjin-06,CN,Tianjin,Baoyuan,matched,0.0203
+shanghai-01,CN,Shanghai,Shanghai,matched,0.0209
+shanghai-02,CN,Shanghai,Shanghai,matched,0.0185
+shanghai-03,CN,Shanghai,Shanghai,matched,0.0194
+shanghai-04,CN,Shanghai,Shanghai,matched,0.0188
+shanghai-05,CN,Shanghai,Shanghai,matched,0.0190
+shanghai-06,CN,Shanghai,Shanghai,matched,0.0187
+tokyo-01,JP,Tokyo,Tokyo,matched,0.0214
+tokyo-02,JP,Tokyo,Tokyo,matched,0.0188
+tokyo-03,JP,Tokyo,Tokyo,matched,0.0186
+tokyo-04,JP,Tokyo,Tokyo,matched,0.0183
+tokyo-05,JP,Tokyo,Tokyo,matched,0.0187
+tokyo-06,JP,Tokyo,Tokyo,matched,0.0189
+london-01,GB,England,London,matched,0.0210
+london-02,GB,England,London,matched,0.0199
+london-03,GB,England,London,matched,0.0183
+london-04,GB,England,London,matched,0.0189
+london-05,GB,England,London,matched,0.0181
+london-06,GB,England,London,matched,0.0190
+new-york-01,US,New York,New York,matched,0.0208
+new-york-02,US,New York,New York,matched,0.0187
+new-york-03,US,New York,New York,matched,0.0187
+new-york-04,US,New York,New York,matched,0.0188
+new-york-05,US,New York,New York,matched,0.0316
+new-york-06,US,New York,New York,matched,0.0219
+howrah-01,IN,West Bengal,Howrah,matched,0.0197
+howrah-02,IN,West Bengal,Howrah,matched,0.0185
+howrah-03,IN,West Bengal,Howrah,matched,0.0185
+howrah-04,IN,West Bengal,Howrah,matched,0.0187
+noida-01,IN,Uttar Pradesh,Noida,matched,0.0194
+noida-02,IN,Uttar Pradesh,Noida,matched,0.0194
+noida-03,IN,Uttar Pradesh,Noida,matched,0.0187
+noida-04,IN,Uttar Pradesh,Noida,matched,0.0187
+thane-01,IN,Maharashtra,Thane,matched,0.0186
+thane-02,IN,Maharashtra,Thane,matched,0.0188
+thane-03,IN,Maharashtra,Thane,matched,0.0181
+thane-04,IN,Maharashtra,Thane,matched,0.0184
+navi-mumbai-01,IN,Maharashtra,Navi Mumbai,matched,0.0194
+navi-mumbai-02,IN,Maharashtra,Navi Mumbai,matched,0.0184
+navi-mumbai-03,IN,Maharashtra,Navi Mumbai,matched,0.0185
+navi-mumbai-04,IN,Maharashtra,Navi Mumbai,matched,0.0181
+yokohama-01,JP,Kanagawa Prefecture,Yokohama,matched,0.0201
+yokohama-02,JP,Kanagawa Prefecture,Yokohama,matched,0.0192
+yokohama-03,JP,Kanagawa Prefecture,Yokohama,matched,0.0185
+yokohama-04,JP,Kanagawa Prefecture,Yokohama,matched,0.0184
+petaling-jaya-01,MY,Selangor,Petaling Jaya,matched,0.0208
+petaling-jaya-02,MY,Selangor,Petaling Jaya,matched,0.0184
+petaling-jaya-03,MY,Selangor,Petaling Jaya,matched,0.0186
+petaling-jaya-04,MY,Selangor,Petaling Jaya,matched,0.0183
+oak-park-01,US,Illinois,Oak Park,matched,0.0205
+oak-park-02,US,Illinois,Oak Park,matched,0.0186
+evanston-01,US,Illinois,Evanston,matched,0.0187
+evanston-02,US,Illinois,Evanston,matched,0.0187
+wilmette-01,US,Illinois,Wilmette,matched,0.0184
+wilmette-02,US,Illinois,Wilmette,matched,0.0185
+st-andrews-01,GB,Scotland,St Andrews,matched,0.0215
+st-andrews-02,GB,Scotland,St Andrews,matched,0.0207
+bayeux-01,FR,Normandy,Bayeux,matched,0.0206
+bayeux-02,FR,Normandy,Bayeux,matched,0.0186
+paraty-01,BR,Rio de Janeiro,Paraty,matched,0.0215
+paraty-02,BR,Rio de Janeiro,Paraty,matched,0.0190
+swakopmund-01,NA,Erongo Region,Swakopmund,matched,0.0212
+swakopmund-02,NA,Erongo Region,Swakopmund,matched,0.0191
+takayama-01,JP,Gifu Prefecture,Takayama,matched,0.0203
+takayama-02,JP,Gifu Prefecture,Takayama,matched,0.0191
+oamaru-01,NZ,Otago,Oamaru,matched,0.0225
+oamaru-02,NZ,Otago,Oamaru,matched,0.0191
+castle-combe-01,GB,England,Castle Combe,matched,0.0187
+clovelly-01,GB,,Clovelly,matched,0.0175
+plockton-01,GB,Scotland,Plockton,matched,0.0209
+reine-01,NO,Nordland,Reine,matched,0.0220
+vik-01,IS,Southern Region,Vik,matched,0.0209
+monsanto-01,PT,Castelo Branco,Monsanto,matched,0.0369
+ogimachi-01,JP,Gifu Prefecture,Shirakawa,matched,0.0194
+khinalug-01,AZ,Quba District,Khinalig,matched,0.0216
+bario-01,MY,Sarawak,Bario,matched,0.0192
+mawlynnong-01,IN,Meghalaya,Mawlynnong,matched,0.0199
+hogsback-01,ZA,Eastern Cape,Hogsback,matched,0.0207
+nieu-bethesda-01,ZA,Eastern Cape,Kwa Noheleni,matched,0.0195
+new-norcia-01,AU,Western Australia,New Norcia,matched,0.0192
+nundle-01,AU,New South Wales,Nundle,matched,0.0194
+terlingua-01,US,Texas,Terlingua,matched,0.0201
+ocracoke-01,US,North Carolina,Ocracoke,matched,0.0192
+purmamarca-01,AR,Jujuy Province,Purmamarca,matched,0.0194
+cachora-01,PE,Apurímac,Cachora,matched,0.0197

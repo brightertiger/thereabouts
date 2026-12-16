@@ -1,0 +1,121 @@
+id,country,state,city,status,ms
+dhaka-01,BD,Dhaka,Azimpur,ok,0.0296
+dhaka-02,BD,Dhaka,Azimpur,ok,0.0320
+dhaka-03,BD,Dhaka,Azimpur,ok,0.0315
+dhaka-04,BD,Dhaka,Paltan,ok,0.0306
+dhaka-05,BD,Dhaka,Azimpur,ok,0.0301
+dhaka-06,BD,Dhaka,Tungi,ok,0.0297
+istanbul-01,TR,Istanbul,Eminoenue,ok,0.0297
+istanbul-02,TR,Istanbul,Eminoenue,ok,0.0297
+istanbul-03,TR,Istanbul,UEskuedar,ok,0.0295
+istanbul-04,TR,Istanbul,Sisli,ok,0.0293
+istanbul-05,TR,Istanbul,Arikoey,ok,0.0291
+istanbul-06,TR,Istanbul,Sultanbeyli,ok,0.0292
+mumbai-01,IN,Maharashtra,Uran,ok,0.0292
+mumbai-02,IN,Maharashtra,Mumbai,ok,0.0289
+mumbai-03,IN,Maharashtra,Mumbai,ok,0.0756
+mumbai-04,IN,Maharashtra,Powai,ok,0.0434
+mumbai-05,IN,Maharashtra,Borivli,ok,0.0322
+mumbai-06,IN,Maharashtra,Borivli,ok,0.0298
+delhi-01,IN,NCT,New Delhi,ok,0.0296
+delhi-02,IN,NCT,New Delhi,ok,0.0299
+delhi-03,IN,NCT,Delhi,ok,0.0299
+delhi-04,IN,Uttar Pradesh,Noida,ok,0.0300
+delhi-05,IN,NCT,Nangloi Jat,ok,0.0353
+delhi-06,IN,NCT,Pitampura,ok,0.0303
+kolkata-01,IN,West Bengal,Bara Bazar,ok,0.0298
+kolkata-02,IN,West Bengal,Bara Bazar,ok,0.0299
+kolkata-03,IN,West Bengal,Bara Bazar,ok,0.0295
+kolkata-04,IN,West Bengal,Kolkata,ok,0.0295
+kolkata-05,IN,West Bengal,Santoshpur,ok,0.0289
+kolkata-06,IN,West Bengal,Kolkata,ok,0.0290
+tianjin-01,CN,Tianjin Shi,Chunhua,ok,0.0290
+tianjin-02,CN,Tianjin Shi,Youyilu,ok,0.0291
+tianjin-03,CN,Tianjin Shi,Balitai,ok,0.0295
+tianjin-04,CN,Tianjin Shi,Quanyechang,ok,0.0293
+tianjin-05,CN,Tianjin Shi,Tiyu Zhongxin,ok,0.0288
+tianjin-06,CN,Tianjin Shi,Xinli,ok,0.0339
+shanghai-01,CN,Shanghai Shi,Shanghai,ok,0.0315
+shanghai-02,CN,Shanghai Shi,Shanghai,ok,0.0293
+shanghai-03,CN,Shanghai Shi,Xuhui,ok,0.0287
+shanghai-04,CN,Shanghai Shi,Huamu,ok,0.0292
+shanghai-05,CN,Shanghai Shi,Huacao,ok,0.0286
+shanghai-06,CN,Shanghai Shi,Nanxiang,ok,0.0297
+tokyo-01,JP,Tokyo,Tokyo,ok,0.0294
+tokyo-02,JP,Tokyo,Tokyo,ok,0.0453
+tokyo-03,JP,Tokyo,Urayasu,ok,0.0386
+tokyo-04,JP,Tokyo,Tokyo,ok,0.0310
+tokyo-05,JP,Saitama,Wako,ok,0.0302
+tokyo-06,JP,Tokyo,Urayasu,ok,0.0300
+london-01,GB,England,London,ok,0.0295
+london-02,GB,England,Chelsea,ok,0.0290
+london-03,GB,England,London,ok,0.0293
+london-04,GB,England,Catford,ok,0.0287
+london-05,GB,England,Hendon,ok,0.0299
+london-06,GB,England,Chislehurst,ok,0.0298
+new-york-01,US,New York,Long Island City,ok,0.0346
+new-york-02,US,New York,Brooklyn,ok,0.0311
+new-york-03,US,New York,Borough of Queens,ok,0.0291
+new-york-04,US,New York,The Bronx,ok,0.0296
+new-york-05,US,New Jersey,Carteret,ok,0.0287
+new-york-06,US,New York,Great Neck Estates,ok,0.0290
+howrah-01,IN,West Bengal,Haora,ok,0.0294
+howrah-02,IN,West Bengal,Bankra,ok,0.0287
+howrah-03,IN,West Bengal,Bankra,ok,0.0288
+howrah-04,IN,West Bengal,Haora,ok,0.0289
+noida-01,IN,Uttar Pradesh,Noida,ok,0.0293
+noida-02,IN,Uttar Pradesh,Noida,ok,0.0300
+noida-03,IN,Uttar Pradesh,Noida,ok,0.0297
+noida-04,IN,Uttar Pradesh,Noida,ok,0.0289
+thane-01,IN,Maharashtra,Thane,ok,0.0288
+thane-02,IN,Maharashtra,Thane,ok,0.0286
+thane-03,IN,Maharashtra,Thane,ok,0.0286
+thane-04,IN,Maharashtra,Thane,ok,0.0289
+navi-mumbai-01,IN,Maharashtra,Navi Mumbai,ok,0.0291
+navi-mumbai-02,IN,Maharashtra,Navi Mumbai,ok,0.0288
+navi-mumbai-03,IN,Maharashtra,Artist Village,ok,0.0304
+navi-mumbai-04,IN,Maharashtra,Navi Mumbai,ok,0.0515
+yokohama-01,JP,Kanagawa,Yokohama,ok,0.0329
+yokohama-02,JP,Kanagawa,Yokohama,ok,0.0303
+yokohama-03,JP,Kanagawa,Minami-rinkan,ok,0.0298
+yokohama-04,JP,Kanagawa,Yokohama,ok,0.0292
+petaling-jaya-01,MY,Selangor,Petaling Jaya,ok,0.0294
+petaling-jaya-02,MY,Selangor,Petaling Jaya,ok,0.0296
+petaling-jaya-03,MY,Selangor,Petaling Jaya,ok,0.0296
+petaling-jaya-04,MY,Selangor,Petaling Jaya,ok,0.0294
+oak-park-01,US,Illinois,Oak Park,ok,0.0295
+oak-park-02,US,Illinois,Oak Park,ok,0.0295
+evanston-01,US,Illinois,Evanston,ok,0.0296
+evanston-02,US,Illinois,Evanston,ok,0.0293
+wilmette-01,US,Illinois,Kenilworth,ok,0.0289
+wilmette-02,US,Illinois,Wilmette,ok,0.0293
+st-andrews-01,GB,Scotland,Saint Andrews,ok,0.0294
+st-andrews-02,GB,Scotland,Saint Andrews,ok,0.0290
+bayeux-01,FR,Lower Normandy,Bayeux,ok,0.0291
+bayeux-02,FR,Lower Normandy,Bayeux,ok,0.0295
+paraty-01,BR,Rio de Janeiro,Paraty,ok,0.0290
+paraty-02,BR,Rio de Janeiro,Paraty,ok,0.0289
+swakopmund-01,NA,Erongo,Swakopmund,ok,0.0292
+swakopmund-02,NA,Erongo,Swakopmund,ok,0.0293
+takayama-01,JP,Gifu,Takayama,ok,0.0289
+takayama-02,JP,Gifu,Takayama,ok,0.0289
+oamaru-01,NZ,Otago,Oamaru,ok,0.0289
+oamaru-02,NZ,Otago,Oamaru,ok,0.0289
+castle-combe-01,GB,England,Nettleton,ok,0.0295
+clovelly-01,GB,England,Northam,ok,0.0292
+plockton-01,GB,Scotland,Portree,ok,0.0297
+reine-01,NO,Nordland,Reine,ok,0.0292
+vik-01,IS,South,Vestmannaeyjar,ok,0.0433
+monsanto-01,PT,Castelo Branco,Penamacor,ok,0.0418
+ogimachi-01,JP,Toyama,Fukumitsu,ok,0.0316
+khinalug-01,RU,Dagestan,Kurush,ok,0.0299
+bario-01,ID,North Kalimantan,Long Layu,ok,0.0304
+mawlynnong-01,IN,Meghalaya,Cherrapunji,ok,0.0294
+hogsback-01,ZA,Eastern Cape,Alice,ok,0.0291
+nieu-bethesda-01,ZA,Eastern Cape,Graaff-Reinet,ok,0.0297
+new-norcia-01,AU,Western Australia,Moora,ok,0.0295
+nundle-01,AU,New South Wales,South Tamworth,ok,0.0297
+terlingua-01,US,Texas,Presidio,ok,0.0301
+ocracoke-01,US,North Carolina,Swanquarter,ok,0.0296
+purmamarca-01,AR,Jujuy,Tumbaya,ok,0.0294
+cachora-01,PE,Apurimac,Cachora,ok,0.0294

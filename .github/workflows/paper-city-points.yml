@@ -1,0 +1,43 @@
+name: paper-city-points
+
+# Scores Thereabouts and reverse_geocoder on eval/city_points/points.csv for the
+# preprint (paper/benchmark/protocol.md) and keeps the results as an artifact.
+on:
+  pull_request:
+    paths:
+      - "paper/scripts/city_points/**"
+      - "paper/scripts/figure_example.py"
+      - ".github/workflows/paper-city-points.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install the packages and the core data pack
+        run: |
+          pip install thereabouts==0.3.3 reverse_geocoder==1.5.1 repostal==0.2.3
+          thereabouts data install core
+          thereabouts data install postal
+      - name: Run both tools
+        run: python paper/scripts/city_points/run.py --out "$RUNNER_TEMP/city-points"
+      - name: Score
+        run: |
+          python paper/scripts/city_points/score.py --dir "$RUNNER_TEMP/city-points"
+          cat "$RUNNER_TEMP/city-points/results.md"
+      - name: Worked example for the end-to-end figure
+        run: |
+          python paper/scripts/figure_example.py --out "$RUNNER_TEMP/city-points/figure_example.json"
+          cat "$RUNNER_TEMP/city-points/figure_example.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: city-points-results
+          path: ${{ runner.temp }}/city-points/

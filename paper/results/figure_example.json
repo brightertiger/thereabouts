@@ -1,0 +1,117 @@
+{
+  "versions": {
+    "thereabouts": "0.3.3",
+    "repostal": "0.2.3"
+  },
+  "text": "12 MG Road, Indiranagar, Bengaluru, Karnataka 560038",
+  "point": {
+    "lat": 12.9784,
+    "lon": 77.6408
+  },
+  "standardize_text": {
+    "status": "matched",
+    "standard": {
+      "level": "city",
+      "country": {
+        "alpha2": "IN",
+        "alpha3": "IND",
+        "numeric": "356",
+        "name": "India"
+      },
+      "subdivision": {
+        "iso_3166_2": "IN-KA",
+        "name": "Karnataka",
+        "source_code": "IN-KA"
+      },
+      "city": {
+        "id": "city:geonames:1277333",
+        "name": "Bengaluru",
+        "name_en": "Bengaluru"
+      },
+      "timezone": "Asia/Kolkata",
+      "h3": "8860145b49fffff",
+      "formatted": "Bengaluru, Karnataka, India",
+      "components": [
+        {
+          "text": "Bengaluru",
+          "level": "city",
+          "match": "exact"
+        },
+        {
+          "text": "Karnataka",
+          "level": "state",
+          "match": "exact"
+        }
+      ],
+      "unparsed": [
+        "12",
+        "MG Road",
+        "Indiranagar",
+        "560038"
+      ],
+      "candidates": []
+    }
+  },
+  "reverse_point": {
+    "status": "matched",
+    "kind": "cell",
+    "match": "contained",
+    "country": {
+      "code": "IN",
+      "code3": "IND",
+      "name": "India"
+    },
+    "state": {
+      "code": "IN-KA",
+      "name": "Karnataka"
+    },
+    "city": {
+      "id": "city:geonames:1277333",
+      "name": "Bengaluru",
+      "name_en": "Bengaluru",
+      "kind": "city",
+      "population": 8495492,
+      "point": {
+        "lat": 12.97194,
+        "lon": 77.59369
+      }
+    },
+    "timezone": "Asia/Kolkata",
+    "point": {
+      "lat": 12.97832387916077,
+      "lon": 77.64095929419825
+    },
+    "cell": "8861892ec3fffff",
+    "distance_band": null,
+    "candidates": [],
+    "rank_basis": null
+  },
+  "standardize_point": {
+    "status": "matched",
+    "standard": {
+      "level": "city",
+      "country": {
+        "alpha2": "IN",
+        "alpha3": "IND",
+        "numeric": "356",
+        "name": "India"
+      },
+      "subdivision": {
+        "iso_3166_2": "IN-KA",
+        "name": "Karnataka",
+        "source_code": "IN-KA"
+      },
+      "city": {
+        "id": "city:geonames:1277333",
+        "name": "Bengaluru",
+        "name_en": "Bengaluru"
+      },
+      "timezone": "Asia/Kolkata",
+      "h3": "8861892ec3fffff",
+      "formatted": "Bengaluru, Karnataka, India",
+      "components": [],
+      "unparsed": [],
+      "candidates": []
+    }
+  }
+}

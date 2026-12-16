@@ -1,0 +1,25 @@
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Tool & Operation & Median / p99 & Model or data size & Memory \\
+\midrule
+\multicolumn{5}{@{}l}{\emph{One core of a 4-core cloud VM, not verified quiet (repostal docs)}} \\
+libpostal, default model & parse & 0.18 ms / -- & 1,873 MB on disk & 1.86 GB \\
+libpostal, Senzing model & parse & 0.18 / 0.43 ms & 2,983 MB on disk & 2.93 GB \\
+repostal-small & parse & 6.7 / 16.1 ms & 82 MB download & -- \\
+repostal-large & parse & 78.2 / 198.0 ms & 524 MB download & -- \\
+\addlinespace
+\multicolumn{5}{@{}l}{\emph{Two cores of a shared, busy 4-core VM (Thereabouts docs)}} \\
+standardize, repostal-small & parse, one at a time & 8.0 ms & 82 MB download & -- \\
+ & parse, in batches & 3.3 ms &  &  \\
+ & link parts to a city & +0.5 ms & 460 MB download, 2.9 GB unpacked & -- \\
+standardize, no parser & whole query & about 7 ms & 460 MB download, 2.9 GB unpacked & -- \\
+\addlinespace
+\multicolumn{5}{@{}l}{\emph{Apple M2, 8 GB, 14,740,365-byte sample of the core pack (Thereabouts docs)}} \\
+Thereabouts, Python & reverse & 4.584 / 14.291 $\mu$s & -- & -- \\
+Thereabouts, Node & reverse & 6.292 / 8.792 $\mu$s & -- & -- \\
+\addlinespace
+\multicolumn{5}{@{}l}{\emph{GitHub Actions runner, City Points run (this paper)}} \\
+Thereabouts, Python & reverse & 0.0191 / 0.0359 ms & 460 MB download, 2.9 GB unpacked & -- \\
+reverse\_geocoder & reverse & 0.0295 / 0.0503 ms & -- & -- \\
+\bottomrule
+\end{tabular}

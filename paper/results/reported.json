@@ -1,0 +1,1729 @@
+{
+  "about": "Numbers the preprint quotes for endpoints 1, 2 and 4, transcribed from the two projects' documentation at the named commits. `value` is the number exactly as printed in the source; `anchor` is text on the same source line, used by `tables.py --check-sources`; `column`, where given, is the zero-based cell of a Markdown table row that must hold the value. Differences and ratios are derived in tables.py, not stored here.",
+  "sources": {
+    "repostal": {
+      "commit": "899ec9d",
+      "url": "https://github.com/brightertiger/repostal",
+      "version": "0.2.3"
+    },
+    "thereabouts": {
+      "commit": "50d3709",
+      "url": "https://github.com/brightertiger/thereabouts",
+      "version": "0.3.3"
+    }
+  },
+  "labels": {
+    "names": [
+      "house",
+      "category",
+      "near",
+      "house_number",
+      "road",
+      "unit",
+      "level",
+      "staircase",
+      "entrance",
+      "po_box",
+      "postcode",
+      "suburb",
+      "city_district",
+      "city",
+      "island",
+      "state_district",
+      "state",
+      "country_region",
+      "country",
+      "world_region"
+    ],
+    "source_repo": "repostal",
+    "source_file": "docs/index.md",
+    "source_commit": "899ec9d",
+    "where": "Labels section"
+  },
+  "numbers": {
+    "paDefaultClean": {
+      "value": "89.77",
+      "unit": "%",
+      "source_repo": "repostal",
+      "source_file": "docs/results.md",
+      "source_commit": "899ec9d",
+      "where": "Shipped models, as shipped table, row libpostal default (full sets), clean 4f",
+      "anchor": "libpostal default (full sets)",
+      "column": 1
+    },
+    "paDefaultNoisy": {
+      "value": "49.47",
+      "unit": "%",
+      "source_repo": "repostal",
+      "source_file": "docs/results.md",
+      "source_commit": "899ec9d",
+      "where": "Shipped models, as shipped table, row libpostal default (full sets), noisy3 4f",
+      "anchor": "libpostal default (full sets)",
+      "column": 2
+    },
+    "paDefaultFresh": {
+      "value": "78.57",
+      "unit": "%",
+      "source_repo": "repostal",
+      "source_file": "docs/results.md",
+      "source_commit": "899ec9d",
+      "where": "Shipped models, as shipped table, row libpostal default (full sets), fresh 4f",
+      "anchor": "libpostal default (full sets)",
+      "column": 3
+    },
+    "paDefaultRealStrict": {
+      "value": "72.68",
+      "unit": "%",
+      "source_repo": "repostal",
+      "source_file": "docs/results.md",
+      "source_commit": "899ec9d",
+      "where": "Shipped models, as shipped table, row libpostal default (full sets), real strict",
+      "anchor": "libpostal default (full sets)",
+      "column": 4
+    },
+    "paDefaultRealLenient": {
+      "value": "73.62",
+      "unit": "%",
+      "source_repo": "repostal",
+      "source_file": "docs/results.md",
+      "source_commit": "899ec9d",
+      "where": "Shipped models, as shipped table, row libpostal default (full sets), real lenient",
+      "anchor": "libpostal default (full sets)",
+      "column": 4
+    },
+    "paSenzingClean": {
+      "value": "98.54",
+      "unit": "%",
+      "source_repo": "repostal",
+      "source_file": "docs/results.md",
+      "source_commit": "899ec9d",
+      "where": "Shipped models, as shipped table, row libpostal Senzing (full sets), clean 4f",
+      "anchor": "libpostal Senzing (full sets)",
+      "column": 1
+    },
+    "paSenzingNoisy": {
+      "value": "52.21",
+      "unit": "%",
+      "source_repo": "repostal",
+      "source_file": "docs/results.md",
+      "source_commit": "899ec9d",
+      "where": "Shipped models, as shipped table, row libpostal Senzing (full sets), noisy3 4f",
+      "anchor": "libpostal Senzing (full sets)",
+      "column": 2
+    },
+    "paSenzingFresh": {
+      "value": "82.07",
+      "unit": "%",
+      "source_repo": "repostal",
+      "source_file": "docs/results.md",
+      "source_commit": "899ec9d",
+      "where": "Shipped models, as shipped table, row libpostal Senzing (full sets), fresh 4f",
+      "anchor": "libpostal Senzing (full sets)",
+      "column": 3
+    },
+    "paSenzingRealStrict": {
+      "value": "73.31",
+      "unit": "%",
+      "source_repo": "repostal",
+      "source_file": "docs/results.md",
+      "source_commit": "899ec9d",
+      "where": "Shipped models, as shipped table, row libpostal Senzing (full sets), real strict",
+      "anchor": "libpostal Senzing (full sets)",
+      "column": 4
+    },
+    "paSenzingRealLenient": {
+      "value": "74.45",
+      "unit": "%",
+      "source_repo": "repostal",
+      "source_file": "docs/results.md",
+      "source_commit": "899ec9d",
+      "where": "Shipped models, as shipped table, row libpostal Senzing (full sets), real lenient",
+      "anchor": "libpostal Senzing (full sets)",
+      "column": 4
+    },
+    "paSmallClean": {
+      "value": "97.20",
+      "unit": "%",
+      "source_repo": "repostal",
+      "source_file": "docs/results.md",
+      "source_commit": "899ec9d",
+      "where": "Shipped models, as shipped table, row MiniLM-6 distilled (default, repostal-small), clean 4f",
+      "anchor": "MiniLM-6 distilled (default, repostal-small)",
+      "column": 1
+    },
+    "paSmallNoisy": {
+      "value": "75.21",
+      "unit": "%",
+      "source_repo": "repostal",
+      "source_file": "docs/results.md",
+      "source_commit": "899ec9d",
+      "where": "Shipped models, as shipped table, row MiniLM-6 distilled (default, repostal-small), noisy3 4f",
+      "anchor": "MiniLM-6 distilled (default, repostal-small)",
+      "column": 2
+    },
+    "paSmallFresh": {
+      "value": "93.38",
+      "unit": "%",
+      "source_repo": "repostal",
+      "source_file": "docs/results.md",
+      "source_commit": "899ec9d",
+      "where": "Shipped models, as shipped table, row MiniLM-6 distilled (default, repostal-small), fresh 4f",
+      "anchor": "MiniLM-6 distilled (default, repostal-small)",
+      "column": 3
+    },
+    "paSmallRealStrict": {
+      "value": "81.89",
+      "unit": "%",
+      "source_repo": "repostal",
+      "source_file": "docs/results.md",
+      "source_commit": "899ec9d",
+      "where": "Shipped models, as shipped table, row MiniLM-6 distilled (default, repostal-small), real strict",
+      "anchor": "MiniLM-6 distilled (default, repostal-small)",
+      "column": 4
+    },
+    "paSmallRealLenient": {
+      "value": "83.79",
+      "unit": "%",
+      "source_repo": "repostal",
+      "source_file": "docs/results.md",
+      "source_commit": "899ec9d",
+      "where": "Shipped models, as shipped table, row MiniLM-6 distilled (default, repostal-small), real lenient",
+      "anchor": "MiniLM-6 distilled (default, repostal-small)",
+      "column": 4
+    },
+    "paLargeClean": {
+      "value": "97.94",
+      "unit": "%",
+      "source_repo": "repostal",
+      "source_file": "docs/results.md",
+      "source_commit": "899ec9d",
+      "where": "Shipped models, as shipped table, row mDeBERTa teacher, int8_ffn_f32 (repostal-large, clean 4f",
+      "anchor": "mDeBERTa teacher, int8_ffn_f32 (repostal-large",
+      "column": 1
+    },
+    "paLargeNoisy": {
+      "value": "79.86",
+      "unit": "%",
+      "source_repo": "repostal",
+      "source_file": "docs/results.md",
+      "source_commit": "899ec9d",
+      "where": "Shipped models, as shipped table, row mDeBERTa teacher, int8_ffn_f32 (repostal-large, noisy3 4f",
+      "anchor": "mDeBERTa teacher, int8_ffn_f32 (repostal-large",
+      "column": 2
+    },
+    "paLargeFresh": {
+      "value": "94.34",
+      "unit": "%",
+      "source_repo": "repostal",
+      "source_file": "docs/results.md",
+      "source_commit": "899ec9d",
+      "where": "Shipped models, as shipped table, row mDeBERTa teacher, int8_ffn_f32 (repostal-large, fresh 4f",
+      "anchor": "mDeBERTa teacher, int8_ffn_f32 (repostal-large",
+      "column": 3
+    },
+    "paLargeRealStrict": {
+      "value": "84.19",
+      "unit": "%",
+      "source_repo": "repostal",
+      "source_file": "docs/results.md",
+      "source_commit": "899ec9d",
+      "where": "Shipped models, as shipped table, row mDeBERTa teacher, int8_ffn_f32 (repostal-large, real strict",
+      "anchor": "mDeBERTa teacher, int8_ffn_f32 (repostal-large",
+      "column": 4
+    },
+    "paLargeRealLenient": {
+      "value": "85.77",
+      "unit": "%",
+      "source_repo": "repostal",
+      "source_file": "docs/results.md",
+      "source_commit": "899ec9d",
+      "where": "Shipped models, as shipped table, row mDeBERTa teacher, int8_ffn_f32 (repostal-large, real lenient",
+      "anchor": "mDeBERTa teacher, int8_ffn_f32 (repostal-large",
+      "column": 4
+    },
+    "coDefaultMs": {
+      "value": "0.18",
+      "unit": "ms",
+      "source_repo": "repostal",
+      "source_file": "docs/results.md",
+      "source_commit": "899ec9d",
+      "where": "Shipped models, as shipped table, row libpostal default (full sets), ms median",
+      "anchor": "libpostal default (full sets)",
+      "column": 5
+    },
+    "coDefaultMB": {
+      "value": "1,873",
+      "unit": "MB",
+      "source_repo": "repostal",
+      "source_file": "docs/results.md",
+      "source_commit": "899ec9d",
+      "where": "Shipped models, as shipped table, row libpostal default (full sets), bundle MB",
+      "anchor": "libpostal default (full sets)",
+      "column": 6
+    },
+    "coSenzingMs": {
+      "value": "0.18",
+      "unit": "ms",
+      "source_repo": "repostal",
+      "source_file": "docs/results.md",
+      "source_commit": "899ec9d",
+      "where": "Shipped models, as shipped table, row libpostal Senzing (full sets), ms median",
+      "anchor": "libpostal Senzing (full sets)",
+      "column": 5
+    },
+    "coSenzingMB": {
+      "value": "2,983",
+      "unit": "MB",
+      "source_repo": "repostal",
+      "source_file": "docs/results.md",
+      "source_commit": "899ec9d",
+      "where": "Shipped models, as shipped table, row libpostal Senzing (full sets), bundle MB",
+      "anchor": "libpostal Senzing (full sets)",
+      "column": 6
+    },
+    "coSmallMs": {
+      "value": "6.7",
+      "unit": "ms",
+      "source_repo": "repostal",
+      "source_file": "docs/results.md",
+      "source_commit": "899ec9d",
+      "where": "Shipped models, as shipped table, row MiniLM-6 distilled (default, repostal-small), ms median",
+      "anchor": "MiniLM-6 distilled (default, repostal-small)",
+      "column": 5
+    },
+    "coSmallMB": {
+      "value": "82",
+      "unit": "MB",
+      "source_repo": "repostal",
+      "source_file": "docs/results.md",
+      "source_commit": "899ec9d",
+      "where": "Shipped models, as shipped table, row MiniLM-6 distilled (default, repostal-small), bundle MB",
+      "anchor": "MiniLM-6 distilled (default, repostal-small)",
+      "column": 6
+    },
+    "coLargeMs": {
+      "value": "78.2",
+      "unit": "ms",
+      "source_repo": "repostal",
+      "source_file": "docs/results.md",
+      "source_commit": "899ec9d",
+      "where": "Shipped models, as shipped table, row mDeBERTa teacher, int8_ffn_f32 (repostal-large, ms median",
+      "anchor": "mDeBERTa teacher, int8_ffn_f32 (repostal-large",
+      "column": 5
+    },
+    "coLargeMB": {
+      "value": "524",
+      "unit": "MB",
+      "source_repo": "repostal",
+      "source_file": "docs/results.md",
+      "source_commit": "899ec9d",
+      "where": "Shipped models, as shipped table, row mDeBERTa teacher, int8_ffn_f32 (repostal-large, bundle MB",
+      "anchor": "mDeBERTa teacher, int8_ffn_f32 (repostal-large",
+      "column": 6
+    },
+    "coSmallPnn": {
+      "value": "16.1",
+      "unit": "ms",
+      "source_repo": "repostal",
+      "source_file": "docs/results.md",
+      "source_commit": "899ec9d",
+      "where": "Shipped models, as shipped table, repostal-small, ms p99",
+      "anchor": "MiniLM-6 distilled (default, repostal-small)",
+      "column": 5
+    },
+    "coLargePnn": {
+      "value": "198.0",
+      "unit": "ms",
+      "source_repo": "repostal",
+      "source_file": "docs/results.md",
+      "source_commit": "899ec9d",
+      "where": "Shipped models, as shipped table, repostal-large, ms p99",
+      "anchor": "mDeBERTa teacher, int8_ffn_f32 (repostal-large",
+      "column": 5
+    },
+    "coSenzingPnn": {
+      "value": "0.43",
+      "unit": "ms",
+      "source_repo": "repostal",
+      "source_file": "docs/model-cards/repostal-small.md",
+      "source_commit": "899ec9d",
+      "where": "Time and size table, libpostal row, p99",
+      "anchor": "libpostal (Senzing model)",
+      "column": 2
+    },
+    "coDefaultRSS": {
+      "value": "1.86",
+      "unit": "GB",
+      "source_repo": "repostal",
+      "source_file": "docs/results.md",
+      "source_commit": "899ec9d",
+      "where": "text above the shipped table",
+      "anchor": "resident memory"
+    },
+    "coSenzingRSS": {
+      "value": "2.93",
+      "unit": "GB",
+      "source_repo": "repostal",
+      "source_file": "docs/results.md",
+      "source_commit": "899ec9d",
+      "where": "text above the shipped table",
+      "anchor": "resident memory"
+    },
+    "coVmNoise": {
+      "value": "20",
+      "unit": "%",
+      "source_repo": "repostal",
+      "source_file": "docs/results.md",
+      "source_commit": "899ec9d",
+      "where": "text above the shipped table",
+      "anchor": "verified quiet"
+    },
+    "coNodeModules": {
+      "value": "650",
+      "unit": "MB",
+      "source_repo": "repostal",
+      "source_file": "README.md",
+      "source_commit": "899ec9d",
+      "where": "JavaScript section",
+      "anchor": "node_modules"
+    },
+    "paRowsSmall": {
+      "value": "20,000",
+      "unit": "rows",
+      "source_repo": "repostal",
+      "source_file": "docs/results.md",
+      "source_commit": "899ec9d",
+      "where": "text above the shipped table",
+      "anchor": "first 20,000 rows"
+    },
+    "paRowsLarge": {
+      "value": "5,000",
+      "unit": "rows",
+      "source_repo": "repostal",
+      "source_file": "docs/results.md",
+      "source_commit": "899ec9d",
+      "where": "text above the shipped table",
+      "anchor": "the large model"
+    },
+    "paRealStrings": {
+      "value": "30,000",
+      "unit": "strings",
+      "source_repo": "repostal",
+      "source_file": "docs/results.md",
+      "source_commit": "899ec9d",
+      "where": "text above the shipped table",
+      "anchor": "real is all"
+    },
+    "paRealPlaces": {
+      "value": "5,000",
+      "unit": "places",
+      "source_repo": "repostal",
+      "source_file": "docs/model-cards/repostal-small.md",
+      "source_commit": "899ec9d",
+      "where": "Results, definition of real",
+      "anchor": "5,000 real places"
+    },
+    "paRealCountries": {
+      "value": "20",
+      "unit": "countries",
+      "source_repo": "repostal",
+      "source_file": "docs/model-cards/repostal-small.md",
+      "source_commit": "899ec9d",
+      "where": "Results, definition of real",
+      "anchor": "Overture, 20 countries"
+    },
+    "paRealPerCountry": {
+      "value": "1,500",
+      "unit": "strings",
+      "source_repo": "repostal",
+      "source_file": "docs/results.md",
+      "source_commit": "899ec9d",
+      "where": "Real addresses per country, table heading",
+      "anchor": "1,500 strings each"
+    },
+    "paSelectRows": {
+      "value": "2,000",
+      "unit": "rows",
+      "source_repo": "repostal",
+      "source_file": "docs/results.md",
+      "source_commit": "899ec9d",
+      "where": "Test-set caveats",
+      "anchor": "Checkpoints were chosen"
+    },
+    "paLeak": {
+      "value": "0.7",
+      "unit": "%",
+      "source_repo": "repostal",
+      "source_file": "docs/results.md",
+      "source_commit": "899ec9d",
+      "where": "Test-set caveats",
+      "anchor": "About 0.7"
+    },
+    "paSenzingShare": {
+      "value": "92",
+      "unit": "%",
+      "source_repo": "repostal",
+      "source_file": "docs/results.md",
+      "source_commit": "899ec9d",
+      "where": "Findings, clean lines",
+      "anchor": "supply 92"
+    },
+    "paMixSenzing": {
+      "value": "60",
+      "unit": "%",
+      "source_repo": "repostal",
+      "source_file": "docs/model-cards/repostal-small.md",
+      "source_commit": "899ec9d",
+      "where": "Training data and attribution",
+      "anchor": "Senzing v1.2.0 (2025, 60"
+    },
+    "paMixOld": {
+      "value": "15",
+      "unit": "%",
+      "source_repo": "repostal",
+      "source_file": "docs/model-cards/repostal-small.md",
+      "source_commit": "899ec9d",
+      "where": "Training data and attribution",
+      "anchor": "2017 release (15"
+    },
+    "paMixGen": {
+      "value": "10",
+      "unit": "%",
+      "source_repo": "repostal",
+      "source_file": "docs/model-cards/repostal-small.md",
+      "source_commit": "899ec9d",
+      "where": "Training data and attribution",
+      "anchor": "GeoNames data (10"
+    },
+    "paPublishedShare": {
+      "value": "88",
+      "unit": "%",
+      "source_repo": "repostal",
+      "source_file": "training/README.md",
+      "source_commit": "899ec9d",
+      "where": "Data and licences",
+      "anchor": "about 88"
+    },
+    "paHeldOut": {
+      "value": "5",
+      "unit": "%",
+      "source_repo": "repostal",
+      "source_file": "training/README.md",
+      "source_commit": "899ec9d",
+      "where": "Data and licences, held-out rule",
+      "anchor": "100 < 5"
+    },
+    "paEncodeAgree": {
+      "value": "99.9",
+      "unit": "%",
+      "source_repo": "repostal",
+      "source_file": "training/README.md",
+      "source_commit": "899ec9d",
+      "where": "Evaluate, export, bundle; bundle.py",
+      "anchor": "on 99.9 % of every test set"
+    },
+    "paProjectDrop": {
+      "value": "0.1",
+      "unit": "%",
+      "source_repo": "repostal",
+      "source_file": "training/README.md",
+      "source_commit": "899ec9d",
+      "where": "Data and licences",
+      "anchor": "not exact, about 0.1"
+    },
+    "paAlpha": {
+      "value": "0.5",
+      "unit": "weight",
+      "source_repo": "repostal",
+      "source_file": "docs/results.md",
+      "source_commit": "899ec9d",
+      "where": "How each model was trained, distilled model",
+      "anchor": "soft labels at alpha 0.5"
+    },
+    "paTemp": {
+      "value": "2",
+      "unit": "temperature",
+      "source_repo": "repostal",
+      "source_file": "docs/results.md",
+      "source_commit": "899ec9d",
+      "where": "How each model was trained, distilled model",
+      "anchor": "temperature 2"
+    },
+    "paPruneKeep": {
+      "value": "157",
+      "unit": "thousand pieces",
+      "source_repo": "repostal",
+      "source_file": "docs/results.md",
+      "source_commit": "899ec9d",
+      "where": "Pruning",
+      "anchor": "MiniLM keeps 157"
+    },
+    "paPruneAll": {
+      "value": "250",
+      "unit": "thousand pieces",
+      "source_repo": "repostal",
+      "source_file": "docs/results.md",
+      "source_commit": "899ec9d",
+      "where": "Pruning",
+      "anchor": "of 250 k pieces"
+    },
+    "paPruneTop": {
+      "value": "60,000",
+      "unit": "pieces",
+      "source_repo": "repostal",
+      "source_file": "docs/results.md",
+      "source_commit": "899ec9d",
+      "where": "Pruning",
+      "anchor": "60,000 most likely"
+    },
+    "paPruneAgree": {
+      "value": "99.98",
+      "unit": "%",
+      "source_repo": "repostal",
+      "source_file": "docs/results.md",
+      "source_commit": "899ec9d",
+      "where": "Pruning",
+      "anchor": "agree on 99.98"
+    },
+    "paIntAgreeMiniLM": {
+      "value": "99.9",
+      "unit": "%",
+      "source_repo": "repostal",
+      "source_file": "docs/results.md",
+      "source_commit": "899ec9d",
+      "where": "Agreement of int8 with PyTorch, MiniLM (12 layers)",
+      "anchor": "Agreement of int8"
+    },
+    "paIntAgreeTeacher": {
+      "value": "98.3",
+      "unit": "%",
+      "source_repo": "repostal",
+      "source_file": "docs/results.md",
+      "source_commit": "899ec9d",
+      "where": "Agreement of int8 with PyTorch, teacher",
+      "anchor": "Agreement of int8"
+    },
+    "paIntCostClean": {
+      "value": "0.2",
+      "unit": "points",
+      "source_repo": "repostal",
+      "source_file": "docs/results.md",
+      "source_commit": "899ec9d",
+      "where": "int8 variants",
+      "anchor": "int8 costs at most"
+    },
+    "paIntCostNoisy": {
+      "value": "0.9",
+      "unit": "points",
+      "source_repo": "repostal",
+      "source_file": "docs/results.md",
+      "source_commit": "899ec9d",
+      "where": "int8 variants",
+      "anchor": "int8 costs at most"
+    },
+    "paJpDefaultStrict": {
+      "value": "71.60",
+      "unit": "%",
+      "source_repo": "repostal",
+      "source_file": "docs/results.md",
+      "source_commit": "899ec9d",
+      "where": "Real addresses per country table, row JP, libpostal default",
+      "anchor": "**JP**",
+      "column": 1
+    },
+    "paJpDefaultLenient": {
+      "value": "78.93",
+      "unit": "%",
+      "source_repo": "repostal",
+      "source_file": "docs/results.md",
+      "source_commit": "899ec9d",
+      "where": "Real addresses per country table, row JP, libpostal default",
+      "anchor": "**JP**",
+      "column": 1
+    },
+    "paJpSenzingStrict": {
+      "value": "57.47",
+      "unit": "%",
+      "source_repo": "repostal",
+      "source_file": "docs/results.md",
+      "source_commit": "899ec9d",
+      "where": "Real addresses per country table, row JP, libpostal Senzing",
+      "anchor": "**JP**",
+      "column": 2
+    },
+    "paJpSenzingLenient": {
+      "value": "68.80",
+      "unit": "%",
+      "source_repo": "repostal",
+      "source_file": "docs/results.md",
+      "source_commit": "899ec9d",
+      "where": "Real addresses per country table, row JP, libpostal Senzing",
+      "anchor": "**JP**",
+      "column": 2
+    },
+    "paJpSmallStrict": {
+      "value": "24.87",
+      "unit": "%",
+      "source_repo": "repostal",
+      "source_file": "docs/results.md",
+      "source_commit": "899ec9d",
+      "where": "Real addresses per country table, row JP, MiniLM-6 distilled",
+      "anchor": "**JP**",
+      "column": 4
+    },
+    "paJpSmallLenient": {
+      "value": "59.93",
+      "unit": "%",
+      "source_repo": "repostal",
+      "source_file": "docs/results.md",
+      "source_commit": "899ec9d",
+      "where": "Real addresses per country table, row JP, MiniLM-6 distilled",
+      "anchor": "**JP**",
+      "column": 4
+    },
+    "paJpLargeStrict": {
+      "value": "49.0",
+      "unit": "%",
+      "source_repo": "repostal",
+      "source_file": "docs/model-cards/repostal-large.md",
+      "source_commit": "899ec9d",
+      "where": "Known weak spots, Japanese real addresses",
+      "anchor": "Japanese real addresses"
+    },
+    "paJpLargeLenient": {
+      "value": "77.5",
+      "unit": "%",
+      "source_repo": "repostal",
+      "source_file": "docs/model-cards/repostal-large.md",
+      "source_commit": "899ec9d",
+      "where": "Known weak spots, Japanese real addresses",
+      "anchor": "lenient, which accepts a ward"
+    },
+    "paSmallZa": {
+      "value": "36.20",
+      "unit": "%",
+      "source_repo": "repostal",
+      "source_file": "docs/results.md",
+      "source_commit": "899ec9d",
+      "where": "Real addresses per country table, row ZA, MiniLM-6 distilled",
+      "anchor": "| ZA |",
+      "column": 4
+    },
+    "paSmallNl": {
+      "value": "46.33",
+      "unit": "%",
+      "source_repo": "repostal",
+      "source_file": "docs/results.md",
+      "source_commit": "899ec9d",
+      "where": "Real addresses per country table, row NL, MiniLM-6 distilled",
+      "anchor": "| NL |",
+      "column": 4
+    },
+    "paSmallGb": {
+      "value": "66.47",
+      "unit": "%",
+      "source_repo": "repostal",
+      "source_file": "docs/results.md",
+      "source_commit": "899ec9d",
+      "where": "Real addresses per country table, row GB, MiniLM-6 distilled",
+      "anchor": "| GB |",
+      "column": 4
+    },
+    "paSmallIt": {
+      "value": "67.00",
+      "unit": "%",
+      "source_repo": "repostal",
+      "source_file": "docs/results.md",
+      "source_commit": "899ec9d",
+      "where": "Real addresses per country table, row IT, MiniLM-6 distilled",
+      "anchor": "| IT |",
+      "column": 4
+    },
+    "paZaDefault": {
+      "value": "2.40",
+      "unit": "%",
+      "source_repo": "repostal",
+      "source_file": "docs/results.md",
+      "source_commit": "899ec9d",
+      "where": "Real addresses per country table, row ZA, libpostal default",
+      "anchor": "| ZA |",
+      "column": 1
+    },
+    "paZaSenzing": {
+      "value": "3.60",
+      "unit": "%",
+      "source_repo": "repostal",
+      "source_file": "docs/results.md",
+      "source_commit": "899ec9d",
+      "where": "Real addresses per country table, row ZA, libpostal Senzing",
+      "anchor": "| ZA |",
+      "column": 2
+    },
+    "stGParserStrict": {
+      "value": "70.4",
+      "unit": "%",
+      "source_repo": "thereabouts",
+      "source_file": "docs/clients/standardize.md",
+      "source_commit": "50d3709",
+      "where": "Fresh set G table, row repostal, then the built-in rules, city strict",
+      "anchor": "(default with a parser) |",
+      "column": 1
+    },
+    "stGParserLenient": {
+      "value": "76.8",
+      "unit": "%",
+      "source_repo": "thereabouts",
+      "source_file": "docs/clients/standardize.md",
+      "source_commit": "50d3709",
+      "where": "Fresh set G table, row repostal, then the built-in rules, city lenient",
+      "anchor": "(default with a parser) |",
+      "column": 2
+    },
+    "stGParserWrong": {
+      "value": "0.8",
+      "unit": "%",
+      "source_repo": "thereabouts",
+      "source_file": "docs/clients/standardize.md",
+      "source_commit": "50d3709",
+      "where": "Fresh set G table, row repostal, then the built-in rules, wrong",
+      "anchor": "(default with a parser) |",
+      "column": 3
+    },
+    "stGNoneStrict": {
+      "value": "66.1",
+      "unit": "%",
+      "source_repo": "thereabouts",
+      "source_file": "docs/clients/standardize.md",
+      "source_commit": "50d3709",
+      "where": "Fresh set G table, row no parser, city strict",
+      "anchor": "| no parser | 66.1 |",
+      "column": 1
+    },
+    "stGNoneLenient": {
+      "value": "72.2",
+      "unit": "%",
+      "source_repo": "thereabouts",
+      "source_file": "docs/clients/standardize.md",
+      "source_commit": "50d3709",
+      "where": "Fresh set G table, row no parser, city lenient",
+      "anchor": "| no parser | 66.1 |",
+      "column": 2
+    },
+    "stGNoneWrong": {
+      "value": "1.5",
+      "unit": "%",
+      "source_repo": "thereabouts",
+      "source_file": "docs/clients/standardize.md",
+      "source_commit": "50d3709",
+      "where": "Fresh set G table, row no parser, wrong",
+      "anchor": "| no parser | 66.1 |",
+      "column": 3
+    },
+    "stFParserStrict": {
+      "value": "67.3",
+      "unit": "%",
+      "source_repo": "thereabouts",
+      "source_file": "docs/clients/standardize.md",
+      "source_commit": "50d3709",
+      "where": "Set F table, row repostal, then the built-in rules, city strict",
+      "anchor": "| repostal, then the built-in rules | 67.3 |",
+      "column": 1
+    },
+    "stFParserLenient": {
+      "value": "76.3",
+      "unit": "%",
+      "source_repo": "thereabouts",
+      "source_file": "docs/clients/standardize.md",
+      "source_commit": "50d3709",
+      "where": "Set F table, row repostal, then the built-in rules, city lenient",
+      "anchor": "| repostal, then the built-in rules | 67.3 |",
+      "column": 2
+    },
+    "stFParserWrong": {
+      "value": "0.7",
+      "unit": "%",
+      "source_repo": "thereabouts",
+      "source_file": "docs/clients/standardize.md",
+      "source_commit": "50d3709",
+      "where": "Set F table, row repostal, then the built-in rules, wrong",
+      "anchor": "| repostal, then the built-in rules | 67.3 |",
+      "column": 3
+    },
+    "stFNoneStrict": {
+      "value": "59.7",
+      "unit": "%",
+      "source_repo": "thereabouts",
+      "source_file": "docs/clients/standardize.md",
+      "source_commit": "50d3709",
+      "where": "Set F table, row no parser, city strict",
+      "anchor": "| no parser | 59.7 |",
+      "column": 1
+    },
+    "stFNoneLenient": {
+      "value": "68.4",
+      "unit": "%",
+      "source_repo": "thereabouts",
+      "source_file": "docs/clients/standardize.md",
+      "source_commit": "50d3709",
+      "where": "Set F table, row no parser, city lenient",
+      "anchor": "| no parser | 59.7 |",
+      "column": 2
+    },
+    "stFNoneWrong": {
+      "value": "1.1",
+      "unit": "%",
+      "source_repo": "thereabouts",
+      "source_file": "docs/clients/standardize.md",
+      "source_commit": "50d3709",
+      "where": "Set F table, row no parser, wrong",
+      "anchor": "| no parser | 59.7 |",
+      "column": 3
+    },
+    "stAParserStrict": {
+      "value": "76.9",
+      "unit": "%",
+      "source_repo": "thereabouts",
+      "source_file": "docs/clients/standardize.md",
+      "source_commit": "50d3709",
+      "where": "Development sets A and B table, row repostal, then the built-in rules, city strict",
+      "anchor": "| repostal, then the built-in rules | 76.9 |",
+      "column": 1
+    },
+    "stAParserLenient": {
+      "value": "87.0",
+      "unit": "%",
+      "source_repo": "thereabouts",
+      "source_file": "docs/clients/standardize.md",
+      "source_commit": "50d3709",
+      "where": "Development sets A and B table, row repostal, then the built-in rules, city lenient",
+      "anchor": "| repostal, then the built-in rules | 76.9 |",
+      "column": 2
+    },
+    "stAParserWrong": {
+      "value": "0.7",
+      "unit": "%",
+      "source_repo": "thereabouts",
+      "source_file": "docs/clients/standardize.md",
+      "source_commit": "50d3709",
+      "where": "Development sets A and B table, row repostal, then the built-in rules, wrong",
+      "anchor": "| repostal, then the built-in rules | 76.9 |",
+      "column": 3
+    },
+    "stANoneStrict": {
+      "value": "71.3",
+      "unit": "%",
+      "source_repo": "thereabouts",
+      "source_file": "docs/clients/standardize.md",
+      "source_commit": "50d3709",
+      "where": "Development sets A and B table, row no parser, city strict",
+      "anchor": "| no parser | 71.3 |",
+      "column": 1
+    },
+    "stANoneLenient": {
+      "value": "80.2",
+      "unit": "%",
+      "source_repo": "thereabouts",
+      "source_file": "docs/clients/standardize.md",
+      "source_commit": "50d3709",
+      "where": "Development sets A and B table, row no parser, city lenient",
+      "anchor": "| no parser | 71.3 |",
+      "column": 2
+    },
+    "stANoneWrong": {
+      "value": "0.9",
+      "unit": "%",
+      "source_repo": "thereabouts",
+      "source_file": "docs/clients/standardize.md",
+      "source_commit": "50d3709",
+      "where": "Development sets A and B table, row no parser, wrong",
+      "anchor": "| no parser | 71.3 |",
+      "column": 3
+    },
+    "stBParserCity": {
+      "value": "66.5",
+      "unit": "%",
+      "source_repo": "thereabouts",
+      "source_file": "docs/clients/standardize.md",
+      "source_commit": "50d3709",
+      "where": "Development sets A and B table, Set B city",
+      "anchor": "| repostal, then the built-in rules | 76.9 |",
+      "column": 6
+    },
+    "stBParserWrong": {
+      "value": "0.0",
+      "unit": "%",
+      "source_repo": "thereabouts",
+      "source_file": "docs/clients/standardize.md",
+      "source_commit": "50d3709",
+      "where": "Development sets A and B table, Set B wrong",
+      "anchor": "| repostal, then the built-in rules | 76.9 |",
+      "column": 6
+    },
+    "stBNoneCity": {
+      "value": "61.7",
+      "unit": "%",
+      "source_repo": "thereabouts",
+      "source_file": "docs/clients/standardize.md",
+      "source_commit": "50d3709",
+      "where": "Development sets A and B table, Set B city",
+      "anchor": "| no parser | 71.3 |",
+      "column": 6
+    },
+    "stBNoneWrong": {
+      "value": "0.4",
+      "unit": "%",
+      "source_repo": "thereabouts",
+      "source_file": "docs/clients/standardize.md",
+      "source_commit": "50d3709",
+      "where": "Development sets A and B table, Set B wrong",
+      "anchor": "| no parser | 71.3 |",
+      "column": 6
+    },
+    "stGParserLatinWrong": {
+      "value": "1.0",
+      "unit": "%",
+      "source_repo": "thereabouts",
+      "source_file": "docs/clients/standardize.md",
+      "source_commit": "50d3709",
+      "where": "Fresh set G table, Latin (wrong)",
+      "anchor": "(default with a parser) |",
+      "column": 4
+    },
+    "stGParserNonLatinWrong": {
+      "value": "0.3",
+      "unit": "%",
+      "source_repo": "thereabouts",
+      "source_file": "docs/clients/standardize.md",
+      "source_commit": "50d3709",
+      "where": "Fresh set G table, Non-Latin (wrong)",
+      "anchor": "(default with a parser) |",
+      "column": 5
+    },
+    "stGNoneLatinWrong": {
+      "value": "2.0",
+      "unit": "%",
+      "source_repo": "thereabouts",
+      "source_file": "docs/clients/standardize.md",
+      "source_commit": "50d3709",
+      "where": "Fresh set G table, Latin (wrong)",
+      "anchor": "| no parser | 66.1 |",
+      "column": 4
+    },
+    "stGNoneNonLatinWrong": {
+      "value": "0.4",
+      "unit": "%",
+      "source_repo": "thereabouts",
+      "source_file": "docs/clients/standardize.md",
+      "source_commit": "50d3709",
+      "where": "Fresh set G table, Non-Latin (wrong)",
+      "anchor": "| no parser | 66.1 |",
+      "column": 5
+    },
+    "stGate": {
+      "value": "1",
+      "unit": "%",
+      "source_repo": "thereabouts",
+      "source_file": "docs/clients/standardize.md",
+      "source_commit": "50d3709",
+      "where": "Accuracy, the headline",
+      "anchor": "release gate of 1"
+    },
+    "stLenientKm": {
+      "value": "25",
+      "unit": "km",
+      "source_repo": "thereabouts",
+      "source_file": "docs/clients/standardize.md",
+      "source_commit": "50d3709",
+      "where": "Accuracy, how it is scored",
+      "anchor": "lies within 25 km of the place"
+    },
+    "stAPlaces": {
+      "value": "5,000",
+      "unit": "places",
+      "source_repo": "thereabouts",
+      "source_file": "docs/clients/standardize.md",
+      "source_commit": "50d3709",
+      "where": "Development sets",
+      "anchor": "Set A holds 5,000"
+    },
+    "stACountries": {
+      "value": "20",
+      "unit": "countries",
+      "source_repo": "thereabouts",
+      "source_file": "docs/clients/standardize.md",
+      "source_commit": "50d3709",
+      "where": "Development sets",
+      "anchor": "Overture places in 20 countries"
+    },
+    "stAPerCountry": {
+      "value": "250",
+      "unit": "places",
+      "source_repo": "thereabouts",
+      "source_file": "docs/clients/standardize.md",
+      "source_commit": "50d3709",
+      "where": "Development sets",
+      "anchor": "(250 each"
+    },
+    "stAQueries": {
+      "value": "30,000",
+      "unit": "queries",
+      "source_repo": "thereabouts",
+      "source_file": "docs/clients/standardize.md",
+      "source_commit": "50d3709",
+      "where": "Development sets",
+      "anchor": "so 30,000 queries"
+    },
+    "stBStrings": {
+      "value": "245",
+      "unit": "strings",
+      "source_repo": "thereabouts",
+      "source_file": "docs/clients/standardize.md",
+      "source_commit": "50d3709",
+      "where": "Development sets",
+      "anchor": "Set B holds 245"
+    },
+    "stFPlaces": {
+      "value": "1,900",
+      "unit": "places",
+      "source_repo": "thereabouts",
+      "source_file": "docs/clients/standardize.md",
+      "source_commit": "50d3709",
+      "where": "Set F",
+      "anchor": "Set F.** Drawn once"
+    },
+    "stFPerOld": {
+      "value": "50",
+      "unit": "places",
+      "source_repo": "thereabouts",
+      "source_file": "docs/clients/standardize.md",
+      "source_commit": "50d3709",
+      "where": "Set F",
+      "anchor": "new city boxes, 50 in each"
+    },
+    "stFPerNew": {
+      "value": "100",
+      "unit": "places",
+      "source_repo": "thereabouts",
+      "source_file": "docs/clients/standardize.md",
+      "source_commit": "50d3709",
+      "where": "Set F",
+      "anchor": "100 in each of nine"
+    },
+    "stFQueries": {
+      "value": "11,400",
+      "unit": "queries",
+      "source_repo": "thereabouts",
+      "source_file": "docs/clients/standardize.md",
+      "source_commit": "50d3709",
+      "where": "Set F",
+      "anchor": "(11,400 queries)"
+    },
+    "stGBoxes": {
+      "value": "38",
+      "unit": "city boxes",
+      "source_repo": "thereabouts",
+      "source_file": "docs/clients/standardize.md",
+      "source_commit": "50d3709",
+      "where": "Set G (fresh)",
+      "anchor": "38 new city boxes"
+    },
+    "stGDegrees": {
+      "value": "0.05",
+      "unit": "degrees",
+      "source_repo": "thereabouts",
+      "source_file": "docs/clients/standardize.md",
+      "source_commit": "50d3709",
+      "where": "Set G (fresh)",
+      "anchor": "within 0.05 degrees"
+    },
+    "stGPlaces": {
+      "value": "1,900",
+      "unit": "places",
+      "source_repo": "thereabouts",
+      "source_file": "docs/clients/standardize.md",
+      "source_commit": "50d3709",
+      "where": "Set G (fresh)",
+      "anchor": "cluster or F box: 1,900"
+    },
+    "stGQueries": {
+      "value": "11,400",
+      "unit": "queries",
+      "source_repo": "thereabouts",
+      "source_file": "docs/clients/standardize.md",
+      "source_commit": "50d3709",
+      "where": "Set G (fresh)",
+      "anchor": "six forms, 11,400"
+    },
+    "stWrongTr": {
+      "value": "3.0",
+      "unit": "%",
+      "source_repo": "thereabouts",
+      "source_file": "docs/clients/standardize.md",
+      "source_commit": "50d3709",
+      "where": "Accuracy, wrong answers by country in set A",
+      "anchor": "TR 3.0"
+    },
+    "stWrongUs": {
+      "value": "2.1",
+      "unit": "%",
+      "source_repo": "thereabouts",
+      "source_file": "docs/clients/standardize.md",
+      "source_commit": "50d3709",
+      "where": "Accuracy, wrong answers by country in set A",
+      "anchor": "2.1 %, GB"
+    },
+    "stWrongJp": {
+      "value": "1.2",
+      "unit": "%",
+      "source_repo": "thereabouts",
+      "source_file": "docs/clients/standardize.md",
+      "source_commit": "50d3709",
+      "where": "Accuracy, wrong answers by country in set A",
+      "anchor": "JP 1.2"
+    },
+    "coStdParseBatch": {
+      "value": "3.3",
+      "unit": "ms",
+      "source_repo": "thereabouts",
+      "source_file": "docs/clients/standardize.md",
+      "source_commit": "50d3709",
+      "where": "Accuracy, time per query",
+      "anchor": "parses in 3.3"
+    },
+    "coStdParseSingle": {
+      "value": "8.0",
+      "unit": "ms",
+      "source_repo": "thereabouts",
+      "source_file": "docs/clients/standardize.md",
+      "source_commit": "50d3709",
+      "where": "Accuracy, time per query",
+      "anchor": "8.0 ms one at a time"
+    },
+    "coStdLink": {
+      "value": "0.5",
+      "unit": "ms",
+      "source_repo": "thereabouts",
+      "source_file": "docs/clients/standardize.md",
+      "source_commit": "50d3709",
+      "where": "Accuracy, time per query",
+      "anchor": "Linking adds 0.5"
+    },
+    "coStdNoParser": {
+      "value": "7",
+      "unit": "ms",
+      "source_repo": "thereabouts",
+      "source_file": "docs/clients/standardize.md",
+      "source_commit": "50d3709",
+      "where": "Accuracy, time per query",
+      "anchor": "parser-free path alone is about 7"
+    },
+    "coStdModelMB": {
+      "value": "82",
+      "unit": "MB",
+      "source_repo": "thereabouts",
+      "source_file": "docs/clients/standardize.md",
+      "source_commit": "50d3709",
+      "where": "The address parser is optional",
+      "anchor": "default model (82 MB)"
+    },
+    "coTbPyMedian": {
+      "value": "4.584",
+      "unit": "us",
+      "source_repo": "thereabouts",
+      "source_file": "docs/clients/status.md",
+      "source_commit": "50d3709",
+      "where": "Recorded performance and sizes, Python random",
+      "anchor": "random: 4.584"
+    },
+    "coTbPyPnn": {
+      "value": "14.291",
+      "unit": "us",
+      "source_repo": "thereabouts",
+      "source_file": "docs/clients/status.md",
+      "source_commit": "50d3709",
+      "where": "Recorded performance and sizes, Python random",
+      "anchor": "random: 4.584/14.291"
+    },
+    "coTbNodeMedian": {
+      "value": "6.292",
+      "unit": "us",
+      "source_repo": "thereabouts",
+      "source_file": "docs/clients/status.md",
+      "source_commit": "50d3709",
+      "where": "Node verb table, row reverse",
+      "anchor": "| reverse | 6.292",
+      "column": 1
+    },
+    "coTbNodePnn": {
+      "value": "8.792",
+      "unit": "us",
+      "source_repo": "thereabouts",
+      "source_file": "docs/clients/status.md",
+      "source_commit": "50d3709",
+      "where": "Node verb table, row reverse",
+      "anchor": "| reverse | 6.292 / 8.792",
+      "column": 1
+    },
+    "coTbNodeVectors": {
+      "value": "61",
+      "unit": "coordinates",
+      "source_repo": "thereabouts",
+      "source_file": "tests/benchmarks/measurements/CLIENT_NODE_MEASUREMENTS.json",
+      "source_commit": "50d3709",
+      "where": "verbs.reverse.request_count",
+      "anchor": "\"request_count\": 61"
+    },
+    "coTbSampleBytes": {
+      "value": "14,740,365",
+      "unit": "bytes",
+      "source_repo": "thereabouts",
+      "source_file": "docs/clients/status.md",
+      "source_commit": "50d3709",
+      "where": "Core sample bytes",
+      "anchor": "Sample geography"
+    },
+    "coTbMemGB": {
+      "value": "8",
+      "unit": "GB",
+      "source_repo": "thereabouts",
+      "source_file": "docs/clients/status.md",
+      "source_commit": "50d3709",
+      "where": "Recorded performance and sizes, machine",
+      "anchor": "Apple M2, 8 GB"
+    },
+    "pkCoreDownload": {
+      "value": "460",
+      "unit": "MB",
+      "source_repo": "thereabouts",
+      "source_file": "README.md",
+      "source_commit": "50d3709",
+      "where": "Install data, pack table, row core, Download",
+      "anchor": "| `core` |",
+      "column": 2
+    },
+    "pkCoreUnpacked": {
+      "value": "2.9",
+      "unit": "GB",
+      "source_repo": "thereabouts",
+      "source_file": "README.md",
+      "source_commit": "50d3709",
+      "where": "Install data, pack table, row core, Unpacked",
+      "anchor": "| `core` |",
+      "column": 3
+    },
+    "pkPostalDownload": {
+      "value": "31",
+      "unit": "MB",
+      "source_repo": "thereabouts",
+      "source_file": "README.md",
+      "source_commit": "50d3709",
+      "where": "Install data, pack table, row postal, Download",
+      "anchor": "| `postal` |",
+      "column": 2
+    },
+    "pkPostalUnpacked": {
+      "value": "42",
+      "unit": "MB",
+      "source_repo": "thereabouts",
+      "source_file": "README.md",
+      "source_commit": "50d3709",
+      "where": "Install data, pack table, row postal, Unpacked",
+      "anchor": "| `postal` |",
+      "column": 3
+    },
+    "pkIpDownload": {
+      "value": "34",
+      "unit": "MB",
+      "source_repo": "thereabouts",
+      "source_file": "README.md",
+      "source_commit": "50d3709",
+      "where": "Install data, pack table, row ip, Download",
+      "anchor": "| `ip` |",
+      "column": 2
+    },
+    "pkIpUnpacked": {
+      "value": "42",
+      "unit": "MB",
+      "source_repo": "thereabouts",
+      "source_file": "README.md",
+      "source_commit": "50d3709",
+      "where": "Install data, pack table, row ip, Unpacked",
+      "anchor": "| `ip` |",
+      "column": 3
+    },
+    "pkAirportsDownload": {
+      "value": "3.3",
+      "unit": "MB",
+      "source_repo": "thereabouts",
+      "source_file": "README.md",
+      "source_commit": "50d3709",
+      "where": "Install data, pack table, row airports, Download",
+      "anchor": "| `airports` |",
+      "column": 2
+    },
+    "pkAirportsUnpacked": {
+      "value": "6.4",
+      "unit": "MB",
+      "source_repo": "thereabouts",
+      "source_file": "README.md",
+      "source_commit": "50d3709",
+      "where": "Install data, pack table, row airports, Unpacked",
+      "anchor": "| `airports` |",
+      "column": 3
+    },
+    "pkLocodeDownload": {
+      "value": "3.3",
+      "unit": "MB",
+      "source_repo": "thereabouts",
+      "source_file": "README.md",
+      "source_commit": "50d3709",
+      "where": "Install data, pack table, row locode, Download",
+      "anchor": "| `locode` |",
+      "column": 2
+    },
+    "pkLocodeUnpacked": {
+      "value": "6.5",
+      "unit": "MB",
+      "source_repo": "thereabouts",
+      "source_file": "README.md",
+      "source_commit": "50d3709",
+      "where": "Install data, pack table, row locode, Unpacked",
+      "anchor": "| `locode` |",
+      "column": 3
+    },
+    "pkPhoneDownload": {
+      "value": "1.2",
+      "unit": "MB",
+      "source_repo": "thereabouts",
+      "source_file": "README.md",
+      "source_commit": "50d3709",
+      "where": "Install data, pack table, row phone, Download",
+      "anchor": "| `phone` |",
+      "column": 2
+    },
+    "pkPhoneUnpacked": {
+      "value": "4.4",
+      "unit": "MB",
+      "source_repo": "thereabouts",
+      "source_file": "README.md",
+      "source_commit": "50d3709",
+      "where": "Install data, pack table, row phone, Unpacked",
+      "anchor": "| `phone` |",
+      "column": 3
+    },
+    "pkPlatesDownload": {
+      "value": "1.2",
+      "unit": "MB",
+      "source_repo": "thereabouts",
+      "source_file": "README.md",
+      "source_commit": "50d3709",
+      "where": "Install data, pack table, row plates, Download",
+      "anchor": "| `plates` |",
+      "column": 2
+    },
+    "pkPlatesUnpacked": {
+      "value": "3.8",
+      "unit": "MB",
+      "source_repo": "thereabouts",
+      "source_file": "README.md",
+      "source_commit": "50d3709",
+      "where": "Install data, pack table, row plates, Unpacked",
+      "anchor": "| `plates` |",
+      "column": 3
+    },
+    "pkNearestDownload": {
+      "value": "38",
+      "unit": "MB",
+      "source_repo": "thereabouts",
+      "source_file": "README.md",
+      "source_commit": "50d3709",
+      "where": "Install data, pack table, row nearest, Download",
+      "anchor": "| `nearest` |",
+      "column": 2
+    },
+    "pkNearestUnpacked": {
+      "value": "46",
+      "unit": "MB",
+      "source_repo": "thereabouts",
+      "source_file": "README.md",
+      "source_commit": "50d3709",
+      "where": "Install data, pack table, row nearest, Unpacked",
+      "anchor": "| `nearest` |",
+      "column": 3
+    },
+    "fmRefRes": {
+      "value": "8",
+      "unit": "H3 resolution",
+      "source_repo": "thereabouts",
+      "source_file": "docs/dataset/pack-format.md",
+      "source_commit": "50d3709",
+      "where": "Identity and manifest",
+      "anchor": "Integers 8 and 3"
+    },
+    "fmBlockRes": {
+      "value": "3",
+      "unit": "H3 resolution",
+      "source_repo": "thereabouts",
+      "source_file": "docs/dataset/pack-format.md",
+      "source_commit": "50d3709",
+      "where": "Identity and manifest",
+      "anchor": "Integers 8 and 3"
+    },
+    "fmBlocks": {
+      "value": "41,162",
+      "unit": "blocks",
+      "source_repo": "thereabouts",
+      "source_file": "docs/dataset/pack-format.md",
+      "source_commit": "50d3709",
+      "where": "Spatial shards",
+      "anchor": "only 41,162"
+    },
+    "fmMaxRows": {
+      "value": "16,807",
+      "unit": "rows",
+      "source_repo": "thereabouts",
+      "source_file": "docs/dataset/pack-format.md",
+      "source_commit": "50d3709",
+      "where": "Spatial shards, block record",
+      "anchor": "at most 16,807"
+    },
+    "fmWorldBlocks": {
+      "value": "14,847",
+      "unit": "blocks",
+      "source_repo": "thereabouts",
+      "source_file": "docs/dataset/pack-format.md",
+      "source_commit": "50d3709",
+      "where": "Identity and manifest",
+      "anchor": "14,847 stored blocks"
+    },
+    "fmWorldPlaces": {
+      "value": "5.9",
+      "unit": "million places",
+      "source_repo": "thereabouts",
+      "source_file": "docs/dataset/pack-format.md",
+      "source_commit": "50d3709",
+      "where": "Identity and manifest",
+      "anchor": "about 5.9 M places"
+    },
+    "fmArtifactMiB": {
+      "value": "64",
+      "unit": "MiB",
+      "source_repo": "thereabouts",
+      "source_file": "docs/dataset/pack-format.md",
+      "source_commit": "50d3709",
+      "where": "Identity and manifest",
+      "anchor": "artifact size is 64 MiB"
+    },
+    "fmShardMiB": {
+      "value": "32",
+      "unit": "MiB",
+      "source_repo": "thereabouts",
+      "source_file": "docs/dataset/pack-format.md",
+      "source_commit": "50d3709",
+      "where": "Identity and manifest",
+      "anchor": "32 MiB target"
+    },
+    "paSenzingCleanCut": {
+      "value": "98.66",
+      "unit": "%",
+      "source_repo": "repostal",
+      "source_file": "docs/model-cards/repostal-small.md",
+      "source_commit": "899ec9d",
+      "where": "Results table, same rows as repostal-small",
+      "anchor": "| libpostal, Senzing model |",
+      "column": 1
+    },
+    "paSenzingNoisyCut": {
+      "value": "51.84",
+      "unit": "%",
+      "source_repo": "repostal",
+      "source_file": "docs/model-cards/repostal-small.md",
+      "source_commit": "899ec9d",
+      "where": "Results table, same rows as repostal-small",
+      "anchor": "| libpostal, Senzing model |",
+      "column": 2
+    },
+    "paSenzingFreshCut": {
+      "value": "81.92",
+      "unit": "%",
+      "source_repo": "repostal",
+      "source_file": "docs/model-cards/repostal-small.md",
+      "source_commit": "899ec9d",
+      "where": "Results table, same rows as repostal-small",
+      "anchor": "| libpostal, Senzing model |",
+      "column": 3
+    },
+    "paDefaultCleanCut": {
+      "value": "89.88",
+      "unit": "%",
+      "source_repo": "repostal",
+      "source_file": "docs/model-cards/repostal-small.md",
+      "source_commit": "899ec9d",
+      "where": "Results table, same rows as repostal-small",
+      "anchor": "| libpostal, default model |",
+      "column": 1
+    },
+    "paDefaultNoisyCut": {
+      "value": "49.20",
+      "unit": "%",
+      "source_repo": "repostal",
+      "source_file": "docs/model-cards/repostal-small.md",
+      "source_commit": "899ec9d",
+      "where": "Results table, same rows as repostal-small",
+      "anchor": "| libpostal, default model |",
+      "column": 2
+    },
+    "paDefaultFreshCut": {
+      "value": "78.27",
+      "unit": "%",
+      "source_repo": "repostal",
+      "source_file": "docs/model-cards/repostal-small.md",
+      "source_commit": "899ec9d",
+      "where": "Results table, same rows as repostal-small",
+      "anchor": "| libpostal, default model |",
+      "column": 3
+    },
+    "dsCpLargeCity": {
+      "value": "60",
+      "unit": "points",
+      "source_repo": "thereabouts",
+      "source_file": "eval/city_points/README.md",
+      "source_commit": "50d3709",
+      "where": "Sampling and split table",
+      "anchor": "| large-city |",
+      "column": 1
+    },
+    "dsCpNeighbour": {
+      "value": "24",
+      "unit": "points",
+      "source_repo": "thereabouts",
+      "source_file": "eval/city_points/README.md",
+      "source_commit": "50d3709",
+      "where": "Sampling and split table",
+      "anchor": "| neighbour |",
+      "column": 1
+    },
+    "dsCpTown": {
+      "value": "18",
+      "unit": "points",
+      "source_repo": "thereabouts",
+      "source_file": "eval/city_points/README.md",
+      "source_commit": "50d3709",
+      "where": "Sampling and split table",
+      "anchor": "| town |",
+      "column": 1
+    },
+    "dsCpRural": {
+      "value": "18",
+      "unit": "points",
+      "source_repo": "thereabouts",
+      "source_file": "eval/city_points/README.md",
+      "source_commit": "50d3709",
+      "where": "Sampling and split table",
+      "anchor": "| rural |",
+      "column": 1
+    },
+    "dsCpAll": {
+      "value": "120",
+      "unit": "points",
+      "source_repo": "thereabouts",
+      "source_file": "eval/city_points/README.md",
+      "source_commit": "50d3709",
+      "where": "Sampling and split table",
+      "anchor": "| **total** |",
+      "column": 1
+    },
+    "dsCpDev": {
+      "value": "40",
+      "unit": "points",
+      "source_repo": "thereabouts",
+      "source_file": "eval/city_points/README.md",
+      "source_commit": "50d3709",
+      "where": "Sampling and split table",
+      "anchor": "| **total** |",
+      "column": 2
+    },
+    "dsCpHoldout": {
+      "value": "80",
+      "unit": "points",
+      "source_repo": "thereabouts",
+      "source_file": "eval/city_points/README.md",
+      "source_commit": "50d3709",
+      "where": "Sampling and split table",
+      "anchor": "| **total** |",
+      "column": 3
+    },
+    "dsCpCountries": {
+      "value": "20",
+      "unit": "countries",
+      "source_repo": "thereabouts",
+      "source_file": "eval/city_points/README.md",
+      "source_commit": "50d3709",
+      "where": "Sampling and split",
+      "anchor": "Overall there are **20 countries"
+    },
+    "dsCpPlaces": {
+      "value": "43",
+      "unit": "places",
+      "source_repo": "thereabouts",
+      "source_file": "eval/city_points/README.md",
+      "source_commit": "50d3709",
+      "where": "Sampling and split",
+      "anchor": "43 named expected places"
+    },
+    "dsCpBigCities": {
+      "value": "ten",
+      "unit": "cities",
+      "source_repo": "thereabouts",
+      "source_file": "eval/city_points/README.md",
+      "source_commit": "50d3709",
+      "where": "Sampling and split",
+      "anchor": "The ten large cities"
+    },
+    "dsCpTowns": {
+      "value": "nine",
+      "unit": "towns",
+      "source_repo": "thereabouts",
+      "source_file": "eval/city_points/README.md",
+      "source_commit": "50d3709",
+      "where": "Sampling and split",
+      "anchor": "nine towns, with two"
+    },
+    "dsCpHigh": {
+      "value": "90",
+      "unit": "rows",
+      "source_repo": "thereabouts",
+      "source_file": "eval/city_points/README.md",
+      "source_commit": "50d3709",
+      "where": "Selection and verification",
+      "anchor": "90 high-confidence"
+    },
+    "dsCpMedium": {
+      "value": "30",
+      "unit": "rows",
+      "source_repo": "thereabouts",
+      "source_file": "eval/city_points/README.md",
+      "source_commit": "50d3709",
+      "where": "Selection and verification",
+      "anchor": "30 medium-confidence"
+    },
+    "dsCpCheckM": {
+      "value": "400",
+      "unit": "m",
+      "source_repo": "thereabouts",
+      "source_file": "eval/city_points/README.md",
+      "source_commit": "50d3709",
+      "where": "Selection and verification",
+      "anchor": "within 400 metres"
+    },
+    "dsCpChecked": {
+      "value": "2026-10-02",
+      "unit": "date",
+      "source_repo": "thereabouts",
+      "source_file": "eval/city_points/README.md",
+      "source_commit": "50d3709",
+      "where": "Introduction",
+      "anchor": "Sources were checked on"
+    }
+  }
+}

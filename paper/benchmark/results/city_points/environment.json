@@ -1,0 +1,11 @@
+{
+  "thereabouts": "0.3.3",
+  "reverse_geocoder": "1.5.1",
+  "thereabouts_data_release": "2026.10",
+  "python": "3.12.16",
+  "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.43",
+  "cpu": "AMD EPYC 7763 64-Core Processor",
+  "points": "eval/city_points/points.csv",
+  "n_points": 120,
+  "run": "https://github.com/brightertiger/thereabouts/actions/runs/49836253061"
+}
