@@ -27,7 +27,7 @@ PREDS = [  # id, country, state, city, status, ms
 ]
 
 
-def write(path: Path, header: list[str], rows: list[list]) -> None:
+def write(path: Path, header: list[str], rows: list[list[str]]) -> None:
     with path.open("w", newline="", encoding="utf-8") as handle:
         writer = csv.writer(handle)
         writer.writerow(header)
