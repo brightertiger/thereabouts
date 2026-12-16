@@ -486,7 +486,7 @@ suffix stripping and no aliases added from either tool's output. The
 protocol was frozen before the run, and neither tool was configured or
 patched on these points.
 
-\paragraph{Timings.} Timings come from four machines and are never
+\paragraph{Timings.} Timings come from four separate setups and are never
 compared across them. repostal and libpostal were timed one address per
 call on one core of a 4-core cloud VM that was not verified quiet, so
 the documentation reads them as about $\pm$\coVmNoise\,\%.
@@ -645,7 +645,8 @@ neighbour and town points the two tools are closer:
 \cpTbTownCity{}.
 
 Thereabouts is wrong on \cpTbAllWrong{} of the \cpNAll{} points. On
-three points at the edge of large cities it names a smaller place (Tongi for Dhaka, Bah\c{c}ek\"oy for Istanbul and
+three points at the edge of large cities it names a smaller place (Tongi for Dhaka, where \rg{} gives the same
+place, Bah\c{c}ek\"oy for Istanbul and
 Baoyuan for Tianjin), and on two rural points it names a neighbouring
 or containing settlement instead of the village (Shirakawa for
 Ogimachi, Kwa Noheleni for Nieu-Bethesda). Two of the five are holdout
@@ -748,7 +749,7 @@ and timezone; \rg{} suits one that wants the nearest named place.
 \paragraph{Quoted figures.} The parsing, \code{standardize} and cost
 figures are quoted from the projects' documentation, not re-run for
 this paper, and the per-row outputs behind them were not kept. All test
-sets except \CP{} were built by the authors with their own generators,
+sets were built by the two projects, most with their own generators,
 and \HR{} and \RP{} cannot be rebuilt from the repositories.
 
 \paragraph{Selection on test rows.} repostal's checkpoints were chosen
@@ -788,8 +789,9 @@ their \dsCpTown{} points suggest. The dev points were seen while the city
 rules were written. Clearance from municipal boundaries was not
 certified. The set cannot support per-country accuracy.
 
-\paragraph{Timings.} The timings come from four machines, two of them
-shared VMs. Thereabouts' laptop timings use a sample of the
+\paragraph{Timings.} The timings come from four separate setups, two of them
+shared VMs; the sources do not say whether those two are the same
+machine. Thereabouts' laptop timings use a sample of the
 \code{core} pack, not the world pack, with its files cached; only the
 \CP{} run times both coordinate tools on the world data.
 

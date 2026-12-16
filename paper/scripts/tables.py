@@ -262,7 +262,7 @@ def table_parsing(num: Numbers) -> str:
 def table_standardize(num: Numbers) -> str:
     gate = num.f("stGate")
     sets = [
-        ("Fresh Cities", "G", r"held out"),
+        ("Fresh Cities", "G", r"no rule developed on it"),
         ("Reviewed Cities", "F", r"one rule read"),
         ("Real Places", "A", r"development"),
     ]
