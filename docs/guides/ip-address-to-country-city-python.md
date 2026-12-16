@@ -35,7 +35,10 @@ with Geocoder() as geo:
     print(r.city.name if r.city else None)
 ~~~
 
-<!-- TODO-OUTPUT: one-address output, from the CI run with core and ip installed -->
+~~~text
+matched US
+Mountain View
+~~~
 
 IPv4 and IPv6 literals both work. The result is the usual `Result`: check
 `status` first, and read `country` and `city` as `None` when there is no answer
@@ -75,7 +78,18 @@ with Geocoder() as geo:
 print(log.join(found))
 ~~~
 
-<!-- TODO-OUTPUT: column output, from the CI run with core and ip installed -->
+~~~text
+                address         status country           city
+0               8.8.8.8        matched      US  Mountain View
+1               9.9.9.9        matched      US       Berkeley
+2  2001:4860:4860::8888        matched      CA       Montreal
+3             192.0.2.1        matched     NaN            NaN
+4              10.0.0.7        matched     NaN            NaN
+5             not-an-ip  invalid_input     NaN            NaN
+~~~
+
+The IPv6 resolver is Google's, and the data places its range in Montreal. That
+is the provider's range location, not the server.
 
 Open the `Geocoder` once for the whole column. For very long columns,
 `geo.ip_columns(addresses)` returns NumPy columns instead of one result per
