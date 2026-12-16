@@ -132,6 +132,13 @@ other clients is in [the MCP guide](docs/clients/mcp.md). The skill in
 right tool, read statuses correctly and answer questions about many places with
 DuckDB over the dataset.
 
+[![Thereabouts MCP server](https://glama.ai/mcp/servers/brightertiger/thereabouts/badges/score.svg)](https://glama.ai/mcp/servers/brightertiger/thereabouts)
+
+The server is listed on
+[Glama](https://glama.ai/mcp/servers/brightertiger/thereabouts), where you can
+browse its tools and quality score, and in the official MCP registry as
+`io.github.brightertiger/thereabouts`.
+
 ## Dataset
 
 The same data is available as versioned Parquet tables (places, cells, names,
