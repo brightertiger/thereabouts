@@ -64,7 +64,21 @@ try {
 ## Output
 
 ~~~text
-OUTPUT-PENDING: reverse_geocode_guide.mjs
+one point: {
+  status: 'matched',
+  country: 'FR',
+  state: 'Ile-de-France',
+  city: 'Paris'
+}
+┌─────────┬───────────────┬─────────────────┬─────────┬─────────────────┬─────────────┐
+│ (index) │ store         │ status          │ country │ state           │ city        │
+├─────────┼───────────────┼─────────────────┼─────────┼─────────────────┼─────────────┤
+│ 0       │ 'Paris'       │ 'matched'       │ 'FR'    │ 'Ile-de-France' │ 'Paris'     │
+│ 1       │ 'Singapore'   │ 'matched'       │ 'SG'    │ null            │ 'Singapore' │
+│ 2       │ 'Mumbai'      │ 'matched'       │ 'IN'    │ 'Maharashtra'   │ 'Mumbai'    │
+│ 3       │ 'Lost at sea' │ 'not_found'     │ null    │ null            │ null        │
+│ 4       │ 'Bad row'     │ 'invalid_input' │ null    │ null            │ null        │
+└─────────┴───────────────┴─────────────────┴─────────┴─────────────────┴─────────────┘
 ~~~
 
 ## Read the status before you trust a row

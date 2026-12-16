@@ -69,7 +69,18 @@ try {
 ## Output
 
 ~~~text
-OUTPUT-PENDING: timezone_guide.mjs
+matched Europe/Paris
+┌─────────┬─────────────┬─────────────┬──────────────────┐
+│ (index) │ site        │ status      │ timezone         │
+├─────────┼─────────────┼─────────────┼──────────────────┤
+│ 0       │ 'Paris'     │ 'matched'   │ 'Europe/Paris'   │
+│ 1       │ 'Singapore' │ 'matched'   │ 'Asia/Singapore' │
+│ 2       │ 'Mumbai'    │ 'matched'   │ 'Asia/Kolkata'   │
+│ 3       │ 'Open sea'  │ 'not_found' │ null             │
+└─────────┴─────────────┴─────────────┴──────────────────┘
+Europe/Paris 01/07/2026, 14:00:00 CEST
+Asia/Singapore 01/07/2026, 20:00:00 GMT+8
+Asia/Kolkata 01/07/2026, 17:30:00 GMT+5:30
 ~~~
 
 ## Turn the timezone into a local time
