@@ -1,0 +1,36 @@
+name: notebooks
+
+# Runs the tutorial notebooks top to bottom against the published package and
+# data packs, and keeps the executed copies as an artifact.
+on:
+  pull_request:
+    paths:
+      - "examples/notebooks/**"
+      - ".github/workflows/notebooks.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install nbconvert ipykernel
+      - name: Execute notebooks
+        run: |
+          for nb in examples/notebooks/*.ipynb; do
+            echo "::group::$nb"
+            jupyter nbconvert --to notebook --execute --inplace \
+              --ExecutePreprocessor.timeout=1800 "$nb"
+            echo "::endgroup::"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: executed-notebooks
+          path: examples/notebooks/*.ipynb

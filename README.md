@@ -147,6 +147,12 @@ restored by `thereabouts data install dataset` or read straight from the
 release. See the [dataset guide](docs/dataset/README.md) and the
 [data dictionary](docs/dataset/DATA_DICTIONARY.md).
 
+## Tutorials
+
+- [Add country, state and city columns to a pandas DataFrame](https://brightertiger.github.io/thereabouts/guides/reverse-geocode-pandas-dataframe/) ([notebook](https://github.com/brightertiger/thereabouts/blob/main/examples/notebooks/reverse-geocode-pandas-dataframe.ipynb))
+- [Get the timezone for coordinates without an API](https://brightertiger.github.io/thereabouts/guides/timezone-from-coordinates-offline/) ([notebook](https://github.com/brightertiger/thereabouts/blob/main/examples/notebooks/timezone-from-coordinates-offline.ipynb))
+- [Geolocate IP addresses offline in Python](https://brightertiger.github.io/thereabouts/guides/ip-address-to-country-city-python/) ([notebook](https://github.com/brightertiger/thereabouts/blob/main/examples/notebooks/ip-address-to-country-city-python.ipynb))
+
 ## Licences
 
 Code is MIT, see [LICENSE](LICENSE). The embedded ISO 3166 country and subdivision table is
