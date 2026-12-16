@@ -1,19 +1,23 @@
-\begin{tabular}{@{}llrrr@{}}
+\begin{tabular}{@{}lrrrr@{}}
 \toprule
- & & \multicolumn{2}{c}{City right} & \\
-\cmidrule(lr){3-4}
-Query set & Parser & strict & lenient & Wrong \\
+ & \multicolumn{3}{c}{\% of queries, adds up to 100} & \\
+\cmidrule(lr){2-4}
+Query set and parser & City right & Wrong & No city & (strict) \\
 \midrule
-Fresh Cities & repostal + rules & 70.4 & 76.8 & 0.8 \\
- & rules only & 66.1 & 72.2 & 1.5$^\dagger$ \\
+\multicolumn{5}{@{}l}{\emph{Fresh Cities}} \\
+\quad repostal + rules & 76.8 & 0.8 & 22.4 & (70.4) \\
+\quad rules only & 72.2 & 1.5$^\dagger$ & 26.3 & (66.1) \\
 \addlinespace
-Reviewed Cities & repostal + rules & 67.3 & 76.3 & 0.7 \\
- & rules only & 59.7 & 68.4 & 1.1$^\dagger$ \\
+\multicolumn{5}{@{}l}{\emph{Reviewed Cities}} \\
+\quad repostal + rules & 76.3 & 0.7 & 23.0 & (67.3) \\
+\quad rules only & 68.4 & 1.1$^\dagger$ & 30.5 & (59.7) \\
 \addlinespace
-Real Places & repostal + rules & 76.9 & 87.0 & 0.7 \\
- & rules only & 71.3 & 80.2 & 0.9 \\
+\multicolumn{5}{@{}l}{\emph{Real Places}} \\
+\quad repostal + rules & 87.0 & 0.7 & 12.3 & (76.9) \\
+\quad rules only & 80.2 & 0.9 & 18.9 & (71.3) \\
 \addlinespace
-Informal Strings & repostal + rules & \multicolumn{2}{c}{66.5} & 0.0 \\
- & rules only & \multicolumn{2}{c}{61.7} & 0.4 \\
+\multicolumn{5}{@{}l}{\emph{Informal Strings}} \\
+\quad repostal + rules & 66.5$^\ddagger$ & 0.0 & -- & -- \\
+\quad rules only & 61.7$^\ddagger$ & 0.4 & -- & -- \\
 \bottomrule
 \end{tabular}

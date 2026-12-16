@@ -124,6 +124,12 @@ def bold_best(cells: list[str]) -> list[str]:
     ]
 
 
+def no_city(num: Numbers, s: str, run: str) -> str:
+    """Share of queries with no right city and no wrong answer, derived."""
+    rest = 100 - num.f(f"st{s}{run}Lenient") - num.f(f"st{s}{run}Wrong")
+    return f"{rest:.1f}"
+
+
 # ---------------------------------------------------------------- macros
 
 
@@ -156,6 +162,14 @@ def macros(num: Numbers, labels: list[str], metrics: dict | None) -> list[str]:
         ),
         "dvLargeNoisyExtra": f"{num.f('paLargeNoisy') - num.f('paSmallNoisy'):.2f}",
         "dvGNoCity": f"{100 - num.f('stGParserLenient'):.1f}",
+        # No city: 100 minus city right (lenient) minus wrong. The scorer
+        # (tests/benchmarks/standardize_accuracy.py) never counts a query both
+        # lenient-right and wrong, so the three columns partition the queries.
+        **{
+            f"dv{s}{run}NoCity": no_city(num, s, run)
+            for s in "AFG"
+            for run in ["Parser", "None"]
+        },
         "dvNoisyGainSmall": f"{num.f('paSmallNoisy') - best_lp_noisy:.2f}",
         "dvCleanGapSmall": f"{num.f('paSenzingClean') - num.f('paSmallClean'):.2f}",
         "dvJpGapSmall": f"{best_lp_jp - num.f('paJpSmallLenient'):.2f}",
@@ -262,36 +276,39 @@ def table_parsing(num: Numbers) -> str:
 def table_standardize(num: Numbers) -> str:
     gate = num.f("stGate")
     sets = [
-        ("Fresh Cities", "G", r"no rule developed on it"),
-        ("Reviewed Cities", "F", r"one rule read"),
-        ("Real Places", "A", r"development"),
+        ("Fresh Cities", "G"),
+        ("Reviewed Cities", "F"),
+        ("Real Places", "A"),
     ]
     runs = [("Parser", "repostal + rules"), ("None", "rules only")]
     out = [
-        r"\begin{tabular}{@{}llrrr@{}}",
+        r"\begin{tabular}{@{}lrrrr@{}}",
         r"\toprule",
-        r" & & \multicolumn{2}{c}{City right} & \\",
-        r"\cmidrule(lr){3-4}",
-        r"Query set & Parser & strict & lenient & Wrong \\",
+        r" & \multicolumn{3}{c}{\% of queries, adds up to 100} & \\",
+        r"\cmidrule(lr){2-4}",
+        r"Query set and parser & City right & Wrong & No city & (strict) \\",
         r"\midrule",
     ]
-    for name, s, _ in sets:
-        for i, (run, label) in enumerate(runs):
+
+    def group(name: str) -> str:
+        return rf"\multicolumn{{5}}{{@{{}}l}}{{\emph{{{name}}}}} \\"
+
+    for name, s in sets:
+        out.append(group(name))
+        for run, label in runs:
             wrong = num.s(f"st{s}{run}Wrong")
             if num.f(f"st{s}{run}Wrong") > gate:
                 wrong += r"$^\dagger$"
-            head = name if i == 0 else ""
             out.append(
-                f"{head} & {label} & {num.s(f'st{s}{run}Strict')} & "
-                f"{num.s(f'st{s}{run}Lenient')} & {wrong} \\\\"
+                rf"\quad {label} & {num.s(f'st{s}{run}Lenient')} & {wrong} & "
+                rf"{no_city(num, s, run)} & ({num.s(f'st{s}{run}Strict')}) \\"
             )
         out.append(r"\addlinespace")
-    for i, (run, label) in enumerate(runs):
-        head = "Informal Strings" if i == 0 else ""
-        wrong = num.s(f"stB{run}Wrong")
+    out.append(group("Informal Strings"))
+    for run, label in runs:
         out.append(
-            f"{head} & {label} & \\multicolumn{{2}}{{c}}{{{num.s(f'stB{run}City')}}} & "
-            f"{wrong} \\\\"
+            rf"\quad {label} & {num.s(f'stB{run}City')}$^\ddagger$ & "
+            rf"{num.s(f'stB{run}Wrong')} & -- & -- \\"
         )
     out += [r"\bottomrule", r"\end{tabular}"]
     return "\n".join(out) + "\n"

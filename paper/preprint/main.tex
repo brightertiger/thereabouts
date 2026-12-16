@@ -14,6 +14,27 @@
 \usepackage[numbers,sort&compress]{natbib}
 \usepackage[hidelinks]{hyperref}
 \usepackage{url}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,calc,shapes.geometric,backgrounds}
+
+% One style for every figure: thin rounded boxes, one muted accent plus
+% grey, small sans-serif labels, verbs on the arrows.
+\definecolor{figaccent}{RGB}{38,92,138}
+\tikzset{
+  fig/.style={font=\sffamily\scriptsize, line width=0.45pt,
+    >={Stealth[length=4pt,width=3.2pt]}},
+  box/.style={draw=black!45, rounded corners=2pt, fill=white,
+    inner xsep=3pt, inner ysep=2.5pt, align=center},
+  proc/.style={box, draw=figaccent, fill=figaccent!8},
+  data/.style={box, fill=black!5},
+  status/.style={box, draw=figaccent, font=\ttfamily\scriptsize,
+    inner ysep=2pt},
+  flow/.style={->, draw=black!60},
+  verb/.style={font=\sffamily\scriptsize\itshape, text=black!65,
+    inner sep=1.5pt},
+  note/.style={font=\sffamily\scriptsize, text=black!60, inner sep=1pt},
+  head/.style={font=\sffamily\scriptsize\bfseries},
+}
 
 \captionsetup{font=small,labelfont=bf,skip=4pt}
 \setlength{\emergencystretch}{2em}
@@ -85,10 +106,11 @@ own training files (\paSenzingClean\,\% against \paSmallClean\,\%) and
 on Japanese addresses, and it parses about \dvSpeedup{} times faster.
 Thereabouts' \code{standardize}, which links parsed text to a city
 record, gets the city right on \stGParserLenient\,\% of the
-\stGQueries{} queries of \FC{}, a set nothing was tuned on, with
-\stGParserWrong\,\% of answers wrong; without the parser it is
-\stGNoneLenient\,\% right and \stGNoneWrong\,\% wrong, which misses the
-project's own \stGate\,\% bar. On \CP{}, \cpNAll{} individually
+\stGQueries{} queries of \FC{}, a set nothing was tuned on, a wrong
+answer on \stGParserWrong\,\% and no city on the remaining
+\dvGParserNoCity\,\%; without the parser the three are
+\stGNoneLenient{}, \stGNoneWrong{} and \dvGNoneNoCity\,\%, and the wrong
+share misses the project's own \stGate\,\% bar. On \CP{}, \cpNAll{} individually
 reviewed coordinates, Thereabouts names the expected city for \cpTbHoldCity{} of
 the \cpNHold{} holdout points and the \rg{} package for
 \cpRgHoldCity{}; the set follows Thereabouts' convention of naming a
@@ -100,6 +122,54 @@ recomputed from saved predictions.
 \end{abstract}
 
 \section{Introduction}
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[fig]
+  % Text path.
+  \node[data, text width=3.55cm] (text) at (1.9,0)
+    {\textbf{Free text}\\[1pt]
+     \code{12 MG Road, Indiranagar,}\\\code{Bengaluru, Karnataka 560038}};
+  \node[proc, text width=2.3cm] (rp) at (5.85,0)
+    {\textbf{repostal}\\labelled parts};
+  \node[proc, text width=2.9cm] (std) at (9.35,0)
+    {\textbf{Thereabouts} \code{standardize}\\link parts to places};
+  \node[note, text width=3.3cm, align=left, below=4pt of std]
+    (used) {Uses Bengaluru (city) and Karnataka (state); 12, MG Road,
+     Indiranagar and 560038 are listed as unparsed.};
+  % Coordinate path.
+  \node[data, text width=3.55cm] (pt) at (1.9,-2.45)
+    {\textbf{Coordinates}\\[1pt]\code{18.9220, 72.8347}};
+  \node[proc, text width=5.0cm] (rev) at (7.85,-2.45)
+    {\textbf{Thereabouts} \code{reverse}\\the point's H3 cell to its stored label};
+  % The record.
+  \node[data, anchor=west, inner xsep=4pt, inner ysep=3pt] (rec) at (12.15,-1.22)
+    {\begin{tabular}{@{}l@{\hspace{7pt}}l@{\hspace{7pt}}l@{}}
+      \multicolumn{3}{@{}l}{\textbf{One record}}\\[1pt]
+      & \textit{from the text} & \textit{from the point}\\
+      status & \code{matched} & \code{matched}\\
+      country & IN, India & IN\\
+      subdivision & IN-KA, Karnataka & Maharashtra\\
+      city & Bengaluru & Mumbai\\
+      H3 cell & \code{8860145b49fffff} & --\\
+      timezone & \code{Asia/Kolkata} & \code{Asia/Kolkata}
+    \end{tabular}};
+  \draw[flow] (text) -- node[verb, above] {parse} (rp);
+  \draw[flow] (rp) -- node[verb, above] {link} (std);
+  \draw[flow] (std.east) -- node[verb, above] {return} ++(0.85,0)
+    |- ($(rec.west)+(0,0.62)$);
+  \draw[flow] (pt) -- node[verb, above] {look up} (rev);
+  \draw[flow] (rev.east) -- node[verb, above] {return} ++(1.3,0)
+    |- ($(rec.west)+(0,-0.62)$);
+\end{tikzpicture}
+\caption{The two paths to one place record. Free text is parsed by
+repostal and linked to places by \code{standardize}; a coordinate goes
+straight to the reverse lookup. Both return the same fields. The text and
+its record are the example of Thereabouts' \code{standardize}
+documentation; the point and its values are from its data-frame guide,
+which prints no H3 cell.}
+\label{fig:overview}
+\end{figure*}
 
 A customer table, a survey export or a log of shipments usually says
 where each record belongs in one of two ways: as a line of text that a
@@ -132,7 +202,8 @@ repostal~\citep{repostal} labels the parts of an address with
 libpostal's label set. Thereabouts~\citep{thereabouts} returns the
 country, subdivision, city and timezone for a coordinate, an H3 cell or
 a piece of text, and its \code{standardize} call uses repostal, when
-installed, to read free text. We report four things:
+installed, to read free text (Figure~\ref{fig:overview}). We report four
+things:
 \begin{itemize}\setlength{\itemsep}{1pt}\raggedright
 \item \textbf{Address parsing}: repostal's two models against
   libpostal's default and Senzing models on four test sets
@@ -161,6 +232,51 @@ score. The labels are libpostal's \nLabels{} (Appendix~\ref{app:labels}),
 from \code{house\_number}, \code{road} and \code{postcode} to
 \code{city}, \code{state} and \code{country}. The Python package and the
 npm package run the same model files and return the same components.
+Figure~\ref{fig:repostal} follows one address through the steps below.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[fig]
+  \node[data] (text) at (4.2,0)
+    {\code{221B Baker Street, London NW1 6XE, UK}};
+  % Words: x centre, width, text, label.
+  \foreach \xc/\wc/\tx/\lb/\nm in {
+      0.95/1.90/221B/house\_number/a, 2.52/0.72/Baker/road/b,
+      3.35/0.74/Street/road/c, 4.40/0.84/London/city/d,
+      5.45/1.06/NW1/postcode/e, 6.61/1.06/6XE/postcode/f,
+      7.875/0.95/UK/country/g} {
+    \node[data, minimum width=\wc cm, inner xsep=1pt] (w\nm) at (\xc,-1.0) {\tx};
+    \node[font=\ttfamily\scriptsize] (l\nm) at (\xc,-3.2) {\lb};
+  }
+  \foreach \xc in {2.03, 3.85, 7.27}
+    \node[font=\sffamily\small\bfseries, text=black!55] at (\xc,-1.05) {,};
+  \node[proc, minimum width=8.35cm, text width=8.0cm] (enc) at (4.175,-2.08)
+    {subword tokenizer $\to$ encoder $\to$ linear layer over the labels\\
+     encoder: 6-layer MiniLM (small) or mDeBERTa-v3-base (large)\\
+     each word's label is read at its first subword piece};
+  % Components: adjacent words with one label merged.
+  \foreach \xc/\wc/\tx/\lb/\nm in {0.95/1.90/221B/house\_number/1,
+      2.94/1.56/Baker Street/road/2, 4.40/0.84/London/city/3,
+      6.03/2.22/NW1 6XE/postcode/4, 7.875/0.95/UK/country/5}
+    \node[proc, minimum width=\wc cm, inner xsep=1pt] (c\nm) at (\xc,-4.2)
+      {\tx\\[-1pt]{\ttfamily\color{black!60}\lb}};
+  \foreach \nm in {a,b,c,d,e,f,g} {
+    \draw[flow, draw=black!40] (w\nm.south) -- (w\nm.south |- enc.north);
+    \draw[flow, draw=black!40] (enc.south -| l\nm) -- (l\nm.north);
+    \draw[flow, draw=black!40] (l\nm.south) -- (l\nm.south |- c1.north);
+  }
+  \draw[flow] (text.south) -- node[verb, right] {split into words}
+    (text.south |- wd.north);
+  \node[verb, anchor=west] at ($(wd.south)!0.5!(wd.south |- enc.north)$) {encode};
+  \node[verb, anchor=west] at ($(enc.south -| ld)!0.5!(ld.north)$) {label};
+  \node[verb, anchor=west] at ($(ld.south)!0.5!(ld.south |- c1.north)$) {merge};
+\end{tikzpicture}
+\caption{repostal on the address of its quick-start example, with the
+parse its documentation prints. Commas are separators and get no label;
+the encoder labels each word, and neighbours with the same label become
+one component, such as \emph{Baker Street} and \emph{NW1 6XE}.}
+\label{fig:repostal}
+\end{figure}
 
 \paragraph{Word splitting and encoding.} A model bundle carries a word
 pattern, a subword tokenizer and an ONNX graph. The text is first split
@@ -231,6 +347,40 @@ addresses, airport codes, UN/LOCODEs, telephone prefixes, vehicle plates
 and nearest-place search (Appendix~\ref{app:packs}). This paper uses the
 reverse lookup and \code{standardize}.
 
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[fig]
+  \node[head, anchor=west] at (0,0.42) {Data packs, installed once};
+  \node[data, minimum width=8.2cm, anchor=west] (core) at (0,0)
+    {\code{core}: reverse, H3 cells, city names, timezones, \code{standardize}};
+  \foreach \xc/\yc/\pk/\ans/\nm in {
+      1.0/-0.72/postal/postal codes/p1, 3.07/-0.72/ip/IP addresses/p2,
+      5.13/-0.72/airports/airport codes/p3, 7.2/-0.72/locode/{UN/LOCODE}/p4,
+      1.0/-1.5/phone/calling codes/p5, 3.07/-1.5/plates/vehicle plates/p6,
+      5.13/-1.5/nearest/nearest places/p7}
+    \node[data, minimum width=1.95cm, minimum height=0.62cm] (\nm) at (\xc,\yc)
+      {\code{\pk}\\[-1pt]\ans};
+  \node[note, text width=1.95cm, align=left] at (7.2,-1.5)
+    {optional; each\\works alone};
+  \node[proc, minimum width=8.2cm, text width=7.9cm, anchor=west] (rust)
+    at (0,-2.75)
+    {\textbf{one Rust core}\\reads the packs and implements every lookup and
+     its result rules};
+  \draw[flow] (core.south |- p5.south) ++(0,-0.02) --
+    node[verb, right] {read} (core.south |- rust.north);
+  \node[data, minimum width=3.9cm] (py) at (1.95,-4.05)
+    {\textbf{Python package}\\library, command line, MCP server};
+  \node[data, minimum width=3.9cm] (js) at (6.25,-4.05)
+    {\textbf{Node package}\\library, command line};
+  \draw[flow] (rust.south -| py) -- node[verb, right] {PyO3} (py.north);
+  \draw[flow] (rust.south -| js) -- node[verb, right] {WebAssembly} (js.north);
+\end{tikzpicture}
+\caption{Thereabouts: the data packs and what each answers, one Rust core,
+and its clients. This paper uses the \code{core} pack, through the reverse
+lookup and \code{standardize}.}
+\label{fig:arch}
+\end{figure}
+
 \paragraph{Cells and blocks.} Every land cell of the H3
 grid~\citep{h3} at resolution \fmRefRes{} carries a label of five
 fields: country, subdivision, city, a set of timezones, and flags that
@@ -254,6 +404,57 @@ matching. No artifact may exceed \fmArtifactMiB\,MiB, and the writer
 fills shards up to \fmShardMiB\,MiB. The world \code{core} pack of
 release 2026.10 has \fmWorldBlocks{} stored blocks and about
 \fmWorldPlaces{} million places.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[fig]
+  \node[data, minimum width=2.0cm] (co) at (1.0,0) {coordinate\\(lat, lon)};
+  \node[proc, minimum width=2.0cm] (ce) at (4.1,0) {its cell at\\resolution \fmRefRes};
+  \node[proc, minimum width=2.0cm] (bl) at (7.2,0) {its block: the\\res.-\fmBlockRes{} subtree};
+  \draw[flow] (co) -- node[verb, above] {convert} (ce);
+  \draw[flow] (ce) -- node[verb, above] {find} (bl);
+  % The ancestor walk.
+  \node[proc, minimum width=3.3cm] (k8) at (5.8,-1.35) {key of the cell (res.\ \fmRefRes)};
+  \node[proc, minimum width=3.3cm] (k7) at (5.8,-2.15) {key of its parent (res.\ 7)};
+  \node[text=black!60] (kd) at (5.8,-2.7) {$\vdots$};
+  \node[proc, minimum width=3.3cm] (k3) at (5.8,-3.25) {key of the block root (res.\ \fmBlockRes)};
+  \draw[flow] (k8) -- node[verb, right] {absent: try parent} (k7);
+  \begin{scope}[on background layer]
+    \node[draw=black!30, dashed, rounded corners=2pt, inner sep=4pt,
+      fit=(k8)(k7)(k3)] (walk) {};
+  \end{scope}
+  \draw[flow] (bl.south) -- ++(0,-0.3) -| node[verb, above, pos=0.25] {search} (k8.north);
+  % Nested cells, schematic.
+  \begin{scope}[shift={(1.2,-2.3)}]
+    \node[regular polygon, regular polygon sides=6, minimum size=2.4cm,
+      draw=black!45, fill=black!4] (h3) {};
+    \node[regular polygon, regular polygon sides=6, minimum size=1.1cm,
+      draw=figaccent, fill=figaccent!8, rotate=19] (h6) at (-0.2,-0.1) {};
+    \node[regular polygon, regular polygon sides=6, minimum size=0.4cm,
+      draw=figaccent, fill=white, rotate=38] (h8) at (-0.05,0.0) {};
+    \fill[black] (-0.05,0.0) circle (0.9pt);
+  \end{scope}
+  \node[note, anchor=west] (n3) at (2.45,-1.3) {block root};
+  \node[note, anchor=west] (n6) at (2.45,-1.95) {an ancestor};
+  \node[note, anchor=west] (n8) at (2.45,-2.75) {point's cell};
+  \draw[black!40] (n3.west) -- (1.75,-1.35);
+  \draw[black!40] (n6.west) -- (1.45,-2.05);
+  \draw[black!40] (n8.west) -- (1.3,-2.35);
+  \node[data, text width=7.9cm] (lab) at (4.15,-4.3)
+    {label: country, subdivision, city, set of timezones, flags};
+  \draw[flow] (walk.south -| k3) -- node[verb, right] {first stored key}
+    (k3.south |- lab.north);
+  \node[note, align=left, text width=8.2cm, anchor=north] at (4.15,-4.6)
+    {A missing block or key, or an unassigned cell, gives
+     \code{not\_found}. The timezones are narrowed to the country's
+     zones, and a single zone left is returned.};
+\end{tikzpicture}
+\caption{The reverse lookup. The point is converted once to its
+resolution-\fmRefRes{} cell; the cell's key and then each ancestor's key
+are searched in its block, and the first one stored carries the label.
+Coarser cells are never recomputed from the point.}
+\label{fig:reverse}
+\end{figure}
 
 \paragraph{The lookup.} A coordinate is converted once to its
 resolution-\fmRefRes{} cell. The reader finds the cell's block and
@@ -284,6 +485,57 @@ host doing positioned file reads; the command line and an MCP server
 use the same core. Data installs are explicit and checksum-verified, and no
 lookup downloads data; only \code{standardize}, when repostal is
 installed, fetches its model once on first use.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[fig]
+  \node[data, minimum width=3.0cm] (in) at (4.15,0) {free text};
+  \node[proc, text width=3.6cm] (p1) at (2.0,-1.15)
+    {repostal: labelled parts};
+  \node[proc, text width=3.6cm] (p2) at (2.0,-2.15)
+    {link the city, state, country and postcode parts; street parts are
+     never looked up};
+  \node[proc, text width=3.4cm] (r1) at (6.3,-1.15)
+    {every span of one to three words};
+  \node[proc, text width=3.4cm] (r2) at (6.3,-2.15)
+    {look up in the names index: exact and alternate names};
+  \node[proc, text width=3.4cm] (r3) at (6.3,-3.25)
+    {keep a city only with support: a state or country that contains it,
+     a postcode within \stLenientKm\,km, or no other words};
+  \node[note, text width=3.2cm, align=left, anchor=north] (fb) at (2.35,-2.75)
+    {No city in the parts: the rules read the text without its street
+     parts, and their city counts if it agrees with the parsed country.};
+  \draw[flow] (p1) -- (p2);
+  \draw[flow] (r1) -- (r2);
+  \draw[flow] (r2) -- (r3);
+  \draw[draw=black!60] (in.south) -- ++(0,-0.25) coordinate (split);
+  \draw[flow] (split) -| (p1.north);
+  \draw[flow] (split) -| (r1.north);
+  \node[verb, anchor=south] at (2.0,-0.45) {with a parser};
+  \node[verb, anchor=south] at (6.3,-0.45) {without a parser};
+  \draw[flow] (p2.east) -- ++(0.17,0) coordinate (nc) |- (r1.west);
+  \node[verb, anchor=west] at ($(nc)!0.5!(nc |- r1.west)$) {no city};
+  % Statuses.
+  \foreach \xc/\st/\nm in {1.05/matched/s1, 3.15/ambiguous/s2,
+      5.25/not\_found/s3, 7.35/invalid\_input/s4}
+    \node[status, minimum width=1.95cm] (\nm) at (\xc,-4.85) {\st};
+  \node[note, text width=1.95cm, align=center, below=1pt of s1] {one reading, at\\city, state or country};
+  \node[note, text width=1.95cm, align=center, below=1pt of s2] {readings of\\comparable rank};
+  \node[note, text width=1.95cm, align=center, below=1pt of s3] {no place\\found};
+  \node[note, text width=1.95cm, align=center, below=1pt of s4] {no text, or over\\256 characters};
+  \coordinate (bus) at (0,-4.35);
+  \draw[draw=black!60] (r3.south) -- (r3.south |- bus);
+  \draw[draw=black!60] (0.4,0 |- p2.south) -- (0.4,0 |- bus) -- (r3.south |- bus);
+  \foreach \nm in {s1,s2,s3} \draw[flow] (\nm.north |- bus) -- (\nm.north);
+  \draw[flow] (in.east) -- (8.45,0) |- (s4.east);
+  \node[verb, anchor=south east] at (8.45,0) {empty or too long};
+\end{tikzpicture}
+\caption{How \code{standardize} reads free text. With repostal installed,
+the parts decide which words are the place; without it, the rules test
+spans against the names index. Both paths, and the parser path's
+fallback to the rules, end in one of four statuses.}
+\label{fig:std}
+\end{figure}
 
 \paragraph{\code{standardize}.} \code{standardize} turns text, a
 coordinate pair, an H3 cell or structured parts into one record:
@@ -476,7 +728,12 @@ Overture locality is often a suburb, ward or post town. \emph{Wrong}
 counts answers that are \code{matched} and wrong at the level they
 matched: a city that is neither strict nor lenient, a wrong state at
 state level, or a wrong country at any level, over all rows. The
-project's release bar is at most \stGate\,\% wrong.
+project's release bar is at most \stGate\,\% wrong. \emph{No city} is
+the rest: the answer is \code{ambiguous} or \code{not\_found}, or it is
+matched only at state or country level and right there. The scorer
+never counts a query both right and wrong, so city right (lenient),
+wrong and no city partition the queries; the documentation does not
+print the third, and this paper derives it as 100 minus the other two.
 
 \paragraph{\CP{} metrics.} \emph{Country correct}: the ISO 3166-1
 code equals the expected one. \emph{City right}: the returned name
@@ -522,7 +779,8 @@ country and postcode all right. repostal-small is scored on the first
 \paRowsSmall{} rows of \PL{}, \NL{} and \HR{}, repostal-large on the
 first \paRowsLarge{}, libpostal on the full sets; every parser on all
 \paRealStrings{} strings of \RP{}. libpostal's Senzing model was trained
-on the files that supply \paSenzingShare\,\% of \PL{}. Best per row in
+on the files that supply \paSenzingShare\,\% of \PL{}. The remaining
+lines have at least one of the four fields wrong. Best per row in
 bold.}
 \label{tab:parse}
 \input{tables/table_parsing.tex}
@@ -565,10 +823,17 @@ from the full-set ones by at most \dvRowsDiff{} points.
 \begin{table}[t]
 \centering
 \footnotesize
-\caption{\code{standardize}: city right (\%, strict and lenient) and
-wrong answers (\%) per query set, with repostal-small followed by the
-built-in rules, and with the rules alone. \IS{} reports one city score.
-$^\dagger$ above the project's \stGate\,\% bar for wrong answers.}
+\caption{\code{standardize}, \% of queries per query set, with
+repostal-small followed by the built-in rules, and with the rules alone.
+City right, wrong and no city add up to 100: \emph{city right} is the
+lenient score; \emph{wrong} is a \code{matched} answer wrong at the level
+it matched; \emph{no city} is the rest (ambiguous, not found, or matched
+only at state or country level), derived as 100 minus the other two,
+which the scorer never counts together. (Strict), the exact city, is
+part of city right. \mbox{$^\dagger$\,Above} the project's \stGate\,\% bar for
+wrong answers. \mbox{$^\ddagger$\,\IS{}} reports one city score, over the
+strings that name a city, against wrong over all strings, so no
+remainder is derived.}
 \label{tab:std}
 \input{tables/table_standardize.tex}
 \end{table}
@@ -576,9 +841,11 @@ $^\dagger$ above the project's \stGate\,\% bar for wrong answers.}
 Table~\ref{tab:std} gives the results. On \FC{}, the set nothing was
 tuned on, \code{standardize} with the parser gets the city right on
 \stGParserStrict\,\% of queries strict and \stGParserLenient\,\%
-lenient, and \stGParserWrong\,\% of its answers are wrong. Without the
-parser it gets \stGNoneStrict\,\% and \stGNoneLenient\,\%, and
-\stGNoneWrong\,\% of answers are wrong. The parser adds \dvStGain{}
+lenient, \stGParserWrong\,\% of its answers are wrong, and the remaining
+\dvGParserNoCity\,\% get no city: the answer is ambiguous, not found or
+stops at the state or country. Without the parser it gets
+\stGNoneStrict\,\% and \stGNoneLenient\,\%, \stGNoneWrong\,\% of answers
+are wrong and \dvGNoneNoCity\,\% get no city. The parser adds \dvStGain{}
 lenient points and keeps the wrong-answer rate under the project's
 \stGate\,\% bar, which the parser-free path misses. On Latin-script
 queries the parser-free path is wrong \stGNoneLatinWrong\,\% of the
@@ -588,9 +855,11 @@ queries the two are \stGNoneNonLatinWrong\,\% and
 
 On \RC{} the pattern is the same (\stFParserLenient\,\% against
 \stFNoneLenient\,\% lenient, \stFParserWrong\,\% against
-\stFNoneWrong\,\% wrong). On the development sets the scores are
-higher: \stAParserLenient\,\% lenient on \RP{} with the parser, and
-\stBParserCity\,\% of \IS{} with \stBParserWrong\,\% wrong. They show
+\stFNoneWrong\,\% wrong, \dvFParserNoCity\,\% against
+\dvFNoneNoCity\,\% no city). On the development sets the scores are
+higher: with the parser, \stAParserLenient\,\% lenient on \RP{} with
+\dvAParserNoCity\,\% no city, and \stBParserCity\,\% of the \IS{} strings
+that name a city, with \stBParserWrong\,\% of all strings wrong. They show
 what the rules reach on text they were written against, not what to
 expect on new text.
 
@@ -601,7 +870,8 @@ expect on new text.
 \centering
 \footnotesize
 \caption{Coordinates to place on \CP{}: counts of points with the
-expected country, the expected city, another city and no city. Top: the
+expected country, the expected city, another city and no city; the last
+three add up to $n$. Top: the
 \cpNHold{} holdout points, with percentages in parentheses. Below: each
 group over all \cpNAll{} points, dev included.}
 \label{tab:cp}
@@ -734,7 +1004,8 @@ Without the parser, \code{standardize} is wrong \stGNoneWrong\,\% of the
 time on \FC{} and \stGNoneLatinWrong\,\% on Latin-script text, above
 its \stGate\,\% bar, and the authors found no rule that fixes it. Even
 with the parser, \dvGNoCity\,\% of \FC{} queries do not get the right
-city, even under the lenient rule. Thereabouts' \code{core} pack is a large download
+city under the lenient rule: \stGParserWrong\,\% get a wrong answer and
+\dvGParserNoCity\,\% no city. Thereabouts' \code{core} pack is a large download
 (\pkCoreDownload\,MB) for a library that may only need countries.
 
 \paragraph{Guidance.} For address text with typing noise, mixed forms
