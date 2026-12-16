@@ -1,0 +1,883 @@
+\documentclass[10pt,twocolumn]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[letterpaper,margin=0.75in,columnsep=0.25in]{geometry}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{caption}
+\usepackage{amsmath}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+
+\captionsetup{font=small,labelfont=bf,skip=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\renewcommand{\topfraction}{0.95}
+\renewcommand{\dbltopfraction}{0.95}
+\renewcommand{\dblfloatpagefraction}{0.85}
+\renewcommand{\floatpagefraction}{0.85}
+\renewcommand{\textfraction}{0.05}
+% Float pages start at the top rather than centring their floats.
+\makeatletter
+\setlength{\@fptop}{0pt}
+\setlength{\@dblfptop}{0pt}
+\makeatother
+% A compact reference list.
+\setlength{\bibsep}{2pt}
+\renewcommand{\bibfont}{\small}
+\newcommand{\code}[1]{\texttt{#1}}
+% Test-set names, used throughout. The documentation's own names are mapped
+% to these in Section~\ref{sec:data}.
+\newcommand{\PL}{Published Lines}
+\newcommand{\NL}{Noisy Lines}
+\newcommand{\HR}{Held-out Regions}
+\newcommand{\RP}{Real Places}
+\newcommand{\IS}{Informal Strings}
+\newcommand{\RC}{Reviewed Cities}
+\newcommand{\FC}{Fresh Cities}
+\newcommand{\CP}{City Points}
+\newcommand{\rg}{reverse\_geocoder}
+
+% Every result number in this paper comes from these generated files.
+\input{tables/numbers.tex}
+
+\title{Where Is This Record?\\
+Evaluating repostal and Thereabouts, Offline Libraries\\
+for Address Parsing and Place Lookup}
+
+\author{Ujjwal Singh Rao\\
+\texttt{ujjwalsrao@gmail.com}
+\and
+Ricky Singh\\
+\texttt{rickragv@gmail.com}}
+
+\date{December 2026\\[2pt]
+\url{https://github.com/brightertiger/repostal}\\
+\url{https://github.com/brightertiger/thereabouts}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Records carry location as free text or as coordinates. Hosted geocoders
+charge per request, limit the request rate and see every record sent to
+them. The standard offline address parser, libpostal, needs a native
+build and \coDefaultMB{} to \coSenzingMB{}\,MB of model files. We
+describe and evaluate two open-source libraries that cover the offline
+path with a \code{pip} or \code{npm} install. repostal labels the parts
+of an address with a multilingual transformer token classifier run by
+ONNX Runtime on CPU; its default model is an \coSmallMB\,MB download.
+Thereabouts maps coordinates, H3 cells and place text to country,
+subdivision, city and timezone from precomputed data packs through one
+Rust core. On \RP{}, \paRealStrings{} address strings for
+\paRealPlaces{} places in \paRealCountries{} countries, repostal's
+default model gets city, state, postcode and country all right on
+\paSmallRealLenient\,\% (lenient) against \paSenzingRealLenient\,\% for
+libpostal's better model, and on \NL{} \paSmallNoisy\,\% against
+\paSenzingNoisy\,\%. libpostal is ahead on clean lines taken from its
+own training files (\paSenzingClean\,\% against \paSmallClean\,\%) and
+on Japanese addresses, and it parses about \dvSpeedup{} times faster.
+Thereabouts' \code{standardize}, which links parsed text to a city
+record, gets the city right on \stGParserLenient\,\% of the
+\stGQueries{} queries of \FC{}, a set nothing was tuned on, with
+\stGParserWrong\,\% of answers wrong; without the parser it is
+\stGNoneLenient\,\% right and \stGNoneWrong\,\% wrong, which misses the
+project's own \stGate\,\% bar. On \CP{}, \cpNAll{} hand-reviewed
+coordinates, Thereabouts names the expected city for \cpTbHoldCity{} of
+the \cpNHold{} holdout points and the \rg{} package for
+\cpRgHoldCity{}. The parsing, \code{standardize} and cost figures are
+quoted from the projects' documentation; only the coordinate benchmark is
+recomputed from saved predictions.
+\end{abstract}
+
+\section{Introduction}
+
+A customer table, a survey export or a log of shipments usually says
+where each record belongs in one of two ways: as a line of text that a
+person typed, or as a latitude and longitude that a device recorded.
+Before the records can be counted by country, joined to a regional
+table or checked for an impossible location, that text or that point has
+to be turned into named places. Hosted geocoding services do this well,
+but each request costs money, the rate is limited and every address
+leaves the machine. Teams that cannot send their records out, or that
+have millions of them, look for an offline path.
+
+For text, the established offline tool is libpostal~\citep{libpostal},
+a C library with a statistical address parser trained on
+OpenStreetMap~\citep{osm} and OpenAddresses~\citep{openaddresses}
+data, and, since 2025, a parser model retrained by
+Senzing~\citep{senzing}. It is fast and accurate on well-formed lines,
+but it has to be compiled and needs \coDefaultMB{} to
+\coSenzingMB\,MB of model files. Neural address parsers such as
+deepparse~\citep{deepparse} and conditional-random-field parsers such as
+usaddress~\citep{usaddress} exist, the latter for United States
+addresses only. For coordinates, the common lightweight choice in Python
+is \rg{}~\citep{reversegeocoder}, which returns the nearest populated
+place in a bundled GeoNames~\citep{geonames} table; full reverse
+geocoders such as Nominatim~\citep{nominatim} run as a service over a
+whole OpenStreetMap database.
+
+This paper describes and measures two libraries by the same authors
+that cover this path with ordinary package installs.
+repostal~\citep{repostal} labels the parts of an address with
+libpostal's label set. Thereabouts~\citep{thereabouts} returns the
+country, subdivision, city and timezone for a coordinate, an H3 cell or
+a piece of text, and its \code{standardize} call uses repostal, when
+installed, to read free text. We report four things and nothing else:
+\begin{itemize}\setlength{\itemsep}{1pt}\raggedright
+\item \textbf{Address parsing}: repostal's two models against
+  libpostal's default and Senzing models on four test sets
+  (Section~\ref{sec:res-parse}).
+\item \textbf{Text to a city record}: \code{standardize} with the
+  repostal parser and without it on four query sets
+  (Section~\ref{sec:res-std}).
+\item \textbf{Coordinates to place}: Thereabouts against \rg{} on a
+  hand-reviewed reference set of \cpNAll{} points, the only new run in
+  this paper (Section~\ref{sec:res-cp}).
+\item \textbf{Cost}: time per query, download and disk size, and memory
+  where it was measured (Section~\ref{sec:res-cost}).
+\end{itemize}
+The parsing, \code{standardize} and cost figures are quoted from the
+two projects' documentation at named commits;
+Section~\ref{sec:repro} says what can and cannot be recomputed.
+
+\section{The libraries}
+\label{sec:libs}
+
+\subsection{repostal}
+
+repostal takes an address string and returns \emph{components}: a
+label, the exact substring, its character offsets and a confidence
+score. The labels are libpostal's \nLabels{} (Appendix~\ref{app:labels}),
+from \code{house\_number}, \code{road} and \code{postcode} to
+\code{city}, \code{state} and \code{country}. The Python package and the
+npm package run the same model files and return the same components.
+
+\paragraph{Word splitting and encoding.} A model bundle carries a word
+pattern, a subword tokenizer and an ONNX graph. The text is first split
+into words and separators by the bundle's pattern; a separator is a
+single character that is not a letter, mark or digit. The words are then
+encoded by the tokenizer as pre-tokenised input, and each word's label
+is read from the prediction at its first subword piece. Training used
+the same split, and the bundle step refuses to write a bundle unless the
+package's encoding equals the trainer's on at least \paEncodeAgree\,\% of every
+test set.
+
+\paragraph{Encoder.} The model is a token classifier: a pretrained
+multilingual transformer encoder with one linear layer over the label
+set. The default model, \emph{repostal-small}, is the first six layers
+of Multilingual-MiniLM-L12-H384~\citep{minilm}, trained by
+distillation~\citep{hinton2015distilling} from the large model with
+soft labels at weight \paAlpha{} and temperature \paTemp. The large
+model, \emph{repostal-large}, is mDeBERTa-v3-base~\citep{debertav3},
+fine-tuned directly; it was the teacher.
+
+\paragraph{Decoding.} Each word takes its most probable label.
+Adjacent words with the same label form one component, which runs from
+the first word's start to the last word's end, so separators inside it
+are kept and the value is always the substring between the offsets. The
+component's score is the lowest label probability among its words.
+There is no sequence-level decoding or constraint between labels.
+
+\paragraph{Quantisation and runtime.} Both models run on CPU through
+ONNX Runtime~\citep{onnxruntime} with dynamic int8 quantisation; nothing
+needs PyTorch. ONNX Runtime sets int8 activation scales over a whole
+run, so each address runs alone and unpadded, on one thread, and a
+result never depends on the rest of a batch; batch calls run addresses
+in parallel across cores. The int8 export agreed with the float model
+on \paIntAgreeMiniLM\,\% of word labels for the 12-layer MiniLM and on
+\paIntAgreeTeacher\,\% for mDeBERTa, so repostal-large keeps its
+feed-forward layers in float. Across the int8 variants measured, int8
+cost at most \paIntCostClean{} points of four-field accuracy on clean
+lines and \paIntCostNoisy{} on noisy lines against float. The default
+model's vocabulary is pruned to the subword pieces seen when encoding
+the training text with training's noise, plus every special,
+single-character and byte-fallback piece and the \paPruneTop{} most
+likely pieces: it keeps \paPruneKeep{} thousand of \paPruneAll{}
+thousand pieces, and pruned and unpruned predictions agree on
+\paPruneAgree\,\% of test rows. The released bundles are
+\coSmallMB\,MB (small) and \coLargeMB\,MB (large), downloaded from the
+Hugging Face Hub on first use.
+
+\paragraph{Training data and label projection.} The models are
+fine-tuned on libpostal's published training files and on generated
+addresses. By sampling weight, Senzing's 2025 files supply
+\paMixSenzing\,\%, libpostal's 2017 release \paMixOld\,\% (relabelled
+to the newer convention by rules derived from the files) and addresses
+generated from Overture Maps~\citep{overture} and GeoNames data
+\paMixGen\,\%; the published files are about \paPublishedShare\,\% of
+training lines. A label-preserving typing noise is applied in training.
+Each published line is rendered as text a person would type, and its
+labels are projected onto repostal's words; lines where the projection
+is not exact, about \paProjectDrop\,\%, are dropped. An address is held
+out of training when a hash of its casefolded word string falls in a
+fixed \paHeldOut\,\% bucket. No libpostal code is used, only its
+published files and label names.
+
+\subsection{Thereabouts}
+
+Thereabouts answers lookups from immutable data packs that the user
+installs once. The \code{core} pack serves reverse lookups, H3 cells,
+city names and timezones; separate packs serve postal codes, IP
+addresses, airport codes, UN/LOCODEs, telephone prefixes, vehicle plates
+and nearest-place search (Appendix~\ref{app:packs}). This paper uses the
+reverse lookup and \code{standardize}.
+
+\paragraph{Cells and blocks.} Every land cell of the H3
+grid~\citep{h3} at resolution \fmRefRes{} carries a label of five
+fields: country, subdivision, city, a set of timezones, and flags that
+record how the city was assigned. Cells are grouped into
+\emph{blocks}, the subtrees of resolution-\fmBlockRes{} cells, of which
+\fmBlocks{} exist. Inside a block, a cell whose descendants all share a
+label is stored once at the coarsest resolution where that holds, so
+the storage is lossless. A stored cell is a 16-bit key, its position in
+the block's subtree, and its label is either stored flat or as an index
+into a per-block dictionary of labels, whichever is smaller.
+
+\paragraph{Pack format.} A pack is a directory with a manifest and
+binary shards. The manifest lists every file with its size and SHA-256
+hash and carries the sources, licences and attribution. Spatial shards
+hold the blocks; catalogue shards hold the places, each a fixed-size
+record of identifiers, names, codes, parent references, a point,
+population and timezone; a metadata shard holds the country,
+subdivision and timezone tables; and a names shard holds a finite-state
+transducer over city names and a trigram index for approximate
+matching. No artifact may exceed \fmArtifactMiB\,MiB, and the writer
+fills shards up to \fmShardMiB\,MiB. The world \code{core} pack of
+release 2026.10 has \fmWorldBlocks{} stored blocks and about
+\fmWorldPlaces{} million places.
+
+\paragraph{The lookup.} A coordinate is converted once to its
+resolution-\fmRefRes{} cell. The reader finds the cell's block and
+searches the block for the cell's key and then for each ancestor's key,
+up to the block root; the first stored key gives the label. Coarser
+cells are never re-indexed from the coordinate, because H3 cells of
+different resolutions do not nest exactly. A missing block, a missing
+ancestor or an unassigned land cell gives \code{not\_found}. The flags
+say whether the city contains the point, through a city polygon, an
+urban allocation or a town radius, or is the nearest settlement, and
+nearest answers carry a distance band. A timezone is returned when
+exactly one zone of the cell's set is listed for the assigned country.
+A reverse lookup is never ambiguous.
+
+The city field follows one convention: a ward, borough or district
+absorbed into a larger city reports that city (Brooklyn reports New
+York, Shinjuku reports Tokyo), while an independent neighbouring city
+keeps its own name. The convention matters in
+Section~\ref{sec:res-cp}, because a tool that names districts is
+marked wrong under it.
+
+\paragraph{One core, several clients.} One Rust library reads the packs
+and implements every lookup and its result rules. The Python package
+binds it with PyO3; the npm package runs it as WebAssembly, with the
+host doing positioned file reads; the command line and an MCP server
+use the same core. Installs are explicit and checksum-verified, and no
+lookup downloads anything.
+
+\paragraph{\code{standardize}.} \code{standardize} turns text, a
+coordinate pair, an H3 cell or structured parts into one record:
+country with its ISO 3166-1 codes, subdivision with its ISO 3166-2
+code, city, an H3 cell and a timezone, with a status of
+\code{matched}, \code{ambiguous}, \code{not\_found} or
+\code{invalid\_input}. Words it did not use are listed as
+\emph{unparsed}.
+
+Without a parser, every span of one to three words is a candidate name,
+looked up in the names index by exact and alternate names. A city is
+accepted only with support from elsewhere in the text: a state or
+country that contains it, a postcode that places it within
+\stLenientKm\,km, or nothing else in the text. A typo is never
+\code{matched}, and a name with several readings of comparable rank,
+such as ``Georgia'' or ``Manchester'', is \code{ambiguous}.
+
+With a parser, \code{standardize} first runs repostal and links its
+city, state, country and postcode parts to places; a \code{suburb} or
+\code{city\_district} part is tried as the city when a state or
+postcode follows it, and street parts are never looked up. When the
+parts give no city, the parser-free rules read the text without its
+street parts, and their city is taken if it agrees with the parsed
+country. The parser therefore decides which words are the place and
+which are the street, a decision the parser-free rules have to make
+from the spans alone. Section~\ref{sec:res-std} measures what that is
+worth.
+
+\section{Datasets}
+\label{sec:data}
+
+Table~\ref{tab:data} lists every test set. All except \CP{} were built
+by the projects' authors with their own generators and are not
+published as files; \CP{} is committed to the Thereabouts
+repository.\footnote{Names in the projects' documentation: \PL{} is
+\code{clean}, \NL{} is \code{noisy3}, \HR{} is \code{fresh} and \RP{}
+is \code{real} in repostal's results; \RP{} is set~A, \IS{} set~B,
+\RC{} set~F and \FC{} set~G in Thereabouts' \code{standardize}
+documentation; \CP{} is \code{eval/city\_points}.}
+
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{Test sets. ``Held out'' means no model or rule was chosen on
+it; the other entries say what was.}
+\label{tab:data}
+\begin{tabular}{@{}l>{\raggedright}p{0.24\columnwidth}>{\raggedright\arraybackslash}p{0.33\columnwidth}@{}}
+\toprule
+Set & Size & Status \\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Address parsing (repostal)}} \\
+\PL{} & not stated; \paRowsSmall{} rows used & checkpoints chosen on its first \paSelectRows{} rows \\
+\NL{} & as \PL{} & held out \\
+\HR{} & not stated; \paRowsSmall{} rows used & held out \\
+\RP{} & \paRealStrings{} strings & held out from the parser \\
+\addlinespace
+\multicolumn{3}{@{}l}{\emph{Text to a city (\code{standardize})}} \\
+\RP{} & \paRealStrings{} queries & rules developed on it \\
+\IS{} & \stBStrings{} strings & rules developed on it \\
+\RC{} & \stFQueries{} queries & one rule chosen from its errors \\
+\FC{} & \stGQueries{} queries & held out \\
+\addlinespace
+\multicolumn{3}{@{}l}{\emph{Coordinates to place}} \\
+\CP{} & \dsCpAll{} points & \dsCpDev{} dev points seen while rules were written; \dsCpHoldout{} holdout \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Address-parsing test sets}
+
+\paragraph{\PL{}} holds held-out lines of libpostal's published
+training files, Senzing's 2025 release and the 2017 release, rendered
+as typed text. A line is held out by the hash of its exact word string,
+so another rendering of the same address can still be in training:
+about \paLeak\,\% of the rows that have a road, a house number and a
+postcode share all three, and the country, with a training line. The
+Senzing files supply \paSenzingShare\,\% of the lines, and libpostal's
+Senzing model was trained on those files, so this set favours it.
+repostal's checkpoints were chosen by token accuracy on the first
+\paSelectRows{} rows, which remain in the score.
+
+\paragraph{\NL{}} holds the same addresses with one to three kinds of
+noise that no training run used: OCR-style character confusions,
+transliteration, truncation, and swapped and joined words.
+
+\paragraph{\HR{}} holds addresses from repostal's own generator, which
+writes Overture and GeoNames places as address lines, taken from
+regions that were held out of training.
+
+\paragraph{\RP{}} holds \paRealPlaces{} real places from Overture in
+\paRealCountries{} countries, \stAPerCountry{} per country in urban
+areas, each written six ways: the full address, the address without the
+country, a short ``locality, region'' form, and the same three with no
+separators. That gives \paRealStrings{} strings,
+\paRealPerCountry{} per country. The generated training data excludes
+these records and their H3 cells.
+
+The documentation does not state the size of the full \PL{}, \NL{} and
+\HR{} sets. repostal-small was scored on their first \paRowsSmall{}
+rows and repostal-large on the first \paRowsLarge{}; libpostal was
+scored on the full sets, and \RP{} was scored in full for every parser.
+
+\subsection{Query sets for \code{standardize}}
+
+\paragraph{\RP{}} is the same set of \paRealStrings{} strings. For
+\code{standardize} it is a development set: the rules were written and
+tuned on it, so its scores flatter the rules. The parser never saw its
+map cells.
+
+\paragraph{\IS{}} holds \stBStrings{} hand-written informal strings:
+nicknames, typos, exonyms, non-Latin scripts, and bare country and
+state names. The rules were also developed on it.
+
+\paragraph{\RC{}} was drawn after the first rules were frozen:
+\stFPlaces{} Overture places in new city boxes, \stFPerOld{} in each of
+the \stACountries{} countries of \RP{} and \stFPerNew{} in each of nine
+further countries (Canada, Argentina, the Philippines, Egypt, Greece,
+Thailand, Vietnam, Nigeria and Chile), written the same six ways, for
+\stFQueries{} queries. One rule was later chosen by reading its wrong
+answers, so it is no longer held out.
+
+\paragraph{\FC{}} was drawn after that rule was decided, with the same
+generator and countries as \RC{} but \stGBoxes{} new city boxes, none
+within \stGDegrees{} degrees of a \RP{} cluster or a \RC{} box:
+\stGPlaces{} places and \stGQueries{} queries. Nothing was tuned on it.
+
+For all four, the true country, state and city of a place are what
+Thereabouts' own reverse lookup returns at the place's point, so these
+sets measure how well text is linked to the place the coordinate lookup
+would give, not agreement with an outside gazetteer.
+
+\subsection{\CP{}}
+
+\CP{} is a reference set of \dsCpAll{} coordinates in
+\dsCpCountries{} countries, built by the Thereabouts authors to check
+the city field of a reverse geocoder. Each point is a landmark or a
+documented village centre chosen by geography before any grading, with
+an expected city under the convention of Section~\ref{sec:libs} and
+optional accepted aliases. There are four groups: \dsCpLargeCity{}
+large-city points (centre, interiors in named districts and outer
+points of \dsCpBigCities{} large cities such as Delhi, London, Tokyo and
+New York), \dsCpNeighbour{} points in independent neighbours such as
+Howrah, Noida and Yokohama, \dsCpTown{} town points (\dsCpTowns{} towns,
+two points each) and \dsCpRural{} rural points, \dsCpPlaces{} named
+places in all. Membership was read from municipal, national and tourism
+sources, checked on \dsCpChecked, and every coordinate was cross-checked
+against an OpenStreetMap Nominatim reverse result within
+\dsCpCheckM\,m; \dsCpHigh{} rows are rated high confidence and
+\dsCpMedium{} medium. One rural row, Bario, is a dispersed cluster of
+villages and accepts two settlement names.
+
+Before any tool was run, \dsCpDev{} points were assigned to a
+development split and \dsCpHoldout{} to a holdout split. The dev points
+were available while Thereabouts' city rules were written, so the
+primary result is the holdout split. The set follows Thereabouts' city
+convention (Shinjuku is Tokyo, Yokohama is not), which a tool with
+another convention is penalised for.
+
+\section{Experimental setup}
+\label{sec:setup}
+
+\paragraph{Tools.} repostal-small and repostal-large are the released
+model bundles, scored through the \code{repostal} package one address
+per call, as documented at repository commit \code{899ec9d} (package
+0.2.3). libpostal
+is run through its Python binding~\citep{pypostal} with its default
+model and with Senzing's model. \code{standardize} was measured on
+2026-12-04 with the 2026.10 packs and repostal-small, when it was
+released in Thereabouts 0.2.0; the changelog records no change to it
+up to 0.3.3. The \CP{} run uses Thereabouts \cpTbVersion{} with the
+\code{core} pack of release \cpTbData{} and \rg{} \cpRgVersion{} with
+its bundled data in single-process mode.
+
+\paragraph{Address-parsing metrics.} \emph{Four-field accuracy} is the
+share of lines in which city, state, country and postcode are all right:
+each predicted span equals the true span, or the field is correctly
+absent. On \RP{}, every field the Overture record has must be right;
+\emph{strict} needs the city as given, and \emph{lenient} also accepts
+a city given as a ward of a larger city (Japanese and Korean wards,
+Mexico City, Jakarta), labelled as \code{city\_district}.
+
+\paragraph{\code{standardize} metrics.} Country and state are counted
+over all rows. \emph{City strict} counts the same city identifier as the
+truth. \emph{City lenient} also accepts a city whose point reverses to
+the true city or lies within \stLenientKm\,km of the place, because an
+Overture locality is often a suburb, ward or post town. \emph{Wrong}
+counts answers that are \code{matched} and wrong at the level they
+matched: a city that is neither strict nor lenient, a wrong state at
+state level, or a wrong country at any level, over all rows. The
+project's release bar is at most \stGate\,\% wrong.
+
+\paragraph{\CP{} metrics.} \emph{Country correct}: the ISO 3166-1
+code equals the expected one. \emph{City right}: the returned name
+matches the expected name or an accepted alias after Unicode NFKD
+normalisation, removal of combining marks, case folding and collapsing
+of whitespace and hyphens. \emph{Wrong}: a city was returned and does
+not match. \emph{No city}: none was returned. The three city outcomes
+add up to the number of points. Names are compared as returned, with no
+suffix stripping and no aliases added from either tool's output. The
+protocol was frozen before the run, and neither tool was configured or
+patched on these points.
+
+\paragraph{Timings.} Timings come from four machines and are never
+compared across them. repostal and libpostal were timed one address per
+call on one core of a 4-core cloud VM that was not verified quiet, so
+the documentation reads them as about $\pm$\coVmNoise\,\%.
+\code{standardize} was timed on two cores of a shared, busy 4-core VM.
+Thereabouts' reverse lookup was timed in its documentation on an Apple
+M2 laptop with \coTbMemGB\,GB of memory, on a
+\dvSampleMB\,MB sample of the \code{core} pack with the files in the
+operating system's cache. The \CP{} run timed both coordinate tools on
+the same GitHub Actions Ubuntu runner with Python 3.12: median and 99th-percentile time of one
+lookup over the \cpNAll{} points after a warm-up pass, one process, one
+point per call.
+
+\paragraph{Quoted and run.} The address-parsing, \code{standardize} and
+cost figures are copied from the projects' documentation at repostal
+commit \code{899ec9d} and Thereabouts commit \code{50d3709}; each is
+recorded with its file and table row in \code{paper/results/reported.json}.
+The \CP{} comparison is the only result produced for this paper.
+
+\section{Results}
+\label{sec:results}
+
+\subsection{Address parsing}
+\label{sec:res-parse}
+
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{Address parsing: four-field accuracy (\%), city, state,
+country and postcode all right. repostal-small is scored on the first
+\paRowsSmall{} rows of \PL{}, \NL{} and \HR{}, repostal-large on the
+first \paRowsLarge{}, libpostal on the full sets; every parser on all
+\paRealStrings{} strings of \RP{}. libpostal's Senzing model was trained
+on the files that supply \paSenzingShare\,\% of \PL{}. Best per row in
+bold.}
+\label{tab:parse}
+\input{tables/table_parsing.tex}
+\end{table}
+
+Table~\ref{tab:parse} gives four-field accuracy. On \RP{}, the only
+set of real addresses, repostal-small gets all four fields right on
+\paSmallRealStrict\,\% of strings strict and \paSmallRealLenient\,\%
+lenient, and repostal-large on \paLargeRealStrict\,\% and
+\paLargeRealLenient\,\%. libpostal's Senzing model reaches
+\paSenzingRealStrict\,\% and \paSenzingRealLenient\,\%, and its default
+model \paDefaultRealStrict\,\% and \paDefaultRealLenient\,\%. The
+lenient gain over the better libpostal model is \dvRealGainSmall{}
+points for repostal-small and \dvRealGainLarge{} for repostal-large.
+
+The largest difference is on \NL{}, where repostal-small scores
+\paSmallNoisy\,\% and repostal-large \paLargeNoisy\,\%, against
+\paSenzingNoisy\,\% and \paDefaultNoisy\,\% for libpostal, a gap of
+\dvNoisyGainSmall{} points for the small model. On \HR{}, generated by
+repostal's own generator, repostal scores \paSmallFresh\,\% and
+\paLargeFresh\,\% against \paSenzingFresh\,\% and \paDefaultFresh\,\%;
+repostal was trained on other output of the same generator, which
+libpostal never saw, so this set favours it.
+
+On \PL{}, libpostal's Senzing model is the best parser at
+\paSenzingClean\,\%, \dvCleanGapSmall{} points above repostal-small
+(\paSmallClean\,\%) and ahead of repostal-large (\paLargeClean\,\%).
+Most of these lines come from the files it was trained on. libpostal's
+default model scores \paDefaultClean\,\% because it follows the 2017
+label convention and is marked wrong where the Senzing files relabelled.
+
+The libpostal rows use the full sets while the repostal rows use their
+first rows. The repostal-small model card rescored libpostal on exactly
+repostal-small's rows; on \PL{}, \NL{} and \HR{} its figures differ
+from the full-set ones by at most \dvRowsDiff{} points.
+
+\subsection{Text to a city record}
+\label{sec:res-std}
+
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{\code{standardize}: city right (\%, strict and lenient) and
+wrong answers (\%) per query set, with repostal-small followed by the
+built-in rules, and with the rules alone. \IS{} reports one city score.
+$^\dagger$ above the project's \stGate\,\% bar for wrong answers.}
+\label{tab:std}
+\input{tables/table_standardize.tex}
+\end{table}
+
+Table~\ref{tab:std} gives the results. On \FC{}, the set nothing was
+tuned on, \code{standardize} with the parser gets the city right on
+\stGParserStrict\,\% of queries strict and \stGParserLenient\,\%
+lenient, and \stGParserWrong\,\% of its answers are wrong. Without the
+parser it gets \stGNoneStrict\,\% and \stGNoneLenient\,\%, and
+\stGNoneWrong\,\% of answers are wrong. The parser adds \dvStGain{}
+lenient points and keeps the wrong-answer rate under the project's
+\stGate\,\% bar, which the parser-free path misses. On Latin-script
+queries the parser-free path is wrong \stGNoneLatinWrong\,\% of the
+time against \stGParserLatinWrong\,\% with the parser; on non-Latin
+queries the two are \stGNoneNonLatinWrong\,\% and
+\stGParserNonLatinWrong\,\%.
+
+On \RC{} the pattern is the same (\stFParserLenient\,\% against
+\stFNoneLenient\,\% lenient, \stFParserWrong\,\% against
+\stFNoneWrong\,\% wrong). On the development sets the scores are
+higher: \stAParserLenient\,\% lenient on \RP{} with the parser, and
+\stBParserCity\,\% of \IS{} with \stBParserWrong\,\% wrong. They show
+what the rules reach on text they were written against, not what to
+expect on new text.
+
+\subsection{Coordinates to place}
+\label{sec:res-cp}
+
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{Coordinates to place on \CP{}: counts of points with the
+expected country, the expected city, another city and no city. Top: the
+\cpNHold{} holdout points, with percentages in parentheses. Below: each
+group over all \cpNAll{} points, dev included.}
+\label{tab:cp}
+\input{tables/table_citypoints.tex}
+\end{table}
+
+Table~\ref{tab:cp} gives the counts. On the \cpNHold{} holdout points,
+Thereabouts returns the expected country for \cpTbHoldCountry{} points
+and the expected city for \cpTbHoldCity{} (\cpTbHoldCityPct\,\%); it
+returns another city for \cpTbHoldWrong{} and no city for
+\cpTbHoldNone{}. \rg{} returns the expected country for
+\cpRgHoldCountry{} points and the expected city for \cpRgHoldCity{}
+(\cpRgHoldCityPct\,\%), another city for \cpRgHoldWrong{} and no city
+for \cpRgHoldNone{}. Over all \cpNAll{} points the counts of expected
+cities are \cpTbAllCity{} (\cpTbAllCityPct\,\%) and \cpRgAllCity{}
+(\cpRgAllCityPct\,\%), and on the \cpNDev{} dev points \cpTbDevCity{}
+and \cpRgDevCity{}.
+
+By group over all points, Thereabouts names the expected city for
+\cpTbLargeCityCity{} of \cpNLargeCity{} large-city points,
+\cpTbNeighbourCity{} of \cpNNeighbour{} neighbour points,
+\cpTbTownCity{} of \cpNTown{} town points and \cpTbRuralCity{} of
+\cpNRural{} rural points; \rg{} for \cpRgLargeCityCity{},
+\cpRgNeighbourCity{}, \cpRgTownCity{} and \cpRgRuralCity{}.
+
+The two tools answer different questions. \rg{} returns the nearest
+place in its GeoNames table, whatever its distance, and inside a
+large city that place can be a district the reference set does not
+accept. Thereabouts returns the city its data assigns to the cell, under
+the same convention the reference set was written to, and returns no
+city where its data assigns none. The large-city and neighbour groups
+test exactly that convention; the town and rural groups test whether a
+small settlement is found at all.
+
+\subsection{Cost}
+\label{sec:res-cost}
+
+\begin{table*}[t]
+\centering
+\footnotesize
+\caption{Cost. Each block is one machine; times are not comparable
+between blocks. Median and 99th-percentile time per query, one query per
+call; ``--'' where the source gives no figure. libpostal's size is its
+address-parser model files on disk and its memory the parser's resident
+memory after loading. repostal sizes are the model download. The
+\code{core} pack is the Thereabouts data for reverse lookups and
+\code{standardize}; its unpacked size is what sits on disk. The Apple M2
+timings use a sample of the \code{core} pack, not the world pack.}
+\label{tab:cost}
+\input{tables/table_cost.tex}
+\end{table*}
+
+Table~\ref{tab:cost} collects the costs. libpostal parses an address in
+a median \coSenzingMs\,ms, about \dvSpeedup{} times faster than
+repostal-small at \coSmallMs\,ms (p99 \coSmallPnn\,ms) on the same
+machine. repostal-large takes \coLargeMs\,ms, about \dvLargeSlower{}
+times the small model, for a \coLargeMB\,MB download, about
+\dvLargeBigger{} times larger. In size the order reverses: libpostal's
+model files take \coDefaultMB\,MB (default) and \coSenzingMB\,MB
+(Senzing) on disk, about \dvDiskRatio{} times the \coSmallMB\,MB
+repostal-small bundle, and the parser holds about \coDefaultRSS{} and
+\coSenzingRSS\,GB in memory once loaded. The npm package of repostal
+installs about \coNodeModules\,MB of dependencies.
+
+In \code{standardize}, parsing with repostal-small costs
+\coStdParseSingle\,ms per query one at a time and \coStdParseBatch\,ms
+in batches on the busier machine, and linking the parts to a city adds
+\coStdLink\,ms. The parser-free path takes about \coStdNoParser\,ms on
+its own.
+
+A Thereabouts reverse lookup on the core sample takes a median
+\coTbPyMedian\,$\mu$s from Python (p99 \coTbPyPnn\,$\mu$s, random
+points) and \coTbNodeMedian\,$\mu$s from Node (p99
+\coTbNodePnn\,$\mu$s, \coTbNodeVectors{} test coordinates repeated). On
+the \CP{} runner, with the world \code{core} pack, a lookup takes a
+median \cpTbMs\,ms (p99 \cpTbPnn\,ms) against \cpRgMs\,ms (p99
+\cpRgPnn\,ms) for \rg{}. The \code{core} pack is a
+\pkCoreDownload\,MB download and \pkCoreUnpacked\,GB on disk;
+\rg{}'s size was not measured.
+
+\section{Discussion}
+\label{sec:discussion}
+
+\paragraph{What the results support.} On real addresses written in
+several forms, and on addresses with typing noise, repostal labels the
+place fields more often than libpostal: about \dvRealGainSmall{}
+lenient points more on \RP{} for the default model and
+\dvNoisyGainSmall{} points more on \NL{}, from an
+\coSmallMB\,MB download and a \code{pip} install. Its large model adds
+\dvLargeRealExtra{} lenient points on \RP{} and \dvLargeNoisyExtra{} on \NL{} at roughly
+\dvLargeSlower{} times the time. For turning text into a city record,
+the parser is what keeps \code{standardize} under its own wrong-answer
+bar on new text: with it, \stGParserWrong\,\% of answers on \FC{} are
+wrong, without it \stGNoneWrong\,\%. On coordinates, the \CP{} counts
+in Table~\ref{tab:cp} show how often each tool gives the city a
+human reviewer expects under one stated convention.
+
+\paragraph{Where the libraries lose.} libpostal is about \dvSpeedup{}
+times faster per address, which decides the matter when the input is
+clean and the volume is large. On clean lines in its own training
+format, libpostal's Senzing model is ahead (\paSenzingClean\,\% against
+\paSmallClean\,\%), though those lines are mostly from its training
+files. On Japanese addresses repostal-small is far behind libpostal
+(Section~\ref{sec:limitations}). libpostal also expands addresses into
+normalised variants for matching, which repostal does not do at all.
+Without the parser, \code{standardize} is wrong \stGNoneWrong\,\% of the
+time on \FC{} and \stGNoneLatinWrong\,\% on Latin-script text, above
+its \stGate\,\% bar, and the authors found no rule that fixes it. Even
+with the parser, \dvGNoCity\,\% of \FC{} queries do not get the right
+city, even under the lenient rule. Thereabouts' \code{core} pack is a large download
+(\pkCoreDownload\,MB) for a library that may only need countries.
+
+\paragraph{Guidance.} For address text with typing noise, mixed forms
+or many countries, use repostal-small and check Japanese addresses
+separately; for clean, well-formed lines at high volume, or when
+address expansion is needed, libpostal remains the better tool. For
+text to a city record, install the parser: the parser-free path is
+measurably less reliable. For coordinates, Thereabouts suits a pipeline
+that needs the containing city under one convention plus subdivision
+and timezone; \rg{} suits one that wants the nearest named place.
+
+\section{Limitations}
+\label{sec:limitations}
+
+\paragraph{Quoted figures.} The parsing, \code{standardize} and cost
+figures are quoted from the projects' documentation, not re-run for
+this paper, and the per-row outputs behind them were not kept. All test
+sets except \CP{} were built by the authors with their own generators,
+and \HR{} and \RP{} cannot be rebuilt from the repositories.
+
+\paragraph{Selection on test rows.} repostal's checkpoints were chosen
+on the first \paSelectRows{} rows of \PL{}, which remain in the score,
+and about \paLeak\,\% of its rows with a road, house number and
+postcode share them with a training line written another way.
+\code{standardize}'s rules were developed on \RP{} and \IS{}, and one
+rule was chosen from \RC{}'s errors; only \FC{} is untouched. Its truth
+is Thereabouts' own reverse lookup at each place's point.
+
+\paragraph{Weak countries.} Japan is repostal's weakest country. On
+the \paRealPerCountry{} Japanese strings of \RP{}, repostal-small
+scores \paJpSmallStrict\,\% strict and \paJpSmallLenient\,\% lenient,
+against \paJpDefaultStrict\,\% and \paJpDefaultLenient\,\% for
+libpostal's default model and \paJpSenzingStrict\,\% and
+\paJpSenzingLenient\,\% for its Senzing model, \dvJpGapSmall{} lenient
+points behind the better one. repostal-large scores
+\paJpLargeStrict\,\% and \paJpLargeLenient\,\%. Other countries are low
+for every parser: South Africa (\paSmallZa\,\% lenient for
+repostal-small; \paZaDefault\,\% and \paZaSenzing\,\% for libpostal),
+the Netherlands (\paSmallNl\,\%), the United Kingdom (\paSmallGb\,\%) and
+Italy (\paSmallIt\,\%). For \code{standardize} with the parser, the
+highest wrong-answer rates on \RP{} are in Turkey (\stWrongTr\,\%), the
+United States (\stWrongUs\,\%) and Japan (\stWrongJp\,\%), mostly
+districts, suburbs and post towns that the data does not hold as
+cities. Only repostal-small was measured inside \code{standardize}.
+
+\paragraph{\CP{}.} The \dsCpAll{} points were chosen by the
+Thereabouts authors, follow Thereabouts' city convention, and are not a
+random or population-weighted sample; points in the same settlement are
+correlated, and \dsCpTowns{} towns give fewer independent examples than
+their \dsCpTown{} points suggest. The dev points were seen while the city
+rules were written. Clearance from municipal boundaries was not
+certified. The set cannot support per-country accuracy.
+
+\paragraph{Timings.} The timings come from four machines, two of them
+shared VMs. Thereabouts' laptop timings use a sample of the
+\code{core} pack, not the world pack, with its files cached; only the
+\CP{} run times both coordinate tools on the world data.
+
+\section{Reproducibility}
+\label{sec:repro}
+
+The address-parsing, \code{standardize} and cost figures are quoted
+from the two projects' documentation at repostal commit \code{899ec9d}
+and Thereabouts commit \code{50d3709}. The per-row outputs behind them
+were not kept, so they cannot be recomputed from this repository.
+repostal's repository rebuilds the held-out split and \PL{} and \NL{}
+from libpostal's published files, but not \HR{} or \RP{}, whose
+generator and source records are not included; the \code{standardize}
+query sets are not published either. Every quoted number is listed in
+\code{paper/results/reported.json} with its source file, commit and
+table row, and a script confirms that each still appears in its source.
+
+The \CP{} comparison is the only result recomputed from saved
+predictions. The frozen protocol, a deviations log, the per-point
+predictions of both tools, the metrics and the run environment are in
+\code{paper/benchmark/}. From the repository root:
+\begin{small}
+\begin{verbatim}
+python paper/scripts/city_points/score.py \
+    --check
+python paper/scripts/tables.py
+python paper/scripts/tables.py \
+    --check-sources --repostal ../repostal
+\end{verbatim}
+\end{small}
+The first command recomputes the metrics from the saved predictions and
+fails on any difference. The second writes the tables and number
+macros this paper is typeset from; the third checks every quoted value
+against its source files. \code{tectonic main.tex} in
+\code{paper/preprint} then builds the PDF.
+
+\section*{AI assistance}
+
+The authors chose the four endpoints, the test sets and the
+baselines. Claude Code agents running Claude Opus 5.5, Claude Sonnet 5.5
+and Claude Fable 5.2 implemented the libraries' code and the evaluation
+scripts under the authors' direction, ran the coordinate benchmark and
+drafted the text. The authors are responsible for the methods, results
+and conclusions.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+% Start the appendices on a fresh page so no heading is stranded.
+\clearpage
+\appendix
+
+\section{Address labels}
+\label{app:labels}
+
+repostal emits libpostal's \nLabels{} labels~\citep{libpostal}.
+Table~\ref{tab:labels} gives each with a short description following
+libpostal's documentation. The address-parsing metrics in this paper
+use four of them: \code{city}, \code{state}, \code{country} and
+\code{postcode}.
+
+\par\medskip
+\noindent\begin{minipage}{\columnwidth}
+\centering
+\footnotesize
+\captionof{table}{The label set, in the order repostal lists it.}
+\label{tab:labels}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{0.62\columnwidth}@{}}
+\toprule
+Label & Meaning \\
+\midrule
+\code{house} & venue or building name \\
+\code{category} & category in a query such as ``restaurants'' \\
+\code{near} & phrase such as ``in'' or ``near'' after a category \\
+\code{house\_number} & external building number \\
+\code{road} & street name \\
+\code{unit} & apartment, unit, office or lot \\
+\code{level} & floor \\
+\code{staircase} & numbered or lettered staircase \\
+\code{entrance} & numbered or lettered entrance \\
+\code{po\_box} & post office box \\
+\code{postcode} & postal code \\
+\code{suburb} & neighbourhood, usually unofficial \\
+\code{city\_district} & borough or district of a city \\
+\code{city} & any settlement: city, town, village, locality \\
+\code{island} & named island \\
+\code{state\_district} & second-level division, such as a county \\
+\code{state} & first-level administrative division \\
+\code{country\_region} & informal region of a country \\
+\code{country} & country or territory with an ISO 3166 code \\
+\code{world\_region} & region after a country, such as ``West Indies'' \\
+\bottomrule
+\end{tabular}
+\end{minipage}
+
+\section{Data packs, sources and licences}
+\label{app:packs}
+
+Table~\ref{tab:packs} lists the Thereabouts data packs of release
+2026.10 with their sizes and the pinned sources they are built from.
+The released dataset as a whole is licensed ODbL 1.0, with each
+source's licence and attribution kept in its notices; the plates data is
+CC BY-SA 4.0. The code of both libraries is MIT; repostal's model
+weights are CC BY 4.0 and Thereabouts' compiled-in ISO 3166 table is
+LGPL-2.1-or-later. The \code{core} sources include
+geoBoundaries~\citep{geoboundaries}, the GHS Urban Centre
+Database~\citep{ghsl}, timezone-boundary-builder~\citep{tzbb} and the
+IANA time zone database~\citep{ianatz}; the \code{ip} pack is built from
+DB-IP~\citep{dbip}.
+
+\begin{table*}[t]
+\centering
+\footnotesize
+\caption{Thereabouts data packs of release 2026.10: download and
+unpacked size, and the pinned sources with their licences. Every pack
+also carries the shared country, subdivision and city tables derived
+from the \code{core} sources.}
+\label{tab:packs}
+\input{tables/packs.tex}
+\end{table*}
+
+\end{document}
