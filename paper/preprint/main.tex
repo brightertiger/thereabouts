@@ -139,20 +139,20 @@ recomputed from saved predictions.
      Indiranagar and 560038 are listed as unparsed.};
   % Coordinate path.
   \node[data, text width=3.55cm] (pt) at (1.9,-2.45)
-    {\textbf{Coordinates}\\[1pt]\code{18.9220, 72.8347}};
+    {\textbf{Coordinates}\\[1pt]\code{12.9784, 77.6408}};
   \node[proc, text width=5.0cm] (rev) at (7.85,-2.45)
     {\textbf{Thereabouts} \code{reverse}\\the point's H3 cell to its stored label};
   % The record.
-  \node[data, anchor=west, inner xsep=4pt, inner ysep=3pt] (rec) at (12.15,-1.22)
-    {\begin{tabular}{@{}l@{\hspace{7pt}}l@{\hspace{7pt}}l@{}}
+  \node[data, anchor=west, inner xsep=4pt, inner ysep=3pt] (rec) at (11.95,-1.22)
+    {\begin{tabular}{@{}l@{\hspace{5pt}}l@{\hspace{5pt}}l@{}}
       \multicolumn{3}{@{}l}{\textbf{One record}}\\[1pt]
       & \textit{from the text} & \textit{from the point}\\
       status & \code{matched} & \code{matched}\\
-      country & IN, India & IN\\
-      subdivision & IN-KA, Karnataka & Maharashtra\\
-      city & Bengaluru & Mumbai\\
-      H3 cell & \code{8860145b49fffff} & --\\
-      timezone & \code{Asia/Kolkata} & \code{Asia/Kolkata}
+      country & IN, India & IN, India\\
+      subdivision & Karnataka & Karnataka\\
+      city & Bengaluru & Bengaluru\\
+      timezone & \code{Asia/Kolkata} & \code{Asia/Kolkata}\\
+      H3 cell & \code{8860145b49fffff} & \code{8861892ec3fffff}
     \end{tabular}};
   \draw[flow] (text) -- node[verb, above] {parse} (rp);
   \draw[flow] (rp) -- node[verb, above] {link} (std);
@@ -164,10 +164,12 @@ recomputed from saved predictions.
 \end{tikzpicture}
 \caption{The two paths to one place record. Free text is parsed by
 repostal and linked to places by \code{standardize}; a coordinate goes
-straight to the reverse lookup. Both return the same fields. The text and
-its record are the example of Thereabouts' \code{standardize}
-documentation; the point and its values are from its data-frame guide,
-which prints no H3 cell.}
+straight to the reverse lookup. Both return the same fields, and here
+the same city: the text is the example of Thereabouts'
+\code{standardize} documentation and the point lies in the same city.
+Both answers are as returned by Thereabouts 0.3.3 with repostal 0.2.3
+(\code{paper/results/figure\_example.json}); the H3 cells differ because
+the text names a city and the coordinate a point within it.}
 \label{fig:overview}
 \end{figure*}
 
