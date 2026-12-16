@@ -26,8 +26,8 @@ Thereabouts authors. Both points are covered in
 - **Street addresses, or a name or address to coordinates:** geopy with a
   geocoding service such as Nominatim. It needs the network. Nominatim's public
   server limits use to 1 request per second and is not meant for bulk work.
-- **Only the timezone for a coordinate, with exact boundaries:** timezonefinder.
-  It is the smallest and most exact tool for that one job.
+- **Only the timezone for a coordinate:** timezonefinder. It does that one job
+  and is a much smaller install.
 
 Thereabouts does not do street addresses. If you need them, use geopy or
 another address geocoder.
@@ -177,9 +177,8 @@ benchmark. The table above states only what their own documentation says.
 - **You want the smallest install.** reverse_geocoder is a 2.2 MB source
   archive with its data inside, and timezonefinder is about 33 MB in total.
   Thereabouts needs a 460 MB download for reverse lookups.
-- **You only need the timezone.** timezonefinder does that one job, keeps its
-  boundary polygons unsimplified, and is much smaller. Thereabouts returns a
-  timezone too, as part of a larger answer.
+- **You only need the timezone.** timezonefinder does that one job and is much
+  smaller. Thereabouts returns a timezone too, as part of a larger answer.
 - **You want the nearest populated place as a district-level name.** For a point
   inside a big city, reverse_geocoder returns a nearby district or town, which
   may be what you want. Thereabouts names the containing city.
