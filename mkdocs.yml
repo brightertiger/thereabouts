@@ -60,11 +60,13 @@ nav:
   - Home: index.md
   - Guides:
       - Offline reverse geocoding in Python: guides/offline-reverse-geocoding-python.md
+      - Offline reverse geocoding in Node.js: guides/offline-reverse-geocoding-nodejs.md
       - Find the nearest airport, city or postal code offline: guides/nearest-airport-city-postal-code.md
   - Tutorials:
       - Add country, state and city columns to a pandas DataFrame: guides/reverse-geocode-pandas-dataframe.md
       - Get the timezone for coordinates without an API: guides/timezone-from-coordinates-offline.md
       - Geolocate IP addresses offline in Python: guides/ip-address-to-country-city-python.md
+      - Get a timezone from coordinates in JavaScript, offline: guides/timezone-from-coordinates-javascript.md
   - Users:
       - Python client: clients/python.md
       - Standardize: clients/standardize.md

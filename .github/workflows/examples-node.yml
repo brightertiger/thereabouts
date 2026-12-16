@@ -1,0 +1,48 @@
+name: examples-node
+
+# Runs the Node.js guide scripts against the published package and the core data
+# pack, and keeps their output as an artifact.
+on:
+  pull_request:
+    paths:
+      - "examples/node/**"
+      - "docs/guides/offline-reverse-geocoding-nodejs.md"
+      - "docs/guides/timezone-from-coordinates-javascript.md"
+      - ".github/workflows/examples-node.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install the published package and the core data pack
+        run: |
+          WORK="$RUNNER_TEMP/node-examples"
+          mkdir -p "$WORK"
+          cd "$WORK"
+          npm init -y
+          npm install thereabouts
+          npx thereabouts data install core
+          echo "WORK=$WORK" >> "$GITHUB_ENV"
+      - name: Run the guide scripts
+        shell: bash
+        run: |
+          mkdir -p "$WORK/out"
+          for script in reverse_geocode_guide timezone_guide; do
+            echo "::group::$script"
+            cp "examples/node/$script.mjs" "$WORK/$script.mjs"
+            (cd "$WORK" && node "$script.mjs") | tee "$WORK/out/$script.mjs.txt"
+            echo "::endgroup::"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: node-example-output
+          path: ${{ env.WORK }}/out/
