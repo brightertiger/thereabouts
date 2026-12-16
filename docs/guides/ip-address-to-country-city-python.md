@@ -1,0 +1,106 @@
+---
+description: Look up the country and city of IPv4 and IPv6 addresses offline in Python, including a pandas column of addresses, with no API key and no rate limit.
+---
+
+# Geolocate IP addresses offline in Python
+
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/brightertiger/thereabouts/blob/main/examples/notebooks/ip-address-to-country-city-python.ipynb)
+
+You have IP addresses from a log or an export and want a country, and where
+possible a city, for each. Thereabouts looks them up in your process against a
+small data pack you install once, so there is no API key, no rate limit and no
+address leaves your machine.
+
+## Install
+
+~~~sh
+pip install thereabouts pandas     # Python 3.11+
+thereabouts data install ip
+~~~
+
+The `ip` pack is 34 MB to download and 42 MB unpacked in release 2026.10. See
+[installing data](../clients/data-install.md). With the `core` pack also
+installed, results carry the canonical city and timezone; without it the pack
+keeps its own source fields.
+
+## One address
+
+~~~python
+from thereabouts import Geocoder
+
+with Geocoder() as geo:
+    r = geo.ip("8.8.8.8")
+    print(r.status, r.country.code if r.country else None)
+    print(r.city.name if r.city else None)
+~~~
+
+IPv4 and IPv6 literals both work. The result is the usual `Result`: check
+`status` first, and read `country` and `city` as `None` when there is no answer
+for that level.
+
+## A column of addresses
+
+The sample below has a public resolver, an IPv6 address, a private range and a
+row that is not an address.
+
+~~~python
+import pandas as pd
+
+log = pd.DataFrame(
+    {
+        "address": [
+            "8.8.8.8",
+            "9.9.9.9",
+            "2001:4860:4860::8888",
+            "192.0.2.1",
+            "10.0.0.7",
+            "not-an-ip",
+        ]
+    }
+)
+
+def ip_columns(result):
+    return {
+        "status": result.status,
+        "country": result.country.code if result.country else None,
+        "city": result.city.name if result.city else None,
+    }
+
+with Geocoder() as geo:
+    found = pd.DataFrame([ip_columns(geo.ip(a)) for a in log["address"]])
+
+print(log.join(found))
+~~~
+
+Open the `Geocoder` once for the whole column. For very long columns,
+`geo.ip_columns(addresses)` returns NumPy columns; print its keys before you
+build a frame from them.
+
+## Read the status
+
+| Input | What to expect |
+| --- | --- |
+| a public address in a published range | `matched`, with a country and often a city |
+| a documentation, private or loopback range | no country; the repository's sample data notes that release 2026.10 answers `matched` with no country and no city, not `not_found` |
+| text that is not an address | not a located answer; read `status` and `hint` |
+
+Test `country is not None`, not only `status == "matched"`, before you count a
+row as located. The repository's
+[sample data notes](https://github.com/brightertiger/thereabouts/blob/main/examples/data/README.md)
+list the reserved ranges.
+
+## What an IP result means
+
+An IP result is the data provider's location for the address range, not the
+device. Use the country as a rough signal and the city as a hint, and keep the
+`status` and `match` fields next to any number you report.
+
+## When this is the wrong tool
+
+IP geolocation cannot tell you where a person is. Do not use it for anything
+that needs the device's real position, such as delivery, fraud decisions on its
+own, or legal location checks. If you need a precise position, ask the device
+for one.
+
+Next: the [Python client reference](../clients/python.md#lookups) and the
+[command line](../clients/cli.md), which runs `thereabouts ip ADDRESS`.
