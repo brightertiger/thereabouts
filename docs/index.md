@@ -35,6 +35,8 @@ a plate result is format evidence, not a vehicle register. A `nearest` distance
 is straight-line, not travel distance; see
 [find the nearest airport, city or postal code](guides/nearest-airport-city-postal-code.md).
 
+Comparing libraries? See [Thereabouts compared with reverse_geocoder, geopy and timezonefinder](guides/reverse-geocoder-alternatives.md).
+
 ## Install
 
 ~~~sh

@@ -85,6 +85,9 @@ across a batch rather than opening it per point.
 - Results depend on the data pack you installed. Without `core`, opening
   fails with a `DataNotInstalledError` whose message names the install command.
 
+Choosing a library? See
+[Thereabouts compared with reverse_geocoder, geopy and timezonefinder](reverse-geocoder-alternatives.md).
+
 Next: the [Python client reference](../clients/python.md), the same lookup on
 the [command line](../clients/cli.md), and
 [standardize](../clients/standardize.md) for messy place text.
