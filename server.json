@@ -3,7 +3,7 @@
   "name": "io.github.brightertiger/thereabouts",
   "title": "Thereabouts offline geocoding",
   "description": "Offline geocoding: country, city, timezone for places, postal codes, IPs. Install data packs first",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "websiteUrl": "https://brightertiger.github.io/thereabouts/clients/mcp/",
   "repository": {
     "url": "https://github.com/brightertiger/thereabouts",
@@ -15,13 +15,13 @@
       "registryType": "pypi",
       "registryBaseUrl": "https://pypi.org",
       "identifier": "thereabouts",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "runtimeHint": "uvx",
       "runtimeArguments": [
         {
           "type": "named",
           "name": "--with",
-          "value": "thereabouts[mcp]==0.3.1",
+          "value": "thereabouts[mcp]==0.3.2",
           "description": "The mcp extra holds the MCP SDK the server needs"
         }
       ],
@@ -37,7 +37,7 @@
       "environmentVariables": [
         {
           "name": "THEREABOUTS_DATA",
-          "description": "Absolute path to the data directory; omit for the platform default. The server needs the core pack installed before it starts: uvx thereabouts data install core (add postal, airports, ip and other packs as needed)",
+          "description": "Absolute path to the data directory; omit for the platform default. Install data once with: uvx thereabouts data install core (add postal, airports, ip and other packs as needed). The server starts without data; its tools then name this command",
           "isRequired": false,
           "format": "filepath"
         }

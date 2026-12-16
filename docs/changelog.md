@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.2 — 2026-12-16
+
+- The MCP server now starts without data installed: clients and MCP directories
+  can connect and list its tools, and each tool that needs data reports the
+  install command (`thereabouts data install core`) as a `data_not_installed`
+  error. Data installed while the server runs is used without a restart.
+
 ## 0.3.1 — 2026-12-15
 
 - Package metadata only: clearer summaries on PyPI and npm, MCP registry entry.

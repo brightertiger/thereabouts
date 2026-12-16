@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "thereabouts"
-version = "0.3.1"
+version = "0.3.2"
 description = "Offline geocoding without an API key: country, region, city and timezone for coordinates, place names, postal codes, IPs and more (Python, Rust core)"
 authors = [
     {name = "Ujjwal Singh Rao", email = "ujjwalsrao@gmail.com"},
