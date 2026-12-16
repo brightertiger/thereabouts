@@ -88,12 +88,13 @@ record, gets the city right on \stGParserLenient\,\% of the
 \stGQueries{} queries of \FC{}, a set nothing was tuned on, with
 \stGParserWrong\,\% of answers wrong; without the parser it is
 \stGNoneLenient\,\% right and \stGNoneWrong\,\% wrong, which misses the
-project's own \stGate\,\% bar. On \CP{}, \cpNAll{} hand-reviewed
-coordinates, Thereabouts names the expected city for \cpTbHoldCity{} of
+project's own \stGate\,\% bar. On \CP{}, \cpNAll{} individually
+reviewed coordinates, Thereabouts names the expected city for \cpTbHoldCity{} of
 the \cpNHold{} holdout points and the \rg{} package for
 \cpRgHoldCity{}; the set follows Thereabouts' convention of naming a
 large city over its districts, and most of \rg{}'s misses are
-districts and villages. The parsing, \code{standardize} and cost figures are
+district names inside large cities and rural villages it does not
+name. The parsing, \code{standardize} and cost figures are
 quoted from the projects' documentation; only the coordinate benchmark is
 recomputed from saved predictions.
 \end{abstract}
@@ -123,7 +124,7 @@ addresses only. For coordinates, the common lightweight choice in Python
 is \rg{}~\citep{reversegeocoder}, which returns the nearest populated
 place in a bundled GeoNames~\citep{geonames} table; full reverse
 geocoders such as Nominatim~\citep{nominatim} run as a service over a
-whole OpenStreetMap database.
+OpenStreetMap database.
 
 This paper describes and measures two libraries by the same authors
 that cover this path with ordinary package installs.
@@ -140,7 +141,7 @@ installed, to read free text. We report four things:
   repostal parser and without it on four query sets
   (Section~\ref{sec:res-std}).
 \item \textbf{Coordinates to place}: Thereabouts against \rg{} on a
-  hand-reviewed reference set of \cpNAll{} points, the only new run in
+  reviewed reference set of \cpNAll{} points, the only new run in
   this paper (Section~\ref{sec:res-cp}).
 \item \textbf{Cost}: time per query, download and disk size, and memory
   where it was measured (Section~\ref{sec:res-cost}).
@@ -209,12 +210,11 @@ Hugging Face Hub on first use.
 
 \paragraph{Training data and label projection.} The models are
 fine-tuned on libpostal's published training files and on generated
-addresses. By sampling weight, Senzing's 2025 files supply
-\paMixSenzing\,\%, libpostal's 2017 release \paMixOld\,\% (relabelled
-to the newer convention by rules derived from the files) and addresses
-generated from Overture Maps~\citep{overture} and GeoNames data
-\paMixGen\,\%; the published files are about \paPublishedShare\,\% of
-training lines. A label-preserving typing noise is applied in training.
+addresses, sampled in the ratio \paMixSenzing:\paMixOld:\paMixGen{}
+from Senzing's 2025 files, libpostal's 2017 release (relabelled to the
+newer convention by rules derived from the files) and addresses
+generated from Overture Maps~\citep{overture} and GeoNames data, so the
+published files are about \paPublishedShare\,\% of training lines. A label-preserving typing noise is applied in training.
 Each published line is rendered as text a person would type, and its
 labels are projected onto repostal's words; lines where the projection
 is not exact, about \paProjectDrop\,\%, are dropped. An address is held
@@ -262,10 +262,12 @@ up to the block root; the first stored key gives the label. Coarser
 cells are never re-indexed from the coordinate, because H3 cells of
 different resolutions do not nest exactly. A missing block, a missing
 ancestor or an unassigned land cell gives \code{not\_found}. The flags
-say whether the city contains the point, through a city polygon, an
-urban allocation or a town radius, or is the nearest settlement, and
-nearest answers carry a distance band. A timezone is returned when
-exactly one zone of the cell's set is listed for the assigned country.
+say whether the city contains the point, through a polygon or an
+urban allocation, or is the nearest settlement, and nearest answers
+carry a distance band. The cell's set of timezones is narrowed to the
+zones listed for the assigned country (and kept whole when there is no
+country or no zone survives), and a timezone is returned when exactly
+one remains.
 A reverse lookup is never ambiguous.
 
 The city field follows one convention: a ward, borough or district
@@ -279,8 +281,9 @@ marked wrong under it.
 and implements every lookup and its result rules. The Python package
 binds it with PyO3; the npm package runs it as WebAssembly, with the
 host doing positioned file reads; the command line and an MCP server
-use the same core. Installs are explicit and checksum-verified, and no
-lookup downloads anything.
+use the same core. Data installs are explicit and checksum-verified, and no
+lookup downloads data; only \code{standardize}, when repostal is
+installed, fetches its model once on first use.
 
 \paragraph{\code{standardize}.} \code{standardize} turns text, a
 coordinate pair, an H3 cell or structured parts into one record:
@@ -313,8 +316,7 @@ worth.
 \label{sec:data}
 
 Table~\ref{tab:data} lists every test set. All except \CP{} were built
-by the projects' authors with their own generators and are not
-published as files; \CP{} is committed to the Thereabouts
+by the projects' authors and are not published as files; \CP{} is committed to the Thereabouts
 repository.\footnote{Names in the projects' documentation: \PL{} is
 \code{clean}, \NL{} is \code{noisy3}, \HR{} is \code{fresh} and \RP{}
 is \code{real} in repostal's results; \RP{} is set~A, \IS{} set~B,
@@ -333,9 +335,9 @@ Set & Size & Status \\
 \midrule
 \multicolumn{3}{@{}l}{\emph{Address parsing (repostal)}} \\
 \PL{} & not stated; \paRowsSmall{} rows used & checkpoints chosen on its first \paSelectRows{} rows \\
-\NL{} & as \PL{} & held out \\
-\HR{} & not stated; \paRowsSmall{} rows used & held out \\
-\RP{} & \paRealStrings{} strings & held out from the parser \\
+\NL{} & as \PL{} & training mix chosen partly on its first \paRowsSmall{} rows \\
+\HR{} & not stated; \paRowsSmall{} rows used & as \NL{} \\
+\RP{} & \paRealStrings{} strings & not trained on; mixes and models compared on it \\
 \addlinespace
 \multicolumn{3}{@{}l}{\emph{Text to a city (\code{standardize})}} \\
 \RP{} & \paRealStrings{} queries & rules developed on it \\
@@ -405,7 +407,8 @@ answers, so it is no longer held out.
 \paragraph{\FC{}} was drawn after that rule was decided, with the same
 generator and countries as \RC{} but \stGBoxes{} new city boxes, none
 within \stGDegrees{} degrees of a \RP{} cluster or a \RC{} box:
-\stGPlaces{} places and \stGQueries{} queries. Nothing was tuned on it.
+\stGPlaces{} places and \stGQueries{} queries. Nothing was tuned on it,
+though one candidate rule that was not kept was also scored on it.
 
 For all four, the true country, state and city of a place are what
 Thereabouts' own reverse lookup returns at the place's point, so these
@@ -432,8 +435,8 @@ against an OpenStreetMap Nominatim reverse result within
 \dsCpMedium{} medium. One rural row, Bario, is a dispersed cluster of
 villages and accepts two settlement names.
 
-Before any tool was run, \dsCpDev{} points were assigned to a
-development split and \dsCpHoldout{} to a holdout split. The dev points
+Without seeing any Thereabouts answer, \dsCpDev{} points were
+assigned to a development split and \dsCpHoldout{} to a holdout split. The dev points
 were available while Thereabouts' city rules were written, so the
 primary result is the holdout split. The set follows Thereabouts' city
 convention (Shinjuku is Tokyo, Yokohama is not), which a tool with
@@ -621,16 +624,18 @@ By group over all points, Thereabouts names the expected city for
 \cpNRural{} rural points; \rg{} for \cpRgLargeCityCity{},
 \cpRgNeighbourCity{}, \cpRgTownCity{} and \cpRgRuralCity{}.
 
-Most of the gap is a difference of convention, not of error. \rg{}
+Much of the gap is a difference of convention, not of error. \rg{}
 returns the nearest place in its bundled copy of GeoNames'
 \code{cities1000} table (places with more than 1,000 inhabitants, and
 administrative seats), whatever its distance. Inside a large city
 that place is usually a district: it answers Azimpur for central Dhaka,
 New Delhi for Delhi and Bara Bazar for Kolkata, and so names another
 place on \cpRgLargeCityWrong{} of the \cpNLargeCity{} large-city
-points. The reference set, like Thereabouts, expects the containing
-city there, so these counts understate how useful \rg{} is to a user
-who wants the district. The rural points are villages, which are
+points. A few of these answers are separate municipalities across the
+city's edge, such as Noida for a Delhi point and Urayasu for two Tokyo
+points, and are wrong under any convention. The reference set, like Thereabouts, expects the containing
+city there, so the other large-city counts understate how useful \rg{} is to
+a user who wants the district. The rural points are villages, which are
 likely to fall below that table's population floor: \rg{} names
 another place on \cpRgRuralWrong{} of the \cpNRural{} rural points
 and gets the country right on \cpRgRuralCountry{} of them. On the
@@ -671,8 +676,8 @@ machine. repostal-large takes \coLargeMs\,ms, about \dvLargeSlower{}
 times the small model, for a \coLargeMB\,MB download, about
 \dvLargeBigger{} times larger. In size the order reverses: libpostal's
 model files take \coDefaultMB\,MB (default) and \coSenzingMB\,MB
-(Senzing) on disk, about \dvDiskRatio{} times the \coSmallMB\,MB
-repostal-small bundle, and the parser holds about \coDefaultRSS{} and
+(Senzing) on disk, the default model's files about \dvDiskRatio{} times the
+\coSmallMB\,MB repostal-small bundle, and the parser holds about \coDefaultRSS{} and
 \coSenzingRSS\,GB in memory once loaded. The npm package of repostal
 installs about \coNodeModules\,MB of dependencies.
 
@@ -701,12 +706,13 @@ place fields more often than libpostal: about \dvRealGainSmall{}
 lenient points more on \RP{} for the default model and
 \dvNoisyGainSmall{} points more on \NL{}, from an
 \coSmallMB\,MB download and a \code{pip} install. Its large model adds
-\dvLargeRealExtra{} lenient points on \RP{} and \dvLargeNoisyExtra{} on \NL{} at roughly
+\dvLargeRealExtra{} lenient points on \RP{} and \dvLargeNoisyExtra{} on \NL{} (scored on
+fewer rows) at roughly
 \dvLargeSlower{} times the time. For turning text into a city record,
 the parser is what keeps \code{standardize} under its own wrong-answer
 bar on new text: with it, \stGParserWrong\,\% of answers on \FC{} are
 wrong, without it \stGNoneWrong\,\%. On coordinates, Thereabouts gives the
-city a human reviewer expects, under one stated convention, on
+expected city, under one stated convention, on
 \cpTbHoldCity{} of \cpNHold{} holdout points against \cpRgHoldCity{}
 for \rg{}; the comparison says that a nearest-place lookup does not
 return the containing city inside large cities or name small villages,
@@ -748,9 +754,13 @@ and \HR{} and \RP{} cannot be rebuilt from the repositories.
 \paragraph{Selection on test rows.} repostal's checkpoints were chosen
 on the first \paSelectRows{} rows of \PL{}, which remain in the score,
 and about \paLeak\,\% of its rows with a road, house number and
-postcode share them with a training line written another way.
+postcode share them with a training line written another way. The
+training mix was chosen by comparing small models on the first
+\paRowsSmall{} rows of \NL{} and \HR{} and on \RP{}, and the default
+model was picked from several candidates with every test set's scores
+in view, so no parsing set is untouched by model choice.
 \code{standardize}'s rules were developed on \RP{} and \IS{}, and one
-rule was chosen from \RC{}'s errors; only \FC{} is untouched. Its truth
+rule was chosen from \RC{}'s errors; only \FC{} had no rule developed on it. Its truth
 is Thereabouts' own reverse lookup at each place's point.
 
 \paragraph{Weak countries.} Japan is repostal's weakest country. On
