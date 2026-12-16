@@ -152,6 +152,8 @@ release. See the [dataset guide](docs/dataset/README.md) and the
 - [Add country, state and city columns to a pandas DataFrame](https://brightertiger.github.io/thereabouts/guides/reverse-geocode-pandas-dataframe/) ([notebook](https://github.com/brightertiger/thereabouts/blob/main/examples/notebooks/reverse-geocode-pandas-dataframe.ipynb))
 - [Get the timezone for coordinates without an API](https://brightertiger.github.io/thereabouts/guides/timezone-from-coordinates-offline/) ([notebook](https://github.com/brightertiger/thereabouts/blob/main/examples/notebooks/timezone-from-coordinates-offline.ipynb))
 - [Geolocate IP addresses offline in Python](https://brightertiger.github.io/thereabouts/guides/ip-address-to-country-city-python/) ([notebook](https://github.com/brightertiger/thereabouts/blob/main/examples/notebooks/ip-address-to-country-city-python.ipynb))
+- [Offline reverse geocoding in Node.js](https://brightertiger.github.io/thereabouts/guides/offline-reverse-geocoding-nodejs/) ([script](https://github.com/brightertiger/thereabouts/blob/main/examples/node/reverse_geocode_guide.mjs))
+- [Get a timezone from coordinates in JavaScript, offline](https://brightertiger.github.io/thereabouts/guides/timezone-from-coordinates-javascript/) ([script](https://github.com/brightertiger/thereabouts/blob/main/examples/node/timezone_guide.mjs))
 
 ## Licences
 
