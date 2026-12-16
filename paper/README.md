@@ -6,7 +6,7 @@ This directory holds a preprint that evaluates two offline libraries,
 [repostal](https://github.com/brightertiger/repostal) (address parsing) and
 Thereabouts (place lookup), and the evidence behind it.
 
-- `preprint/`: the preprint, *Where Is This Record?*, as LaTeX source
+- `preprint/`: the preprint, *Where Is This Place?*, as LaTeX source
   (`main.tex`, `references.bib`) and a built PDF (`main.pdf`). Its tables and
   number macros (`preprint/tables/`) are generated; no result is typed by hand.
 - `results/reported.json`: every number the preprint quotes for address
