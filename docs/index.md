@@ -176,3 +176,5 @@ developed on a branch for a later release.
 - [Preprint: Where Is This Place?](https://doi.org/10.5281/zenodo.25302722), with Ricky Singh, on Zenodo
 
 <a href="https://serverdex.io/server/io-github-brightertiger-thereabouts?utm_source=badge"><img src="https://serverdex.io/brand/badge.svg" alt="Thereabouts offline geocoding — listed on Serverdex" width="123" height="40" loading="lazy"></a>
+
+[![Thereabouts offline geocoding MCP server](https://mcprush.com/badge/thereabouts-offline-geocoding-mcp/card.svg)](https://mcprush.com/to/thereabouts-offline-geocoding-mcp?ref=badge)
