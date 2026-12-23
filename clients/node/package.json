@@ -1,7 +1,7 @@
 {
   "name": "thereabouts",
   "version": "0.3.3",
-  "description": "Offline geocoding without an API key: country, region, city and timezone for coordinates, place names, postal codes, IPs and more (Node, WASM)",
+  "description": "Offline reverse geocoding and geocoding without an API key: country, region, city and timezone for coordinates, place names, postal codes, IP addresses and more (Node, WASM; MCP server through the Python package)",
   "mcpName": "io.github.brightertiger/thereabouts",
   "type": "module",
   "exports": {

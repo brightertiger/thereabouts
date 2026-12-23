@@ -1,9 +1,21 @@
 # Thereabouts for Python
 
-Thereabouts is an offline geocoding library: country, subdivision, city and
-timezone for coordinates, H3 cells, town names, postal codes, airports,
-UN/LOCODEs, phone numbers, IP addresses and vehicle plates, with no API key,
-through the shared Thereabouts Rust core. Python 3.11+; abi3 wheels; NumPy is the only
+Thereabouts is an offline geocoding library for Python: reverse geocoding,
+timezone, postal code and IP address lookup with no API key, plus an MCP server
+for offline geocoding. The data packs are downloaded once; after that, these
+lookups make no network call.
+
+Use it when you want to:
+
+- reverse geocode coordinates offline in Python, with no API key
+- get the timezone and city for a latitude and longitude with no network call
+- look up the country and city for a postal code or an IP address offline
+- give an agent offline geocoding through an MCP server
+
+It returns country, subdivision, city and timezone for coordinates, H3 cells,
+town names, postal codes, airports, UN/LOCODEs, phone numbers, IP addresses and
+vehicle plates, as far as the source data goes, through the shared Thereabouts
+Rust core. Python 3.11+; abi3 wheels; NumPy is the only
 mandatory dependency. The code is MIT licensed; the embedded ISO 3166 table is LGPL-2.1-or-later data from Debian iso-codes.
 
 ~~~sh
