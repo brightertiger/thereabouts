@@ -288,7 +288,7 @@ area, and several codes can share one point). It is not travel distance. See
 | 70 | Internal error: a library invariant failed (for example a poisoned lock); a bug to report, never pack damage |
 
 Missing-data diagnostics name the required family and end with the exact
-command, such as thereabouts data install core. Human
+command, such as thereabouts data install core (npx thereabouts in Node). Human
 prompts and diagnostics go to stderr. Result output goes to stdout. An
 interactive removal asks for confirmation; non-interactive removal requires
 --yes. --no-input never implies consent. A declined prompt exits 2. Remove
