@@ -8,7 +8,8 @@ import pytest
 
 from pipeline.config import load
 from pipeline.runtime.ledger import Ledger
-from pipeline.runtime.records import Dependency
+from pipeline.runtime.records import Completion, Dependency, Output
+from pipeline.stages.contract import make_unit
 from pipeline.stages.engine_data import Geography, geography
 from pipeline.stages.engine_recipes import geographic_recipes, lookup_recipes
 from pipeline.stages.sources import PARTITIONS
@@ -89,6 +90,44 @@ def test_source_roles_and_kinds_do_not_depend_on_source_names(tmp_path: Path) ->
         assert recipes["lookups", "static/timezone_cells/cells"].dependencies == (
             Dependency("normalize", "clock_zones", PARTITIONS),
         )
+
+
+def test_changed_evidence_stales_every_unit_that_reads_it(tmp_path: Path) -> None:
+    geo = Geography(["BE"], {"block": ["BE"]})
+    config = load()
+    timeout = config.resources.ledger_timeout_seconds
+    path = tmp_path / "ledger.sqlite3"
+    with Ledger(tmp_path, path, readonly=False, timeout=timeout) as ledger:
+        ctx = context(tmp_path, ledger)
+        ctx.config = config
+
+        def stale_after(stage: str, key: str, path: str) -> set[tuple[str, str]]:
+            """Units whose inputs change when only this upstream output does."""
+            hashes = []
+            for sha in ("a" * 64, "b" * 64):
+                output = Output(path, 1, sha)
+                with ledger.transaction():
+                    ledger.store(Completion(stage, key, "c" * 64, (output,), {}, "now"))
+                units = [
+                    make_unit(ctx, r, "same") for r in geographic_recipes(ctx, geo)
+                ]
+                hashes.append({unit.key: unit.inputs_hash for unit in units})
+            return {key for key in hashes[0] if hashes[0][key] != hashes[1][key]}
+
+        source = ctx.config.engines.urban_source
+        # The other city outputs stay identical, so nothing else can stale these.
+        assert stale_after(
+            "normalize", source, f"normalized/{source}/areas/part.parquet"
+        ) == {
+            ("cities", "country/BE"),
+            ("cities", "mapping/BE"),
+            ("evaluate", "pilot"),
+            ("normalize_cells", "block/block"),
+            ("normalize_cells", "quality/BE"),
+        }
+        pilot = ("evaluate", "pilot")
+        assert pilot in stale_after("reconcile", "country/BE", "reconciled/BE.sqlite")
+        assert pilot in stale_after("reconcile", "land/world", "reconciled/land.sqlite")
 
 
 def test_missing_configured_source_role_fails_during_load() -> None:
