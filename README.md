@@ -1,13 +1,23 @@
 # Thereabouts
 
-Thereabouts is an offline geocoding library: it adds geographic context to a
-place reference without a network call or an API key. Give it a coordinate, an H3 cell, a town name, a postal
-code, an airport code, a UN/LOCODE, a phone number, an IP address or a vehicle
-plate. It returns the country, subdivision, city and timezone it belongs to,
-with an explicit status when there is no answer or several. Queries run offline
-against data you install once. One Rust core serves the Python and Node
-libraries, the command line and an MCP server, and the same data is published
-as an open Parquet dataset.
+Thereabouts is an offline geocoding library for Python and Node.js: reverse
+geocoding, timezone, postal code and IP address lookup with no API key, plus an
+MCP server for offline geocoding. The data packs are downloaded once; after
+that, these lookups make no network call.
+
+Use it when you want to:
+
+- reverse geocode coordinates offline in Python or Node.js, with no API key
+- get the timezone and city for a latitude and longitude with no network call
+- look up the country and city for a postal code or an IP address offline
+- give an agent offline geocoding through an MCP server
+
+Give it a coordinate, an H3 cell, a town name, a postal code, an airport code, a
+UN/LOCODE, a phone number, an IP address or a vehicle plate. It returns the
+country, subdivision, city and timezone it belongs to, as far as the source data
+goes, with an explicit status when there is no answer or several. One Rust core
+serves the Python and Node libraries, the command line and the MCP server, and
+the same data is published as an open Parquet dataset.
 
 ## What you can look up
 

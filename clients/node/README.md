@@ -1,9 +1,22 @@
 # Thereabouts for Node
 
-Thereabouts is an offline geocoding library: country, subdivision, city and
-timezone for coordinates, H3 cells, town names, postal codes, airports,
-UN/LOCODEs, phone numbers, IP addresses and vehicle plates, with no API key,
-from one Rust core compiled to WebAssembly. Node 22 or later (tested on 22, 24 and 26), ESM, with TypeScript
+Thereabouts is an offline geocoding library for Node.js: reverse geocoding,
+timezone, postal code and IP address lookup with no API key. The data packs are
+downloaded once; after that, these lookups make no network call. It also has an
+MCP server for offline geocoding, which runs on the Python package:
+`npx thereabouts mcp` starts it once `thereabouts[mcp]` is installed.
+
+Use it when you want to:
+
+- reverse geocode coordinates offline in Node.js, with no API key
+- get the timezone and city for a latitude and longitude with no network call
+- look up the country and city for a postal code or an IP address offline
+- give an agent offline geocoding through an MCP server
+
+It returns country, subdivision, city and timezone for coordinates, H3 cells,
+town names, postal codes, airports, UN/LOCODEs, phone numbers, IP addresses and
+vehicle plates, as far as the source data goes, from one Rust core compiled to
+WebAssembly. Node 22 or later (tested on 22, 24 and 26), ESM, with TypeScript
 declarations. No compiler is needed to install. No geographic data is bundled,
 and lookups never download data. The code is MIT licensed; the embedded ISO 3166 table is LGPL-2.1-or-later data from Debian iso-codes.
 
