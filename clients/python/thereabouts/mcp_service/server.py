@@ -698,9 +698,9 @@ def create_server(geo: Geocoder | LazyGeocoder) -> MCPServer[None]:
         fields: Annotated[
             list[str] | None,
             Field(
-                description="Result paths to return, such as city.name, match or "
-                "point.lat; not for standardize. Null means status, country.code, "
-                "state.name, city.name, timezone and hint"
+                description="Result paths to return, such as city.name, match, "
+                "point.lat or record.name; not for standardize. Null means status, "
+                "country.code, state.name, city.name, timezone and hint"
             ),
         ] = None,
     ) -> dict[str, Any]:
@@ -708,7 +708,9 @@ def create_server(geo: Geocoder | LazyGeocoder) -> MCPServer[None]:
 
         Needs the pack of the chosen verb. Returns rows, one per item in the same
         order, each keyed by the field paths. An ambiguous row adds candidates,
-        the number of candidates; call the single tool to see them. An item with
+        the number of candidates that the single tool returns, so limit caps it;
+        call that tool to see them. record paths, such as record.name for an
+        airport, name the thing a code stands for. An item with
         missing, unknown or malformed arguments is an invalid_input row whose
         hint says what to fix, and the other items still run. nearest is not a
         batch verb, because each of its answers is a list. For more than a few

@@ -113,7 +113,7 @@ lookup tool above except `nearest`, and each item holds that tool's own argument
 ~~~json
 {"verb": "postal", "items": [{"code": "75001", "country": "FR"},
                              {"code": "744301", "country": "IN"},
-                             {"code": "75001"}]}
+                             {"zip": "75001"}]}
 ~~~
 
 The result is `verb` and `rows`, one compact row per item in the same order
@@ -126,16 +126,17 @@ The result is `verb` and `rows`, one compact row per item in the same order
   {"status": "ambiguous", "country.code": "IN", "state.name": null,
    "city.name": null, "timezone": null, "hint": null, "candidates": 4},
   {"status": "invalid_input", "country.code": null, "state.name": null,
-   "city.name": null, "timezone": null, "hint": "country: Missing required argument"}]}
+   "city.name": null, "timezone": null, "hint": "code: Missing required argument; zip: Unexpected keyword argument"}]}
 ~~~
 
-- An ambiguous row adds `candidates`, the number of candidates. Call the single
-  tool to see them.
+- An ambiguous row adds `candidates`, the number of candidates the single tool
+  returns; call it to see them. `limit` caps that number: 5 by default for
+  `geocode` and for `postal` without a country.
 - An item with missing, unknown or malformed arguments becomes an `invalid_input`
   row whose `hint` says what to fix. The other items still run. A missing pack
   fails the whole call with `data_not_installed`.
 - `fields` replaces the default columns. It takes the paths of the command line's
-  `--fields`, such as `match`, `city.id` or `point.lat` (run `thereabouts --fields`
+  `--fields`, such as `match`, `city.id` or `record.name`, the airport's own name (run `thereabouts --fields`
   for the list). `standardize` rows always have the default columns.
 
 ## Nearest

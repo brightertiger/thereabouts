@@ -323,7 +323,9 @@ Run one lookup tool over a list of up to 100 items.
 
 Needs the pack of the chosen verb. Returns rows, one per item in the same
 order, each keyed by the field paths. An ambiguous row adds candidates,
-the number of candidates; call the single tool to see them. An item with
+the number of candidates that the single tool returns, so limit caps it;
+call that tool to see them. record paths, such as record.name for an
+airport, name the thing a code stands for. An item with
 missing, unknown or malformed arguments is an invalid_input row whose
 hint says what to fix, and the other items still run. nearest is not a
 batch verb, because each of its answers is a list. For more than a few
@@ -333,7 +335,7 @@ hundred places, use SQL over the dataset or the libraries.
 | --- | --- | --- | --- | --- |
 | `verb` | string | yes |  | The lookup tool to run |
 | `items` | array | yes |  | Up to 100 objects, each holding that tool's own arguments, such as {"code": "75001", "country": "FR"} |
-| `fields` | array or null | no | `null` | Result paths to return, such as city.name, match or point.lat; not for standardize. Null means status, country.code, state.name, city.name, timezone and hint |
+| `fields` | array or null | no | `null` | Result paths to return, such as city.name, match, point.lat or record.name; not for standardize. Null means status, country.code, state.name, city.name, timezone and hint |
 
 ## Resources
 

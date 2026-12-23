@@ -151,7 +151,7 @@ plate {"text": "AB 1234"}
 {"status": "ambiguous", "kind": "plate", "country": null}
 ```
 
-**Read the hint on `invalid_input`.** The hint names the fix. Postal codes need a two-letter country; phone numbers need a leading `+`; coordinates must be in range.
+**Read the hint on `invalid_input`.** The hint names the fix. Countries are two-letter codes; phone numbers need a leading `+`; coordinates must be in range.
 
 ```mcp
 reverse {"lat": 95, "lon": 0}
@@ -225,10 +225,10 @@ phone {"number": "+32 2 555 1234"}
 
 A plate result is format evidence, not a vehicle register; see the ambiguous example above.
 
-**One call for a list.** `lookup_many` runs one tool over up to 100 items and returns one compact row per item, in order. Each item holds that tool's own arguments. An ambiguous row carries `candidates` as a count: call the single tool for the ones that matter. A bad item is an `invalid_input` row with a `hint`; the others still run. `fields` picks other result paths, such as `["status", "city.name", "match"]`.
+**One call for a list.** `lookup_many` runs one tool over up to 100 items and returns one compact row per item, in order. Each item holds that tool's own arguments. An ambiguous row carries `candidates` as a count: call the single tool for the ones that matter. A bad item is an `invalid_input` row with a `hint`; the others still run. `fields` picks other result paths, such as `["status", "record.name", "record.type"]` for airports.
 
 ```mcp
-lookup_many {"verb": "postal", "items": [{"code": "75001", "country": "FR"}, {"code": "744301", "country": "IN"}, {"code": "75001"}]}
+lookup_many {"verb": "postal", "items": [{"code": "75001", "country": "FR"}, {"code": "744301", "country": "IN"}, {"zip": "75001"}]}
 ```
 
 ```json

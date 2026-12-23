@@ -88,7 +88,7 @@ def test_every_verb_returns_the_public_json() -> None:
 
 
 def test_lookup_many_returns_compact_rows_and_a_bad_item_fails_alone() -> None:
-    names = ("core", "postal")
+    names = ("core", "postal", "airports")
     paths = {name: PACKS / f"{name}-sample" for name in names}
 
     async def check(geo: Geocoder) -> None:
@@ -101,7 +101,7 @@ def test_lookup_many_returns_compact_rows_and_a_bad_item_fails_alone() -> None:
             items = [
                 {"code": "75001", "country": "FR"},
                 {"code": "744301", "country": "IN"},
-                {"code": "75001"},
+                {"country": "FR"},
                 {"code": "75001", "country": "FR", "zip": "75001"},
                 "75001",
                 {"code": "75001", "country": "France"},
@@ -123,8 +123,32 @@ def test_lookup_many_returns_compact_rows_and_a_bad_item_fails_alone() -> None:
             assert rows[1]["status"] == "ambiguous"
             assert rows[1]["candidates"] == len(several.candidates) > 1
             assert [row["status"] for row in rows[2:]] == ["invalid_input"] * 4
-            assert "country" in rows[2]["hint"] and "zip" in rows[3]["hint"]
+            assert "code" in rows[2]["hint"] and "zip" in rows[3]["hint"]
             assert "object" in rows[4]["hint"] and rows[5]["hint"]
+
+            anywhere = await many(
+                "postal", [{"code": "75001"}, {"code": "75001", "limit": 1}]
+            )
+            several = geo.postal("75001")
+            assert [
+                (row["status"], row.get("candidates"))
+                for row in anywhere.structured_content["rows"]
+            ] == [
+                (answer.status, len(answer.candidates) or None)
+                for answer in (several, geo.postal("75001", limit=1))
+            ]
+
+            fields = ["status", "record.name", "record.type"]
+            airports = await many("airport", [{"code": "CDG"}], fields=fields)
+            record = geo.airport("CDG").to_dict()["record"]
+            assert record["name"] and record["type"]
+            assert airports.structured_content["rows"] == [
+                {
+                    "status": "matched",
+                    "record.name": record["name"],
+                    "record.type": record["type"],
+                }
+            ]
 
             chosen = await many(
                 "reverse",
