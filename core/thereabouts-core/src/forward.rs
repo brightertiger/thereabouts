@@ -2,7 +2,7 @@
 use crate::{
     Error, Result,
     format::{Pack, observation::Observation, spatial::Label},
-    result::{Country, Evidence, Kind, LookupResult, Match, State, Status},
+    result::{Country, Detail, Evidence, Kind, LookupResult, Match, State, Status},
 };
 use h3o::{LatLng, Resolution};
 use std::{collections::BTreeMap, sync::Arc};
@@ -51,7 +51,7 @@ impl Pack {
         &self,
         records: Vec<Arc<Observation>>,
         kind: Kind,
-        evidence: bool,
+        detail: Detail,
     ) -> Result<LookupResult> {
         let mut groups = BTreeMap::<String, LookupResult>::new();
         for record in records {
@@ -84,17 +84,20 @@ impl Pack {
                 .as_ref()
                 .and_then(|p| LatLng::new(p.lat, p.lon).ok())
                 .map(|p| p.to_cell(Resolution::Eight).to_string());
-            let source = record
-                .text
-                .iter()
-                .zip(crate::format::observation::FIELDS)
-                .filter_map(|(value, name)| {
-                    value
-                        .as_ref()
-                        .map(|v| (name.to_owned(), serde_json::Value::String(v.clone())))
-                })
-                .collect::<serde_json::Map<_, _>>();
-            if evidence {
+            if detail >= Detail::Record {
+                answer.record = crate::record::build(kind, &record);
+            }
+            if detail == Detail::Evidence {
+                let source = record
+                    .text
+                    .iter()
+                    .zip(crate::format::observation::FIELDS)
+                    .filter_map(|(value, name)| {
+                        value
+                            .as_ref()
+                            .map(|v| (name.to_owned(), serde_json::Value::String(v.clone())))
+                    })
+                    .collect::<serde_json::Map<_, _>>();
                 answer.evidence = Some(Evidence {
                     stored_cell: None,
                     country_id: self.place(country, false)?.map(|p| p.field(0).into()),
@@ -110,6 +113,7 @@ impl Pack {
                 });
             }
             if let Some(existing) = groups.get_mut(&identity) {
+                crate::record::merge(&mut existing.record, answer.record);
                 if let (Some(old), Some(new)) = (&mut existing.evidence, answer.evidence)
                     && let (Some(serde_json::Value::Array(a)), Some(serde_json::Value::Array(b))) =
                         (&mut old.source_ids, new.source_ids)
@@ -120,28 +124,31 @@ impl Pack {
                 groups.insert(identity, answer);
             }
         }
-        let mut answers: Vec<_> = groups.into_values().collect();
-        answers.sort_by_key(|r| {
-            std::cmp::Reverse(r.city.as_ref().and_then(|c| c.population).unwrap_or(0))
-        });
-        if answers.len() == 1 {
-            return answers
-                .pop()
-                .ok_or_else(|| Error::Corrupt("Lost forward result".into()));
-        }
-        let mut result = LookupResult::empty(if answers.is_empty() {
-            Status::NotFound
-        } else {
-            Status::Ambiguous
-        });
-        result.kind = kind;
-        if !answers.is_empty() {
-            result.rank_basis = Some("population".into());
-        }
-        result.candidates = answers;
-        result.inherit_consensus();
-        Ok(result)
+        ranked(groups.into_values().collect(), kind)
     }
+}
+/// One answer is matched; several are ambiguous, ranked by population, ties in order.
+pub(crate) fn ranked(mut answers: Vec<LookupResult>, kind: Kind) -> Result<LookupResult> {
+    answers.sort_by_key(|r| {
+        std::cmp::Reverse(r.city.as_ref().and_then(|c| c.population).unwrap_or(0))
+    });
+    if answers.len() == 1 {
+        return answers
+            .pop()
+            .ok_or_else(|| Error::Corrupt("Lost forward result".into()));
+    }
+    let mut result = LookupResult::empty(if answers.is_empty() {
+        Status::NotFound
+    } else {
+        Status::Ambiguous
+    });
+    result.kind = kind;
+    if !answers.is_empty() {
+        result.rank_basis = Some("population".into());
+    }
+    result.candidates = answers;
+    result.inherit_consensus();
+    Ok(result)
 }
 /// Require a canonical two-letter country hint without inferring context.
 pub(crate) fn country(value: &str) -> Option<String> {

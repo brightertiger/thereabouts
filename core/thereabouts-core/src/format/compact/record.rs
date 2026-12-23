@@ -4,6 +4,7 @@ use crate::{
     Error, Result,
     error::ensure,
     format::{container::index, observation::Observation},
+    result::Detail,
 };
 impl Compact {
     #[allow(clippy::indexing_slicing)] // Tuple lengths are checked before every fixed-field access.
@@ -13,7 +14,7 @@ impl Compact {
         identity: u64,
         role: &str,
         row: usize,
-        evidence: bool,
+        detail: Detail,
         count: usize,
     ) -> Result<Observation> {
         ensure(location != 0, "Null source location")?;
@@ -39,25 +40,27 @@ impl Compact {
             longitude: coordinate(&location, 2)?,
             text: std::array::from_fn(|_| None),
         };
-        if evidence {
+        if detail >= Detail::Record {
             let fields = self.table(role)?.row(row)?;
             ensure(fields.len() == 6, "Invalid evidence tuple")?;
-            record.text[0] = self.text(fields[0])?;
-            record.text[1] = self.text(fields[1])?.map(|prefix| {
-                if fields[2] == 0 {
-                    prefix
-                } else {
-                    format!("{prefix}{}", fields[2] - 1)
-                }
-            });
-            ensure(
-                record
-                    .text
-                    .iter()
-                    .take(2)
-                    .all(|v| v.as_ref().is_some_and(|s| !s.is_empty())),
-                "Missing source evidence identity",
-            )?;
+            if detail == Detail::Evidence {
+                record.text[0] = self.text(fields[0])?;
+                record.text[1] = self.text(fields[1])?.map(|prefix| {
+                    if fields[2] == 0 {
+                        prefix
+                    } else {
+                        format!("{prefix}{}", fields[2] - 1)
+                    }
+                });
+                ensure(
+                    record
+                        .text
+                        .iter()
+                        .take(2)
+                        .all(|v| v.as_ref().is_some_and(|s| !s.is_empty())),
+                    "Missing source evidence identity",
+                )?;
+            }
             record.text[2] = self.text(location[3])?;
             record.text[3] = self.text(fields[3])?;
             record.text[4] = self.text(fields[4])?;

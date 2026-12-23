@@ -56,7 +56,15 @@
             "cell": "8860140001fffff",
             "distance_band": null,
             "candidates": [],
-            "rank_basis": null
+            "rank_basis": null,
+            "record": {
+              "code": "ZZZ",
+              "scheme": "iata",
+              "name": "First airport",
+              "type": "heliport",
+              "municipality": "Source municipality",
+              "region": null
+            }
           },
           {
             "status": "matched",
@@ -70,7 +78,15 @@
             "cell": null,
             "distance_band": null,
             "candidates": [],
-            "rank_basis": null
+            "rank_basis": null,
+            "record": {
+              "code": "ZZZ",
+              "scheme": "iata",
+              "name": "Closed airport",
+              "type": "closed",
+              "municipality": null,
+              "region": null
+            }
           }
         ],
         "rank_basis": "population"
@@ -118,7 +134,15 @@
         "cell": "8860140001fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "code": "ZZZ",
+          "scheme": "iata",
+          "name": "First airport",
+          "type": "heliport",
+          "municipality": "Source municipality",
+          "region": null
+        }
       }
     },
     {
@@ -143,7 +167,15 @@
         "cell": null,
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "code": "ZZZ",
+          "scheme": "iata",
+          "name": "Closed airport",
+          "type": "closed",
+          "municipality": null,
+          "region": null
+        }
       }
     },
     {
@@ -188,7 +220,15 @@
         "cell": "8860140001fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "code": "AA01",
+          "scheme": "ident",
+          "name": "First airport",
+          "type": "heliport",
+          "municipality": "Source municipality",
+          "region": null
+        }
       }
     },
     {
@@ -233,7 +273,15 @@
         "cell": "8860140001fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "code": "AAAA",
+          "scheme": "icao",
+          "name": "First airport",
+          "type": "heliport",
+          "municipality": "Source municipality",
+          "region": null
+        }
       }
     },
     {
@@ -278,7 +326,15 @@
         "cell": "8860140001fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "code": "GPS1",
+          "scheme": "gps",
+          "name": "First airport",
+          "type": "heliport",
+          "municipality": "Source municipality",
+          "region": null
+        }
       }
     },
     {
@@ -323,7 +379,15 @@
         "cell": "8860140001fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "code": "L1",
+          "scheme": "local",
+          "name": "First airport",
+          "type": "heliport",
+          "municipality": "Source municipality",
+          "region": null
+        }
       }
     },
     {
@@ -348,7 +412,15 @@
         "cell": null,
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "code": "L1",
+          "scheme": "local",
+          "name": "Closed airport",
+          "type": "closed",
+          "municipality": null,
+          "region": null
+        }
       }
     },
     {
@@ -428,7 +500,15 @@
             "cell": "8860140001fffff",
             "distance_band": null,
             "candidates": [],
-            "rank_basis": null
+            "rank_basis": null,
+            "record": {
+              "code": "ZZZ",
+              "scheme": "iata",
+              "name": "First airport",
+              "type": "heliport",
+              "municipality": "Source municipality",
+              "region": null
+            }
           },
           {
             "status": "matched",
@@ -442,7 +522,15 @@
             "cell": null,
             "distance_band": null,
             "candidates": [],
-            "rank_basis": null
+            "rank_basis": null,
+            "record": {
+              "code": "ZZZ",
+              "scheme": "iata",
+              "name": "Closed airport",
+              "type": "closed",
+              "municipality": null,
+              "region": null
+            }
           }
         ],
         "rank_basis": "population"

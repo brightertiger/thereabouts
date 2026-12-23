@@ -198,10 +198,10 @@ impl Pack {
     pub(crate) fn interval_observations(
         &self,
         address: super::intervals::Address,
-        evidence: bool,
+        detail: crate::result::Detail,
     ) -> Result<Vec<Arc<super::observation::Observation>>> {
         if let Some(compact) = &self.compact {
-            return compact.interval(address, evidence, self.place_count);
+            return compact.interval(address, detail, self.place_count);
         }
         let cached = self
             .address_cache
@@ -240,10 +240,10 @@ impl Pack {
     pub(crate) fn prefix_observations(
         &self,
         key: &str,
-        evidence: bool,
+        detail: crate::result::Detail,
     ) -> Result<Vec<Arc<super::observation::Observation>>> {
         if let Some(compact) = &self.compact {
-            return compact.prefix(key, evidence, self.place_count);
+            return compact.prefix(key, detail, self.place_count);
         }
         let mut longest = 0;
         let mut selected = Vec::new();
@@ -300,10 +300,10 @@ impl Pack {
     pub(crate) fn observations(
         &self,
         key: &str,
-        evidence: bool,
+        detail: crate::result::Detail,
     ) -> Result<Vec<Arc<super::observation::Observation>>> {
         if let Some(compact) = &self.compact {
-            return compact.lookup(key, evidence, self.place_count);
+            return compact.lookup(key, detail, self.place_count);
         }
         let mut records = Vec::new();
         for (i, shard) in self.exacts.iter().enumerate() {
@@ -314,6 +314,13 @@ impl Pack {
             }
         }
         Ok(records)
+    }
+    /// Countries that hold at least one postal code, in code order.
+    pub(crate) fn postal_countries(&self) -> Result<Vec<String>> {
+        self.compact
+            .as_ref()
+            .ok_or_else(|| Error::Incompatible("Postal pack lacks a key index".into()))?
+            .namespaces()
     }
     pub(crate) fn block(&self, block: u32) -> Result<Option<Arc<Block>>> {
         let Some(source) = self.blocks.get(&block) else {

@@ -43,7 +43,7 @@ def test_legacy_expectations(family: str, tmp_path: Path) -> None:
             answer = Result.from_dict(json.loads(output.stdout))
             counts[assert_result(answer, case)] += 1
     assert dict(counts) == (
-        {"matched": 4, "ambiguous": 1, "not_found": 1, "invalid_input": 2}
+        {"matched": 5, "ambiguous": 1, "not_found": 1, "invalid_input": 1}
         if family == "postal"
         else {"matched": 7, "ambiguous": 2, "not_found": 1, "invalid_input": 1}
     )

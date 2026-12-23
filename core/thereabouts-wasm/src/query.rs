@@ -13,7 +13,7 @@ pub(crate) struct Query {
     pub series: Option<String>,
     pub prefer: Option<String>,
     pub scope: String,
-    pub limit: usize,
+    pub limit: Option<usize>,
     pub evidence: bool,
 }
 impl Default for Query {
@@ -27,7 +27,7 @@ impl Default for Query {
             series: None,
             prefer: None,
             scope: "cities".into(),
-            limit: 5,
+            limit: None,
             evidence: false,
         }
     }
@@ -37,7 +37,7 @@ impl Query {
         let country = self.country.as_deref();
         match self.verb.as_str() {
             "h3" => pack.from_h3(&self.text, self.evidence),
-            "postal" => pack.postal(&self.text, country, self.evidence),
+            "postal" => pack.postal(&self.text, country, self.limit, self.evidence),
             "airport" => pack.airport(&self.text, self.scheme.as_deref(), country, self.evidence),
             "locode" => pack.locode(&self.text, country, self.evidence),
             "phone" => pack.phone_in_country(&self.text, country, self.evidence),
@@ -50,7 +50,9 @@ impl Query {
                     subdivision: self.subdivision.as_deref(),
                     prefer: self.prefer.as_deref(),
                     scope: &self.scope,
-                    limit: self.limit,
+                    limit: self
+                        .limit
+                        .unwrap_or(thereabouts_core::geocode::Options::default().limit),
                     evidence: self.evidence,
                 },
             ),

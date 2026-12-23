@@ -45,7 +45,9 @@ INSTRUCTIONS = (
     "unsupported_granularity (a street address). A matched reverse result can still "
     "be approximate: match nearest_distant means the city is the nearest settlement "
     "more than the distant threshold away. Request evidence to see why. Geocode finds "
-    "towns and cities, not street addresses. standardize reads free text, a "
+    "towns and cities, not street addresses. A postal, airport, locode, phone or ip "
+    "match also carries record: the thing the code names, as its source publishes "
+    "it. standardize reads free text, a "
     "coordinate pair or an H3 cell into ISO-coded country, subdivision and city. "
     "nearest returns its own object: the k closest airports, cities or postal "
     "codes to a coordinate, each with a straight-line distance_km. "
@@ -335,19 +337,36 @@ def create_server(geo: Geocoder | LazyGeocoder) -> MCPServer[None]:
     def postal(
         code: Code,
         country: Annotated[
-            str, Field(description="Two-letter country code of the postal system")
-        ],
+            str | None,
+            Field(
+                description="Two-letter country code of the postal system; omit to "
+                "try every country"
+            ),
+        ] = None,
+        limit: Annotated[
+            int | None,
+            Field(
+                description="Most candidates to return, 1 to 100; default 5 without "
+                "a country, all with one"
+            ),
+        ] = None,
         evidence: Evidence = False,
     ) -> dict[str, Any]:
-        """Find a postal code in the required source country.
+        """Find a postal code in one country, or in every country that uses it.
 
         Needs the postal pack. Spaces are ignored; hyphens and leading zeros are
-        kept. A code that names several places is ambiguous: candidates are
-        ranked by population. A malformed country, such as a country name
-        instead of its two-letter code, is invalid_input.
+        kept. A code that names several places, or that several countries use, is
+        ambiguous: candidates are ranked by population, which is not a likelihood.
+        Pass the country when it is known. record holds the source's place name,
+        accuracy category and administrative names; when several source rows merge
+        into one answer it is the first by source order (source_rows, chosen_by).
+        A malformed country, such as a country name instead of its two-letter
+        code, is invalid_input.
         """
         with lookup() as geo:
-            return geo.postal(code, country=country, evidence=evidence).to_dict()
+            return geo.postal(
+                code, country=country, limit=limit, evidence=evidence
+            ).to_dict()
 
     @verb
     def airport(
@@ -368,8 +387,10 @@ def create_server(geo: Geocoder | LazyGeocoder) -> MCPServer[None]:
 
         Needs the airports pack. The point is the airport's own point and the
         city is the canonical city around it, which can differ from the name in
-        the airport's title. The local scheme needs a country; an unknown scheme
-        is invalid_input. A code shared by several airports is ambiguous.
+        the airport's title. record holds the airport itself: name, type,
+        municipality, region, and the code and scheme that matched. The local
+        scheme needs a country; an unknown scheme is invalid_input. A code shared
+        by several airports is ambiguous.
         """
         with lookup() as geo:
             return geo.airport(
@@ -394,8 +415,9 @@ def create_server(geo: Geocoder | LazyGeocoder) -> MCPServer[None]:
     ) -> dict[str, Any]:
         """Find a trade location by its five-character LOCODE.
 
-        Needs the locode pack. Evidence carries the function flags, status and
-        remarks. A malformed code or a conflicting country is invalid_input; an
+        Needs the locode pack. record holds the location's name and its functions,
+        such as port, rail_terminal or airport. Evidence adds remarks and dates. A
+        malformed code or a conflicting country is invalid_input; an
         unknown code is not_found.
         """
         with lookup() as geo:
@@ -412,8 +434,9 @@ def create_server(geo: Geocoder | LazyGeocoder) -> MCPServer[None]:
 
         Needs the ip pack. The answer is the geolocation provider's location for
         the interval that contains the address, usually a city centre; it is not
-        the location of the device. An address outside the published intervals, for
-        example a loopback address, is not_found.
+        the location of the device. record holds the interval (ip_start, ip_end)
+        and the provider's own city and region text. An address outside the
+        published intervals, for example a loopback address, is not_found.
         """
         with lookup() as geo:
             return geo.ip(address, evidence=evidence).to_dict()
@@ -434,8 +457,10 @@ def create_server(geo: Geocoder | LazyGeocoder) -> MCPServer[None]:
 
         Needs the phone pack. This is prefix lookup, not subscriber validation.
         A calling code shared by several countries, such as +1, can be
-        ambiguous with one candidate per country unless country narrows it. A
-        number without the leading plus is invalid_input.
+        ambiguous with one candidate per country unless country narrows it.
+        record holds the matched prefix and its published description, usually a
+        place name, in English when there is one. A number without the leading
+        plus is invalid_input.
         """
         with lookup() as geo:
             return geo.phone(number, country=country, evidence=evidence).to_dict()

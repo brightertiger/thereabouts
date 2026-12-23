@@ -43,7 +43,21 @@
         "cell": "8860140001fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "country": "AA",
+          "code": "00100",
+          "place_name": "Source town",
+          "accuracy": null,
+          "admin1_name": null,
+          "admin1_code": null,
+          "admin2_name": null,
+          "admin2_code": null,
+          "admin3_name": null,
+          "admin3_code": null,
+          "source_rows": 2,
+          "chosen_by": "source_order"
+        }
       }
     },
     {
@@ -106,7 +120,21 @@
             "cell": "8860140001fffff",
             "distance_band": null,
             "candidates": [],
-            "rank_basis": null
+            "rank_basis": null,
+            "record": {
+              "country": "AA",
+              "code": "AMB",
+              "place_name": "One",
+              "accuracy": null,
+              "admin1_name": null,
+              "admin1_code": null,
+              "admin2_name": null,
+              "admin2_code": null,
+              "admin3_name": null,
+              "admin3_code": null,
+              "source_rows": 1,
+              "chosen_by": null
+            }
           },
           {
             "status": "matched",
@@ -137,7 +165,21 @@
             "cell": "8860144001fffff",
             "distance_band": null,
             "candidates": [],
-            "rank_basis": null
+            "rank_basis": null,
+            "record": {
+              "country": "AA",
+              "code": "AMB",
+              "place_name": "Two",
+              "accuracy": null,
+              "admin1_name": null,
+              "admin1_code": null,
+              "admin2_name": null,
+              "admin2_code": null,
+              "admin3_name": null,
+              "admin3_code": null,
+              "source_rows": 1,
+              "chosen_by": null
+            }
           }
         ],
         "rank_basis": "population"
@@ -181,7 +223,21 @@
         "cell": "8860144001fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "country": "IN",
+          "code": "560001",
+          "place_name": "Conflicting source label",
+          "accuracy": null,
+          "admin1_name": null,
+          "admin1_code": null,
+          "admin2_name": null,
+          "admin2_code": null,
+          "admin3_name": null,
+          "admin3_code": null,
+          "source_rows": 1,
+          "chosen_by": null
+        }
       }
     },
     {
@@ -209,7 +265,21 @@
         "cell": null,
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "country": "AA",
+          "code": "VOID",
+          "place_name": "Unlocated source",
+          "accuracy": null,
+          "admin1_name": null,
+          "admin1_code": null,
+          "admin2_name": null,
+          "admin2_code": null,
+          "admin3_name": null,
+          "admin3_code": null,
+          "source_rows": 1,
+          "chosen_by": null
+        }
       }
     },
     {
@@ -253,7 +323,21 @@
         "cell": "8860140001fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "country": "CA",
+          "code": "A1A1A1",
+          "place_name": "Unicode 東京",
+          "accuracy": null,
+          "admin1_name": null,
+          "admin1_code": null,
+          "admin2_name": null,
+          "admin2_code": null,
+          "admin3_name": null,
+          "admin3_code": null,
+          "source_rows": 1,
+          "chosen_by": null
+        }
       }
     },
     {
@@ -289,19 +373,52 @@
         ]
       },
       "result": {
-        "status": "invalid_input",
+        "status": "matched",
         "kind": "postal",
-        "match": null,
-        "country": null,
-        "state": null,
-        "city": null,
-        "timezone": null,
-        "point": null,
-        "cell": null,
+        "match": "exact",
+        "country": {
+          "code": "AA",
+          "code3": "AAA",
+          "name": "München 東京 country:AA"
+        },
+        "state": {
+          "code": "AA.A",
+          "name": "München 東京 state:synthetic:A"
+        },
+        "city": {
+          "id": "city:synthetic:A",
+          "name": "München 東京",
+          "name_en": null,
+          "kind": "city",
+          "population": null,
+          "point": {
+            "lat": 12.97,
+            "lon": 77.59
+          }
+        },
+        "timezone": "Fixture/One",
+        "point": {
+          "lat": 12.576453,
+          "lon": 77.155595
+        },
+        "cell": "8860140001fffff",
         "distance_band": null,
         "candidates": [],
         "rank_basis": null,
-        "hint": "Use postal(code, country=\"XX\"); preserve leading zeros."
+        "record": {
+          "country": "AA",
+          "code": "00100",
+          "place_name": "Source town",
+          "accuracy": null,
+          "admin1_name": null,
+          "admin1_code": null,
+          "admin2_name": null,
+          "admin2_code": null,
+          "admin3_name": null,
+          "admin3_code": null,
+          "source_rows": 2,
+          "chosen_by": "source_order"
+        }
       }
     },
     {
@@ -326,7 +443,7 @@
         "distance_band": null,
         "candidates": [],
         "rank_basis": null,
-        "hint": "Use postal(code, country=\"XX\"); preserve leading zeros."
+        "hint": "Use postal(code, country=\"XX\", limit=1..100); omit country to try every country; preserve leading zeros."
       }
     }
   ]

@@ -27,7 +27,16 @@
         "cell": null,
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "prefix": "3210",
+          "scheme": "prefix",
+          "description": "Wavre",
+          "language": "en",
+          "calling_code": "32",
+          "source_rows": 4,
+          "chosen_by": "english"
+        }
       }
     },
     {
@@ -55,7 +64,16 @@
         "cell": null,
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "prefix": "3211",
+          "scheme": "prefix",
+          "description": "Hasselt",
+          "language": "en",
+          "calling_code": "32",
+          "source_rows": 4,
+          "chosen_by": "english"
+        }
       }
     },
     {
@@ -83,7 +101,16 @@
         "cell": null,
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "prefix": "3212",
+          "scheme": "prefix",
+          "description": "Tongeren",
+          "language": "en",
+          "calling_code": "32",
+          "source_rows": 4,
+          "chosen_by": "english"
+        }
       }
     },
     {
@@ -111,7 +138,16 @@
         "cell": null,
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "prefix": "35222",
+          "scheme": "prefix",
+          "description": "Luxembourg City",
+          "language": "en",
+          "calling_code": "352",
+          "source_rows": 3,
+          "chosen_by": "english"
+        }
       }
     },
     {
@@ -139,7 +175,16 @@
         "cell": null,
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "prefix": "35223",
+          "scheme": "prefix",
+          "description": "Mondorf-les-Bains/Bascharage/Noerdange/Remich",
+          "language": "en",
+          "calling_code": "352",
+          "source_rows": 3,
+          "chosen_by": "english"
+        }
       }
     },
     {
@@ -167,7 +212,16 @@
         "cell": null,
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "prefix": "352240",
+          "scheme": "prefix",
+          "description": "Luxembourg",
+          "language": "en",
+          "calling_code": "352",
+          "source_rows": 3,
+          "chosen_by": "english"
+        }
       }
     },
     {
@@ -195,7 +249,16 @@
         "cell": null,
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "prefix": "3110",
+          "scheme": "prefix",
+          "description": "Rotterdam",
+          "language": "en",
+          "calling_code": "31",
+          "source_rows": 2,
+          "chosen_by": "english"
+        }
       }
     },
     {
@@ -223,7 +286,16 @@
         "cell": null,
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "prefix": "31111",
+          "scheme": "prefix",
+          "description": "Zierikzee",
+          "language": "en",
+          "calling_code": "31",
+          "source_rows": 2,
+          "chosen_by": "english"
+        }
       }
     },
     {
@@ -251,7 +323,16 @@
         "cell": null,
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "prefix": "31113",
+          "scheme": "prefix",
+          "description": "Goes",
+          "language": "en",
+          "calling_code": "31",
+          "source_rows": 2,
+          "chosen_by": "english"
+        }
       }
     },
     {
@@ -279,7 +360,16 @@
         "cell": null,
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "prefix": "90212",
+          "scheme": "prefix",
+          "description": "Istanbul (Europe)",
+          "language": "en",
+          "calling_code": "90",
+          "source_rows": 2,
+          "chosen_by": "english"
+        }
       }
     },
     {
@@ -307,7 +397,16 @@
         "cell": null,
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "prefix": "90216",
+          "scheme": "prefix",
+          "description": "Istanbul (Anatolia)",
+          "language": "en",
+          "calling_code": "90",
+          "source_rows": 2,
+          "chosen_by": "english"
+        }
       }
     },
     {
@@ -335,7 +434,16 @@
         "cell": null,
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "prefix": "90222",
+          "scheme": "prefix",
+          "description": "Esksehir",
+          "language": "en",
+          "calling_code": "90",
+          "source_rows": 2,
+          "chosen_by": "english"
+        }
       }
     },
     {
@@ -363,7 +471,16 @@
         "cell": null,
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "prefix": "9111",
+          "scheme": "prefix",
+          "description": "New Delhi",
+          "language": "en",
+          "calling_code": "91",
+          "source_rows": 1,
+          "chosen_by": null
+        }
       }
     },
     {
@@ -391,7 +508,16 @@
         "cell": null,
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "prefix": "91120",
+          "scheme": "prefix",
+          "description": "Ghaziabad/Dadri, Uttar Pradesh",
+          "language": "en",
+          "calling_code": "91",
+          "source_rows": 1,
+          "chosen_by": null
+        }
       }
     },
     {
@@ -419,7 +545,16 @@
         "cell": null,
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "prefix": "91121",
+          "scheme": "prefix",
+          "description": "Meerut, Uttar Pradesh",
+          "language": "en",
+          "calling_code": "91",
+          "source_rows": 1,
+          "chosen_by": null
+        }
       }
     },
     {
@@ -447,7 +582,16 @@
         "cell": null,
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "prefix": "33",
+          "scheme": "calling_code",
+          "description": null,
+          "language": null,
+          "calling_code": "33",
+          "source_rows": 1,
+          "chosen_by": null
+        }
       }
     },
     {
@@ -475,7 +619,16 @@
         "cell": null,
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "prefix": "1",
+          "scheme": "calling_code",
+          "description": null,
+          "language": null,
+          "calling_code": "1",
+          "source_rows": 1,
+          "chosen_by": null
+        }
       }
     },
     {
@@ -502,7 +655,16 @@
         "cell": null,
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "prefix": "91",
+          "scheme": "calling_code",
+          "description": null,
+          "language": null,
+          "calling_code": "91",
+          "source_rows": 1,
+          "chosen_by": null
+        }
       }
     },
     {
@@ -529,7 +691,16 @@
         "cell": null,
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "prefix": "91222",
+          "scheme": "prefix",
+          "description": "Mumbai",
+          "language": "en",
+          "calling_code": "91",
+          "source_rows": 1,
+          "chosen_by": null
+        }
       }
     },
     {
@@ -556,7 +727,16 @@
         "cell": null,
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "prefix": "352",
+          "scheme": "calling_code",
+          "description": null,
+          "language": null,
+          "calling_code": "352",
+          "source_rows": 1,
+          "chosen_by": null
+        }
       }
     },
     {
@@ -583,7 +763,16 @@
         "cell": null,
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "prefix": "1",
+          "scheme": "calling_code",
+          "description": null,
+          "language": null,
+          "calling_code": "1",
+          "source_rows": 1,
+          "chosen_by": null
+        }
       }
     },
     {

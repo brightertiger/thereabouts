@@ -106,7 +106,6 @@ export function argumentsFor(request) {
   ];
 }
 export const USAGE = new Set([
-  "postal-022",
   "airports-027",
   "core-names-sample-034",
   "core-names-sample-035",

@@ -52,7 +52,8 @@ fn formats_fields_evidence_help_and_all_exit_codes() {
         host.out
             .starts_with("Finds towns and cities by name. Street addresses are not supported.")
     );
-    assert_eq!(host.run(&["postal", "75001"]), 2);
+    assert_eq!(host.run(&["postal", "75001"]), 3);
+    assert_eq!(host.run(&["postal", "75001", "--limit", "0"]), 2);
     assert_eq!(host.run(&["reverse", "--lat", "0", "--lon", "0"]), 3);
     assert_eq!(
         host.err,

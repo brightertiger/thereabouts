@@ -96,11 +96,13 @@ pub(crate) enum Command {
         #[arg(long, default_value = "auto")]
         parser: String,
     },
-    /// Find a postal code in its source country.
+    /// Find a postal code in one country, or in every country that uses it.
     Postal {
         code: String,
         #[arg(long)]
-        country: String,
+        country: Option<String>,
+        #[arg(long, value_parser=clap::value_parser!(u16).range(1..=100))]
+        limit: Option<u16>,
     },
     /// Find an airport by IATA/ICAO or an explicit scheme.
     Airport {

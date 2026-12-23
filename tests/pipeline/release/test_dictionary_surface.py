@@ -75,9 +75,19 @@ def test_result_shape_joins_python_fields_with_rust_docs() -> None:
     assert fields["candidates"]["type"] == "array of Result"
     assert fields["city"]["type"] == "City or null"
     assert fields["status"]["meaning"].startswith("Typed outcome")
-    assert {"Country", "State", "City", "Point", "DistanceBand", "Evidence"} == set(
-        shape["objects"]
-    )
+    records = {"AirportRecord", "LocodeRecord", "PostalRecord", "PhoneRecord"}
+    records.add("IpRecord")
+    assert set(shape["objects"]) - records == {
+        "Country",
+        "State",
+        "City",
+        "Point",
+        "DistanceBand",
+        "Evidence",
+    }
+    # The record's keys are documented from the Rust fields, whichever kind it is.
+    assert records <= set(shape["objects"])
+    assert all(name in fields["record"]["type"] for name in records)
     evidence = {f["name"]: f for f in shape["objects"]["Evidence"]}
     assert evidence["timezones"]["type"] == "array of string"
     assert evidence["source_ids"]["type"] == "array of objects or null"
