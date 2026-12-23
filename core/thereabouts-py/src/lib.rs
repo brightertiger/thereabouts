@@ -283,13 +283,10 @@ impl Geocoder {
             scope,
             evidence,
         };
-        result::encode(
-            py,
-            &self
-                .pack(py)?
-                .geocode(name, options)
-                .map_err(|e| error(py, &e))?,
-        )
+        let pack = self.pack(py)?;
+        // The first name lookup builds the city-name index: other threads must run.
+        let answer = py.detach(|| pack.geocode(name, options));
+        result::encode(py, &answer.map_err(|e| error(py, &e))?)
     }
     #[pyo3(signature=(names, *, country=None, subdivision=None, limit=5, prefer=None, scope="cities"))]
     #[allow(clippy::too_many_arguments)] // Same options as scalar geocoding; GIL released in the batch loop.

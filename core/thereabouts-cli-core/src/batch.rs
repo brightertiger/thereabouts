@@ -60,6 +60,11 @@ struct Input<'a, 'host> {
     pending: Cursor<Vec<u8>>,
     /// Lines read so far; shared because the CSV reader owns the input.
     lines: &'a Cell<u64>,
+    /// Set once the header has one column: an empty line is then a row whose cell is
+    /// empty, although the CSV reader would skip it.
+    single: &'a Cell<bool>,
+    /// In a one-column file, whether the next line continues a quoted cell.
+    quoted: bool,
 }
 impl Input<'_, '_> {
     /// Append one raw line. A failed read names its line and ends the batch.
@@ -89,6 +94,16 @@ impl Read for Input<'_, '_> {
         if self.pending.position() == self.pending.get_ref().len() as u64 {
             let mut line = Vec::new();
             self.line(&mut line)?;
+            if self.single.get() {
+                if !self.quoted && matches!(line.as_slice(), b"\n" | b"\r\n") {
+                    line = b"\"\"\n".to_vec();
+                }
+                // A cell is quoted only if it starts with a quote; doubled quotes cancel.
+                if self.quoted || line.starts_with(b"\"") {
+                    let quotes = line.iter().filter(|b| **b == b'"').count();
+                    self.quoted ^= quotes % 2 == 1;
+                }
+            }
             self.pending = Cursor::new(line);
         }
         self.pending.read(buffer)
@@ -331,11 +346,14 @@ pub fn run<'a>(
     let roles = Roles::new(options)?;
     let host = RefCell::new(io);
     let lines = Cell::new(0);
+    let single = Cell::new(false);
     let mut source = Input {
         host: &host,
         file: input,
         pending: Cursor::new(Vec::new()),
         lines: &lines,
+        single: &single,
+        quoted: false,
     };
     let mut first = Vec::new();
     while source.line(&mut first)? > 0
@@ -433,7 +451,7 @@ fn ndjson(
 }
 
 fn csv(source: Input<'_, '_>, output: &mut Output<'_>, host: &RefCell<&mut dyn Io>) -> Result<()> {
-    let lines = source.lines;
+    let (lines, single) = (source.lines, source.single);
     let mut csv = csv::ReaderBuilder::new().flexible(true).from_reader(source);
     let headers = csv
         .headers()
@@ -452,6 +470,7 @@ fn csv(source: Input<'_, '_>, output: &mut Output<'_>, host: &RefCell<&mut dyn I
             "CSV headers must be unique, nonempty and outside thereabouts_".into(),
         ));
     }
+    single.set(headers.len() == 1);
     output.input_fields = headers.iter().map(str::to_owned).collect();
     let named = &output.options.columns;
     let main = output
@@ -515,6 +534,11 @@ fn csv(source: Input<'_, '_>, output: &mut Output<'_>, host: &RefCell<&mut dyn I
                 .zip(cell(*lon).parse().ok())
                 .map(|(lat, lon)| Query::Point(lat, lon))
                 .ok_or_else(|| NO_POINT.into()),
+            (None, [text]) if cell(*text).is_empty() => Err(format!(
+                "Column {} is empty in the row ending on line {}",
+                headers.get(*text).unwrap_or_default(),
+                lines.get()
+            )),
             (None, main) => Ok(Query::Text(
                 main.first().map_or("", |i| cell(*i)).to_owned(),
                 context

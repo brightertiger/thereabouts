@@ -314,8 +314,10 @@ Report the installed data packs, their version and the client version.
 
 Takes no arguments and needs no pack. installed lists each pack family
 with the tools it serves. missing lists the others with the command the
-user must run to install each. data_version is the release every
-installed pack belongs to; quote it when an answer needs a source.
+user must run to install each. data_version is the release the answers
+come from; quote it when an answer needs a source. waiting is null, or
+names another release that is installed but served only after this
+server restarts.
 
 No parameters.
 
@@ -324,7 +326,8 @@ No parameters.
 Run one lookup tool over a list of up to 100 items.
 
 Needs the pack of the chosen verb. Returns rows, one per item in the same
-order, each keyed by the field paths. An ambiguous row adds candidates,
+order, each keyed by the field paths; status is always there, and hint
+whenever there is one. An ambiguous row adds candidates,
 the number of candidates that the single tool returns, so limit caps it;
 call that tool to see them. record paths, such as record.name for an
 airport, name the thing a code stands for. An item with

@@ -103,7 +103,9 @@ writing SQL.
 
 `info` reports the client version, the data version, the installed pack families
 with the tools each one serves, and the missing families with the command that
-installs each.
+installs each. The data version is the release behind the answers. If another
+release was installed while the server runs, `waiting` names it and its families;
+restart the server to use it. Otherwise `waiting` is null.
 
 ## Lists of items
 
@@ -137,7 +139,8 @@ The result is `verb` and `rows`, one compact row per item in the same order
   fails the whole call with `data_not_installed`.
 - `fields` replaces the default columns. It takes the paths of the command line's
   `--fields`, such as `match`, `city.id` or `record.name`, the airport's own name (run `thereabouts --fields`
-  for the list). `standardize` rows always have the default columns.
+  for the list). Every row keeps `status`, and `hint` when there is one, whatever
+  `fields` says. `standardize` rows always have the default columns.
 
 ## Nearest
 

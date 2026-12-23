@@ -291,3 +291,21 @@ fn postal_files_need_no_country_and_columns_follow_the_verb() {
         assert!(!header(&host).contains("record"), "{args:?}");
     }
 }
+
+#[test]
+fn a_blank_line_in_a_one_column_file_is_a_row() {
+    let temp = tempfile::tempdir().unwrap();
+    let mut host = store(temp.path());
+    // The blank line inside the quoted cell belongs to that cell.
+    host.input = Cursor::new(b"code\r\n75001\r\n\r\n\"75\n\n001\"\n1000\n\n".to_vec());
+    assert_eq!(host.run(&["postal", "--input", "-"]), 5, "{}", host.err);
+    let batch = rows(&host);
+    let codes: Vec<_> = batch.iter().map(|r| &r["code"]).collect();
+    assert_eq!(codes, ["75001", "", "75\n\n001", "1000", ""]);
+    assert_eq!(batch[1]["thereabouts_status"], "invalid_input");
+    assert_eq!(
+        batch[1]["thereabouts_hint"],
+        "Column code is empty in the row ending on line 3"
+    );
+    assert_eq!(batch[3]["thereabouts_status"], "matched");
+}

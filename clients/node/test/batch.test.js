@@ -35,6 +35,7 @@ test("batch files for the one-value verbs match the native CLI", (t) => {
   const names = write("names.csv", "text,cc\nParis,FR\nParis,\n");
   const hosts = write("hosts.csv", "ip\n8.8.8.8\nx\n");
   const phones = write("phones.csv", "number,cc\n+3225551234,\n+32,US\n");
+  const blanks = write("blanks.csv", "code\n75001\n\n1000\n");
   const ports = write("ports.csv", "code,cc\nBEANR,\nANR,BE\n");
   const plates = write("plates.csv", "plate,cc\nAB-123-CD,FR\n");
   const country = ["--country-col", "cc"];
@@ -55,6 +56,7 @@ test("batch files for the one-value verbs match the native CLI", (t) => {
     [5, "ip", "--input", hosts, "--format", "table"],
     [1, "phone", "--input", phones, ...country, "--strict", "--evidence"],
     [0, "locode", "--input", ports, ...country, "--fields", "status,city.name"],
+    [5, "postal", "--input", blanks, "--csv"],
     [0, "plate", "--input", plates, ...country],
     [2, "ip", "8.8.8.8", "--input", hosts],
   ]) {

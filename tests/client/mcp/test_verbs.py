@@ -156,8 +156,23 @@ def test_lookup_many_returns_compact_rows_and_a_bad_item_fails_alone() -> None:
                 fields=["city.name", "match"],
             )
             first, second = chosen.structured_content["rows"]
-            assert first == {"city.name": "Paris", "match": "contained"}
-            assert second == {"city.name": None, "match": None}
+            assert first == {
+                "status": "matched",
+                "city.name": "Paris",
+                "match": "contained",
+            }
+            # A rejected value says so and why, although neither field was chosen.
+            assert second == {
+                "status": "invalid_input",
+                "hint": geo.reverse(lat=91, lon=0).hint,
+                "city.name": None,
+                "match": None,
+            }
+            blank = await many("standardize", [{"text": ""}])
+            [row] = blank.structured_content["rows"]
+            assert row["status"] == "invalid_input" and "place name" in row["hint"]
+            upper = await client.call_tool("airport", {"code": "CDG", "scheme": "IATA"})
+            assert upper.structured_content == geo.airport("CDG", scheme="iata").to_dict()
             unknown = await many("reverse", [{}], fields=["town"])
             assert unknown.is_error and "city.name" in str(unknown.content)
             standard = await many("standardize", [{"text": "48.8566, 2.3522"}])
@@ -191,6 +206,35 @@ def test_info_reports_installed_and_missing_packs(tmp_path: Path) -> None:
         "tools": ["postal"],
         "install": "thereabouts data install postal",
     } in found["missing"]
+
+
+def test_info_names_the_release_being_served(tmp_path: Path) -> None:
+    async def check(lazy: LazyGeocoder) -> None:
+        async with Client(create_server(lazy)) as client:
+
+            async def info() -> Any:
+                return (await client.call_tool("info", {})).structured_content
+
+            point = {"lat": 48.8566, "lon": 2.3522}
+            assert not (await client.call_tool("reverse", point)).is_error
+            before = await info()
+            assert (before["data_version"], before["waiting"]) == ("synthetic", None)
+            # A newer release replaces the store's active packs while this one serves.
+            (tmp_path / "active.json").unlink()
+            install_fixture(tmp_path, PACKS / "core-sample")
+            install_fixture(tmp_path, PACKS / "postal-sample")
+            after = await info()
+            assert after["data_version"] == "synthetic"
+            assert [pack["family"] for pack in after["installed"]] == ["core"]
+            assert after["waiting"] == {
+                "data_version": "2026.10",
+                "families": ["core", "postal"],
+            }
+            assert "postal" not in {pack["family"] for pack in after["missing"]}
+
+    install_fixture(tmp_path, PACKS / "core-synthetic")
+    with LazyGeocoder(tmp_path) as lazy:
+        asyncio.run(check(lazy))
 
 
 def test_closed_handle_error_has_stable_code() -> None:

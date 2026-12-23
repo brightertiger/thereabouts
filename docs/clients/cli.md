@@ -182,7 +182,10 @@ is refused with a hint. Input columns pass through, and result columns are appen
 the prefix thereabouts_. Bad rows emit invalid_input and processing continues
 in input order. CSV quoting preserves commas, quotes and embedded newlines.
 CSV header errors (duplicates, empty names, absent or ambiguous columns) are usage
-errors. A CSV row with more or fewer cells than the header is a bad row. Input names beginning thereabouts_ are reserved and rejected. JSON
+errors. A CSV row with more or fewer cells than the header is a bad row.
+In a one-column file an empty line is a row with an empty cell, so it fails with
+a hint and the output still lines up with the input. In a wider file an empty
+line is not a row and is skipped. Input names beginning thereabouts_ are reserved and rejected. JSON
 numeric lat/lon must be numbers, not strings or booleans; CSV fields parse as
 floating-point numbers. Out-of-range coordinates produce invalid_input.
 Malformed NDJSON records retain their raw text in an input field.

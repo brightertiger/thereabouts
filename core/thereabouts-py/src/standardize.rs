@@ -71,7 +71,7 @@ fn standardize(
     postal_pack: Option<&Geocoder>,
     text: Option<&str>,
     structured: Vec<(String, String)>,
-    parser: Option<Bound<'_, PyAny>>,
+    parser: Option<Py<PyAny>>,
     level: &str,
     resolution: i64,
     country: Option<&str>,
@@ -92,11 +92,14 @@ fn standardize(
         parts: &structured,
     };
     let mut failure: Option<PyErr> = None;
-    let result = {
+    // The first name lookup builds the city-name index, so the rules run detached and
+    // only the parser call takes the interpreter back.
+    let result = py.detach(|| {
         let mut call = |text: &str| -> thereabouts_core::Result<Vec<core::Part>> {
-            let parsed = parser
-                .as_ref()
-                .map_or_else(|| Ok(vec![]), |p| p.call1((text,)).and_then(|v| parts(&v)));
+            let parsed = parser.as_ref().map_or_else(
+                || Ok(vec![]),
+                |p| Python::attach(|py| parts(&p.bind(py).call1((text,))?)),
+            );
             parsed.map_err(|e| {
                 failure = Some(e);
                 Error::Internal("parser failed".into())
@@ -108,7 +111,7 @@ fn standardize(
             None
         };
         core::standardize_explained(&packs, &request, parse, &opts)
-    };
+    });
     if let Some(e) = failure {
         return Err(e);
     }

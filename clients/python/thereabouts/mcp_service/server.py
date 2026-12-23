@@ -5,12 +5,13 @@ import threading
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager, suppress
 from pathlib import Path
-from typing import Annotated, Any, Literal
+from typing import Annotated, Any, Literal, NamedTuple
 
 from mcp.server import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from mcp.types import ToolAnnotations
 from pydantic import (
+    BeforeValidator,
     Field,
     StrictFloat,
     ValidationError,
@@ -43,8 +44,17 @@ Longitude = Annotated[
     StrictFloat, Field(description="Longitude in degrees, -180 to 180")
 ]
 Code = Annotated[str, Field(description="The code to look up; leading zeros matter")]
+
+
+def lowered(value: Any) -> Any:
+    return value.lower() if isinstance(value, str) else value
+
+
+# The schema lists the values in lower case; any letter case is accepted.
+AnyCase = BeforeValidator(lowered)
 Prefer = Annotated[
     Literal["population"] | None,
+    AnyCase,
     Field(description='"population" picks the most populous of several cities'),
 ]
 
@@ -160,20 +170,38 @@ def core_pack(geo: Geocoder | LazyGeocoder) -> Path | None:
     return installed_core(handles.data_dir)
 
 
-def installed_families(geo: Geocoder | LazyGeocoder) -> dict[str, str]:
-    """Data version of each family this geocoder can serve, without opening packs."""
-    paths: dict[str, str | Path] = {}
+class Served(NamedTuple):
+    """The release behind the answers, its families, and packs of another release."""
+
+    version: str | None
+    families: list[str]
+    waiting: dict[str, str]
+
+
+def served(geo: Geocoder | LazyGeocoder) -> Served:
+    """What this geocoder serves now, without opening packs.
+
+    An open geocoder keeps its release, whatever the store holds since.
+    """
     data_dir = geo.data_dir if isinstance(geo, LazyGeocoder) else None
-    if isinstance(geo, Geocoder):
-        paths, data_dir = geo._handles.paths, geo._handles.data_dir
-    versions = {}
-    for family in dictionary.packaged().document["packs"]:
-        try:
-            path = paths.get(family) or active_pack(data_dir, family=family)
-        except DataNotInstalledError:
-            continue
-        versions[family] = _core.pack_info(str(path))["data_version"]
-    return versions
+    opened = geo.geocoder if isinstance(geo, LazyGeocoder) else geo
+    handles = opened._handles if opened is not None else None
+    if handles is not None:
+        data_dir = handles.data_dir
+    names = list(dictionary.packaged().document["packs"])
+    active = {}
+    for family in names:
+        with suppress(DataNotInstalledError):
+            path = active_pack(data_dir, family=family)
+            active[family] = _core.pack_info(str(path))["data_version"]
+    if handles is None:
+        return Served(next(iter(active.values()), None), list(active), {})
+    held = {*handles.paths, *handles.readers}
+    families = [f for f in names if f in held or active.get(f) == handles.version]
+    # Explicit packs never change to the store's release, even after a restart.
+    other = {} if handles.explicit else active
+    waiting = {f: v for f, v in other.items() if v != handles.version}
+    return Served(handles.version, families, waiting)
 
 
 def result_fields(fields: list[str] | None) -> list[str]:
@@ -188,6 +216,11 @@ def result_fields(fields: list[str] | None) -> list[str]:
     return chosen
 
 
+STANDARD_HINT = (
+    "text must be a place name or address, a 'lat, lon' pair in range or an H3 cell"
+)
+
+
 def standard_as_result(answer: dict[str, Any]) -> dict[str, Any]:
     """A standardize record under the result names that the default fields use."""
     record = answer["standard"]
@@ -199,12 +232,18 @@ def standard_as_result(answer: dict[str, Any]) -> dict[str, Any]:
         "city": record["city"],
         "timezone": record["timezone"],
         "candidates": record["candidates"],
+        "hint": STANDARD_HINT if answer["status"] == "invalid_input" else None,
     }
 
 
 def compact(result: dict[str, Any], fields: list[str]) -> dict[str, Any]:
-    """The chosen fields by path; candidates are counted, never listed."""
-    row: dict[str, Any] = {}
+    """The chosen fields by path, always with the status and any hint.
+
+    Candidates are counted, never listed.
+    """
+    row: dict[str, Any] = {"status": result["status"]}
+    if result.get("hint") is not None:
+        row["hint"] = result["hint"]
     for field in fields:
         value: Any = result
         for key in field.split("."):
@@ -470,6 +509,7 @@ def create_server(geo: Geocoder | LazyGeocoder) -> MCPServer[None]:
         code: Code,
         scheme: Annotated[
             Literal["iata", "icao", "gps", "local", "ident"] | None,
+            AnyCase,
             Field(
                 description="iata, icao, gps, local or ident; omit for IATA then ICAO"
             ),
@@ -707,7 +747,8 @@ def create_server(geo: Geocoder | LazyGeocoder) -> MCPServer[None]:
         """Run one lookup tool over a list of up to 100 items.
 
         Needs the pack of the chosen verb. Returns rows, one per item in the same
-        order, each keyed by the field paths. An ambiguous row adds candidates,
+        order, each keyed by the field paths; status is always there, and hint
+        whenever there is one. An ambiguous row adds candidates,
         the number of candidates that the single tool returns, so limit caps it;
         call that tool to see them. record paths, such as record.name for an
         airport, name the thing a code stands for. An item with
@@ -730,23 +771,32 @@ def create_server(geo: Geocoder | LazyGeocoder) -> MCPServer[None]:
 
         Takes no arguments and needs no pack. installed lists each pack family
         with the tools it serves. missing lists the others with the command the
-        user must run to install each. data_version is the release every
-        installed pack belongs to; quote it when an answer needs a source.
+        user must run to install each. data_version is the release the answers
+        come from; quote it when an answer needs a source. waiting is null, or
+        names another release that is installed but served only after this
+        server restarts.
         """
         with tool_errors():
-            versions = installed_families(geo)
+            data = served(geo)
         families = dictionary.packaged().document["packs"]
         return {
             "client_version": VERSION,
-            "data_version": next(iter(versions.values()), None),
+            "data_version": data.version,
             "installed": [
-                {"family": name, "tools": families[name]["tools"]} for name in versions
+                {"family": name, "tools": families[name]["tools"]}
+                for name in data.families
             ],
             "missing": [
                 {"family": name, "tools": family["tools"], "install": INSTALL + name}
                 for name, family in families.items()
-                if name not in versions
+                if name not in data.families and name not in data.waiting
             ],
+            "waiting": {
+                "data_version": next(iter(data.waiting.values())),
+                "families": list(data.waiting),
+            }
+            if data.waiting
+            else None,
         }
 
     @verb
