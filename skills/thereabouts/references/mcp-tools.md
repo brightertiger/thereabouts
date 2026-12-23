@@ -78,6 +78,15 @@ The k nearest airports, cities or postal codes to a coordinate, by straight-line
 - Built from tables: `airports`, `canonical_cities`, `postal_codes`
 - Notes: Standalone: needs no other pack and does not read core. Airports exclude closed ones; cities are canonical cities and towns of 5,000 people or more. Postal points are GeoNames place points, not area centres; codes that share a point are one item (codes_at_point, other_codes).
 
+### `timezone`
+
+The IANA timezone at a coordinate, on land or at sea.
+
+- Tools: `timezone`
+- Inputs: Coordinates in WGS84 degrees.
+- Built from tables: `timezone_cells`
+- Notes: Standalone: needs no other pack and does not read core. Open water has nautical Etc/GMT zones, whose sign is inverted (Etc/GMT+3 is UTC-3). Zones come at the resolution of an H3 resolution 8 cell, about 1 km. Without this pack the timezone tool answers on land from core, where the country also narrows overlapping zones.
+
 ## Tools
 
 Every tool is read-only, never installs data and never uses the network. Lookup tools return the result object described below.
@@ -91,7 +100,8 @@ and not_found otherwise: open water, land outside the installed coverage,
 or unassigned land. match says how the city was chosen: contained (inside
 a boundary), nearest (nearest settlement within the distant threshold) or
 nearest_distant (farther; treat the city as approximate), and
-distance_band bounds that distance in kilometres. point and cell describe
+distance_band bounds that distance in kilometres. timezone is null where
+zones overlap, and timezones lists every zone there. point and cell describe
 the resolution 8 H3 cell that holds the input, not the input itself. With
 evidence, a miss explains itself (no_land, outside_coverage, unassigned)
 and a match shows the city_method that chose the city.
@@ -293,6 +303,25 @@ reverse; use this for distances or several results.
 | `airport_types` | array or string or null | no | `null` | Airport only: OurAirports type names, or "any"; null means large_airport and medium_airport |
 | `min_population` | integer or null | no | `null` | City only: smallest population; null means 100,000 |
 
+### `timezone`
+
+Find the IANA timezone at a latitude and longitude, on land or at sea.
+
+Needs the timezone pack, or the core pack, which covers land only (at
+sea it returns not_found and a hint). Returns status, timezone,
+timezones, origin and hint. status is matched for one zone; ambiguous
+where zones overlap, as in a disputed area: timezone is null and
+timezones lists them; not_found when the pack has no zone there;
+invalid_input for an out-of-range coordinate. Open water has nautical
+zones such as Etc/GMT+3, which is UTC-3: the sign is inverted by
+convention. The answer is for the H3 cell of about 1 km that holds the
+point. Use reverse when you also need the place.
+
+| Parameter | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `lat` | number | yes |  | Latitude in degrees, -90 to 90 |
+| `lon` | number | yes |  | Longitude in degrees, -180 to 180 |
+
 ### `describe`
 
 Describe the open Parquet dataset behind the answers.
@@ -323,16 +352,17 @@ No parameters.
 
 Run one lookup tool over a list of up to 100 items.
 
-Needs the pack of the chosen verb. Returns rows, one per item in the same
-order, each keyed by the field paths; status is always there, and hint
-whenever there is one. An ambiguous row adds candidates,
-the number of candidates that the single tool returns, so limit caps it;
-call that tool to see them. record paths, such as record.name for an
-airport, name the thing a code stands for. An item with
-missing, unknown or malformed arguments is an invalid_input row whose
-hint says what to fix, and the other items still run. nearest is not a
-batch verb, because each of its answers is a list. For more than a few
-hundred places, use SQL over the dataset or the libraries.
+Needs the pack of the chosen verb. Returns rows, one per item in the
+same order, each keyed by the field paths; status is always there, and
+hint whenever there is one. An ambiguous row adds candidates, the number
+of candidates that the single tool returns, so limit caps it; call that
+tool to see them. timezone rows hold status, timezone, timezones and any
+hint. record paths, such as record.name for an airport, name the thing a
+code stands for. An item with missing, unknown or malformed arguments is
+an invalid_input row whose hint says what to fix, and the other items
+still run. nearest is not a batch verb, because each of its answers is a
+list. For more than a few hundred places, use SQL over the dataset or
+the libraries.
 
 | Parameter | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
@@ -357,7 +387,7 @@ Every lookup tool returns one result object. `evidence` appears only when reques
 | `country` | Country or null | Matched country or the country shared by every ambiguous candidate |
 | `state` | State or null | Flat subdivision context, using indexed metadata |
 | `city` | City or null | Final published canonical city or rural settlement |
-| `timezone` | string or null | Single country-valid zone; unresolved overlap stays in evidence |
+| `timezone` | string or null | Single country-valid zone; null when several zones overlap here |
 | `point` | Point or null | Representative query-cell centre for reverse lookups |
 | `cell` | string or null | Canonical query H3 cell; coarse inputs retain their own resolution |
 | `distance_band` | DistanceBand or null | Published nearest-policy interval, absent for contained results |
@@ -365,6 +395,7 @@ Every lookup tool returns one result object. `evidence` appears only when reques
 | `rank_basis` | string or null (values: `rank_basis`) | Forward ranking rule, absent for reverse lookups |
 | `evidence` | Evidence or null | Opt-in audit fields, omitted from JSON when not requested |
 | `hint` | string or null | Actionable input guidance, emitted only when a query needs correction |
+| `timezones` | array of string | Reverse only: every zone in force here after country narrowing, sorted. One entry when `timezone` is set, several where zones overlap; omitted when empty |
 | `record` | AirportRecord or LocodeRecord or PostalRecord or PhoneRecord or IpRecord or null | What was looked up, as its source publishes it: the airport, LOCODE entry, postal place, phone prefix or IP interval. Omitted from JSON when there is none, as for reverse, geocode and plate |
 
 ### `Country`

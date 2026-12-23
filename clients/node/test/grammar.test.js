@@ -30,7 +30,8 @@ function parity(root, args, input = "") {
   const label = args.join(" ");
   assert.equal(js.status, rust.status, label);
   assert.equal(js.stdout, rust.stdout, label);
-  assert.equal(js.stderr, rust.stderr, label);
+  // Node names its own command in install advice.
+  assert.equal(js.stderr.replaceAll("npx ", ""), rust.stderr, label);
   return js;
 }
 

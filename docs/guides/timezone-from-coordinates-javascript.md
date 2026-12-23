@@ -87,10 +87,35 @@ Asia/Kolkata 01/07/2026, 17:30:00 GMT+5:30
 
 `Intl.DateTimeFormat` with a `timeZone` option does the conversion. It needs no Thereabouts call and no network. The offset depends on the date, because of daylight saving time, so always convert a real timestamp instead of storing a fixed offset for a place.
 
+## Points at sea, or only the timezone
+
+`timezone` returns the timezone and nothing else. With the small `timezone` pack
+(`npx thereabouts data install timezone`) it also answers in open water, and you do not
+need `core`. The pack is 2.6 MB to download and 18.9 MB unpacked, but it is not in a
+data release yet. Until a release has it, the
+same call answers on land from `core`; at sea it returns `not_found` with a `hint`
+that names the pack.
+
+~~~js
+const t = await geo.timezone({ lat: 0.0, lon: -30.0 });
+console.log(t.status, t.timezone);
+~~~
+
+With the `timezone` pack this prints:
+
+~~~text
+matched Etc/GMT+2
+~~~
+
+Zones at sea are nautical, and their sign is inverted by convention: `Etc/GMT+2` is
+two hours *behind* UTC. `Intl` converts these names like any other. See [timezone](../clients/node.md#timezone).
+
 ## How exact is it
 
 - Read `result.match` and `result.distance_band`. `contained` is inside a boundary; `nearest` and `nearest_distant` are approximate. See [results](../clients/node.md#results).
-- With `evidence: true`, `result.evidence.timezones` lists the timezones behind the answer.
+- Where timezones overlap, as in a disputed area, `result.timezone` is `null` and `result.timezones` lists the options.
+- Data is stored in cells of about 0.7 km², so within about 1 km of a timezone
+  border the answer can be the neighbouring timezone.
 
 ## Limits
 

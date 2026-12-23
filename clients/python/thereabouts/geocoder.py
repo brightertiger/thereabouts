@@ -12,7 +12,7 @@ from numpy.typing import NDArray
 from . import standardize as std
 from .forward_queries import ForwardQueries
 from .handles import Handles
-from .results import Nearest, Result
+from .results import Nearest, Result, TimezoneResult
 from .standardize import Parser, Standard
 
 if TYPE_CHECKING:
@@ -205,6 +205,24 @@ class Geocoder(ForwardQueries):
                 min_population=_population(min_population),
             )
         )
+
+    def timezone(self, lat: float, lon: float) -> TimezoneResult:
+        """Return the IANA timezone at a coordinate, on land or at sea.
+
+        Reads the timezone pack, or the core pack when that is absent: core
+        answers on land only, and at sea its hint names the pack. Where zones overlap
+        the status is ambiguous, timezone is None and timezones lists them.
+        Out-of-range input has status invalid_input.
+        """
+        self._ensure_open()
+        if any(
+            isinstance(v, (bool, np.bool_))
+            or not isinstance(v, (int, float, np.integer, np.floating))
+            for v in (lat, lon)
+        ):
+            lat, lon = float("nan"), 0.0
+        reader = self._handles.first("timezone", "core")
+        return TimezoneResult.from_dict(reader.timezone(float(lat), float(lon)))
 
     def close(self) -> None:
         """Release this handle; repeated close calls are harmless."""

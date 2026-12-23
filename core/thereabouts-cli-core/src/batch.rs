@@ -15,12 +15,13 @@ use std::{
 use thereabouts_core::{
     nearest::NearestResult,
     result::{LookupResult, Status},
+    timezone::TimezoneResult,
 };
 
 /// What one row asks for.
 #[derive(Debug)]
 pub enum Query {
-    /// A coordinate, for `reverse` and `nearest`.
+    /// A coordinate, for `reverse`, `nearest` and `timezone`.
     Point(f64, f64),
     /// The main input and the context cells that have a value, by role (`country`, ...).
     Text(String, BTreeMap<String, String>),
@@ -31,6 +32,8 @@ pub enum Answer {
     Place(Box<LookupResult>),
     /// A `nearest` result, which has several items.
     Nearest(NearestResult),
+    /// A `timezone` result.
+    Timezone(TimezoneResult),
 }
 /// The host's lookup: the verb with its scalar options already applied.
 pub type Lookup<'a> = dyn FnMut(&Query) -> Result<Answer> + 'a;
@@ -114,12 +117,14 @@ struct Roles {
     context: Vec<(String, String)>,
     /// Whether the verb's matches carry the source record their code names.
     record: bool,
+    /// Whether the verb's matches list every timezone at the point.
+    timezones: bool,
 }
 impl Roles {
     fn new(options: &Options) -> Result<Self> {
         // Each main role has the names accepted without a flag.
         let main = match options.verb.as_str() {
-            "reverse" | "nearest" => vec![
+            "reverse" | "nearest" | "timezone" => vec![
                 ("lat", vec!["lat", "latitude"]),
                 ("lon", vec!["lon", "longitude", "lng"]),
             ],
@@ -145,6 +150,7 @@ impl Roles {
             main,
             context,
             record,
+            timezones: ["reverse", "h3"].contains(&options.verb.as_str()),
         })
     }
     fn is_point(&self) -> bool {
@@ -198,6 +204,7 @@ impl Output<'_> {
                 self.place(&answer)?
             }
             Answer::Nearest(answer) => render::nearest_rows(&answer, why, self.format)?,
+            Answer::Timezone(answer) => render::timezone_rows(answer, why, self.format)?,
         };
         self.failed |= crate::exit(status, false) == 2;
         self.missed |= status == Status::NotFound;
@@ -227,6 +234,7 @@ impl Output<'_> {
                 let filled = match *field {
                     "evidence" => self.options.evidence,
                     "record" => self.roles.record,
+                    "timezones" => self.roles.timezones,
                     _ => true,
                 };
                 if filled {
@@ -339,8 +347,12 @@ pub fn run<'a>(
 ) -> Result<i32> {
     let file = &options.filename;
     let format = options.format;
-    if options.verb == "nearest" && options.fields.is_some() {
-        return Err(Error::Usage(render::NEAREST_FIELDS.into()));
+    if options.fields.is_some() {
+        match options.verb.as_str() {
+            "nearest" => return Err(Error::Usage(render::NEAREST_FIELDS.into())),
+            "timezone" => return Err(Error::Usage(render::TIMEZONE_FIELDS.into())),
+            _ => (),
+        }
     }
     let roles = Roles::new(options)?;
     let host = RefCell::new(io);

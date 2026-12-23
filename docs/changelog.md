@@ -2,6 +2,27 @@
 
 ## Unreleased
 
+- New `timezone` lookup in Python, Node, the CLI and MCP, and an optional standalone
+  `timezone` pack that also covers open water. Without the pack the lookup answers on
+  land from `core`. The pack is not in a data release yet.
+- `reverse` and `from_h3` return `timezones`, every zone at the point, without
+  `evidence`. CSV output of a single `reverse` or `h3` lookup gains a `timezones` column
+  at the end of the row, or before `evidence` with `--evidence`, so `evidence` moves one
+  place right. Batches of those two verbs gain `thereabouts_timezones` in
+  the same place.
+- Installs show progress, resume dropped downloads, and fall back to the public URL when
+  a token is refused.
+- `data update` upgrades every installed family; `data prune` frees old versions and
+  partial downloads; `info` shows the data's age. `data update --check` reports download
+  and disk size, says when a newer release lacks an installed family, and exits 10 with
+  `--exit-code` when a newer release can be installed.
+- Fix: `nearest` with a coordinate that is not finite returns `invalid_input` (exit 2),
+  not a data error (exit 4).
+- Fix: when a server ignores a resume request and sends the whole file, the download
+  starts again from zero instead of failing.
+- Changed: after the last retry, HTTP 5xx, 408 and 429 during an install exit 2, not 4.
+- Docs: an accuracy and speed page for `geocode` and `plate`, generated from frozen test
+  sets by a repeatable workflow.
 - Postal, airport, LOCODE, phone and IP matches and candidates carry `record`, the thing
   the code names (for an airport: its name, type, municipality and codes). `evidence` is
   unchanged.
@@ -10,8 +31,8 @@
 - Opening `core` no longer loads the city-name index; the first `geocode` or
   `standardize` does.
 - CLI: every lookup verb except `standardize` reads CSV or NDJSON files, with column flags
-  for the main input and its context. `reverse` and `nearest` take the file as their
-  value (`nearest FILE --kind airport`); the others take `--input FILE`. `--lat-col` and
+  for the main input and its context. `reverse`, `nearest` and `timezone` take the
+  file as their value (`nearest FILE --kind airport`); the others take `--input FILE`. `--lat-col` and
   `--lon-col` also name NDJSON keys. In Node, a batch row that is not valid UTF-8 now
   fails alone.
 - MCP: `info` reports installed packs and the data version; `lookup_many` looks up to

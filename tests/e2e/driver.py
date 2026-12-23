@@ -48,7 +48,17 @@ from tests.client.cli.test_vectors import USAGE_CASES, arguments
 from tests.skill import examples
 
 Row = dict[str, Any]
-FAMILIES = ("core", "postal", "airports", "locode", "phone", "ip", "plates", "nearest")
+FAMILIES = (
+    "core",
+    "postal",
+    "airports",
+    "locode",
+    "phone",
+    "ip",
+    "plates",
+    "nearest",
+    "timezone",
+)
 NODE = REPOSITORY / "clients/node"
 SKILL = REPOSITORY / "skills/thereabouts"
 DOCUMENTS = [SKILL / "SKILL.md", SKILL / "references/query-recipes.md"]
@@ -546,7 +556,7 @@ def tool(query: Query) -> str:
 def tool_arguments(query: Query, schema: Row) -> Row:
     """A sample request as the MCP tool of the same verb takes it."""
     values = query.request["values"]
-    if query.request["kind"] == "coordinates":
+    if query.request["kind"] in ("coordinates", "timezone"):
         return {"lat": values[0], "lon": values[1]}
     if query.request["kind"] == "nearest":
         options = {

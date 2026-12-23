@@ -16,7 +16,7 @@ from .helpers import console, release
 @dataclass
 class State:
     files: dict[str, bytes]
-    interrupt: bool = False
+    interrupt: int = 0
     ignore_range: bool = False
     corrupt: bool = False
     ranges: list[str | None] = field(default_factory=list)
@@ -66,8 +66,8 @@ def server(tmp_path: Path) -> Iterator[tuple[str, State]]:
                 self.send_header("Content-Range", f"bytes {offset}-{total - 1}/{total}")
             self.end_headers()
             if state.interrupt and self.path.endswith(".tar.zst"):
-                state.interrupt = False
-                self.wfile.write(value[:1024])
+                state.interrupt -= 1
+                self.wfile.write(value[offset:1024])
                 self.wfile.flush()
                 self.connection.shutdown(socket.SHUT_RDWR)
                 return
@@ -84,32 +84,24 @@ def server(tmp_path: Path) -> Iterator[tuple[str, State]]:
         thread.join(timeout=5)
 
 
-def test_interrupted_transfer_resumes_exact_range(
+def test_interrupted_transfer_resumes_or_starts_again(
     tmp_path: Path, server: tuple[str, State]
 ) -> None:
     url, state = server
     store = tmp_path / "store"
-    state.interrupt = True
-    first = console(store, "data", "install", "phone", "--from", url, "--yes")
-    assert first.returncode == 2
-    assert (
-        "Download interrupted; run the same data install again to resume"
-        in first.stderr
-    )
-    assert not (store / "active.json").exists()
-    # A partial archive is never expanded.
-    assert not (store / "packs").exists() and not (store / ".staging").exists()
-    partial = next((store / ".downloads").glob("*.part"))
-    assert partial.stat().st_size == 1024
-    state.ignore_range = True
-    refused = console(store, "data", "install", "phone", "--from", url)
-    assert refused.returncode == 4 and "resume range" in refused.stderr
-    assert partial.stat().st_size == 1024
-    state.ignore_range = False
+    # The dropped transfer resumes by itself from the exact offset.
+    state.interrupt = 1
     completed = console(store, "data", "install", "phone", "--from", url)
     assert completed.returncode == 0, completed.stderr
-    assert state.ranges == [None, "bytes=1024-", "bytes=1024-"]
-    assert not partial.exists()
+    assert "resuming in 1 s" in completed.stderr
+    assert state.ranges == [None, "bytes=1024-"]
+    # A server that ignores the range sends the whole file: start again from zero.
+    state.interrupt, state.ignore_range = 1, True
+    state.ranges.clear()
+    again = console(tmp_path / "again", "data", "install", "phone", "--from", url)
+    assert again.returncode == 0, again.stderr
+    assert state.ranges == [None, "bytes=1024-", None]
+    assert not list((store / ".downloads").glob("*.part"))
     assert console(store, "data", "verify", "--full").returncode == 0
     assert console(store, "phone", "+32", "--country", "BE").returncode == 0
 
@@ -152,7 +144,10 @@ def test_remote_inventory_update_and_missing_artifact(
     index["datasets"]["2027.1"] = index["datasets"]["2026.10"]
     state.files["/index.json"] = json.dumps(index).encode()
     checked = console(store, "data", "update", "--check", source=url)
+    assert checked.returncode == 0
     assert json.loads(checked.stdout)["update_available"] is True
+    flagged = console(store, "data", "update", "--check", "--exit-code", source=url)
+    assert flagged.returncode == 10
     del state.files["/phone.tar.zst"]
     missing = console(tmp_path / "empty", "data", "install", "phone", "--from", url)
     assert missing.returncode == 4

@@ -5,10 +5,16 @@ export class ThereaboutsError extends Error {
     this.code = code;
   }
 }
+// `timezone` has two ways forward; the native command prints the same text without npx.
+const TIMEZONE_MISSING = `timezone data is not installed. Install one of:
+npx thereabouts data install core      # answers on land, in every release
+npx thereabouts data install timezone  # small, also covers open water`;
 export class DataNotInstalledError extends ThereaboutsError {
   constructor(family = "core") {
     super(
-      `${family} data is not installed. Install it once with: npx thereabouts data install ${family}`,
+      family === "timezone"
+        ? TIMEZONE_MISSING
+        : `${family} data is not installed. Install it once with: npx thereabouts data install ${family}`,
       "data_not_installed",
     );
     this.family = family;

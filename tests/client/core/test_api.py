@@ -59,6 +59,7 @@ def test_public_exports_and_keyword_coordinates() -> None:
         "reverse",
         "Result",
         "Nearest",
+        "TimezoneResult",
         "GeocoderError",
         "DataNotInstalledError",
         "IncompatibleDataError",

@@ -1,0 +1,442 @@
+{
+  "schema": 1,
+  "run": {
+    "date": "2026-12-23",
+    "commit": "a63f0f85d2cbb85af2858a3a49e01e43fa5275a7",
+    "client_version": "0.3.3",
+    "data_version": "2026.10",
+    "python": "3.12.3",
+    "platform": "Linux x86_64",
+    "cpu": "AMD EPYC 7763 64-Core Processor",
+    "cores": 4,
+    "memory_gb": 16.8,
+    "repeats": 5
+  },
+  "sets": {
+    "geocode.csv": "0a04f817834069e5e1ce99c2fecc97be4a98ca2271f9a32cdad1943c3367862b",
+    "plates.csv": "98cec6ed7012825be51f055c2c4146fd0457e2e92d9fd54df743c57c03b8e175"
+  },
+  "geocode": [
+    {
+      "country_given": true,
+      "set": "exact",
+      "size": "large",
+      "n": 500,
+      "right": 412,
+      "wrong": 0,
+      "ambiguous": 88,
+      "no_answer": 0,
+      "ambiguous_listed": 88,
+      "ambiguous_listed_first": 72,
+      "statuses": {
+        "ambiguous": 88,
+        "matched": 412
+      }
+    },
+    {
+      "country_given": true,
+      "set": "other_language",
+      "size": "large",
+      "n": 500,
+      "right": 476,
+      "wrong": 0,
+      "ambiguous": 24,
+      "no_answer": 0,
+      "ambiguous_listed": 24,
+      "ambiguous_listed_first": 18,
+      "statuses": {
+        "ambiguous": 24,
+        "matched": 476
+      }
+    },
+    {
+      "country_given": true,
+      "set": "one_typo",
+      "size": "large",
+      "n": 500,
+      "right": 294,
+      "wrong": 15,
+      "ambiguous": 87,
+      "no_answer": 104,
+      "ambiguous_listed": 80,
+      "ambiguous_listed_first": 65,
+      "statuses": {
+        "ambiguous": 87,
+        "matched": 309,
+        "not_found": 104
+      }
+    },
+    {
+      "country_given": true,
+      "set": "two_typos",
+      "size": "large",
+      "n": 500,
+      "right": 113,
+      "wrong": 10,
+      "ambiguous": 19,
+      "no_answer": 358,
+      "ambiguous_listed": 14,
+      "ambiguous_listed_first": 13,
+      "statuses": {
+        "ambiguous": 19,
+        "matched": 123,
+        "not_found": 357,
+        "unsupported_granularity": 1
+      }
+    },
+    {
+      "country_given": true,
+      "set": "exact",
+      "size": "small",
+      "n": 500,
+      "right": 416,
+      "wrong": 0,
+      "ambiguous": 84,
+      "no_answer": 0,
+      "ambiguous_listed": 77,
+      "ambiguous_listed_first": 23,
+      "statuses": {
+        "ambiguous": 84,
+        "matched": 416
+      }
+    },
+    {
+      "country_given": true,
+      "set": "other_language",
+      "size": "small",
+      "n": 500,
+      "right": 447,
+      "wrong": 0,
+      "ambiguous": 53,
+      "no_answer": 0,
+      "ambiguous_listed": 49,
+      "ambiguous_listed_first": 14,
+      "statuses": {
+        "ambiguous": 53,
+        "matched": 447
+      }
+    },
+    {
+      "country_given": true,
+      "set": "one_typo",
+      "size": "small",
+      "n": 500,
+      "right": 278,
+      "wrong": 9,
+      "ambiguous": 112,
+      "no_answer": 101,
+      "ambiguous_listed": 82,
+      "ambiguous_listed_first": 31,
+      "statuses": {
+        "ambiguous": 112,
+        "matched": 287,
+        "not_found": 100,
+        "unsupported_granularity": 1
+      }
+    },
+    {
+      "country_given": true,
+      "set": "two_typos",
+      "size": "small",
+      "n": 500,
+      "right": 118,
+      "wrong": 5,
+      "ambiguous": 24,
+      "no_answer": 353,
+      "ambiguous_listed": 19,
+      "ambiguous_listed_first": 6,
+      "statuses": {
+        "ambiguous": 24,
+        "matched": 123,
+        "not_found": 353
+      }
+    },
+    {
+      "country_given": false,
+      "set": "exact",
+      "size": "large",
+      "n": 500,
+      "right": 352,
+      "wrong": 0,
+      "ambiguous": 148,
+      "no_answer": 0,
+      "ambiguous_listed": 148,
+      "ambiguous_listed_first": 123,
+      "statuses": {
+        "ambiguous": 148,
+        "matched": 352
+      }
+    },
+    {
+      "country_given": false,
+      "set": "other_language",
+      "size": "large",
+      "n": 500,
+      "right": 452,
+      "wrong": 0,
+      "ambiguous": 48,
+      "no_answer": 0,
+      "ambiguous_listed": 48,
+      "ambiguous_listed_first": 37,
+      "statuses": {
+        "ambiguous": 48,
+        "matched": 452
+      }
+    },
+    {
+      "country_given": false,
+      "set": "one_typo",
+      "size": "large",
+      "n": 500,
+      "right": 219,
+      "wrong": 30,
+      "ambiguous": 163,
+      "no_answer": 88,
+      "ambiguous_listed": 141,
+      "ambiguous_listed_first": 107,
+      "statuses": {
+        "ambiguous": 163,
+        "matched": 249,
+        "not_found": 88
+      }
+    },
+    {
+      "country_given": false,
+      "set": "two_typos",
+      "size": "large",
+      "n": 500,
+      "right": 101,
+      "wrong": 27,
+      "ambiguous": 52,
+      "no_answer": 320,
+      "ambiguous_listed": 26,
+      "ambiguous_listed_first": 24,
+      "statuses": {
+        "ambiguous": 52,
+        "matched": 128,
+        "not_found": 319,
+        "unsupported_granularity": 1
+      }
+    },
+    {
+      "country_given": false,
+      "set": "exact",
+      "size": "small",
+      "n": 500,
+      "right": 384,
+      "wrong": 0,
+      "ambiguous": 116,
+      "no_answer": 0,
+      "ambiguous_listed": 102,
+      "ambiguous_listed_first": 33,
+      "statuses": {
+        "ambiguous": 116,
+        "matched": 384
+      }
+    },
+    {
+      "country_given": false,
+      "set": "other_language",
+      "size": "small",
+      "n": 500,
+      "right": 437,
+      "wrong": 0,
+      "ambiguous": 63,
+      "no_answer": 0,
+      "ambiguous_listed": 58,
+      "ambiguous_listed_first": 19,
+      "statuses": {
+        "ambiguous": 63,
+        "matched": 437
+      }
+    },
+    {
+      "country_given": false,
+      "set": "one_typo",
+      "size": "small",
+      "n": 500,
+      "right": 229,
+      "wrong": 19,
+      "ambiguous": 169,
+      "no_answer": 83,
+      "ambiguous_listed": 115,
+      "ambiguous_listed_first": 35,
+      "statuses": {
+        "ambiguous": 169,
+        "matched": 248,
+        "not_found": 82,
+        "unsupported_granularity": 1
+      }
+    },
+    {
+      "country_given": false,
+      "set": "two_typos",
+      "size": "small",
+      "n": 500,
+      "right": 111,
+      "wrong": 26,
+      "ambiguous": 50,
+      "no_answer": 313,
+      "ambiguous_listed": 23,
+      "ambiguous_listed_first": 7,
+      "statuses": {
+        "ambiguous": 50,
+        "matched": 137,
+        "not_found": 313
+      }
+    }
+  ],
+  "plate": [
+    {
+      "split": "holdout",
+      "n": 28,
+      "right": 9,
+      "wrong": 0,
+      "ambiguous": 19,
+      "no_answer": 0,
+      "ambiguous_listed": 11,
+      "ambiguous_listed_first": 4,
+      "statuses": {
+        "ambiguous": 19,
+        "matched": 9
+      }
+    },
+    {
+      "split": "development",
+      "n": 99,
+      "right": 24,
+      "wrong": 3,
+      "ambiguous": 64,
+      "no_answer": 8,
+      "ambiguous_listed": 42,
+      "ambiguous_listed_first": 15,
+      "statuses": {
+        "ambiguous": 64,
+        "matched": 27,
+        "not_found": 8
+      }
+    }
+  ],
+  "opening": {
+    "cold": [
+      {
+        "step": "start",
+        "ms": 0.0,
+        "ms_max": 0.0,
+        "rss_mb": 49.6
+      },
+      {
+        "step": "open",
+        "ms": 167.4,
+        "ms_max": 178.044,
+        "rss_mb": 87.8
+      },
+      {
+        "step": "first reverse",
+        "ms": 6.024,
+        "ms_max": 6.638,
+        "rss_mb": 88.3
+      },
+      {
+        "step": "second reverse",
+        "ms": 1.828,
+        "ms_max": 2.725,
+        "rss_mb": 88.3
+      },
+      {
+        "step": "first geocode",
+        "ms": 1247.754,
+        "ms_max": 1258.504,
+        "rss_mb": 226.2
+      },
+      {
+        "step": "second geocode",
+        "ms": 0.056,
+        "ms_max": 0.084,
+        "rss_mb": 226.2
+      },
+      {
+        "step": "peak",
+        "ms": null,
+        "ms_max": null,
+        "rss_mb": 225.9
+      }
+    ],
+    "warm": [
+      {
+        "step": "start",
+        "ms": 0.0,
+        "ms_max": 0.0,
+        "rss_mb": 49.7
+      },
+      {
+        "step": "open",
+        "ms": 116.178,
+        "ms_max": 118.729,
+        "rss_mb": 88.0
+      },
+      {
+        "step": "first reverse",
+        "ms": 4.135,
+        "ms_max": 4.215,
+        "rss_mb": 88.5
+      },
+      {
+        "step": "second reverse",
+        "ms": 0.262,
+        "ms_max": 0.265,
+        "rss_mb": 88.5
+      },
+      {
+        "step": "first geocode",
+        "ms": 1222.165,
+        "ms_max": 1225.402,
+        "rss_mb": 226.4
+      },
+      {
+        "step": "second geocode",
+        "ms": 0.056,
+        "ms_max": 0.057,
+        "rss_mb": 226.4
+      },
+      {
+        "step": "peak",
+        "ms": null,
+        "ms_max": null,
+        "rss_mb": 226.2
+      }
+    ]
+  },
+  "standardize": [
+    {
+      "case": "Ordinary address",
+      "status": "matched",
+      "ms": 0.1,
+      "ms_max": 3.735
+    },
+    {
+      "case": "One letter, `C`",
+      "status": "not_found",
+      "ms": 0.031,
+      "ms_max": 0.255
+    },
+    {
+      "case": "`C C C ...`, 256 characters",
+      "status": "not_found",
+      "ms": 1.175,
+      "ms_max": 1.232
+    },
+    {
+      "case": "`A B C ...`, 256 characters",
+      "status": "not_found",
+      "ms": 1.282,
+      "ms_max": 2.001
+    },
+    {
+      "case": "64 one-letter parts from a parser",
+      "status": "ambiguous",
+      "ms": 1583.262,
+      "ms_max": 12512.662
+    }
+  ]
+}

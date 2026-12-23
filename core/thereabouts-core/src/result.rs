@@ -97,6 +97,24 @@ impl Match {
         }
     }
 }
+/// JSON writes a non-finite degree as null; read it back as NaN, not as an error.
+fn degree<'de, D: serde::Deserializer<'de>>(input: D) -> Result<f64, D::Error> {
+    Ok(Option::<f64>::deserialize(input)?.unwrap_or(f64::NAN))
+}
+/// A query coordinate as given, which may be out of range or not finite.
+///
+/// # Errors
+/// The input is not a point.
+pub(crate) fn given<'de, D: serde::Deserializer<'de>>(input: D) -> Result<Point, D::Error> {
+    #[derive(Deserialize)]
+    struct Given {
+        #[serde(deserialize_with = "degree")]
+        lat: f64,
+        #[serde(deserialize_with = "degree")]
+        lon: f64,
+    }
+    Given::deserialize(input).map(|Given { lat, lon }| Point { lat, lon })
+}
 /// Geographic degrees, rounded only when stored as a catalogue microdegree point.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Point {
@@ -319,8 +337,12 @@ pub struct LookupResult {
     pub state: Option<State>,
     /// Final published canonical city or rural settlement.
     pub city: Option<City>,
-    /// Single country-valid zone; unresolved overlap stays in evidence.
+    /// Single country-valid zone; null when several zones overlap here.
     pub timezone: Option<String>,
+    /// Reverse only: every zone in force here after country narrowing, sorted. One
+    /// entry when `timezone` is set, several where zones overlap; omitted when empty.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub timezones: Vec<String>,
     /// Representative query-cell centre for reverse lookups.
     pub point: Option<Point>,
     /// Canonical query H3 cell; coarse inputs retain their own resolution.
@@ -384,6 +406,7 @@ impl LookupResult {
             state: None,
             city: None,
             timezone: None,
+            timezones: vec![],
             point: None,
             cell: None,
             distance_band: None,

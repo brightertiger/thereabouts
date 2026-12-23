@@ -32,18 +32,20 @@ global options may appear before or after a command.
 | phone | NUMBER; --country CC | Telephone prefix context |
 | plate | TEXT; --country CC --series NAME | Registration format context |
 | nearest | --lat LAT --lon LON --kind airport\|city\|postal; -k N --max-km N --country CC --airport-type T --min-population N | The k nearest airports, cities or postal codes; see [nearest](#nearest) |
+| timezone | --lat LAT --lon LON, or FILE\|- --lat-col COLUMN --lon-col COLUMN | The IANA timezone on land or at sea; see [timezone](#timezone) |
 | data install | PACK…; --version V --from URL\|DIR --yes | Explicit install transaction |
 | data install dataset | --version V --from URL\|DIR | Restore the Parquet dataset to dataset/<version>/ |
 | data list | --remote | Local inventory or available releases |
 | data verify | --full | Sizes; hashes with --full |
 | data remove | PACK; --yes | Remove the named family |
 | data path | none | Resolved data directory |
-| data update | --check | Compare active version with the release index |
+| data update | --check --exit-code, or --prune --yes | Upgrade every installed family; --check only reports |
+| data prune | --yes | Delete inactive and incomplete versions, partial downloads and unfinished unpacking |
 | info | none | Installed data identities and capabilities |
 | mcp | none | Optional read-only Python MCP server on stdio |
 
-PACK is core, postal, airports, locode, phone, ip, plates or nearest. Names are part of
-core. One value and batch input are mutually exclusive; without a file, both
+PACK is core, postal, airports, locode, phone, ip, plates, nearest or timezone.
+Names are part of core. One value and batch input are mutually exclusive; without a file, both
 coordinate flags are required. Negative coordinates are values.
 
 The first line of geocode help is:
@@ -98,15 +100,20 @@ Use thereabouts --fields to list result paths without query arguments. Available
 paths are status, kind, match, country (code, code3, name), state (code, name),
 city (id, name, name_en, kind, population, point.lat, point.lon), timezone,
 point (lat, lon), cell, distance_band (greater_than_km, at_most_km), candidates,
-rank_basis, hint and evidence. Container paths, including city.point, are also
+rank_basis, hint, timezones (reverse and h3 only: every zone at the point, several
+where zones overlap and timezone is null) and evidence. Container paths, including city.point, are also
 selectable. Selections use literal dotted keys in output, for example
 "city.name". Named field selection and evidence apply to lookup results.
 Data/info output retains its documented structure. --version works at every
 command except data install, where --version V selects the dataset.
 
 Install is explicit consent to transfer; --yes is accepted for automation and
-does not change this behavior. There is currently no progress output, so --quiet
-preserves results and error diagnostics while producing no progress text.
+does not change this behavior. An install or update reports its progress on
+standard error: the download and unpacked sizes first, then each pack's
+download, verification and unpacking. On a terminal the download is one redrawn
+line with bytes done, total and rate; elsewhere each phase is one line. --quiet
+hides all of it. Warnings (a refused release token), confirmation prompts and
+errors remain. Standard output is the same in every case.
 
 ## Output and batch input
 
@@ -140,23 +147,34 @@ Management outputs are objects: data path returns {"path": ...}; data list
 returns {"packs": [...]} with family, data_version, path, active and
 format_minor; data install returns {"installed": <active pointer>}; data verify
 returns {"verified": "inventory" or "full", "packs": count}; remove returns
-{"removed": family}; update returns active_version, available_version and
-update_available. The latter is true only for a newer supported version or
-an empty store. Info includes client_version and active pack manifests. Local
+{"removed": family}. data update --check returns active_version,
+available_version, update_available, download_bytes and disk_bytes (the unpacked
+size of the new copy; both are 0 when there is nothing newer). update_available
+is true only for a newer supported version or an empty store. data update
+returns updated, previous_version, active_version and families. Both also return
+skipped: null, or {"version", "missing"} when a newer release has no usable pack
+for some installed family. The store then stays on its version (or moves to the
+newest release that has them all), and a warning on standard error says so; tables
+leave the field out. data prune
+returns {"pruned": [{"kind", "path", "bytes"}], "freed_bytes": n}, where kind is
+version, incomplete, download or staging; data update --prune returns both sets of fields.
+Info includes client_version and active pack manifests, each with age_months:
+whole calendar months since the YYYY.MM data version, null when the version is
+not a date. It is worked out locally; nothing is contacted. Local
 inventory and verify include retained inactive versions. Table/CSV inventory
-has one row per pack; table info gives identity and attribution columns.
+has one row per pack; table info gives identity, age and attribution columns.
 Remote listing emits the release index schema below.
 
 ### Batch files
 
 Every lookup verb except standardize reads a CSV or NDJSON file and answers each
-row as it answers one value. FILE is a path, or - for stdin. reverse and nearest
-take FILE as their value. The other verbs take --input FILE, because a bare name
+row as it answers one value. FILE is a path, or - for stdin. reverse, nearest
+and timezone take FILE as their value. The other verbs take --input FILE, because a bare name
 could be a code or a place name.
 
 | Verb | Main column flag | Names found without the flag | Context column flags |
 | --- | --- | --- | --- |
-| reverse, nearest | --lat-col, --lon-col | lat/latitude, lon/longitude/lng | none |
+| reverse, nearest, timezone | --lat-col, --lon-col | lat/latitude, lon/longitude/lng | none |
 | h3 | --cell-col | cell, h3 | none |
 | geocode | --text-col | text | --country-col, --subdivision-col |
 | postal | --code-col | code, postal | --country-col |
@@ -234,6 +252,8 @@ Batch and management examples:
     thereabouts data list
     thereabouts data verify --full
     thereabouts data update --check
+    thereabouts data update
+    thereabouts data prune
     thereabouts data remove postal --yes
     thereabouts data path
 
@@ -329,6 +349,41 @@ point, or a GeoNames place point for a postal code (not the centre of the postal
 area, and several codes can share one point). It is not travel distance. See
 [the guide](../guides/nearest-airport-city-postal-code.md#what-the-distance-means).
 
+## Timezone
+
+`timezone` returns the IANA timezone at a coordinate, on land or at sea. It reads
+the `timezone` pack (`thereabouts data install timezone`), which needs no other
+pack. Without it but with `core` installed, `timezone` answers on land from `core`;
+at sea it returns `not_found` with a `hint` that names the pack. The pack is 2.6 MB
+to download and 18.9 MB unpacked. It is not in a data release yet; until then,
+`timezone` answers from `core`.
+
+~~~sh
+thereabouts timezone --lat 0 --lon -30
+thereabouts timezone --lat 0 --lon -30 --json
+~~~
+
+~~~json
+{"status": "matched", "timezone": "Etc/GMT+2", "timezones": ["Etc/GMT+2"],
+ "origin": {"lat": 0.0, "lon": -30.0}}
+~~~
+
+| `status` | Meaning |
+| --- | --- |
+| `matched` | one zone: `timezone` names it and `timezones` holds the same name |
+| `ambiguous` | zones overlap here: `timezone` is null and `timezones` lists them all |
+| `not_found` | no zone is stored for the point; from `core`, this includes open water |
+| `invalid_input` | a coordinate out of range or not finite; read `hint` |
+
+Open water has nautical zones such as `Etc/GMT+2`. Their sign is inverted by
+convention: `Etc/GMT+2` is two hours *behind* UTC. The zone is that of the H3
+resolution-8 cell that holds the point (about 0.7 km² each), so within about 1 km
+of a zone border the answer can be the neighbouring zone.
+
+`timezone FILE` answers a CSV or NDJSON file of coordinates, as [reverse does](#batch-files). `ambiguous` exits 0, `not_found` exits
+0, or 1 with `--strict`, and `invalid_input` exits 2. With neither pack installed
+the command exits 3.
+
 ## Exit codes
 
 | Code | Meaning |
@@ -340,13 +395,14 @@ area, and several codes can share one point). It is not travel distance. See
 | 4 | Incompatible/corrupt data or transfer/store integrity failure |
 | 5 | One or more batch rows failed; remaining rows were processed |
 | 6 | Resource limit: the process ran out of file descriptors (EMFILE/ENFILE) |
+| 10 | `data update --check --exit-code` only: a newer release is available. Without --exit-code the check exits 0 either way |
 | 70 | Internal error: a library invariant failed (for example a poisoned lock); a bug to report, never pack damage |
 
 Missing-data diagnostics name the required family and end with the exact
 command, such as thereabouts data install core (npx thereabouts in Node). Human
 prompts and diagnostics go to stderr. Result output goes to stdout. An
-interactive removal asks for confirmation; non-interactive removal requires
---yes. --no-input never implies consent. A declined prompt exits 2. Remove
+interactive removal or prune asks for confirmation; a non-interactive one requires
+--yes, and data update --prune refuses before it updates. --no-input never implies consent. A declined prompt exits 2. Remove
 deletes all versions of the named family under the install lock; a missing
 family is harmless. Missing data, corrupt data and usage errors are not hidden
 by --quiet. A broken stdout pipe exits 0 without a traceback. Other stream/OS IO failures
@@ -492,7 +548,7 @@ The release index (format 3) is:
 pipeline publishes one index per version (`packs/<version>/index.json`, URLs
 relative to that directory) and merges every published version into the
 aggregate `packs/index.json` (URLs `<version>/<family>.tar.zst`), which is the
-base clients use for install, remote list and `data update --check`.
+base clients use for install, remote list and `data update`.
 
 Releases published to GitHub use absolute `url`s
 (`https://github.com/<owner>/<repo>/releases/download/v<version>/<asset>`) and add
@@ -537,17 +593,18 @@ equal `unpacked_size` exactly. Archives cannot supply the reserved installer
 .archive.json receipt, and the extracted files must be exactly the pack
 manifest's inventory plus manifest.json.
 
-Before download the installer reserves, per requested family, the archive
-`size` plus its `unpacked_size` (which bounds the extracted files), plus a
-64 MiB bookkeeping margin. Insufficient space is an environment error
+Before download the installer reserves, per requested family that is not yet on
+disk, the rest of the archive's `size` plus its `unpacked_size` (which bounds the
+extracted files), plus a 64 MiB bookkeeping margin. Insufficient space is an environment error
 (exit 2); there is no fixed free-space floor in the product. Partial
 downloads remain in .downloads and resume at their exact byte offset. The native HTTP
 host uses ureq with rustls and certificate verification enabled. Node uses
 fetch with undici environment-proxy support and normal TLS verification. Initial
 transfers require HTTP 200; resumes send Range: bytes=N- and require HTTP 206
 with Content-Range: bytes N-(total-1)/total. If supplied, Content-Length must
-equal the remaining advertised length. Ignored/mismatched ranges fail and
-retain the partial file for retry. No bytes are appended before these checks.
+equal the remaining advertised length. A server that ignores the range
+and sends the whole file (HTTP 200) makes that file start again from zero. A mismatched
+range fails and keeps the partial file. No bytes are appended before these checks.
 Requests use Accept-Encoding: identity; encoded responses are rejected.
 Redirects are followed by the client, at most five: HTTPS anywhere, plain HTTP
 only from loopback to loopback (tests), never HTTPS to HTTP. Every hop repeats
@@ -559,8 +616,12 @@ HTTPS_PROXY/HTTP_PROXY/ALL_PROXY and NO_PROXY use native ureq environment semant
 Node honors HTTPS_PROXY/HTTP_PROXY and NO_PROXY through undici; ALL_PROXY is
 used as a fallback when HTTP_PROXY/HTTPS_PROXY are absent. Connections and headers
 have 30-second deadlines; each transport read has a fresh 60-second stall limit.
-There is no total download timeout. Failures retain verified-offset partial bytes
-for the next explicit install to resume. Tests use only loopback HTTP and local directories.
+There is no total download timeout. A dropped transfer (reset, short body, stall,
+or HTTP 408, 429 or 5xx) resumes within the same command after 1, 2, 4 and 8
+seconds; an attempt that gained at least 1 MiB starts that count again. After the
+last failure the partial bytes stay for the next explicit command to resume, and
+the error names data prune, which deletes them.
+The release index is fetched once, without retries. Tests use only loopback HTTP and local directories.
 
 The full archive length and SHA-256 are checked before extraction; a partial
 or mismatched download is never decompressed. Then every
@@ -576,7 +637,18 @@ the previous pin. Already verified, unactivated directories may remain for a
 retry; failed extraction staging is removed. Archive hash failures discard their
 partial archive. No lookup contacts the index or any transfer source.
 
+data update selects the newest release that holds every active family, then runs
+the same transaction for all of them, so the old version stays active until the
+new one has fully verified. data prune takes the store lock and deletes only the
+listed items that are still unused. A version first moves to .staging in one
+rename, so an interrupted prune never leaves a damaged pack in place. A version
+directory without manifest.json, as an interrupted data remove leaves behind, is
+listed as incomplete and deleted the same way.
+
 ### Private GitHub releases and tokens
+
+If the API answers 401 or 403, the client prints which variable supplied the
+token and continues with the public URLs, without the token.
 
 A token in THEREABOUTS_RELEASE_TOKEN, else GITHUB_TOKEN, is used only when the
 release URL has GitHub's shape (`<host>/<owner>/<repo>/releases/latest/download/`
@@ -736,8 +808,9 @@ See [../pipeline/README.md](../pipeline/README.md) for prepared-dataset commands
 [release.md](release.md) for package artifact workflows.
 
 Interrupted transfers (including connection resets, short EOF and per-read
-stalls) retain partial archives and exit 2 with “Download interrupted; run the
-same data install again to resume”. A retry validates the exact Range response
+stalls) resume by themselves a few times. When that fails they retain partial
+archives and exit 2 with “Download interrupted; run the same command again to
+resume”. A retry validates the exact Range response
 before appending. Checksum and protocol identity failures still exit 4.
 
 ## Terminal width and numeric equality

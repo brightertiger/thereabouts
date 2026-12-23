@@ -14,8 +14,15 @@ import { wasm } from "./wasm.js";
 export function interrupted(error) {
   if (error instanceof ThereaboutsError || error.exitCode !== undefined)
     return error;
-  return usage(
-    `Download interrupted; run the same data install again to resume: ${error.message}`,
+  return dropped(error.message);
+}
+// A transfer that can resume from its partial file; installs retry these.
+export function dropped(detail) {
+  return Object.assign(
+    usage(
+      `Download interrupted; run the same command again to resume: ${detail}`,
+    ),
+    { interrupted: String(detail) },
   );
 }
 // Caps and the default URL are defined once in Rust and read through WASM.
@@ -26,7 +33,10 @@ export const DEFAULT_SOURCE = policy.default_release_url,
   INDEX_FORMAT = policy.index_format,
   ARCHIVE_SUFFIX = policy.archive_suffix,
   DATASET_MANIFEST = policy.dataset_manifest,
-  DATASET_MANIFEST_FORMAT = policy.dataset_manifest_format;
+  DATASET_MANIFEST_FORMAT = policy.dataset_manifest_format,
+  RETRY_DELAYS_MS = policy.retry_delays_ms,
+  RETRY_RESET_BYTES = policy.retry_reset_bytes,
+  UPDATE_AVAILABLE_EXIT = policy.update_available_exit;
 export const HEADER_TIMEOUT_MS = 30_000,
   READ_TIMEOUT_MS = 60_000;
 const BINARY = "application/octet-stream",
@@ -45,16 +55,32 @@ export function source(explicit, env = process.env) {
   }
   validateUrl(parsed);
   // A token reads private GitHub releases through the API; it goes nowhere else.
-  const token = policy.token_variables.map((name) => env[name]).find(Boolean);
+  const variable = policy.token_variables.find((name) => env[name]);
   const github =
-    token &&
+    variable &&
     githubRelease(
       parsed,
       env[policy.github_api_variable] ?? policy.github_api_url,
-      token,
+      env[variable],
     );
-  if (github) Object.defineProperty(parsed, GITHUB, { value: github });
+  // Fetch quotes a malformed header value in its error, which would print the token.
+  if (github && !/^[\x21-\x7e]+$/.test(github.token))
+    throw usage(`${variable} is not a valid token`);
+  if (github)
+    Object.defineProperty(parsed, GITHUB, { value: { ...github, variable } });
   return parsed;
+}
+// The API while its token is accepted; the public URLs are used after a refusal.
+function api(origin) {
+  const github = origin[GITHUB];
+  return github && !github.refused ? github : null;
+}
+// The refusal to show once, as {variable, status}.
+export function notice(origin) {
+  const github = origin[GITHUB];
+  if (!github?.refused || github.noticed) return null;
+  github.noticed = true;
+  return { variable: github.variable, status: github.refused };
 }
 function loopback(hostname) {
   return ["localhost", "127.0.0.1", "[::1]", "::1"].includes(hostname);
@@ -174,6 +200,14 @@ async function request(url, headers = {}, github = null) {
         (response.headers.get("content-encoding") ?? "identity") !== "identity"
       )
         throw integrity("Encoded download response");
+      const { status } = response;
+      if (credentials.Authorization && (status === 401 || status === 403)) {
+        github.refused = status;
+        throw integrity(`Release token refused: HTTP ${status}`);
+      }
+      // The server is busy or failing, not disagreeing about the file.
+      if (status === 408 || status === 429 || status >= 500)
+        throw dropped(`HTTP ${status}`);
       return { response, controller, dispatcher };
     }
   } catch (e) {
@@ -246,8 +280,16 @@ async function indexAsset(github, release) {
   throw integrity("The GitHub release has no index.json");
 }
 async function fetchIndex(origin) {
-  const github = origin[GITHUB];
-  if (!github) return metadata(new URL("index.json", origin));
+  const github = api(origin);
+  if (github)
+    try {
+      return await apiIndex(github);
+    } catch (e) {
+      if (!github.refused) throw e;
+    }
+  return metadata(new URL("index.json", origin));
+}
+async function apiIndex(github) {
   const releases = `${github.api}/repos/${github.repository}/releases`;
   const release = JSON.parse(
     await metadata(new URL(`${releases}/${github.release}`), API_JSON, github),
@@ -343,9 +385,30 @@ export function select(value, requested, version) {
       requested.every((f) => d.packs[f]?.format_minor === 2),
   );
   candidates.sort(([a], [b]) => compareVersions(b, a));
-  if (!candidates.length)
-    throw integrity("Requested dataset is unavailable or incompatible");
+  if (!candidates.length) {
+    const lacking =
+      version === undefined ? newestLacking(value, requested) : null;
+    throw integrity(
+      lacking
+        ? `Release ${lacking.version} has no pack this client can use for: ${lacking.missing.join(", ")}` +
+            (lacking.missing.includes("timezone")
+              ? ". The timezone lookup works on land with core: npx thereabouts data install core"
+              : "")
+        : "Requested dataset is unavailable or incompatible",
+    );
+  }
   return candidates[0];
+}
+// The newest release with packs, as {version, missing}, when it lacks a usable pack
+// for some of the families.
+export function newestLacking(value, families) {
+  const [newest] = Object.entries(value.datasets)
+    .filter(([, d]) => Object.keys(d.packs).length)
+    .sort(([a], [b]) => compareVersions(b, a));
+  const missing = newest
+    ? families.filter((f) => newest[1].packs[f]?.format_minor !== 2)
+    : [];
+  return missing.length ? { version: newest[0], missing } : null;
 }
 // Newest release (or the requested one) that ships the Parquet dataset.
 export function selectDataset(value, version) {
@@ -380,7 +443,7 @@ export async function* archive(
     yield* fs.createReadStream(filename, { start: offset });
     return;
   }
-  const github = origin[GITHUB];
+  const github = api(origin);
   let url, accept;
   if (
     github &&
@@ -398,13 +461,28 @@ export async function* archive(
     )
       throw integrity("Unsafe archive URL");
   }
-  const opened = await request(
-    url,
-    { ...(offset ? { Range: `bytes=${offset}-` } : {}), ...accept },
-    github,
-  );
+  let opened;
+  try {
+    opened = await request(
+      url,
+      { ...(offset ? { Range: `bytes=${offset}-` } : {}), ...accept },
+      github,
+    );
+  } catch (e) {
+    if (!github?.refused) throw e;
+    yield* archive(origin, pack, offset, readTimeout);
+    return;
+  }
   const response = opened.response;
   const length = response.headers.get("content-length");
+  // The server sent the whole file for a resume; the caller starts again from zero.
+  if (offset && response.status === 200) {
+    opened.controller.abort();
+    await opened.dispatcher.close();
+    throw Object.assign(integrity("Server ignored the resume range"), {
+      rangeIgnored: true,
+    });
+  }
   if (
     response.status !== (offset ? 206 : 200) ||
     (offset &&
@@ -414,7 +492,12 @@ export async function* archive(
   ) {
     opened.controller.abort();
     await opened.dispatcher.close();
-    throw integrity("Invalid download status, length or resume range");
+    throw integrity(
+      "Invalid download status, length or resume range" +
+        (offset
+          ? "; the partial download is kept. To delete it: npx thereabouts data prune"
+          : ""),
+    );
   }
   yield* body(opened, pack.size - offset, readTimeout);
 }

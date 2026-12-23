@@ -70,7 +70,10 @@ pub fn run(argv: &[String], io: &mut dyn Io) -> i32 {
         Ok(code) => code,
         Err(Error::Io(error)) if error.kind() == std::io::ErrorKind::BrokenPipe => 0,
         Err(Error::Missing(family)) => {
-            let _ = io.stderr(&format!("{family} data is not installed. Install it with:\nthereabouts data install {family}\n"));
+            let _ = io.stderr(&format!(
+                "{}\n",
+                thereabouts_cli_core::lifecycle::missing(&family)
+            ));
             3
         }
         Err(error) => {
@@ -78,6 +81,16 @@ pub fn run(argv: &[String], io: &mut dyn Io) -> i32 {
             error.exit_code()
         }
     }
+}
+/// Tables leave out an update's `skipped` field: standard error already says it, and
+/// the column would not fit 80 columns.
+fn tabled(mut value: serde_json::Value, format: Format) -> serde_json::Value {
+    if format == Format::Table
+        && let Some(fields) = value.as_object_mut()
+    {
+        fields.remove("skipped");
+    }
+    value
 }
 fn execute(cli: &Cli, io: &mut dyn Io) -> Result<i32> {
     if cli.global.fields.as_deref() == Some("") {
@@ -111,13 +124,16 @@ fn execute(cli: &Cli, io: &mut dyn Io) -> Result<i32> {
         renderer.columns(fields.clone());
     }
     let (value, exit) = match command {
-        Command::Data { operation } => (data::run(operation, &root, cli.global.no_input, io)?, 0),
+        Command::Data { operation } => data::run(operation, &root, &cli.global, io)?,
         Command::Info => (data::info(&root)?, 0),
         Command::Standardize { .. } => {
             return crate::standardize::run(command, &root, &cli.global, format, io);
         }
         Command::Nearest { .. } => {
             return crate::nearest::run(command, &root, &cli.global, format, io);
+        }
+        Command::Timezone { .. } => {
+            return crate::timezone::run(command, &root, &cli.global, format, io);
         }
         Command::Mcp => {
             // A native host may supply its own MCP bridge; Python owns the optional SDK.
@@ -156,6 +172,7 @@ fn execute(cli: &Cli, io: &mut dyn Io) -> Result<i32> {
             let row = if matches!(command, Command::Info) {
                 serde_json::json!({
                     "family":pack["family"],"data_version":pack["data_version"],
+                    "age_months":pack["age_months"],
                     "format_minor":pack.get("format_minor").cloned().unwrap_or(serde_json::json!(0)),
                     "client_version":env!("CARGO_PKG_VERSION"),
                     "attribution":pack["attribution"],
@@ -169,7 +186,7 @@ fn execute(cli: &Cli, io: &mut dyn Io) -> Result<i32> {
             io.stdout("No installed packs\n")?;
         }
     } else {
-        renderer.row(&value, io)?;
+        renderer.row(&tabled(value, format), io)?;
     }
     renderer.finish(io)?;
     Ok(exit)

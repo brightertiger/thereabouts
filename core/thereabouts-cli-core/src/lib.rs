@@ -8,6 +8,7 @@ pub mod error;
 pub mod grammar;
 pub mod io;
 pub mod lease;
+pub mod lifecycle;
 mod object;
 pub mod render;
 mod table;

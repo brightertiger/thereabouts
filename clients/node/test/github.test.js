@@ -6,6 +6,7 @@ import http from "node:http";
 import { createHash } from "node:crypto";
 import { install } from "../runtime/install.js";
 import { source } from "../runtime/transport.js";
+import { Progress } from "../runtime/progress.js";
 import { release } from "./release.js";
 import { temporary, console } from "./helpers.js";
 
@@ -88,10 +89,7 @@ test("a public GitHub release installs through redirects with Range and no crede
     new URL("o/r/releases/latest/download/", web.url).href,
     {},
   );
-  await assert.rejects(
-    install(store, origin, ["phone"]),
-    /Download interrupted/,
-  );
+  // The cut transfer resumes within the same install.
   const pin = await install(store, origin, ["phone"]);
   assert.equal(pin.data_version, fixture.version);
   const all = [...web.seen, ...store_.seen];
@@ -102,6 +100,48 @@ test("a public GitHub release installs through redirects with Range and no crede
       seen.filter((r) => r.path.endsWith("phone.tar.zst")).map((r) => r.range),
       [null, "bytes=1024-"],
     );
+});
+
+test("a refused token is named once and the public release installs", async (t) => {
+  const root = temporary(t),
+    fixture = release(path.join(root, "release")),
+    store = path.join(root, "store");
+  const index = structuredClone(fixture.index);
+  const web = await server(t, (request, response) =>
+    response.end(
+      request.url.endsWith("/index.json")
+        ? JSON.stringify(index)
+        : fixture.bytes,
+    ),
+  );
+  const api = await server(t, (request, response) => {
+    response.writeHead(401);
+    response.end();
+  });
+  const pack = index.datasets[fixture.version].packs.phone;
+  pack.url = new URL("o/r/releases/download/v1/phone.tar.zst", web.url).href;
+  pack.api_url = new URL("repos/o/r/releases/assets/1", api.url).href;
+  const release_ = new URL("o/r/releases/latest/download/", web.url).href,
+    env = {
+      GITHUB_TOKEN: "secret",
+      THEREABOUTS_GITHUB_API_URL: api.url.href,
+    };
+  let stderr = "";
+  await install(
+    store,
+    source(release_, env),
+    ["phone"],
+    undefined,
+    new Progress({ stderr: (s) => (stderr += s) }, true),
+  );
+  assert.equal(stderr.match(/token in GITHUB_TOKEN was refused/g).length, 1);
+  assert.ok(!stderr.includes("secret"));
+  assert.equal(api.seen.length, 1);
+  assert.ok(web.seen.every((r) => r.authorization === null));
+  assert.throws(
+    () => source(release_, { ...env, GITHUB_TOKEN: "sec\nret" }),
+    (e) => e.message.includes("GITHUB_TOKEN") && !e.message.includes("sec"),
+  );
 });
 
 test("a token reads a private release through the API and never forwards it", async (t) => {

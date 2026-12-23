@@ -82,6 +82,9 @@ pub(crate) fn encode(py: Python<'_>, value: &LookupResult) -> PyResult<Py<PyAny>
         value.point.as_ref().map(|v| point(py, v)).transpose()?,
     )?;
     dict.set_item("timezone", &value.timezone)?;
+    if !value.timezones.is_empty() {
+        dict.set_item("timezones", &value.timezones)?;
+    }
     dict.set_item("cell", &value.cell)?;
     let band = value
         .distance_band

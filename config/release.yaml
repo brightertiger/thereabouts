@@ -59,6 +59,7 @@ dataset:
 packs:
   # Clients update to the newest version that has every installed family, so a
   # release that omits one strands its users. nearest is standalone (no core pin).
+  # Optional: timezone (standalone too); add it to this list to build it.
   families: [core, postal, airports, locode, phone, ip, plates, nearest]
 # Every pack is opened by the real reader in a child process at this open-file
 # limit and checked against seeded samples of the dataset before it is archived.
@@ -70,6 +71,7 @@ acceptance:
   names: 1000
   forward_rows: 500
   nearest_origins: 1000
+  timezone_points: 20000
   failures_kept: 20
   timeout_seconds: 7200
   # Share of applicable samples that must agree, per check.
@@ -90,6 +92,7 @@ acceptance:
     nearest_airport: 1.0
     nearest_city: 1.0
     nearest_postal: 1.0
+    timezone: 1.0
 publish:
   read_bytes: 1048576
   # S3's minimum multipart part size, also exercised by the local fake.

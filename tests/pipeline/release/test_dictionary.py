@@ -197,9 +197,9 @@ def test_status_values_and_enumerations_are_in_the_document() -> None:
     assert "rural_nearest_distant" in [
         v["value"] for v in columns["city_method"]["values"]
     ]
-    # Every family but standalone nearest reads places.
+    # Every family but the standalone ones reads places.
     assert document["tables"]["places"]["used_by"] == [
-        family for family in document["packs"] if family != "nearest"
+        family for family in document["packs"] if family not in ("nearest", "timezone")
     ]
 
 

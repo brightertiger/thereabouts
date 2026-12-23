@@ -8,8 +8,9 @@ import { install, lock, remove } from "../runtime/install.js";
 import { source, select, compareVersions } from "../runtime/transport.js";
 import { active, installed } from "../runtime/store.js";
 import { run } from "../runtime/cli.js";
+import { Progress } from "../runtime/progress.js";
 import { Geocoder, CorruptPackError } from "../runtime/index.js";
-import { release, publish, tar, zstd } from "./release.js";
+import { release, releases, publish, tar, zstd } from "./release.js";
 import { temporary, console, ROOT } from "./helpers.js";
 async function server(t, handler) {
   const service = http.createServer(handler);
@@ -56,7 +57,7 @@ test("loopback interrupted download resumes with exact Range and integrity verif
   const root = temporary(t),
     fixture = release(path.join(root, "release")),
     store = path.join(root, "store");
-  let first = true;
+  let drops = Infinity;
   const ranges = [];
   const origin = await server(t, (request, response) => {
     if (request.url === "/index.json") {
@@ -65,13 +66,6 @@ test("loopback interrupted download resumes with exact Range and integrity verif
     }
     assert.equal(request.headers["accept-encoding"], "identity");
     ranges.push(request.headers.range ?? null);
-    if (first) {
-      first = false;
-      response.writeHead(200, { "Content-Length": fixture.bytes.length });
-      response.write(fixture.bytes.subarray(0, 1024));
-      setTimeout(() => response.destroy(), 30);
-      return;
-    }
     const offset = Number(
       request.headers.range?.match(/^bytes=(\d+)-$/)?.[1] ?? 0,
     );
@@ -83,20 +77,55 @@ test("loopback interrupted download resumes with exact Range and integrity verif
           }
         : {}),
     });
+    if (drops-- > 0) {
+      response.write(fixture.bytes.subarray(offset, 1024));
+      setTimeout(() => response.destroy(), 30);
+      return;
+    }
     response.end(fixture.bytes.subarray(offset));
   });
-  await assert.rejects(install(store, origin, ["phone"]), {
-    exitCode: 2,
-    message: /Download interrupted; run the same data install again to resume/,
-  });
+  // The client records its waits instead of sleeping.
+  let stderr = "";
+  const pauses = [],
+    host = () => ({
+      stderr: (s) => (stderr += s),
+      pause: (ms) => void pauses.push(ms),
+    });
+  await assert.rejects(
+    install(store, origin, ["phone"], undefined, new Progress(host())),
+    {
+      exitCode: 2,
+      message:
+        /Download interrupted; run the same command again to resume[^]*data prune/,
+    },
+  );
+  assert.deepEqual(pauses, [1000, 2000, 4000, 8000]);
   assert.equal(active(store), null);
   // A partial archive is never expanded: no staging directory, no pack.
   assert.ok(!fs.existsSync(path.join(store, ".staging")));
   assert.ok(!fs.existsSync(path.join(store, "packs")));
   const partial = path.join(store, ".downloads", fixture.pack.sha256 + ".part");
   assert.equal(fs.statSync(partial).size, 1024);
-  await install(store, origin, ["phone"]);
+  // One drop: the same command resumes and finishes, one line per phase.
+  fs.unlinkSync(partial);
+  drops = 1;
+  ranges.length = pauses.length = 0;
+  stderr = "";
+  await install(store, origin, ["phone"], undefined, new Progress(host()));
   assert.deepEqual(ranges, [null, "bytes=1024-"]);
+  assert.deepEqual(pauses, [1000]);
+  const phases = [
+    /to download/,
+    /phone: downloading/,
+    /resuming in 1 s/,
+    /resuming at/,
+    /phone: verifying/,
+    /phone: unpacking/,
+    /phone: verifying the installed files/,
+  ];
+  const lines = stderr.trimEnd().split("\n");
+  assert.equal(lines.length, phases.length, stderr);
+  phases.forEach((phase, i) => assert.match(lines[i], phase));
   assert.ok(await installed(store, "phone"));
   assert.ok(!fs.existsSync(partial));
 });
@@ -146,11 +175,10 @@ test("checksum, ignored ranges and atomic version guard preserve existing pins",
         : fixture.bytes,
     ),
   );
-  await assert.rejects(
-    install(rangeStore, httpOrigin, ["phone"]),
-    /resume range/,
-  );
-  assert.equal(fs.statSync(partial).size, 100);
+  // The whole file for a resume request: the download starts again from zero.
+  await install(rangeStore, httpOrigin, ["phone"]);
+  assert.ok(await installed(rangeStore, "phone"));
+  assert.ok(!fs.existsSync(partial));
 });
 test("exclusive file lease serializes Node and native installs and releases on close", async (t) => {
   const root = temporary(t),
@@ -389,4 +417,97 @@ test("process termination permits stale PID lease recovery", async (t) => {
   await once(child, "close");
   const releaseLock = await lock(root);
   await releaseLock();
+});
+
+test("update moves every family and prune frees the old version", async (t) => {
+  const root = temporary(t),
+    origin = path.join(root, "release"),
+    store = path.join(root, "store");
+  const call = async (args, { tty = false, answer = "" } = {}) => {
+    const seen = { out: "", err: "" };
+    seen.code = await run(["--data-dir", store, ...args, "--json"], {
+      stdout: (s) => (seen.out += s),
+      stderr: (s) => (seen.err += s),
+      readLine: () => answer,
+      env: { ...process.env, THEREABOUTS_RELEASE_URL: origin },
+      stdinTTY: tty,
+      stderrTTY: tty,
+      stdoutTTY: tty,
+    });
+    seen.value = seen.out ? JSON.parse(seen.out) : null;
+    return seen;
+  };
+  releases(origin, ["phone-sample", "postal-sample"]);
+  assert.equal((await call(["data", "update"])).code, 3);
+  assert.equal((await call(["data", "install", "phone", "postal"])).code, 0);
+  assert.ok((await call(["info"])).value.packs[0].age_months >= 0);
+  // "synthetic" sorts after "2026.10", so these fixtures are the newer release.
+  const index = releases(origin, [
+    "phone-sample",
+    "postal-sample",
+    "phone-synthetic",
+    "postal-synthetic",
+  ]);
+  assert.equal((await call(["data", "update", "--check"])).code, 0);
+  const check = await call(["data", "update", "--check", "--exit-code"]);
+  assert.equal(check.code, 10);
+  assert.equal(check.value.skipped, null);
+  const { phone, postal } = index.datasets.synthetic.packs;
+  assert.equal(check.value.download_bytes, phone.size + postal.size);
+  // Without a terminal, a prune that cannot be confirmed stops before the update.
+  assert.equal((await call(["data", "update", "--prune"])).code, 2);
+  assert.equal(active(store).data_version, "2026.10");
+  // A newer release without an installed family is named, and nothing moves.
+  releases(origin, ["phone-synthetic"]);
+  for (const args of [["--check", "--exit-code"], []]) {
+    const kept = await call(["data", "update", ...args]);
+    assert.equal(kept.code, 0, kept.err);
+    assert.match(kept.err, /synthetic is newer.*postal\. Staying on 2026\.10/);
+    assert.deepEqual(kept.value.skipped, {
+      version: "synthetic",
+      missing: ["postal"],
+    });
+    assert.equal(kept.value.active_version, "2026.10");
+  }
+  releases(origin, ["phone-synthetic", "postal-synthetic"]);
+  const updated = await call(["data", "update"], { tty: true });
+  assert.equal(updated.code, 0, updated.err);
+  assert.match(updated.err, /from 2026\.10 to synthetic/);
+  assert.match(updated.err, /\rphone: .*\(100%\)/);
+  assert.deepEqual(updated.value.families, ["postal", "phone"]);
+  assert.equal(active(store).data_version, "synthetic");
+  fs.writeFileSync(path.join(store, ".downloads/abandoned.part"), "12345");
+  const old = path.join(store, "packs/phone/2026.10");
+  const declined = await call(["data", "prune"], { tty: true, answer: "no\n" });
+  assert.equal(declined.code, 2);
+  assert.match(declined.err, /packs\/phone\/2026\.10/);
+  assert.ok(fs.existsSync(old));
+  const pruned = await call(["data", "prune", "--yes", "--quiet"]);
+  assert.equal(pruned.code, 0, pruned.err);
+  assert.equal(pruned.err, "");
+  assert.equal(pruned.value.pruned.length, 3);
+  assert.ok(pruned.value.freed_bytes > 5);
+  assert.ok(!fs.existsSync(old));
+  assert.deepEqual(fs.readdirSync(path.join(store, ".staging")), []);
+  // A family no release has is named; once released it joins the same life.
+  const absent = await call(["data", "install", "timezone"]);
+  assert.equal(absent.code, 4);
+  assert.match(absent.err, /no pack this client can use for: timezone/);
+  assert.match(
+    absent.err,
+    /on land with core: npx thereabouts data install core/,
+  );
+  releases(origin, ["phone-synthetic", "postal-synthetic", "timezone-sample"]);
+  assert.equal((await call(["data", "install", "timezone"])).code, 0);
+  // An interrupted removal took the manifest first; prune still finds the rest.
+  const left = path.join(store, "packs/core/2026.9");
+  fs.mkdirSync(left, { recursive: true });
+  fs.writeFileSync(path.join(left, "cells-00000.bin"), "12345");
+  assert.deepEqual((await call(["data", "prune", "--yes"])).value.pruned, [
+    { kind: "incomplete", path: "packs/core/2026.9", bytes: 5 },
+  ]);
+  assert.ok(!fs.existsSync(left));
+  const inventory = (await call(["info"])).value.packs;
+  assert.ok(inventory.some((pack) => pack.family === "timezone"));
+  assert.equal((await call(["data", "verify", "--full"])).code, 0);
 });

@@ -189,13 +189,50 @@ point, or a GeoNames place point for a postal code (not the centre of the postal
 area, and several codes can share one point). It is not travel distance. See
 [the guide](../guides/nearest-airport-city-postal-code.md#what-the-distance-means).
 
+## Timezone
+
+`timezone` returns the IANA timezone at a coordinate, on land or at sea. It reads
+the `timezone` pack (`npx thereabouts data install timezone`), which needs no other
+pack. Without it but with `core` installed, `timezone` answers on land from `core`;
+at sea it returns `not_found` with a `hint` that names the pack. The pack is 2.6 MB
+to download and 18.9 MB unpacked. It is not in a data release yet; until then,
+`timezone` answers from `core`.
+
+~~~js
+await geo.timezone({ lat: 0.0, lon: -30.0 });
+~~~
+
+~~~json
+{"status": "matched", "timezone": "Etc/GMT+2", "timezones": ["Etc/GMT+2"],
+ "origin": {"lat": 0.0, "lon": -30.0}}
+~~~
+
+| `status` | Meaning |
+| --- | --- |
+| `matched` | one zone: `timezone` names it and `timezones` holds the same name |
+| `ambiguous` | zones overlap here: `timezone` is null and `timezones` lists them all |
+| `not_found` | no zone is stored for the point; from `core`, this includes open water |
+| `invalid_input` | a coordinate out of range or not finite; read `hint` |
+
+Open water has nautical zones such as `Etc/GMT+2`. Their sign is inverted by
+convention: `Etc/GMT+2` is two hours *behind* UTC. The zone is that of the H3
+resolution-8 cell that holds the point (about 0.7 km² each), so within about 1 km
+of a zone border the answer can be the neighbouring zone.
+
+With neither pack installed, `timezone` rejects with `DataNotInstalledError`.
+
 ## Results
 
 Results are deeply frozen snake_case JSON objects, identical in shape to Python
 and the command line: `status`, `kind`, `match`, `point`, `cell`, `city`, `state`,
 `country`, `timezone`, `distance_band`, `candidates`, `rank_basis` and optional
-`evidence` and `hint`. Use `structuredClone(result)` for a mutable copy. Results
-survive `close()`; queries after it fail.
+`evidence`, `hint` and `timezones`. Use `structuredClone(result)` for a mutable
+copy. Results survive `close()`; queries after it fail.
+
+`timezones` belongs to `reverse` and `fromH3`: every timezone in force at the
+point. It holds one name when `timezone` is set. Where zones overlap, as in a
+disputed area, `timezone` is `null` and `timezones` lists the options. Other
+lookups omit it.
 
 `status` is one of `matched`, `ambiguous` (ranked candidates), `not_found`,
 `invalid_input` (read `hint`) or `unsupported_granularity`. Cell-centre

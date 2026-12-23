@@ -41,6 +41,7 @@ test("every verb has help; bare help, version, fields and invalid flags need no 
     "data remove",
     "data path",
     "data update",
+    "data prune",
   ]) {
     const h = host();
     assert.equal(await run([...command.split(" "), "--help"], h.io), 0);
@@ -60,7 +61,7 @@ test("every verb has help; bare help, version, fields and invalid flags need no 
     ["--bogus"],
     ["reverse", "--lat", "1"],
     ["postal", "75001", "--limit", "0"],
-    ["data", "update"],
+    ["data", "update", "--check", "--prune"],
     ["ip", "1", "--json", "--csv"],
   ]) {
     const h = host();

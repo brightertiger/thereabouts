@@ -4,6 +4,7 @@ import {
   Result,
   Standard,
   Nearest,
+  TimezoneResult,
   DataNotInstalledError,
 } from "thereabouts";
 async function examples(): Promise<void> {
@@ -56,6 +57,8 @@ async function examples(): Promise<void> {
   void others;
   // @ts-expect-error kinds are enumerated
   await geo.nearest({ lat: 1, lon: 2, kind: "port" });
+  const zone: TimezoneResult = await geo.timezone({ lat: 0, lon: -30 });
+  void zone.timezones.length;
   const error: Error = new DataNotInstalledError();
   void error;
   void answers;

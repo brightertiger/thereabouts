@@ -27,7 +27,8 @@ export function systemIo() {
     env: process.env,
     stdinTTY: !!process.stdin.isTTY,
     stdoutTTY: !!process.stdout.isTTY,
-    columns: process.stdout.columns,
+    stderrTTY: !!process.stderr.isTTY,
+    columns: process.stdout.columns ?? process.stderr.columns,
   };
 }
 export async function run(argv, io = systemIo()) {
@@ -41,12 +42,37 @@ export async function run(argv, io = systemIo()) {
     }
     if (error instanceof DataNotInstalledError) {
       io.stderr(
-        `${error.family} data is not installed. Install it with:\nnpx thereabouts data install ${error.family}\n`,
+        error.family === "timezone"
+          ? `${error.message}\n`
+          : `${error.family} data is not installed. Install it with:\nnpx thereabouts data install ${error.family}\n`,
       );
       return 3;
     }
     io.stderr(error.message + "\n");
     return error.exitCode ?? 4;
+  }
+}
+/** The family a verb reads first; `timezone` falls back to core on land. */
+async function source(root, command) {
+  const family =
+    {
+      reverse: "core",
+      h3: "core",
+      geocode: "core",
+      standardize: "core",
+      airport: "airports",
+      plate: "plates",
+    }[command] ?? command;
+  try {
+    return [family, await installed(root, family)];
+  } catch (e) {
+    if (command !== "timezone" || !(e instanceof DataNotInstalledError))
+      throw e;
+    try {
+      return ["core", await installed(root, "core")];
+    } catch (missing) {
+      throw missing instanceof DataNotInstalledError ? e : missing;
+    }
   }
 }
 /** The verb's scalar options for every row of a batch, as the core reads them. */
@@ -115,13 +141,14 @@ async function execute(parsed, io) {
   }
   if (command === "info" || command.startsWith("data ")) {
     const { manage } = await import("./management.js");
-    const value = await manage(command, values, o, root, io);
+    const { value, exit = 0 } = await manage(command, values, o, root, io);
     if (["table", "csv"].includes(format) && Array.isArray(value.packs)) {
       const rows =
         command === "info"
           ? value.packs.map((p) => ({
               family: p.family,
               data_version: p.data_version,
+              age_months: p.age_months,
               format_minor: p.format_minor,
               client_version: VERSION,
               attribution: p.attribution,
@@ -131,21 +158,18 @@ async function execute(parsed, io) {
       else withIo(io, () => module.renderRows(JSON.stringify(rows), format));
       return 0;
     }
-    return withIo(io, () =>
+    // Standard error already says it, and the column would not fit 80 columns.
+    if (format === "table") delete value.skipped;
+    withIo(io, () =>
       module.render(JSON.stringify(value), format, undefined, false),
     );
+    return exit;
   }
-  const selected =
-    {
-      reverse: "core",
-      h3: "core",
-      geocode: "core",
-      standardize: "core",
-      airport: "airports",
-      plate: "plates",
-    }[command] ?? command;
-  const packs = { [selected]: await installed(root, selected) };
-  const extra = { standardize: ["postal"], nearest: [] }[command] ?? ["core"];
+  const [selected, filename] = await source(root, command);
+  const packs = { [selected]: filename };
+  const extra = { standardize: ["postal"], nearest: [], timezone: [] }[
+    command
+  ] ?? ["core"];
   for (const family of extra)
     if (family !== selected)
       try {
@@ -156,7 +180,7 @@ async function execute(parsed, io) {
   const geo = await Geocoder.open({ packs });
   try {
     // The point verbs take a file as their value; the others name it with --input.
-    const filename = ["reverse", "nearest"].includes(command)
+    const filename = ["reverse", "nearest", "timezone"].includes(command)
       ? values[0]
       : o.input;
     if (filename !== undefined) {
@@ -212,7 +236,23 @@ async function execute(parsed, io) {
           : { minPopulation: Number(o["min-population"]) }),
       });
       return withIo(io, () =>
-        module.renderNearest(
+        module.renderPoint(
+          command,
+          JSON.stringify(record),
+          format,
+          o.fields,
+          !!o.strict,
+        ),
+      );
+    }
+    if (command === "timezone") {
+      const record = await geo.timezone({
+        lat: Number(o.lat),
+        lon: Number(o.lon),
+      });
+      return withIo(io, () =>
+        module.renderPoint(
+          command,
           JSON.stringify(record),
           format,
           o.fields,

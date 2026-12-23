@@ -148,6 +148,7 @@ impl Pack {
                 "ip" => compact.is_some() || !intervals.is_empty(),
                 "plates" => manifest.plate_columns.is_some(),
                 "nearest" => manifest.nearest.is_some(),
+                "timezone" => !blocks.is_empty(),
                 _ => compact.is_some() || !exacts.is_empty(),
             },
             "Missing required exact index",

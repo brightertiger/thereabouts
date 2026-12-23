@@ -71,6 +71,7 @@ BatchVerb = Literal[
     "ip",
     "phone",
     "plate",
+    "timezone",
 ]
 # The schema asks for objects; anything else reaches its own row and fails there.
 Item = Annotated[Any, WithJsonSchema({"type": "object"})]
@@ -97,6 +98,7 @@ INSTRUCTIONS = (
     "coordinate pair or an H3 cell into ISO-coded country, subdivision and city. "
     "nearest returns its own object: the k closest airports, cities or postal "
     "codes to a coordinate, each with a straight-line distance_km. "
+    "timezone returns only the IANA timezone at a coordinate, also at sea. "
     "lookup_many runs one verb over up to 100 items and returns compact rows; "
     "prefer it to repeated calls. info reports the installed packs and the data "
     "version. Call describe for the dataset tables behind the answers. Source "
@@ -107,12 +109,14 @@ INSTRUCTIONS = (
 
 
 @contextmanager
-def tool_errors() -> Iterator[None]:
+def tool_errors(family: str | None = None) -> Iterator[None]:
+    """Tool errors; an empty store names core unless the tool gives its own `family`."""
     try:
         yield
     except DataNotInstalledError as exc:
+        missing = exc if family is None else DataNotInstalledError(family)
         raise ToolError(
-            f"{exc.code}: {exc} (then call the tool again; no restart is needed)"
+            f"{exc.code}: {missing} (then call the tool again; no restart is needed)"
         ) from exc
     except GeocoderError as exc:
         raise ToolError(f"{exc.code}: {exc}") from exc
@@ -244,7 +248,10 @@ def compact(result: dict[str, Any], fields: list[str]) -> dict[str, Any]:
         for key in field.split("."):
             value = value.get(key) if isinstance(value, dict) else None
         row[field] = value
-    if "candidates" in row or result["status"] == "ambiguous":
+    # A timezone answer has no candidates; its row lists the overlapping zones.
+    if "candidates" in result and (
+        "candidates" in row or result["status"] == "ambiguous"
+    ):
         row["candidates"] = len(result["candidates"])
     return row
 
@@ -302,9 +309,9 @@ def create_server(geo: Geocoder | LazyGeocoder) -> MCPServer[None]:
         return server.tool(annotations=READ_ONLY, description=description)(fn)
 
     @contextmanager
-    def lookup() -> Iterator[Geocoder]:
+    def lookup(family: str | None = None) -> Iterator[Geocoder]:
         """Tool errors around the geocoder, opening a LazyGeocoder on first use."""
-        with tool_errors():
+        with tool_errors(family):
             yield geo.get() if isinstance(geo, LazyGeocoder) else geo
 
     def current() -> dictionary.Dictionary:
@@ -351,7 +358,8 @@ def create_server(geo: Geocoder | LazyGeocoder) -> MCPServer[None]:
         or unassigned land. match says how the city was chosen: contained (inside
         a boundary), nearest (nearest settlement within the distant threshold) or
         nearest_distant (farther; treat the city as approximate), and
-        distance_band bounds that distance in kilometres. point and cell describe
+        distance_band bounds that distance in kilometres. timezone is null where
+        zones overlap, and timezones lists every zone there. point and cell describe
         the resolution 8 H3 cell that holds the input, not the input itself. With
         evidence, a miss explains itself (no_land, outside_coverage, unassigned)
         and a match shows the city_method that chose the city.
@@ -686,6 +694,23 @@ def create_server(geo: Geocoder | LazyGeocoder) -> MCPServer[None]:
             except ValueError as exc:
                 raise ToolError(f"invalid_input: {exc}") from exc
 
+    @verb
+    def timezone(lat: Latitude, lon: Longitude) -> dict[str, Any]:
+        """Find the IANA timezone at a latitude and longitude, on land or at sea.
+
+        Needs the timezone pack, or the core pack, which covers land only (at
+        sea it returns not_found and a hint). Returns status, timezone,
+        timezones, origin and hint. status is matched for one zone; ambiguous
+        where zones overlap, as in a disputed area: timezone is null and
+        timezones lists them; not_found when the pack has no zone there;
+        invalid_input for an out-of-range coordinate. Open water has nautical
+        zones such as Etc/GMT+3, which is UTC-3: the sign is inverted by
+        convention. The answer is for the H3 cell of about 1 km that holds the
+        point. Use reverse when you also need the place.
+        """
+        with lookup("timezone") as geo:
+            return geo.timezone(lat, lon).to_dict()
+
     verbs: dict[str, Callable[..., dict[str, Any]]] = {
         fn.__name__: validate_call(fn)
         for fn in (
@@ -699,6 +724,7 @@ def create_server(geo: Geocoder | LazyGeocoder) -> MCPServer[None]:
             ip,
             phone,
             plate,
+            timezone,
         )
     }
 
@@ -741,22 +767,25 @@ def create_server(geo: Geocoder | LazyGeocoder) -> MCPServer[None]:
     ) -> dict[str, Any]:
         """Run one lookup tool over a list of up to 100 items.
 
-        Needs the pack of the chosen verb. Returns rows, one per item in the same
-        order, each keyed by the field paths; status is always there, and hint
-        whenever there is one. An ambiguous row adds candidates,
-        the number of candidates that the single tool returns, so limit caps it;
-        call that tool to see them. record paths, such as record.name for an
-        airport, name the thing a code stands for. An item with
-        missing, unknown or malformed arguments is an invalid_input row whose
-        hint says what to fix, and the other items still run. nearest is not a
-        batch verb, because each of its answers is a list. For more than a few
-        hundred places, use SQL over the dataset or the libraries.
+        Needs the pack of the chosen verb. Returns rows, one per item in the
+        same order, each keyed by the field paths; status is always there, and
+        hint whenever there is one. An ambiguous row adds candidates, the number
+        of candidates that the single tool returns, so limit caps it; call that
+        tool to see them. timezone rows hold status, timezone, timezones and any
+        hint. record paths, such as record.name for an airport, name the thing a
+        code stands for. An item with missing, unknown or malformed arguments is
+        an invalid_input row whose hint says what to fix, and the other items
+        still run. nearest is not a batch verb, because each of its answers is a
+        list. For more than a few hundred places, use SQL over the dataset or
+        the libraries.
         """
         if verb == "standardize" and fields is not None:
             raise ToolError(
                 "invalid_input: standardize rows have fixed fields; omit fields, or "
                 "call standardize for the whole record"
             )
+        if verb == "timezone" and fields is None:
+            fields = ["status", "timezone", "timezones"]
         chosen = result_fields(fields)
         return {"verb": verb, "rows": [row(verb, item, chosen) for item in items]}
 

@@ -1,5 +1,12 @@
 """Public failures for pack discovery, integrity and lifecycle."""
 
+# `timezone` has two ways forward; the command line prints the same text.
+_TIMEZONE = (
+    "timezone data is not installed. Install one of:\n"
+    "thereabouts data install core      # answers on land, in every release\n"
+    "thereabouts data install timezone  # small, also covers open water"
+)
+
 
 class GeocoderError(Exception):
     """Base class for offline geocoder failures."""
@@ -14,7 +21,9 @@ class DataNotInstalledError(GeocoderError):
 
     def __init__(self, family: str = "core") -> None:
         super().__init__(
-            f"{family} data is not installed. "
+            _TIMEZONE
+            if family == "timezone"
+            else f"{family} data is not installed. "
             f"Install it once with: thereabouts data install {family}"
         )
         self.family = family

@@ -100,6 +100,12 @@ fn overlap_narrows_by_country_and_never_changes_geographic_status() {
         );
         assert_eq!(result.timezone.as_deref(), expected_timezone);
         assert_eq!(result.candidates, []);
+        let bare = pack.from_h3(&cell.to_string(), false).unwrap();
+        assert!(bare.evidence.is_none());
+        assert_eq!(
+            bare.timezones,
+            expected_timezone.map_or(expected_zones.clone(), |zone| vec![zone])
+        );
         assert_eq!(result.evidence.unwrap().timezones, expected_zones);
     }
 }

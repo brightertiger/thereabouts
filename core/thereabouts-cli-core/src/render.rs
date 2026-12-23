@@ -68,6 +68,7 @@ pub const FIELDS: &[&str] = &[
     "record.ip_end",
     "record.city",
     "hint",
+    "timezones",
     "evidence",
 ];
 /// Validate an explicit ordered result-field selection.
@@ -429,6 +430,77 @@ pub fn nearest(
                     renderer.row(&nearest_row(index + 1, item), io)?;
                 }
             }
+            renderer.finish(io)?;
+        }
+    }
+    Ok(crate::exit(result.status, strict))
+}
+
+pub(crate) const TIMEZONE_FIELDS: &str = "--fields applies to lookup verbs, not timezone";
+/// The output row of one `timezone` batch row. A table omits the hint, as for `nearest`.
+pub(crate) fn timezone_rows(
+    mut result: thereabouts_core::timezone::TimezoneResult,
+    why: Option<String>,
+    format: Format,
+) -> Result<Rows> {
+    if why.is_some() {
+        result.hint = why;
+    }
+    let mut columns: Vec<String> = TIMEZONE_COLUMNS.iter().map(|c| (*c).to_owned()).collect();
+    if matches!(format, Format::Json | Format::Ndjson) {
+        columns.push("origin".into());
+    }
+    if format != Format::Table {
+        columns.push("hint".into());
+    }
+    let mut row = match serde_json::to_value(&result)? {
+        Value::Object(row) => row,
+        _ => Map::new(),
+    };
+    row.insert("hint".into(), result.hint.into());
+    row.retain(|name, _| format == Format::Table || columns.contains(name));
+    if format == Format::Table {
+        row.insert("timezones".into(), result.timezones.join(", ").into());
+    }
+    Ok((result.status, columns, vec![row]))
+}
+/// Table and CSV columns of a `timezone` result; the origin is the caller's own input.
+pub const TIMEZONE_COLUMNS: &[&str] = &["status", "timezone", "timezones"];
+/// Render one `timezone` result and return its exit status. A table names the
+/// overlapping zones in `timezones` and prints the hint below the row.
+pub fn timezone(
+    record: &Value,
+    format: Format,
+    fields: Option<&str>,
+    strict: bool,
+    io: &mut dyn Io,
+) -> Result<i32> {
+    if fields.is_some() {
+        return Err(Error::Usage(TIMEZONE_FIELDS.into()));
+    }
+    let result: thereabouts_core::timezone::TimezoneResult =
+        serde_json::from_value(record.clone())?;
+    match format {
+        Format::Json => io.stdout(&format!("{}\n", serde_json::to_string_pretty(&result)?))?,
+        Format::Ndjson => io.stdout(&format!("{}\n", serde_json::to_string(&result)?))?,
+        Format::Table | Format::Csv => {
+            let row = if format == Format::Table {
+                serde_json::json!({
+                    "status": result.status,
+                    "timezone": result.timezone,
+                    "timezones": result.timezones.join(", "),
+                    "hint": result.hint,
+                })
+            } else {
+                serde_json::json!({
+                    "status": result.status,
+                    "timezone": result.timezone,
+                    "timezones": result.timezones,
+                })
+            };
+            let mut renderer = Renderer::new(format, false);
+            renderer.columns(TIMEZONE_COLUMNS.iter().map(|c| (*c).to_owned()).collect());
+            renderer.row(&row, io)?;
             renderer.finish(io)?;
         }
     }

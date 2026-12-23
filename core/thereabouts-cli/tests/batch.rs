@@ -27,7 +27,7 @@ fn result(row: &Value) -> Map<String, Value> {
         .unwrap()
         .iter()
         .filter_map(|(k, v)| Some((k.strip_prefix("thereabouts_")?.to_owned(), v.clone())))
-        .filter(|(k, v)| !["hint", "record"].contains(&k.as_str()) || !v.is_null())
+        .filter(|(k, v)| !["hint", "record", "timezones"].contains(&k.as_str()) || !v.is_null())
         .collect()
 }
 

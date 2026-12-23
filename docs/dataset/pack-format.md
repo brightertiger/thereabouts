@@ -24,7 +24,7 @@ Required fields:
 | --- | --- |
 | `schema` | `thereabouts-pack-2` |
 | `format_version`, `format_minor`, `required_features` | Integers 2, 2 and 0 |
-| `family` | `core`, `postal`, `airports`, `locode`, `phone`, `ip`, `plates`, or `nearest` |
+| `family` | `core`, `postal`, `airports`, `locode`, `phone`, `ip`, `plates`, `nearest`, or `timezone` |
 | `data_version` | Nonempty immutable dataset release, such as `2026.10` |
 | `reference_resolution`, `block_resolution` | Integers 8 and 3 |
 | `input_digest` | Lowercase SHA-256 of the compact JSON `inputs` object |
@@ -194,8 +194,10 @@ If country narrowing leaves no survivors, retain the original zone set (includin
 (unassigned) label. When a country is assigned, retain only zone names whose
 `zone_tables.country_codes` comma-separated list contains that country code
 (across any row for the zone). With no country, retain the whole set.
-Exactly one survivor is returned as `timezone`; otherwise it is null and the
-sorted surviving list is in `evidence.timezones` when evidence is requested.
+Exactly one survivor is returned as `timezone`; otherwise it is null. The sorted
+survivors are always in `timezones`, including a single one; the field is omitted
+when there are none. `evidence.timezones` repeats the list unless it has exactly
+one zone.
 Reverse never returns ambiguous or candidates. Forward ambiguity returns ranked candidates and no `selected` field.
 Every flat field (match, country, state, city, timezone, point, cell and
 distance_band) equals the common value across **all** candidates when identical,
@@ -954,6 +956,22 @@ the (longitude, rank) order inside each band and that ranks are a permutation.
 A query reads the band directory once, then only the point blocks of the bands
 and longitude windows it visits, and one display row per result. Worst case
 (remote origin, strict filter, no `max_km`) reads a layer's whole point table.
+
+## Timezone family
+
+`timezone` is standalone: it has no `core_catalogue` pin, no catalogue and no
+forward, plate or nearest columns. It reads one dataset table, `timezone_cells`
+(`tzid`, `h3`), and adds no manifest object. It holds the `cells` shards and
+`metadata.bin` of core and nothing else, in the same encoding: a block per H3
+resolution-3 cell, sparse keys at resolutions 3 to 8, and 20-byte labels in which
+only the timezone-set field is used. The place fields are null.
+`metadata.timezone_sets` lists the zone sets, with entry 0 the empty set.
+
+The source cells of one zone never nest, but those of two zones can. The writer
+splits a coarser cell only where a finer cell of another zone lies inside it, so
+the stored cells are disjoint and each carries every zone in force there. A point
+is answered by the stored cell that is its resolution-8 cell or an ancestor of it.
+Open water is stored too, with `Etc/*` zones.
 
 ## Canonical-city names in core (kind 8)
 

@@ -477,6 +477,36 @@
       "arity": "reverse"
     },
     {
+      "name": "timezone",
+      "about": "Find the IANA timezone at a coordinate, on land or at sea.",
+      "args": "--lat LAT --lon LON",
+      "options": [
+        {
+          "name": "lat",
+          "value": "LAT",
+          "description": "Latitude in decimal degrees.",
+          "numeric": "float"
+        },
+        {
+          "name": "lon",
+          "value": "LON",
+          "description": "Longitude in decimal degrees.",
+          "numeric": "float"
+        },
+        {
+          "name": "lat-col",
+          "value": "COLUMN",
+          "description": "Select the latitude column of a file."
+        },
+        {
+          "name": "lon-col",
+          "value": "COLUMN",
+          "description": "Select the longitude column of a file."
+        }
+      ],
+      "arity": "reverse"
+    },
+    {
       "name": "info",
       "about": "Report active pack identities and capabilities.",
       "args": "",
@@ -568,14 +598,41 @@
     },
     {
       "name": "data update",
-      "about": "Check for a newer supported release.",
-      "args": "--check",
+      "about": "Upgrade every installed family to the newest release.",
+      "args": "[--check [--exit-code] | --prune]",
       "options": [
         {
           "name": "check",
           "value": "",
-          "description": "Check for a newer compatible release without installing.",
-          "required": "update"
+          "description": "Report a newer release without installing."
+        },
+        {
+          "name": "exit-code",
+          "value": "",
+          "description": "With --check, exit 10 when a newer release is available."
+        },
+        {
+          "name": "prune",
+          "value": "",
+          "description": "Then delete unused versions and partial downloads."
+        },
+        {
+          "name": "yes",
+          "value": "",
+          "description": "Confirm the prune without prompting."
+        }
+      ],
+      "arity": "none"
+    },
+    {
+      "name": "data prune",
+      "about": "Delete inactive versions, partial downloads and unfinished unpacking.",
+      "args": "",
+      "options": [
+        {
+          "name": "yes",
+          "value": "",
+          "description": "Confirm the requested operation without prompting."
         }
       ],
       "arity": "none"
@@ -596,7 +653,7 @@
     "number": "Invalid --{name} number",
     "install": "Name at least one pack to install",
     "positionals": "{command} requires {count} positional argument(s)",
-    "update": "data update requires --check",
+    "update": "Use data update --check [--exit-code], or data update --prune",
     "scheme": "Unknown airport scheme",
     "prefer": "Use --prefer population",
     "limit": "--limit must be 1..100",

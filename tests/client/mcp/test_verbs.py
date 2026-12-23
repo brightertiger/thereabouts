@@ -64,6 +64,7 @@ def test_every_verb_returns_the_public_json() -> None:
                     "info",
                     "lookup_many",
                     "nearest",
+                    "timezone",
                 }
                 assert {tool.name for tool in tools} == names
                 for tool in tools:
@@ -270,6 +271,39 @@ def test_nearest_tool_returns_the_client_json() -> None:
     assert negative.is_error and "invalid_input" in str(negative.content)
 
 
+def test_timezone_tool_returns_the_client_json() -> None:
+    with Geocoder(PACKS / "timezone-sample") as geo:
+        sea = {"lat": 0.0, "lon": -30.0}
+        items = [sea, {"lat": 43.8256, "lon": 87.6168}]
+
+        async def call() -> Any:
+            async with Client(create_server(geo)) as client:
+                return (
+                    await client.call_tool("timezone", sea),
+                    await client.call_tool(
+                        "lookup_many", {"verb": "timezone", "items": items}
+                    ),
+                    await client.call_tool("info", {}),
+                )
+
+        result, many, info = asyncio.run(call())
+        assert result.structured_content == geo.timezone(0.0, -30.0).to_dict()
+    assert result.structured_content["timezone"] == "Etc/GMT+2"
+    assert many.structured_content is not None
+    assert many.structured_content["rows"] == [
+        {"status": "matched", "timezone": "Etc/GMT+2", "timezones": ["Etc/GMT+2"]},
+        {
+            "status": "ambiguous",
+            "timezone": None,
+            "timezones": ["Asia/Shanghai", "Asia/Urumqi"],
+        },
+    ]
+    assert info.structured_content is not None
+    assert info.structured_content["installed"] == [
+        {"family": "timezone", "tools": ["timezone"]}
+    ]
+
+
 def test_server_starts_without_data_and_serves_data_installed_later(
     tmp_path: Path,
 ) -> None:
@@ -286,6 +320,9 @@ def test_server_starts_without_data_and_serves_data_installed_later(
                 assert missing.is_error
                 assert "data_not_installed" in str(missing.content)
                 assert "thereabouts data install core" in str(missing.content)
+                missing = await client.call_tool("timezone", {"lat": 0.0, "lon": 0.0})
+                assert "thereabouts data install core " in str(missing.content)
+                assert "thereabouts data install timezone " in str(missing.content)
 
                 install_fixture(tmp_path, PACKS / "core-sample")
                 found = await client.call_tool(

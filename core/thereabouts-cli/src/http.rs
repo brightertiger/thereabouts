@@ -5,15 +5,22 @@
 //! With a release token and a GitHub release URL, the index and archives are read
 //! through the GitHub API (private repositories serve no public download URL); the
 //! token is sent only to the API origin, so it never follows a download to GitHub's
-//! object host or to any URL an index names.
+//! object host or to any URL an index names. When the API refuses the token (401 or
+//! 403), the public URLs are tried without it.
 use crate::{
     error::{Error, Result},
     index::MAX_METADATA_BYTES,
     transfer::{Locator, Source},
 };
 use serde_json::Value;
-use std::{io::Read, net::IpAddr, path::Path, time::Duration};
-use thereabouts_cli_core::transport::GITHUB_API_VERSION;
+use std::{
+    cell::{Cell, RefCell},
+    io::Read,
+    net::IpAddr,
+    path::Path,
+    time::Duration,
+};
+use thereabouts_cli_core::{lifecycle::Event, transport::GITHUB_API_VERSION};
 
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(30);
 const HEADER_TIMEOUT: Duration = Duration::from_secs(30);
@@ -30,18 +37,26 @@ struct Github {
     repository: String,
     /// `latest` or `tags/<tag>`.
     release: String,
-    token: String,
+    token: Token,
+}
+/// A release token and the environment variable that supplied it.
+pub(crate) struct Token {
+    pub variable: &'static str,
+    pub value: String,
 }
 pub(crate) struct Http {
     base: String,
     agent: ureq::Agent,
     github: Option<Github>,
+    /// Status of the API's refusal of the token; the public URLs are used from then on.
+    refused: Cell<Option<u16>>,
+    notice: RefCell<Option<Event>>,
 }
 impl Http {
     /// `token` is used only when `base` is a GitHub release download URL.
-    pub fn new(base: &str, token: Option<String>, api: &str) -> Result<Self> {
+    pub fn new(base: &str, token: Option<Token>, api: &str) -> Result<Self> {
         let mut http = Self::with_stall(base, READ_STALL_TIMEOUT, ureq::Proxy::try_from_env())?;
-        if let Some(token) = token.filter(|t| !t.is_empty()) {
+        if let Some(token) = token.filter(|t| !t.value.is_empty()) {
             http.github = github(&http.base, api, token)?;
         }
         Ok(http)
@@ -68,7 +83,15 @@ impl Http {
                 DefaultResolver::default(),
             ),
             github: None,
+            refused: Cell::new(None),
+            notice: RefCell::default(),
         })
+    }
+    /// The API while its token is accepted.
+    fn api(&self) -> Option<&Github> {
+        self.github
+            .as_ref()
+            .filter(|_| self.refused.get().is_none())
     }
     fn url(&self, name: &str) -> Result<String> {
         if name.starts_with("http://") || name.starts_with("https://") {
@@ -105,19 +128,29 @@ impl Http {
             if let Some(accept) = accept {
                 request = request.header("Accept", accept);
             }
-            if let Some(github) = &self.github
-                && same_origin(&current, &github.api)
-            {
+            let github = self.api().filter(|g| same_origin(&current, &g.api));
+            if let Some(github) = github {
                 request = request
-                    .header("Authorization", format!("Bearer {}", github.token))
+                    .header("Authorization", format!("Bearer {}", github.token.value))
                     .header("X-GitHub-Api-Version", GITHUB_API_VERSION);
             }
-            let response = request.call().map_err(|e| {
-                if matches!(e, ureq::Error::StatusCode(_)) {
-                    Error::Integrity(format!("Download failed: {e}"))
-                } else {
+            let response = request.call().map_err(|e| match (e, github) {
+                (ureq::Error::StatusCode(status @ (401 | 403)), Some(github)) => {
+                    self.refused.set(Some(status));
+                    self.notice.replace(Some(Event::Rejected {
+                        variable: github.token.variable.into(),
+                        status,
+                    }));
+                    Error::Integrity(format!("Release token refused: HTTP {status}"))
+                }
+                // The server is busy or failing, not disagreeing about the file.
+                (e @ ureq::Error::StatusCode(408 | 429 | 500..=599), _) => {
                     Error::download_interrupted(e)
                 }
+                (e @ ureq::Error::StatusCode(_), _) => {
+                    Error::Integrity(format!("Download failed: {e}"))
+                }
+                (e, _) => Error::download_interrupted(e),
             })?;
             if matches!(response.status().as_u16(), 301 | 302 | 303 | 307 | 308) {
                 let location = response
@@ -195,6 +228,20 @@ impl Http {
             "The GitHub release has no index.json".into(),
         ))
     }
+    /// The index asset, found and read through the release API.
+    fn api_index(&self, github: &Github) -> Result<Vec<u8>> {
+        let url = format!(
+            "{}/repos/{}/releases/{}",
+            github.api, github.repository, github.release
+        );
+        let release: Value = serde_json::from_slice(&self.metadata(&url, Some(API_JSON))?)?;
+        let id = self.index_asset(github, &release)?;
+        let url = format!(
+            "{}/repos/{}/releases/assets/{id}",
+            github.api, github.repository
+        );
+        self.metadata(&url, Some(BINARY))
+    }
     fn transfer(
         &self,
         url: &str,
@@ -207,6 +254,9 @@ impl Http {
         }
         let response = self.get(url, (offset > 0).then_some(offset), accept)?;
         let status = response.status().as_u16();
+        if offset > 0 && status == 200 {
+            return Err(Error::RangeIgnored);
+        }
         if offset > 0 {
             let expected = format!("bytes {offset}-{}/{total}", total - 1);
             if status != 206
@@ -217,7 +267,7 @@ impl Http {
                     != Some(expected.as_str())
             {
                 return Err(Error::Integrity(
-                    "Server did not honor the exact resume range; partial download retained".into(),
+                    "Server did not honor the exact resume range; the partial download is kept. To delete it: thereabouts data prune".into(),
                 ));
             }
         } else if status != 200 {
@@ -303,7 +353,7 @@ fn next_hop(current: &str, location: &str) -> Result<String> {
 }
 /// Token mode for `<host>/<owner>/<repo>/releases/latest/download` or
 /// `.../releases/download/<tag>`; any other release URL never sees the token.
-fn github(base: &str, api: &str, token: String) -> Result<Option<Github>> {
+fn github(base: &str, api: &str, token: Token) -> Result<Option<Github>> {
     let uri: ureq::http::Uri = base
         .parse()
         .map_err(|_| Error::Usage("Invalid release URL".into()))?;
@@ -333,31 +383,30 @@ impl Source for Http {
     fn origin(&self) -> Option<String> {
         Some(self.base.clone())
     }
+    fn notice(&self) -> Option<Event> {
+        self.notice.take()
+    }
     fn index(&self) -> Result<Vec<u8>> {
-        let Some(github) = &self.github else {
-            return self.metadata(&format!("{}/{INDEX}", self.base), None);
-        };
-        let url = format!(
-            "{}/repos/{}/releases/{}",
-            github.api, github.repository, github.release
-        );
-        let release: Value = serde_json::from_slice(&self.metadata(&url, Some(API_JSON))?)?;
-        let id = self.index_asset(github, &release)?;
-        let url = format!(
-            "{}/repos/{}/releases/assets/{id}",
-            github.api, github.repository
-        );
-        self.metadata(&url, Some(BINARY))
+        if let Some(github) = self.api() {
+            let result = self.api_index(github);
+            if self.refused.get().is_none() {
+                return result;
+            }
+        }
+        self.metadata(&format!("{}/{INDEX}", self.base), None)
     }
     fn open(&self, name: &str, offset: u64, total: u64) -> Result<Box<dyn Read>> {
         self.transfer(&self.url(name)?, None, offset, total)
     }
     fn open_file(&self, file: Locator<'_>, offset: u64, total: u64) -> Result<Box<dyn Read>> {
-        if let (Some(github), Some(api_url)) = (&self.github, file.api_url)
+        if let (Some(github), Some(api_url)) = (self.api(), file.api_url)
             && same_origin(api_url, &github.api)
         {
             validate_url(api_url)?;
-            return self.transfer(api_url, Some(BINARY), offset, total);
+            let result = self.transfer(api_url, Some(BINARY), offset, total);
+            if self.refused.get().is_none() {
+                return result;
+            }
         }
         self.open(file.url, offset, total)
     }

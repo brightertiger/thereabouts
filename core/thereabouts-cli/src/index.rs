@@ -119,6 +119,20 @@ impl Index {
             .max_by(|(a, _), (b, _)| compare_versions(a, b))
             .ok_or_else(|| Error::Integrity("No release ships the dataset".into()))
     }
+    /// The newest release with packs, when it lacks a usable pack for some of `families`.
+    pub(crate) fn newest_lacking(&self, families: &[String]) -> Option<(&str, Vec<String>)> {
+        let (version, dataset) = self
+            .datasets
+            .iter()
+            .filter(|(_, d)| !d.packs.is_empty())
+            .max_by(|(a, _), (b, _)| compare_versions(a, b))?;
+        let missing: Vec<String> = families
+            .iter()
+            .filter(|f| dataset.packs.get(*f).is_none_or(|p| p.format_minor != 2))
+            .cloned()
+            .collect();
+        (!missing.is_empty()).then_some((version.as_str(), missing))
+    }
     /// Newest release for which all requested families are supported.
     pub fn select(&self, requested: &[String], version: Option<&str>) -> Result<(&str, &Dataset)> {
         self.validate()?;
@@ -145,7 +159,22 @@ impl Index {
             .filter(|(_, d)| supported(d))
             .max_by(|(a, _), (b, _)| compare_versions(a, b))
             .map(|(v, d)| (v.as_str(), d))
-            .ok_or_else(|| Error::Integrity("No compatible dataset release".into()))
+            .ok_or_else(|| {
+                Error::Integrity(self.newest_lacking(requested).map_or_else(
+                    || "No compatible dataset release".into(),
+                    |(version, missing)| {
+                        let land = if missing.iter().any(|name| name == "timezone") {
+                            ". The timezone lookup works on land with core: thereabouts data install core"
+                        } else {
+                            ""
+                        };
+                        format!(
+                            "Release {version} has no pack this client can use for: {}{land}",
+                            missing.join(", ")
+                        )
+                    },
+                ))
+            })
     }
 }
 fn shipped<'a>((name, dataset): (&'a String, &'a Dataset)) -> Option<(&'a str, &'a ReleaseFile)> {

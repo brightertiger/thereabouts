@@ -19,7 +19,10 @@ export const FAMILIES = [
   "ip",
   "plates",
   "nearest",
+  "timezone",
 ];
+/** Families without a core pin: they open alone. */
+export const STANDALONE = ["core", "nearest", "timezone"];
 export const MAX_METADATA = 16 * 1024 * 1024;
 export function family(value) {
   if (!FAMILIES.includes(value)) throw usage(`Unknown pack family: ${value}`);
@@ -144,6 +147,50 @@ export async function installed(root, name) {
     );
   throw new DataNotInstalledError(name);
 }
+// Every installed version of every known family, active or not.
+export function versions(root) {
+  const paths = [];
+  for (const name of FAMILIES) {
+    const folder = safePath(root, `packs/${name}`);
+    if (!fs.existsSync(folder)) continue;
+    for (const entry of fs.readdirSync(folder, { withFileTypes: true })) {
+      if (entry.isSymbolicLink())
+        throw integrity("Symlink installation directory");
+      if (entry.isDirectory()) {
+        const child = safePath(folder, entry.name);
+        if (fs.existsSync(safePath(child, "manifest.json"))) paths.push(child);
+        else if (entry.name.startsWith("v-"))
+          for (const digest of fs.readdirSync(child)) {
+            const legacy = safePath(child, digest);
+            if (fs.existsSync(safePath(legacy, "manifest.json")))
+              paths.push(legacy);
+          }
+      }
+    }
+  }
+  return paths;
+}
+// Version directories of known families that hold no manifest, as an interrupted removal
+// leaves behind. Nothing reads them. versions() must accept the store first.
+export function incomplete(root) {
+  const directories = (folder) =>
+      fs
+        .readdirSync(folder, { withFileTypes: true })
+        .filter((entry) => entry.isDirectory())
+        .map((entry) => path.join(folder, entry.name)),
+    whole = (folder) => fs.existsSync(path.join(folder, "manifest.json")),
+    paths = [];
+  for (const name of FAMILIES) {
+    const base = safePath(root, `packs/${name}`);
+    if (!fs.existsSync(base)) continue;
+    for (const folder of directories(base).filter((f) => !whole(f))) {
+      const nested = directories(folder);
+      if (nested.some(whole)) paths.push(...nested.filter((f) => !whole(f)));
+      else paths.push(folder);
+    }
+  }
+  return paths.sort();
+}
 export async function inventory(root, all = false) {
   const result = [],
     selected = new Set();
@@ -155,25 +202,7 @@ export async function inventory(root, all = false) {
     }
   }
   const paths = new Set(selected);
-  if (all)
-    for (const name of FAMILIES) {
-      const folder = safePath(root, `packs/${name}`);
-      if (!fs.existsSync(folder)) continue;
-      for (const entry of fs.readdirSync(folder, { withFileTypes: true })) {
-        if (entry.isSymbolicLink())
-          throw integrity("Symlink installation directory");
-        if (entry.isDirectory()) {
-          const child = safePath(folder, entry.name);
-          if (fs.existsSync(safePath(child, "manifest.json"))) paths.add(child);
-          else if (entry.name.startsWith("v-"))
-            for (const digest of fs.readdirSync(child)) {
-              const legacy = safePath(child, digest);
-              if (fs.existsSync(safePath(legacy, "manifest.json")))
-                paths.add(legacy);
-            }
-        }
-      }
-    }
+  if (all) for (const filename of versions(root)) paths.add(filename);
   const core = await wasm();
   for (const filename of all ? [...paths].sort() : paths) {
     try {
@@ -201,10 +230,11 @@ export async function activate(root, pin) {
   const core = paths.core ? module.Geocoder.open(paths.core, false) : null;
   try {
     for (const [name, filename] of Object.entries(paths)) {
-      // The nearest pack is standalone: it must open, but has no core pin to check.
-      if (name === "nearest") module.Geocoder.open(filename, false).free();
-      else if (name !== "core" && core)
-        module.Geocoder.openWithCore(filename, false, core).free();
+      // Standalone packs must open, but have no core pin to check.
+      if (name === "core") continue;
+      if (STANDALONE.includes(name))
+        module.Geocoder.open(filename, false).free();
+      else if (core) module.Geocoder.openWithCore(filename, false, core).free();
     }
   } finally {
     core?.free();

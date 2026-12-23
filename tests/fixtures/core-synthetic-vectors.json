@@ -42,7 +42,10 @@
         "cell": "8860140001fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "timezones": [
+          "Fixture/One"
+        ]
       }
     },
     {
@@ -85,7 +88,10 @@
         "cell": "8860140401fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "timezones": [
+          "Fixture/One"
+        ]
       }
     },
     {
@@ -128,7 +134,10 @@
         "cell": "8860140801fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "timezones": [
+          "Fixture/One"
+        ]
       }
     },
     {
@@ -171,7 +180,10 @@
         "cell": "8860140c01fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "timezones": [
+          "Fixture/One"
+        ]
       }
     },
     {
@@ -214,7 +226,10 @@
         "cell": "8860141001fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "timezones": [
+          "Fixture/One"
+        ]
       }
     },
     {
@@ -260,7 +275,10 @@
           "at_most_km": 25.0
         },
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "timezones": [
+          "Fixture/One"
+        ]
       }
     },
     {
@@ -306,7 +324,10 @@
           "at_most_km": 50.0
         },
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "timezones": [
+          "Fixture/One"
+        ]
       }
     },
     {
@@ -332,7 +353,11 @@
         "cell": "8860142001fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "timezones": [
+          "Fixture/One",
+          "Fixture/Two"
+        ]
       }
     },
     {
@@ -365,7 +390,10 @@
         "cell": "8860144001fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "timezones": [
+          "Fixture/One"
+        ]
       }
     },
     {
@@ -408,7 +436,10 @@
         "cell": "8860146001fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "timezones": [
+          "Fixture/One"
+        ]
       }
     },
     {
@@ -451,7 +482,10 @@
         "cell": "8860148001fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "timezones": [
+          "Fixture/One"
+        ]
       }
     },
     {
@@ -494,7 +528,10 @@
         "cell": "886014a001fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "timezones": [
+          "Fixture/One"
+        ]
       }
     },
     {
@@ -563,7 +600,10 @@
         "cell": "8860148001fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "timezones": [
+          "Fixture/One"
+        ]
       }
     },
     {
@@ -606,7 +646,10 @@
         "cell": "886014a001fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "timezones": [
+          "Fixture/One"
+        ]
       }
     },
     {
@@ -649,7 +692,10 @@
         "cell": "8860146001fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "timezones": [
+          "Fixture/One"
+        ]
       }
     },
     {
@@ -692,7 +738,10 @@
         "cell": "8860146003fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "timezones": [
+          "Fixture/One"
+        ]
       }
     },
     {
@@ -812,7 +861,10 @@
         "cell": "8860145b4bfffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "timezones": [
+          "Fixture/One"
+        ]
       }
     },
     {

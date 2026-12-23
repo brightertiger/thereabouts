@@ -5,6 +5,7 @@ use std::{
     io::{Read, Seek, SeekFrom},
     path::{Path, PathBuf},
 };
+use thereabouts_cli_core::lifecycle::Event;
 use thereabouts_core::format::manifest;
 
 /// One release file: its index URL and, on GitHub, its asset API URL.
@@ -22,9 +23,15 @@ pub trait Source {
         None
     }
 
+    /// A warning to show once, such as a token the release API refused.
+    fn notice(&self) -> Option<Event> {
+        None
+    }
+
     /// Read a bounded release index.
     fn index(&self) -> Result<Vec<u8>>;
-    /// Resume one immutable archive; implementations must validate Content-Range.
+    /// Resume one immutable archive; implementations must validate Content-Range, and
+    /// answer `RangeIgnored` when only the whole file is on offer.
     fn open(&self, name: &str, offset: u64, total: u64) -> Result<Box<dyn Read>>;
     /// Resume one release file; a source holding a token may prefer its API URL.
     fn open_file(&self, file: Locator<'_>, offset: u64, total: u64) -> Result<Box<dyn Read>> {

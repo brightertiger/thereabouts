@@ -219,6 +219,18 @@ pub(crate) enum Command {
         #[arg(long)]
         min_population: Option<u64>,
     },
+    /// Find the IANA timezone at a coordinate, on land or at sea.
+    Timezone {
+        file: Option<String>,
+        #[arg(long, allow_hyphen_values = true)]
+        lat: Option<f64>,
+        #[arg(long, allow_hyphen_values = true)]
+        lon: Option<f64>,
+        #[arg(long)]
+        lat_col: Option<String>,
+        #[arg(long)]
+        lon_col: Option<String>,
+    },
     /// Explicitly manage installed data.
     Data {
         #[command(subcommand)]
@@ -257,8 +269,18 @@ pub(crate) enum Data {
     },
     Path,
     Update {
-        #[arg(long, required = true)]
+        #[arg(long, conflicts_with = "prune")]
         check: bool,
+        #[arg(long, requires = "check")]
+        exit_code: bool,
+        #[arg(long)]
+        prune: bool,
+        #[arg(long)]
+        yes: bool,
+    },
+    Prune {
+        #[arg(long)]
+        yes: bool,
     },
 }
 impl Command {
@@ -282,6 +304,15 @@ impl Command {
             } => {
                 let named = columns(&[("lat", lat_col), ("lon", lon_col)]);
                 return Some(("nearest", file.as_deref()?, named));
+            }
+            Self::Timezone {
+                file,
+                lat_col,
+                lon_col,
+                ..
+            } => {
+                let named = columns(&[("lat", lat_col), ("lon", lon_col)]);
+                return Some(("timezone", file.as_deref()?, named));
             }
             Self::H3 { rows, .. } => ("h3", rows),
             Self::Geocode { rows, .. } => ("geocode", rows),

@@ -29,11 +29,11 @@ def dataset(tmp_path_factory: pytest.TempPathFactory) -> Path:
     return build(tmp_path_factory.mktemp("dataset"))
 
 
-def nearest_pack(directory: Path) -> Path:
-    """The synthetic nearest sample, relabelled to the other fixtures' dataset."""
-    target = directory / "nearest-sample"
+def relabelled(directory: Path, family: str) -> Path:
+    """A synthetic standalone sample, relabelled to the other fixtures' dataset."""
+    target = directory / f"{family}-sample"
     if not target.exists():
-        shutil.copytree(PACKS / "nearest-sample", target)
+        shutil.copytree(PACKS / f"{family}-sample", target)
         manifest = json.loads((target / "manifest.json").read_text())
         core = json.loads((PACKS / "core-sample/manifest.json").read_text())
         manifest["data_version"] = core["data_version"]
@@ -44,7 +44,8 @@ def nearest_pack(directory: Path) -> Path:
 async def execute(dataset: Path, paths: list[Path], verify: bool) -> int:
     """Run each document in its own namespace; the world test reuses this shape."""
     packs = {name: PACKS / f"{name}-sample" for name in FAMILIES}
-    packs["nearest"] = nearest_pack(dataset.parent)
+    for family in ("nearest", "timezone"):
+        packs[family] = relabelled(dataset.parent, family)
     with Geocoder(packs=packs) as geo:
         async with Client(create_server(geo)) as client:
 

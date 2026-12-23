@@ -77,9 +77,23 @@ export function publish(root, family, plain, version, extra = {}) {
   fs.writeFileSync(path.join(root, "index.json"), JSON.stringify(index));
   return { index, pack, bytes };
 }
-export function release(root, family = "phone") {
+// A release directory holding each named fixture pack under its own data version.
+export function releases(root, packs) {
+  const index = { format: 3, datasets: {} };
+  for (const name of packs) {
+    const [family, kind] = name.split("-"),
+      made = release(root, family, kind),
+      url = `${name}.tar.zst`;
+    fs.renameSync(path.join(root, made.pack.url), path.join(root, url));
+    index.datasets[made.version] ??= { packs: {} };
+    index.datasets[made.version].packs[family] = { ...made.pack, url };
+  }
+  fs.writeFileSync(path.join(root, "index.json"), JSON.stringify(index));
+  return index;
+}
+export function release(root, family = "phone", kind = "sample") {
   fs.mkdirSync(root, { recursive: true });
-  const source = path.join(FIXTURES, `packs/${family}-sample`),
+  const source = path.join(FIXTURES, `packs/${family}-${kind}`),
     manifest = json(path.join(source, "manifest.json"));
   const plain = tar(
     ["manifest.json", ...manifest.files.map((f) => f.path)].map((name) => [

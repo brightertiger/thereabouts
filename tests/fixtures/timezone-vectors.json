@@ -1,0 +1,1928 @@
+{
+ "cases": [
+  {
+   "id": "land",
+   "request": {
+    "lat": 48.8566,
+    "lon": 2.3522
+   },
+   "result": {
+    "origin": {
+     "lat": 48.8566,
+     "lon": 2.3522
+    },
+    "status": "matched",
+    "timezone": "Europe/Paris",
+    "timezones": [
+     "Europe/Paris"
+    ]
+   }
+  },
+  {
+   "id": "open-water",
+   "request": {
+    "lat": 0.0,
+    "lon": -30.0
+   },
+   "result": {
+    "origin": {
+     "lat": 0.0,
+     "lon": -30.0
+    },
+    "status": "matched",
+    "timezone": "Etc/GMT+2",
+    "timezones": [
+     "Etc/GMT+2"
+    ]
+   }
+  },
+  {
+   "id": "border-west",
+   "request": {
+    "lat": 47.59,
+    "lon": 7.55
+   },
+   "result": {
+    "origin": {
+     "lat": 47.59,
+     "lon": 7.55
+    },
+    "status": "matched",
+    "timezone": "Europe/Paris",
+    "timezones": [
+     "Europe/Paris"
+    ]
+   }
+  },
+  {
+   "id": "border-east",
+   "request": {
+    "lat": 47.59,
+    "lon": 7.62
+   },
+   "result": {
+    "origin": {
+     "lat": 47.59,
+     "lon": 7.62
+    },
+    "status": "matched",
+    "timezone": "Europe/Zurich",
+    "timezones": [
+     "Europe/Zurich"
+    ]
+   }
+  },
+  {
+   "id": "overlap",
+   "request": {
+    "lat": 43.8256,
+    "lon": 87.6168
+   },
+   "result": {
+    "origin": {
+     "lat": 43.8256,
+     "lon": 87.6168
+    },
+    "status": "ambiguous",
+    "timezone": null,
+    "timezones": [
+     "Asia/Shanghai",
+     "Asia/Urumqi"
+    ]
+   }
+  },
+  {
+   "id": "overlap-outside-the-inner-zone",
+   "request": {
+    "lat": 43.0,
+    "lon": 90.0
+   },
+   "result": {
+    "origin": {
+     "lat": 43.0,
+     "lon": 90.0
+    },
+    "status": "not_found",
+    "timezone": null,
+    "timezones": []
+   }
+  },
+  {
+   "id": "pentagon",
+   "request": {
+    "lat": 10.447345187511035,
+    "lon": 58.157705839572586
+   },
+   "result": {
+    "origin": {
+     "lat": 10.447345187511035,
+     "lon": 58.157705839572586
+    },
+    "status": "matched",
+    "timezone": "Etc/GMT-3",
+    "timezones": [
+     "Etc/GMT-3"
+    ]
+   }
+  },
+  {
+   "id": "north-pole",
+   "request": {
+    "lat": 90.0,
+    "lon": 0.0
+   },
+   "result": {
+    "origin": {
+     "lat": 90.0,
+     "lon": 0.0
+    },
+    "status": "matched",
+    "timezone": "Etc/UTC",
+    "timezones": [
+     "Etc/UTC"
+    ]
+   }
+  },
+  {
+   "id": "antimeridian-east",
+   "request": {
+    "lat": -17.0,
+    "lon": 180.0
+   },
+   "result": {
+    "origin": {
+     "lat": -17.0,
+     "lon": 180.0
+    },
+    "status": "matched",
+    "timezone": "Pacific/Fiji",
+    "timezones": [
+     "Pacific/Fiji"
+    ]
+   }
+  },
+  {
+   "id": "antimeridian-west",
+   "request": {
+    "lat": -17.0,
+    "lon": -180.0
+   },
+   "result": {
+    "origin": {
+     "lat": -17.0,
+     "lon": -180.0
+    },
+    "status": "matched",
+    "timezone": "Pacific/Fiji",
+    "timezones": [
+     "Pacific/Fiji"
+    ]
+   }
+  },
+  {
+   "id": "no-zone",
+   "request": {
+    "lat": -60.0,
+    "lon": 100.0
+   },
+   "result": {
+    "origin": {
+     "lat": -60.0,
+     "lon": 100.0
+    },
+    "status": "not_found",
+    "timezone": null,
+    "timezones": []
+   }
+  },
+  {
+   "id": "Europe/Paris-00",
+   "request": {
+    "lat": 47.634764,
+    "lon": 7.661175
+   },
+   "result": {
+    "origin": {
+     "lat": 47.634764,
+     "lon": 7.661175
+    },
+    "status": "matched",
+    "timezone": "Europe/Zurich",
+    "timezones": [
+     "Europe/Zurich"
+    ]
+   }
+  },
+  {
+   "id": "Europe/Paris-01",
+   "request": {
+    "lat": 47.599689,
+    "lon": 7.344985
+   },
+   "result": {
+    "origin": {
+     "lat": 47.599689,
+     "lon": 7.344985
+    },
+    "status": "not_found",
+    "timezone": null,
+    "timezones": []
+   }
+  },
+  {
+   "id": "Europe/Paris-02",
+   "request": {
+    "lat": 47.348305,
+    "lon": 7.59784
+   },
+   "result": {
+    "origin": {
+     "lat": 47.348305,
+     "lon": 7.59784
+    },
+    "status": "matched",
+    "timezone": "Europe/Zurich",
+    "timezones": [
+     "Europe/Zurich"
+    ]
+   }
+  },
+  {
+   "id": "Europe/Paris-03",
+   "request": {
+    "lat": 47.739766,
+    "lon": 7.69699
+   },
+   "result": {
+    "origin": {
+     "lat": 47.739766,
+     "lon": 7.69699
+    },
+    "status": "matched",
+    "timezone": "Europe/Zurich",
+    "timezones": [
+     "Europe/Zurich"
+    ]
+   }
+  },
+  {
+   "id": "Europe/Paris-04",
+   "request": {
+    "lat": 47.295091,
+    "lon": 7.459275
+   },
+   "result": {
+    "origin": {
+     "lat": 47.295091,
+     "lon": 7.459275
+    },
+    "status": "not_found",
+    "timezone": null,
+    "timezones": []
+   }
+  },
+  {
+   "id": "Europe/Paris-05",
+   "request": {
+    "lat": 48.561009,
+    "lon": 2.179762
+   },
+   "result": {
+    "origin": {
+     "lat": 48.561009,
+     "lon": 2.179762
+    },
+    "status": "matched",
+    "timezone": "Europe/Paris",
+    "timezones": [
+     "Europe/Paris"
+    ]
+   }
+  },
+  {
+   "id": "Europe/Paris-06",
+   "request": {
+    "lat": 47.6877,
+    "lon": 7.588175
+   },
+   "result": {
+    "origin": {
+     "lat": 47.6877,
+     "lon": 7.588175
+    },
+    "status": "matched",
+    "timezone": "Europe/Zurich",
+    "timezones": [
+     "Europe/Zurich"
+    ]
+   }
+  },
+  {
+   "id": "Europe/Paris-07",
+   "request": {
+    "lat": 47.471909,
+    "lon": 7.71679
+   },
+   "result": {
+    "origin": {
+     "lat": 47.471909,
+     "lon": 7.71679
+    },
+    "status": "matched",
+    "timezone": "Europe/Zurich",
+    "timezones": [
+     "Europe/Zurich"
+    ]
+   }
+  },
+  {
+   "id": "Europe/Paris-08",
+   "request": {
+    "lat": 47.843061,
+    "lon": 7.425456
+   },
+   "result": {
+    "origin": {
+     "lat": 47.843061,
+     "lon": 7.425456
+    },
+    "status": "not_found",
+    "timezone": null,
+    "timezones": []
+   }
+  },
+  {
+   "id": "Europe/Paris-09",
+   "request": {
+    "lat": 47.318201,
+    "lon": 7.848591
+   },
+   "result": {
+    "origin": {
+     "lat": 47.318201,
+     "lon": 7.848591
+    },
+    "status": "not_found",
+    "timezone": null,
+    "timezones": []
+   }
+  },
+  {
+   "id": "Europe/Paris-10",
+   "request": {
+    "lat": 48.958669,
+    "lon": 2.089394
+   },
+   "result": {
+    "origin": {
+     "lat": 48.958669,
+     "lon": 2.089394
+    },
+    "status": "matched",
+    "timezone": "Europe/Paris",
+    "timezones": [
+     "Europe/Paris"
+    ]
+   }
+  },
+  {
+   "id": "Europe/Paris-11",
+   "request": {
+    "lat": 47.100559,
+    "lon": 7.556023
+   },
+   "result": {
+    "origin": {
+     "lat": 47.100559,
+     "lon": 7.556023
+    },
+    "status": "not_found",
+    "timezone": null,
+    "timezones": []
+   }
+  },
+  {
+   "id": "Europe/Zurich-00",
+   "request": {
+    "lat": 47.534111,
+    "lon": 7.489195
+   },
+   "result": {
+    "origin": {
+     "lat": 47.534111,
+     "lon": 7.489195
+    },
+    "status": "matched",
+    "timezone": "Europe/Paris",
+    "timezones": [
+     "Europe/Paris"
+    ]
+   }
+  },
+  {
+   "id": "Europe/Zurich-01",
+   "request": {
+    "lat": 47.667696,
+    "lon": 7.775767
+   },
+   "result": {
+    "origin": {
+     "lat": 47.667696,
+     "lon": 7.775767
+    },
+    "status": "matched",
+    "timezone": "Europe/Zurich",
+    "timezones": [
+     "Europe/Zurich"
+    ]
+   }
+  },
+  {
+   "id": "Europe/Zurich-02",
+   "request": {
+    "lat": 47.482863,
+    "lon": 7.738269
+   },
+   "result": {
+    "origin": {
+     "lat": 47.482863,
+     "lon": 7.738269
+    },
+    "status": "matched",
+    "timezone": "Europe/Zurich",
+    "timezones": [
+     "Europe/Zurich"
+    ]
+   }
+  },
+  {
+   "id": "Europe/Zurich-03",
+   "request": {
+    "lat": 47.928808,
+    "lon": 8.033924
+   },
+   "result": {
+    "origin": {
+     "lat": 47.928808,
+     "lon": 8.033924
+    },
+    "status": "not_found",
+    "timezone": null,
+    "timezones": []
+   }
+  },
+  {
+   "id": "Europe/Zurich-04",
+   "request": {
+    "lat": 47.282689,
+    "lon": 7.611696
+   },
+   "result": {
+    "origin": {
+     "lat": 47.282689,
+     "lon": 7.611696
+    },
+    "status": "not_found",
+    "timezone": null,
+    "timezones": []
+   }
+  },
+  {
+   "id": "Europe/Zurich-05",
+   "request": {
+    "lat": 47.457384,
+    "lon": 7.647591
+   },
+   "result": {
+    "origin": {
+     "lat": 47.457384,
+     "lon": 7.647591
+    },
+    "status": "matched",
+    "timezone": "Europe/Zurich",
+    "timezones": [
+     "Europe/Zurich"
+    ]
+   }
+  },
+  {
+   "id": "Europe/Zurich-06",
+   "request": {
+    "lat": 47.482531,
+    "lon": 7.561453
+   },
+   "result": {
+    "origin": {
+     "lat": 47.482531,
+     "lon": 7.561453
+    },
+    "status": "matched",
+    "timezone": "Europe/Paris",
+    "timezones": [
+     "Europe/Paris"
+    ]
+   }
+  },
+  {
+   "id": "Europe/Zurich-07",
+   "request": {
+    "lat": 47.513371,
+    "lon": 7.765459
+   },
+   "result": {
+    "origin": {
+     "lat": 47.513371,
+     "lon": 7.765459
+    },
+    "status": "matched",
+    "timezone": "Europe/Zurich",
+    "timezones": [
+     "Europe/Zurich"
+    ]
+   }
+  },
+  {
+   "id": "Europe/Zurich-08",
+   "request": {
+    "lat": 47.212411,
+    "lon": 7.445807
+   },
+   "result": {
+    "origin": {
+     "lat": 47.212411,
+     "lon": 7.445807
+    },
+    "status": "not_found",
+    "timezone": null,
+    "timezones": []
+   }
+  },
+  {
+   "id": "Europe/Zurich-09",
+   "request": {
+    "lat": 47.560632,
+    "lon": 7.777777
+   },
+   "result": {
+    "origin": {
+     "lat": 47.560632,
+     "lon": 7.777777
+    },
+    "status": "matched",
+    "timezone": "Europe/Zurich",
+    "timezones": [
+     "Europe/Zurich"
+    ]
+   }
+  },
+  {
+   "id": "Europe/Zurich-10",
+   "request": {
+    "lat": 47.598549,
+    "lon": 7.297531
+   },
+   "result": {
+    "origin": {
+     "lat": 47.598549,
+     "lon": 7.297531
+    },
+    "status": "not_found",
+    "timezone": null,
+    "timezones": []
+   }
+  },
+  {
+   "id": "Europe/Zurich-11",
+   "request": {
+    "lat": 47.694554,
+    "lon": 7.444079
+   },
+   "result": {
+    "origin": {
+     "lat": 47.694554,
+     "lon": 7.444079
+    },
+    "status": "matched",
+    "timezone": "Europe/Paris",
+    "timezones": [
+     "Europe/Paris"
+    ]
+   }
+  },
+  {
+   "id": "Etc/GMT+2-00",
+   "request": {
+    "lat": 3.102948,
+    "lon": -28.204378
+   },
+   "result": {
+    "origin": {
+     "lat": 3.102948,
+     "lon": -28.204378
+    },
+    "status": "matched",
+    "timezone": "Etc/GMT+2",
+    "timezones": [
+     "Etc/GMT+2"
+    ]
+   }
+  },
+  {
+   "id": "Etc/GMT+2-01",
+   "request": {
+    "lat": 3.444202,
+    "lon": -28.150963
+   },
+   "result": {
+    "origin": {
+     "lat": 3.444202,
+     "lon": -28.150963
+    },
+    "status": "matched",
+    "timezone": "Etc/GMT+2",
+    "timezones": [
+     "Etc/GMT+2"
+    ]
+   }
+  },
+  {
+   "id": "Etc/GMT+2-02",
+   "request": {
+    "lat": 3.600851,
+    "lon": -28.092891
+   },
+   "result": {
+    "origin": {
+     "lat": 3.600851,
+     "lon": -28.092891
+    },
+    "status": "matched",
+    "timezone": "Etc/GMT+2",
+    "timezones": [
+     "Etc/GMT+2"
+    ]
+   }
+  },
+  {
+   "id": "Etc/GMT+2-03",
+   "request": {
+    "lat": 3.205601,
+    "lon": -28.238888
+   },
+   "result": {
+    "origin": {
+     "lat": 3.205601,
+     "lon": -28.238888
+    },
+    "status": "matched",
+    "timezone": "Etc/GMT+2",
+    "timezones": [
+     "Etc/GMT+2"
+    ]
+   }
+  },
+  {
+   "id": "Etc/GMT+2-04",
+   "request": {
+    "lat": 3.57557,
+    "lon": -27.680981
+   },
+   "result": {
+    "origin": {
+     "lat": 3.57557,
+     "lon": -27.680981
+    },
+    "status": "matched",
+    "timezone": "Etc/GMT+2",
+    "timezones": [
+     "Etc/GMT+2"
+    ]
+   }
+  },
+  {
+   "id": "Etc/GMT+2-05",
+   "request": {
+    "lat": 3.574768,
+    "lon": -27.882345
+   },
+   "result": {
+    "origin": {
+     "lat": 3.574768,
+     "lon": -27.882345
+    },
+    "status": "matched",
+    "timezone": "Etc/GMT+2",
+    "timezones": [
+     "Etc/GMT+2"
+    ]
+   }
+  },
+  {
+   "id": "Etc/GMT+2-06",
+   "request": {
+    "lat": 3.255078,
+    "lon": -27.938591
+   },
+   "result": {
+    "origin": {
+     "lat": 3.255078,
+     "lon": -27.938591
+    },
+    "status": "matched",
+    "timezone": "Etc/GMT+2",
+    "timezones": [
+     "Etc/GMT+2"
+    ]
+   }
+  },
+  {
+   "id": "Etc/GMT+2-07",
+   "request": {
+    "lat": 3.322201,
+    "lon": -28.234783
+   },
+   "result": {
+    "origin": {
+     "lat": 3.322201,
+     "lon": -28.234783
+    },
+    "status": "matched",
+    "timezone": "Etc/GMT+2",
+    "timezones": [
+     "Etc/GMT+2"
+    ]
+   }
+  },
+  {
+   "id": "Etc/GMT+2-08",
+   "request": {
+    "lat": 3.452457,
+    "lon": -27.795627
+   },
+   "result": {
+    "origin": {
+     "lat": 3.452457,
+     "lon": -27.795627
+    },
+    "status": "matched",
+    "timezone": "Etc/GMT+2",
+    "timezones": [
+     "Etc/GMT+2"
+    ]
+   }
+  },
+  {
+   "id": "Etc/GMT+2-09",
+   "request": {
+    "lat": 3.36812,
+    "lon": -27.866431
+   },
+   "result": {
+    "origin": {
+     "lat": 3.36812,
+     "lon": -27.866431
+    },
+    "status": "matched",
+    "timezone": "Etc/GMT+2",
+    "timezones": [
+     "Etc/GMT+2"
+    ]
+   }
+  },
+  {
+   "id": "Etc/GMT+2-10",
+   "request": {
+    "lat": 3.11571,
+    "lon": -28.140928
+   },
+   "result": {
+    "origin": {
+     "lat": 3.11571,
+     "lon": -28.140928
+    },
+    "status": "matched",
+    "timezone": "Etc/GMT+2",
+    "timezones": [
+     "Etc/GMT+2"
+    ]
+   }
+  },
+  {
+   "id": "Etc/GMT+2-11",
+   "request": {
+    "lat": 3.03021,
+    "lon": -27.776408
+   },
+   "result": {
+    "origin": {
+     "lat": 3.03021,
+     "lon": -27.776408
+    },
+    "status": "matched",
+    "timezone": "Etc/GMT+2",
+    "timezones": [
+     "Etc/GMT+2"
+    ]
+   }
+  },
+  {
+   "id": "Asia/Shanghai-00",
+   "request": {
+    "lat": 44.1272,
+    "lon": 87.21931
+   },
+   "result": {
+    "origin": {
+     "lat": 44.1272,
+     "lon": 87.21931
+    },
+    "status": "matched",
+    "timezone": "Asia/Shanghai",
+    "timezones": [
+     "Asia/Shanghai"
+    ]
+   }
+  },
+  {
+   "id": "Asia/Shanghai-01",
+   "request": {
+    "lat": 43.962639,
+    "lon": 87.091624
+   },
+   "result": {
+    "origin": {
+     "lat": 43.962639,
+     "lon": 87.091624
+    },
+    "status": "matched",
+    "timezone": "Asia/Shanghai",
+    "timezones": [
+     "Asia/Shanghai"
+    ]
+   }
+  },
+  {
+   "id": "Asia/Shanghai-02",
+   "request": {
+    "lat": 43.982407,
+    "lon": 87.247424
+   },
+   "result": {
+    "origin": {
+     "lat": 43.982407,
+     "lon": 87.247424
+    },
+    "status": "matched",
+    "timezone": "Asia/Shanghai",
+    "timezones": [
+     "Asia/Shanghai"
+    ]
+   }
+  },
+  {
+   "id": "Asia/Shanghai-03",
+   "request": {
+    "lat": 43.546155,
+    "lon": 86.683308
+   },
+   "result": {
+    "origin": {
+     "lat": 43.546155,
+     "lon": 86.683308
+    },
+    "status": "matched",
+    "timezone": "Asia/Shanghai",
+    "timezones": [
+     "Asia/Shanghai"
+    ]
+   }
+  },
+  {
+   "id": "Asia/Shanghai-04",
+   "request": {
+    "lat": 43.72496,
+    "lon": 87.169844
+   },
+   "result": {
+    "origin": {
+     "lat": 43.72496,
+     "lon": 87.169844
+    },
+    "status": "matched",
+    "timezone": "Asia/Shanghai",
+    "timezones": [
+     "Asia/Shanghai"
+    ]
+   }
+  },
+  {
+   "id": "Asia/Shanghai-05",
+   "request": {
+    "lat": 43.995024,
+    "lon": 86.939808
+   },
+   "result": {
+    "origin": {
+     "lat": 43.995024,
+     "lon": 86.939808
+    },
+    "status": "matched",
+    "timezone": "Asia/Shanghai",
+    "timezones": [
+     "Asia/Shanghai"
+    ]
+   }
+  },
+  {
+   "id": "Asia/Shanghai-06",
+   "request": {
+    "lat": 43.550482,
+    "lon": 87.090651
+   },
+   "result": {
+    "origin": {
+     "lat": 43.550482,
+     "lon": 87.090651
+    },
+    "status": "matched",
+    "timezone": "Asia/Shanghai",
+    "timezones": [
+     "Asia/Shanghai"
+    ]
+   }
+  },
+  {
+   "id": "Asia/Shanghai-07",
+   "request": {
+    "lat": 44.115752,
+    "lon": 86.900388
+   },
+   "result": {
+    "origin": {
+     "lat": 44.115752,
+     "lon": 86.900388
+    },
+    "status": "matched",
+    "timezone": "Asia/Shanghai",
+    "timezones": [
+     "Asia/Shanghai"
+    ]
+   }
+  },
+  {
+   "id": "Asia/Shanghai-08",
+   "request": {
+    "lat": 43.900763,
+    "lon": 87.106107
+   },
+   "result": {
+    "origin": {
+     "lat": 43.900763,
+     "lon": 87.106107
+    },
+    "status": "matched",
+    "timezone": "Asia/Shanghai",
+    "timezones": [
+     "Asia/Shanghai"
+    ]
+   }
+  },
+  {
+   "id": "Asia/Shanghai-09",
+   "request": {
+    "lat": 43.950262,
+    "lon": 86.760451
+   },
+   "result": {
+    "origin": {
+     "lat": 43.950262,
+     "lon": 86.760451
+    },
+    "status": "matched",
+    "timezone": "Asia/Shanghai",
+    "timezones": [
+     "Asia/Shanghai"
+    ]
+   }
+  },
+  {
+   "id": "Asia/Shanghai-10",
+   "request": {
+    "lat": 43.649761,
+    "lon": 87.028131
+   },
+   "result": {
+    "origin": {
+     "lat": 43.649761,
+     "lon": 87.028131
+    },
+    "status": "matched",
+    "timezone": "Asia/Shanghai",
+    "timezones": [
+     "Asia/Shanghai"
+    ]
+   }
+  },
+  {
+   "id": "Asia/Shanghai-11",
+   "request": {
+    "lat": 43.945269,
+    "lon": 87.125525
+   },
+   "result": {
+    "origin": {
+     "lat": 43.945269,
+     "lon": 87.125525
+    },
+    "status": "matched",
+    "timezone": "Asia/Shanghai",
+    "timezones": [
+     "Asia/Shanghai"
+    ]
+   }
+  },
+  {
+   "id": "Asia/Urumqi-00",
+   "request": {
+    "lat": 43.935105,
+    "lon": 87.689222
+   },
+   "result": {
+    "origin": {
+     "lat": 43.935105,
+     "lon": 87.689222
+    },
+    "status": "ambiguous",
+    "timezone": null,
+    "timezones": [
+     "Asia/Shanghai",
+     "Asia/Urumqi"
+    ]
+   }
+  },
+  {
+   "id": "Asia/Urumqi-01",
+   "request": {
+    "lat": 43.710627,
+    "lon": 87.90827
+   },
+   "result": {
+    "origin": {
+     "lat": 43.710627,
+     "lon": 87.90827
+    },
+    "status": "matched",
+    "timezone": "Asia/Shanghai",
+    "timezones": [
+     "Asia/Shanghai"
+    ]
+   }
+  },
+  {
+   "id": "Asia/Urumqi-02",
+   "request": {
+    "lat": 43.727418,
+    "lon": 87.500253
+   },
+   "result": {
+    "origin": {
+     "lat": 43.727418,
+     "lon": 87.500253
+    },
+    "status": "ambiguous",
+    "timezone": null,
+    "timezones": [
+     "Asia/Shanghai",
+     "Asia/Urumqi"
+    ]
+   }
+  },
+  {
+   "id": "Asia/Urumqi-03",
+   "request": {
+    "lat": 43.645215,
+    "lon": 87.699785
+   },
+   "result": {
+    "origin": {
+     "lat": 43.645215,
+     "lon": 87.699785
+    },
+    "status": "ambiguous",
+    "timezone": null,
+    "timezones": [
+     "Asia/Shanghai",
+     "Asia/Urumqi"
+    ]
+   }
+  },
+  {
+   "id": "Asia/Urumqi-04",
+   "request": {
+    "lat": 43.682145,
+    "lon": 87.313613
+   },
+   "result": {
+    "origin": {
+     "lat": 43.682145,
+     "lon": 87.313613
+    },
+    "status": "matched",
+    "timezone": "Asia/Shanghai",
+    "timezones": [
+     "Asia/Shanghai"
+    ]
+   }
+  },
+  {
+   "id": "Asia/Urumqi-05",
+   "request": {
+    "lat": 43.788791,
+    "lon": 87.232721
+   },
+   "result": {
+    "origin": {
+     "lat": 43.788791,
+     "lon": 87.232721
+    },
+    "status": "ambiguous",
+    "timezone": null,
+    "timezones": [
+     "Asia/Shanghai",
+     "Asia/Urumqi"
+    ]
+   }
+  },
+  {
+   "id": "Asia/Urumqi-06",
+   "request": {
+    "lat": 43.858947,
+    "lon": 87.696712
+   },
+   "result": {
+    "origin": {
+     "lat": 43.858947,
+     "lon": 87.696712
+    },
+    "status": "ambiguous",
+    "timezone": null,
+    "timezones": [
+     "Asia/Shanghai",
+     "Asia/Urumqi"
+    ]
+   }
+  },
+  {
+   "id": "Asia/Urumqi-07",
+   "request": {
+    "lat": 43.898163,
+    "lon": 87.860395
+   },
+   "result": {
+    "origin": {
+     "lat": 43.898163,
+     "lon": 87.860395
+    },
+    "status": "matched",
+    "timezone": "Asia/Shanghai",
+    "timezones": [
+     "Asia/Shanghai"
+    ]
+   }
+  },
+  {
+   "id": "Asia/Urumqi-08",
+   "request": {
+    "lat": 43.658948,
+    "lon": 87.795522
+   },
+   "result": {
+    "origin": {
+     "lat": 43.658948,
+     "lon": 87.795522
+    },
+    "status": "ambiguous",
+    "timezone": null,
+    "timezones": [
+     "Asia/Shanghai",
+     "Asia/Urumqi"
+    ]
+   }
+  },
+  {
+   "id": "Asia/Urumqi-09",
+   "request": {
+    "lat": 43.714911,
+    "lon": 87.66246
+   },
+   "result": {
+    "origin": {
+     "lat": 43.714911,
+     "lon": 87.66246
+    },
+    "status": "ambiguous",
+    "timezone": null,
+    "timezones": [
+     "Asia/Shanghai",
+     "Asia/Urumqi"
+    ]
+   }
+  },
+  {
+   "id": "Asia/Urumqi-10",
+   "request": {
+    "lat": 43.929034,
+    "lon": 87.734475
+   },
+   "result": {
+    "origin": {
+     "lat": 43.929034,
+     "lon": 87.734475
+    },
+    "status": "ambiguous",
+    "timezone": null,
+    "timezones": [
+     "Asia/Shanghai",
+     "Asia/Urumqi"
+    ]
+   }
+  },
+  {
+   "id": "Asia/Urumqi-11",
+   "request": {
+    "lat": 43.88389,
+    "lon": 87.410343
+   },
+   "result": {
+    "origin": {
+     "lat": 43.88389,
+     "lon": 87.410343
+    },
+    "status": "ambiguous",
+    "timezone": null,
+    "timezones": [
+     "Asia/Shanghai",
+     "Asia/Urumqi"
+    ]
+   }
+  },
+  {
+   "id": "Etc/GMT-3-00",
+   "request": {
+    "lat": 10.405133,
+    "lon": 57.986804
+   },
+   "result": {
+    "origin": {
+     "lat": 10.405133,
+     "lon": 57.986804
+    },
+    "status": "matched",
+    "timezone": "Etc/GMT-3",
+    "timezones": [
+     "Etc/GMT-3"
+    ]
+   }
+  },
+  {
+   "id": "Etc/GMT-3-01",
+   "request": {
+    "lat": 10.608839,
+    "lon": 58.103503
+   },
+   "result": {
+    "origin": {
+     "lat": 10.608839,
+     "lon": 58.103503
+    },
+    "status": "matched",
+    "timezone": "Etc/GMT-3",
+    "timezones": [
+     "Etc/GMT-3"
+    ]
+   }
+  },
+  {
+   "id": "Etc/GMT-3-02",
+   "request": {
+    "lat": 10.345933,
+    "lon": 58.00934
+   },
+   "result": {
+    "origin": {
+     "lat": 10.345933,
+     "lon": 58.00934
+    },
+    "status": "matched",
+    "timezone": "Etc/GMT-3",
+    "timezones": [
+     "Etc/GMT-3"
+    ]
+   }
+  },
+  {
+   "id": "Etc/GMT-3-03",
+   "request": {
+    "lat": 10.514978,
+    "lon": 57.901827
+   },
+   "result": {
+    "origin": {
+     "lat": 10.514978,
+     "lon": 57.901827
+    },
+    "status": "matched",
+    "timezone": "Etc/GMT-3",
+    "timezones": [
+     "Etc/GMT-3"
+    ]
+   }
+  },
+  {
+   "id": "Etc/GMT-3-04",
+   "request": {
+    "lat": 10.600269,
+    "lon": 58.268033
+   },
+   "result": {
+    "origin": {
+     "lat": 10.600269,
+     "lon": 58.268033
+    },
+    "status": "matched",
+    "timezone": "Etc/GMT-3",
+    "timezones": [
+     "Etc/GMT-3"
+    ]
+   }
+  },
+  {
+   "id": "Etc/GMT-3-05",
+   "request": {
+    "lat": 10.595152,
+    "lon": 57.957488
+   },
+   "result": {
+    "origin": {
+     "lat": 10.595152,
+     "lon": 57.957488
+    },
+    "status": "matched",
+    "timezone": "Etc/GMT-3",
+    "timezones": [
+     "Etc/GMT-3"
+    ]
+   }
+  },
+  {
+   "id": "Etc/GMT-3-06",
+   "request": {
+    "lat": 10.710554,
+    "lon": 58.029467
+   },
+   "result": {
+    "origin": {
+     "lat": 10.710554,
+     "lon": 58.029467
+    },
+    "status": "matched",
+    "timezone": "Etc/GMT-3",
+    "timezones": [
+     "Etc/GMT-3"
+    ]
+   }
+  },
+  {
+   "id": "Etc/GMT-3-07",
+   "request": {
+    "lat": 10.402832,
+    "lon": 57.898455
+   },
+   "result": {
+    "origin": {
+     "lat": 10.402832,
+     "lon": 57.898455
+    },
+    "status": "matched",
+    "timezone": "Etc/GMT-3",
+    "timezones": [
+     "Etc/GMT-3"
+    ]
+   }
+  },
+  {
+   "id": "Etc/GMT-3-08",
+   "request": {
+    "lat": 10.478076,
+    "lon": 58.420669
+   },
+   "result": {
+    "origin": {
+     "lat": 10.478076,
+     "lon": 58.420669
+    },
+    "status": "matched",
+    "timezone": "Etc/GMT-3",
+    "timezones": [
+     "Etc/GMT-3"
+    ]
+   }
+  },
+  {
+   "id": "Etc/GMT-3-09",
+   "request": {
+    "lat": 10.551122,
+    "lon": 58.114636
+   },
+   "result": {
+    "origin": {
+     "lat": 10.551122,
+     "lon": 58.114636
+    },
+    "status": "matched",
+    "timezone": "Etc/GMT-3",
+    "timezones": [
+     "Etc/GMT-3"
+    ]
+   }
+  },
+  {
+   "id": "Etc/GMT-3-10",
+   "request": {
+    "lat": 10.68733,
+    "lon": 58.149264
+   },
+   "result": {
+    "origin": {
+     "lat": 10.68733,
+     "lon": 58.149264
+    },
+    "status": "matched",
+    "timezone": "Etc/GMT-3",
+    "timezones": [
+     "Etc/GMT-3"
+    ]
+   }
+  },
+  {
+   "id": "Etc/GMT-3-11",
+   "request": {
+    "lat": 10.425624,
+    "lon": 58.19482
+   },
+   "result": {
+    "origin": {
+     "lat": 10.425624,
+     "lon": 58.19482
+    },
+    "status": "matched",
+    "timezone": "Etc/GMT-3",
+    "timezones": [
+     "Etc/GMT-3"
+    ]
+   }
+  },
+  {
+   "id": "Etc/UTC-00",
+   "request": {
+    "lat": 89.453199,
+    "lon": -35.312649
+   },
+   "result": {
+    "origin": {
+     "lat": 89.453199,
+     "lon": -35.312649
+    },
+    "status": "matched",
+    "timezone": "Etc/UTC",
+    "timezones": [
+     "Etc/UTC"
+    ]
+   }
+  },
+  {
+   "id": "Etc/UTC-01",
+   "request": {
+    "lat": 88.885523,
+    "lon": -122.229815
+   },
+   "result": {
+    "origin": {
+     "lat": 88.885523,
+     "lon": -122.229815
+    },
+    "status": "matched",
+    "timezone": "Etc/UTC",
+    "timezones": [
+     "Etc/UTC"
+    ]
+   }
+  },
+  {
+   "id": "Etc/UTC-02",
+   "request": {
+    "lat": 88.831926,
+    "lon": 177.37033
+   },
+   "result": {
+    "origin": {
+     "lat": 88.831926,
+     "lon": 177.37033
+    },
+    "status": "matched",
+    "timezone": "Etc/UTC",
+    "timezones": [
+     "Etc/UTC"
+    ]
+   }
+  },
+  {
+   "id": "Etc/UTC-03",
+   "request": {
+    "lat": 88.365882,
+    "lon": 128.482401
+   },
+   "result": {
+    "origin": {
+     "lat": 88.365882,
+     "lon": 128.482401
+    },
+    "status": "matched",
+    "timezone": "Etc/UTC",
+    "timezones": [
+     "Etc/UTC"
+    ]
+   }
+  },
+  {
+   "id": "Etc/UTC-04",
+   "request": {
+    "lat": 88.423685,
+    "lon": 83.112127
+   },
+   "result": {
+    "origin": {
+     "lat": 88.423685,
+     "lon": 83.112127
+    },
+    "status": "matched",
+    "timezone": "Etc/UTC",
+    "timezones": [
+     "Etc/UTC"
+    ]
+   }
+  },
+  {
+   "id": "Etc/UTC-05",
+   "request": {
+    "lat": 89.037577,
+    "lon": -35.741509
+   },
+   "result": {
+    "origin": {
+     "lat": 89.037577,
+     "lon": -35.741509
+    },
+    "status": "matched",
+    "timezone": "Etc/UTC",
+    "timezones": [
+     "Etc/UTC"
+    ]
+   }
+  },
+  {
+   "id": "Etc/UTC-06",
+   "request": {
+    "lat": 89.008633,
+    "lon": -121.857251
+   },
+   "result": {
+    "origin": {
+     "lat": 89.008633,
+     "lon": -121.857251
+    },
+    "status": "matched",
+    "timezone": "Etc/UTC",
+    "timezones": [
+     "Etc/UTC"
+    ]
+   }
+  },
+  {
+   "id": "Etc/UTC-07",
+   "request": {
+    "lat": 89.031914,
+    "lon": -122.214004
+   },
+   "result": {
+    "origin": {
+     "lat": 89.031914,
+     "lon": -122.214004
+    },
+    "status": "matched",
+    "timezone": "Etc/UTC",
+    "timezones": [
+     "Etc/UTC"
+    ]
+   }
+  },
+  {
+   "id": "Etc/UTC-08",
+   "request": {
+    "lat": 89.351479,
+    "lon": 112.891786
+   },
+   "result": {
+    "origin": {
+     "lat": 89.351479,
+     "lon": 112.891786
+    },
+    "status": "matched",
+    "timezone": "Etc/UTC",
+    "timezones": [
+     "Etc/UTC"
+    ]
+   }
+  },
+  {
+   "id": "Etc/UTC-09",
+   "request": {
+    "lat": 89.288409,
+    "lon": -121.955843
+   },
+   "result": {
+    "origin": {
+     "lat": 89.288409,
+     "lon": -121.955843
+    },
+    "status": "matched",
+    "timezone": "Etc/UTC",
+    "timezones": [
+     "Etc/UTC"
+    ]
+   }
+  },
+  {
+   "id": "Etc/UTC-10",
+   "request": {
+    "lat": 88.494609,
+    "lon": 177.598512
+   },
+   "result": {
+    "origin": {
+     "lat": 88.494609,
+     "lon": 177.598512
+    },
+    "status": "matched",
+    "timezone": "Etc/UTC",
+    "timezones": [
+     "Etc/UTC"
+    ]
+   }
+  },
+  {
+   "id": "Etc/UTC-11",
+   "request": {
+    "lat": 88.52559,
+    "lon": 128.374535
+   },
+   "result": {
+    "origin": {
+     "lat": 88.52559,
+     "lon": 128.374535
+    },
+    "status": "matched",
+    "timezone": "Etc/UTC",
+    "timezones": [
+     "Etc/UTC"
+    ]
+   }
+  },
+  {
+   "id": "Pacific/Fiji-00",
+   "request": {
+    "lat": -17.124415,
+    "lon": 179.684815
+   },
+   "result": {
+    "origin": {
+     "lat": -17.124415,
+     "lon": 179.684815
+    },
+    "status": "matched",
+    "timezone": "Pacific/Fiji",
+    "timezones": [
+     "Pacific/Fiji"
+    ]
+   }
+  },
+  {
+   "id": "Pacific/Fiji-01",
+   "request": {
+    "lat": -17.185433,
+    "lon": 179.285732
+   },
+   "result": {
+    "origin": {
+     "lat": -17.185433,
+     "lon": 179.285732
+    },
+    "status": "not_found",
+    "timezone": null,
+    "timezones": []
+   }
+  },
+  {
+   "id": "Pacific/Fiji-02",
+   "request": {
+    "lat": -16.869603,
+    "lon": 179.790939
+   },
+   "result": {
+    "origin": {
+     "lat": -16.869603,
+     "lon": 179.790939
+    },
+    "status": "matched",
+    "timezone": "Pacific/Fiji",
+    "timezones": [
+     "Pacific/Fiji"
+    ]
+   }
+  },
+  {
+   "id": "Pacific/Fiji-03",
+   "request": {
+    "lat": -16.921676,
+    "lon": 179.48915
+   },
+   "result": {
+    "origin": {
+     "lat": -16.921676,
+     "lon": 179.48915
+    },
+    "status": "matched",
+    "timezone": "Pacific/Fiji",
+    "timezones": [
+     "Pacific/Fiji"
+    ]
+   }
+  },
+  {
+   "id": "Pacific/Fiji-04",
+   "request": {
+    "lat": -16.772962,
+    "lon": 179.83368
+   },
+   "result": {
+    "origin": {
+     "lat": -16.772962,
+     "lon": 179.83368
+    },
+    "status": "matched",
+    "timezone": "Pacific/Fiji",
+    "timezones": [
+     "Pacific/Fiji"
+    ]
+   }
+  },
+  {
+   "id": "Pacific/Fiji-05",
+   "request": {
+    "lat": -17.431667,
+    "lon": -179.985906
+   },
+   "result": {
+    "origin": {
+     "lat": -17.431667,
+     "lon": -179.985906
+    },
+    "status": "matched",
+    "timezone": "Pacific/Fiji",
+    "timezones": [
+     "Pacific/Fiji"
+    ]
+   }
+  },
+  {
+   "id": "Pacific/Fiji-06",
+   "request": {
+    "lat": -17.286148,
+    "lon": 179.952371
+   },
+   "result": {
+    "origin": {
+     "lat": -17.286148,
+     "lon": 179.952371
+    },
+    "status": "matched",
+    "timezone": "Pacific/Fiji",
+    "timezones": [
+     "Pacific/Fiji"
+    ]
+   }
+  },
+  {
+   "id": "Pacific/Fiji-07",
+   "request": {
+    "lat": -16.577018,
+    "lon": -179.702469
+   },
+   "result": {
+    "origin": {
+     "lat": -16.577018,
+     "lon": -179.702469
+    },
+    "status": "not_found",
+    "timezone": null,
+    "timezones": []
+   }
+  },
+  {
+   "id": "Pacific/Fiji-08",
+   "request": {
+    "lat": -16.94628,
+    "lon": 179.502998
+   },
+   "result": {
+    "origin": {
+     "lat": -16.94628,
+     "lon": 179.502998
+    },
+    "status": "matched",
+    "timezone": "Pacific/Fiji",
+    "timezones": [
+     "Pacific/Fiji"
+    ]
+   }
+  },
+  {
+   "id": "Pacific/Fiji-09",
+   "request": {
+    "lat": -17.450894,
+    "lon": 179.912951
+   },
+   "result": {
+    "origin": {
+     "lat": -17.450894,
+     "lon": 179.912951
+    },
+    "status": "matched",
+    "timezone": "Pacific/Fiji",
+    "timezones": [
+     "Pacific/Fiji"
+    ]
+   }
+  },
+  {
+   "id": "Pacific/Fiji-10",
+   "request": {
+    "lat": -17.001556,
+    "lon": -179.471861
+   },
+   "result": {
+    "origin": {
+     "lat": -17.001556,
+     "lon": -179.471861
+    },
+    "status": "not_found",
+    "timezone": null,
+    "timezones": []
+   }
+  },
+  {
+   "id": "Pacific/Fiji-11",
+   "request": {
+    "lat": -17.216373,
+    "lon": -179.525923
+   },
+   "result": {
+    "origin": {
+     "lat": -17.216373,
+     "lon": -179.525923
+    },
+    "status": "not_found",
+    "timezone": null,
+    "timezones": []
+   }
+  },
+  {
+   "id": "invalid-latitude",
+   "request": {
+    "lat": 91.0,
+    "lon": 0.0
+   },
+   "result": {
+    "hint": "Use finite latitude in [-90, 90] and longitude in [-180, 180]",
+    "origin": {
+     "lat": 91.0,
+     "lon": 0.0
+    },
+    "status": "invalid_input",
+    "timezone": null,
+    "timezones": []
+   }
+  }
+ ],
+ "pack": "packs/timezone-sample"
+}

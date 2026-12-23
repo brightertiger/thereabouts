@@ -48,10 +48,11 @@ pub(crate) fn run(
     (query.lat, query.lon) = (lat, lon);
     json(&pack.nearest(&query).map_err(core_error)?)
 }
-/// Render one `nearest` result and return its exit status.
-#[wasm_bindgen(js_name = renderNearest)]
+/// Render one `nearest` or `timezone` result and return its exit status.
+#[wasm_bindgen(js_name = renderPoint)]
 #[allow(clippy::needless_pass_by_value)] // wasm-bindgen accepts owned optional strings.
-pub fn render_nearest(
+pub fn render_point(
+    verb: &str,
     value: &str,
     format: &str,
     fields: Option<String>,
@@ -60,7 +61,12 @@ pub fn render_nearest(
     let value: serde_json::Value =
         serde_json::from_str(value).map_err(|e| crate::cli_error(e.into()))?;
     let format = format.parse().map_err(crate::cli_error)?;
-    thereabouts_cli_core::render::nearest(
+    let render = if verb == "timezone" {
+        thereabouts_cli_core::render::timezone
+    } else {
+        thereabouts_cli_core::render::nearest
+    };
+    render(
         &value,
         format,
         fields.as_deref(),
