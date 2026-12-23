@@ -100,9 +100,9 @@ a real timestamp instead of storing a fixed offset for a place.
 
 `timezone` returns the timezone and nothing else. With the small `timezone` pack
 (`thereabouts data install timezone`) it also answers in open water, and you do not
-need `core`. The pack is 2.6 MB to download and 18.9 MB unpacked, but it is not in a
-data release yet. Until a release has it, the
-same call answers on land from `core`; at sea it returns `not_found` with a `hint`
+need `core`. The pack is 2.6 MB to download and 18.9 MB unpacked. It is in data
+release 2026.10 (added 2026-12-23) and needs a client newer than 0.3.3. Without the pack,
+the same call answers on land from `core`; at sea it returns `not_found` with a `hint`
 that names the pack.
 
 ~~~python

@@ -718,10 +718,10 @@ release-index record) and `nearest-stats.json` (rows per layer, postal points
 and postal codes separately, packed and unpacked bytes, acceptance counts). It publishes nothing; adding the pack to a
 release is a separate, owner-approved step.
 
-### The optional timezone family
+### The timezone family
 
 `timezone` (the IANA timezone at a coordinate, on land or at sea) works the same
-way: standalone, not in the default list, built with
+way: standalone, in the default list, and built on its own with
 `'release.packs.families=[timezone]'`. It reads only the `timezone_cells` table.
 Its acceptance (`pipeline/release/timezone.py`) draws
 `release.acceptance.timezone_points` (20,000) seeded points, in turn uniform on the
