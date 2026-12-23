@@ -43,7 +43,21 @@
         "cell": "88196da137fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "country": "NL",
+          "code": "9401AA",
+          "place_name": "Assen",
+          "accuracy": "6",
+          "admin1_name": "Drenthe",
+          "admin1_code": "01",
+          "admin2_name": "Assen Municipality",
+          "admin2_code": "0106",
+          "admin3_name": null,
+          "admin3_code": null,
+          "source_rows": 1,
+          "chosen_by": null
+        }
       }
     },
     {
@@ -87,7 +101,21 @@
         "cell": "88196da137fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "country": "NL",
+          "code": "9401AB",
+          "place_name": "Assen",
+          "accuracy": "6",
+          "admin1_name": "Drenthe",
+          "admin1_code": "01",
+          "admin2_name": "Assen Municipality",
+          "admin2_code": "0106",
+          "admin3_name": null,
+          "admin3_code": null,
+          "source_rows": 1,
+          "chosen_by": null
+        }
       }
     },
     {
@@ -131,7 +159,21 @@
         "cell": "88196da137fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "country": "NL",
+          "code": "9401AC",
+          "place_name": "Assen",
+          "accuracy": "6",
+          "admin1_name": "Drenthe",
+          "admin1_code": "01",
+          "admin2_name": "Assen Municipality",
+          "admin2_code": "0106",
+          "admin3_name": null,
+          "admin3_code": null,
+          "source_rows": 1,
+          "chosen_by": null
+        }
       }
     },
     {
@@ -175,7 +217,21 @@
         "cell": "881fa4418dfffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "country": "BE",
+          "code": "1000",
+          "place_name": "Bruxelles",
+          "accuracy": "4",
+          "admin1_name": "Bruxelles-Capitale",
+          "admin1_code": "BRU",
+          "admin2_name": "Bruxelles (19 communes)",
+          "admin2_code": "BRU",
+          "admin3_name": "Arrondissement Brussel-Hoofdstad",
+          "admin3_code": "21",
+          "source_rows": 1,
+          "chosen_by": null
+        }
       }
     },
     {
@@ -219,7 +275,21 @@
         "cell": "881fa44037fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "country": "BE",
+          "code": "1020",
+          "place_name": "Laeken",
+          "accuracy": "4",
+          "admin1_name": "Bruxelles-Capitale",
+          "admin1_code": "BRU",
+          "admin2_name": "Bruxelles (19 communes)",
+          "admin2_code": "BRU",
+          "admin3_name": "Arrondissement Brussel-Hoofdstad",
+          "admin3_code": "21",
+          "source_rows": 1,
+          "chosen_by": null
+        }
       }
     },
     {
@@ -263,7 +333,21 @@
         "cell": "881fa441dbfffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "country": "BE",
+          "code": "1030",
+          "place_name": "Schaerbeek",
+          "accuracy": "4",
+          "admin1_name": "Bruxelles-Capitale",
+          "admin1_code": "BRU",
+          "admin2_name": "Bruxelles (19 communes)",
+          "admin2_code": "BRU",
+          "admin3_name": "Arrondissement Brussel-Hoofdstad",
+          "admin3_code": "21",
+          "source_rows": 1,
+          "chosen_by": null
+        }
       }
     },
     {
@@ -307,7 +391,21 @@
         "cell": "881fb46625fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "country": "FR",
+          "code": "75000",
+          "place_name": "Paris",
+          "accuracy": "5",
+          "admin1_name": "Île-de-France",
+          "admin1_code": "11",
+          "admin2_name": "Paris",
+          "admin2_code": "75",
+          "admin3_name": "Paris",
+          "admin3_code": "751",
+          "source_rows": 1,
+          "chosen_by": null
+        }
       }
     },
     {
@@ -351,7 +449,21 @@
         "cell": "881fb46625fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "country": "FR",
+          "code": "75001",
+          "place_name": "Paris",
+          "accuracy": "5",
+          "admin1_name": "Île-de-France",
+          "admin1_code": "11",
+          "admin2_name": "Paris",
+          "admin2_code": "75",
+          "admin3_name": "Paris",
+          "admin3_code": "751",
+          "source_rows": 2,
+          "chosen_by": "source_order"
+        }
       }
     },
     {
@@ -395,7 +507,21 @@
         "cell": "881fb46625fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "country": "FR",
+          "code": "75002",
+          "place_name": "Paris",
+          "accuracy": "5",
+          "admin1_name": "Île-de-France",
+          "admin1_code": "11",
+          "admin2_name": "Paris",
+          "admin2_code": "75",
+          "admin3_name": "Paris",
+          "admin3_code": "751",
+          "source_rows": 2,
+          "chosen_by": "source_order"
+        }
       }
     },
     {
@@ -452,7 +578,21 @@
             "cell": "88640d0909fffff",
             "distance_band": null,
             "candidates": [],
-            "rank_basis": null
+            "rank_basis": null,
+            "record": {
+              "country": "IN",
+              "code": "744301",
+              "place_name": "Lapathy",
+              "accuracy": "3",
+              "admin1_name": "Andaman & Nicobar Islands",
+              "admin1_code": "01",
+              "admin2_name": "Nicobar",
+              "admin2_code": "638",
+              "admin3_name": "Carnicobar",
+              "admin3_code": null,
+              "source_rows": 2,
+              "chosen_by": "source_order"
+            }
           },
           {
             "status": "matched",
@@ -483,7 +623,21 @@
             "cell": "88640d461dfffff",
             "distance_band": null,
             "candidates": [],
-            "rank_basis": null
+            "rank_basis": null,
+            "record": {
+              "country": "IN",
+              "code": "744301",
+              "place_name": "Mus",
+              "accuracy": "4",
+              "admin1_name": "Andaman & Nicobar Islands",
+              "admin1_code": "01",
+              "admin2_name": "Nicobar",
+              "admin2_code": "638",
+              "admin3_name": "Carnicobar",
+              "admin3_code": null,
+              "source_rows": 1,
+              "chosen_by": null
+            }
           },
           {
             "status": "matched",
@@ -514,7 +668,21 @@
             "cell": "88640d0b43fffff",
             "distance_band": null,
             "candidates": [],
-            "rank_basis": null
+            "rank_basis": null,
+            "record": {
+              "country": "IN",
+              "code": "744301",
+              "place_name": "Kakana",
+              "accuracy": "4",
+              "admin1_name": "Andaman & Nicobar Islands",
+              "admin1_code": "01",
+              "admin2_name": "Nicobar",
+              "admin2_code": "638",
+              "admin3_name": "Carnicobar",
+              "admin3_code": null,
+              "source_rows": 1,
+              "chosen_by": null
+            }
           },
           {
             "status": "matched",
@@ -535,7 +703,21 @@
             "cell": "8864294b41fffff",
             "distance_band": null,
             "candidates": [],
-            "rank_basis": null
+            "rank_basis": null,
+            "record": {
+              "country": "IN",
+              "code": "744301",
+              "place_name": "Sawai",
+              "accuracy": "4",
+              "admin1_name": "Andaman & Nicobar Islands",
+              "admin1_code": "01",
+              "admin2_name": "Nicobar",
+              "admin2_code": "638",
+              "admin3_name": "Carnicobar",
+              "admin3_code": null,
+              "source_rows": 1,
+              "chosen_by": null
+            }
           }
         ],
         "rank_basis": "population"
@@ -579,7 +761,21 @@
         "cell": "88640d0909fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "country": "IN",
+          "code": "744302",
+          "place_name": "Campbelbay",
+          "accuracy": "1",
+          "admin1_name": "Andaman & Nicobar Islands",
+          "admin1_code": "01",
+          "admin2_name": "Nicobar",
+          "admin2_code": "638",
+          "admin3_name": "Nancowrie",
+          "admin3_code": null,
+          "source_rows": 6,
+          "chosen_by": "source_order"
+        }
       }
     },
     {
@@ -620,7 +816,21 @@
         "cell": "88640d0909fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "country": "IN",
+          "code": "744303",
+          "place_name": "Chowra",
+          "accuracy": "1",
+          "admin1_name": "Andaman & Nicobar Islands",
+          "admin1_code": "01",
+          "admin2_name": "Nicobar",
+          "admin2_code": "638",
+          "admin3_name": "Nancowrie",
+          "admin3_code": null,
+          "source_rows": 5,
+          "chosen_by": "source_order"
+        }
       }
     },
     {
@@ -661,7 +871,21 @@
         "cell": "881fa3c9e1fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "country": "LU",
+          "code": "L-4968",
+          "place_name": "Schouweiler",
+          "accuracy": "6",
+          "admin1_name": "Capellen",
+          "admin1_code": "CA",
+          "admin2_name": "Dippach",
+          "admin2_code": "03",
+          "admin3_name": null,
+          "admin3_code": null,
+          "source_rows": 1,
+          "chosen_by": null
+        }
       }
     },
     {
@@ -721,7 +945,21 @@
             "cell": "881fa3c98dfffff",
             "distance_band": null,
             "candidates": [],
-            "rank_basis": null
+            "rank_basis": null,
+            "record": {
+              "country": "LU",
+              "code": "L-4970",
+              "place_name": "Sprinkange",
+              "accuracy": "6",
+              "admin1_name": "Capellen",
+              "admin1_code": "CA",
+              "admin2_name": "Dippach",
+              "admin2_code": "03",
+              "admin3_name": null,
+              "admin3_code": null,
+              "source_rows": 1,
+              "chosen_by": null
+            }
           },
           {
             "status": "matched",
@@ -752,7 +990,21 @@
             "cell": "881fa3c987fffff",
             "distance_band": null,
             "candidates": [],
-            "rank_basis": null
+            "rank_basis": null,
+            "record": {
+              "country": "LU",
+              "code": "L-4970",
+              "place_name": "Bettange-sur-Mess",
+              "accuracy": "6",
+              "admin1_name": "Capellen",
+              "admin1_code": "CA",
+              "admin2_name": "Dippach",
+              "admin2_code": "03",
+              "admin3_name": null,
+              "admin3_code": null,
+              "source_rows": 1,
+              "chosen_by": null
+            }
           }
         ],
         "rank_basis": "population"
@@ -796,7 +1048,21 @@
         "cell": "881fa3c9bdfffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "country": "LU",
+          "code": "L-4971",
+          "place_name": "Bettange-sur-Mess",
+          "accuracy": "6",
+          "admin1_name": "Capellen",
+          "admin1_code": "CA",
+          "admin2_name": "Dippach",
+          "admin2_code": "03",
+          "admin3_name": null,
+          "admin3_code": null,
+          "source_rows": 1,
+          "chosen_by": null
+        }
       }
     },
     {
@@ -856,7 +1122,21 @@
             "cell": "882da90405fffff",
             "distance_band": null,
             "candidates": [],
-            "rank_basis": null
+            "rank_basis": null,
+            "record": {
+              "country": "TR",
+              "code": "02700",
+              "place_name": "Güzelsu",
+              "accuracy": "4",
+              "admin1_name": "Adiyaman",
+              "admin1_code": "02",
+              "admin2_name": "Gerger",
+              "admin2_code": "8631677",
+              "admin3_name": null,
+              "admin3_code": null,
+              "source_rows": 1,
+              "chosen_by": null
+            }
           },
           {
             "status": "matched",
@@ -887,7 +1167,21 @@
             "cell": "882da9a947fffff",
             "distance_band": null,
             "candidates": [],
-            "rank_basis": null
+            "rank_basis": null,
+            "record": {
+              "country": "TR",
+              "code": "02700",
+              "place_name": "Gürgenli",
+              "accuracy": "4",
+              "admin1_name": "Adiyaman",
+              "admin1_code": "02",
+              "admin2_name": "Gerger",
+              "admin2_code": "8631677",
+              "admin3_name": null,
+              "admin3_code": null,
+              "source_rows": 1,
+              "chosen_by": null
+            }
           },
           {
             "status": "matched",
@@ -918,7 +1212,21 @@
             "cell": "882da93607fffff",
             "distance_band": null,
             "candidates": [],
-            "rank_basis": null
+            "rank_basis": null,
+            "record": {
+              "country": "TR",
+              "code": "02700",
+              "place_name": "Yenibardak",
+              "accuracy": "4",
+              "admin1_name": "Adiyaman",
+              "admin1_code": "02",
+              "admin2_name": "Gerger",
+              "admin2_code": "8631677",
+              "admin3_name": null,
+              "admin3_code": null,
+              "source_rows": 1,
+              "chosen_by": null
+            }
           },
           {
             "status": "matched",
@@ -949,7 +1257,21 @@
             "cell": "882da905cbfffff",
             "distance_band": null,
             "candidates": [],
-            "rank_basis": null
+            "rank_basis": null,
+            "record": {
+              "country": "TR",
+              "code": "02700",
+              "place_name": "Beşgöze",
+              "accuracy": "4",
+              "admin1_name": "Adiyaman",
+              "admin1_code": "02",
+              "admin2_name": "Gerger",
+              "admin2_code": "8631677",
+              "admin3_name": null,
+              "admin3_code": null,
+              "source_rows": 1,
+              "chosen_by": null
+            }
           },
           {
             "status": "matched",
@@ -980,7 +1302,21 @@
             "cell": "882da904d9fffff",
             "distance_band": null,
             "candidates": [],
-            "rank_basis": null
+            "rank_basis": null,
+            "record": {
+              "country": "TR",
+              "code": "02700",
+              "place_name": "Seyitmahmut",
+              "accuracy": "4",
+              "admin1_name": "Adiyaman",
+              "admin1_code": "02",
+              "admin2_name": "Gerger",
+              "admin2_code": "8631677",
+              "admin3_name": null,
+              "admin3_code": null,
+              "source_rows": 1,
+              "chosen_by": null
+            }
           },
           {
             "status": "matched",
@@ -1011,7 +1347,21 @@
             "cell": "882da904e5fffff",
             "distance_band": null,
             "candidates": [],
-            "rank_basis": null
+            "rank_basis": null,
+            "record": {
+              "country": "TR",
+              "code": "02700",
+              "place_name": "Korulu",
+              "accuracy": "4",
+              "admin1_name": "Adiyaman",
+              "admin1_code": "02",
+              "admin2_name": "Gerger",
+              "admin2_code": "8631677",
+              "admin3_name": null,
+              "admin3_code": null,
+              "source_rows": 1,
+              "chosen_by": null
+            }
           },
           {
             "status": "matched",
@@ -1042,7 +1392,21 @@
             "cell": "882da93685fffff",
             "distance_band": null,
             "candidates": [],
-            "rank_basis": null
+            "rank_basis": null,
+            "record": {
+              "country": "TR",
+              "code": "02700",
+              "place_name": "Cevizpinar",
+              "accuracy": "4",
+              "admin1_name": "Adiyaman",
+              "admin1_code": "02",
+              "admin2_name": "Gerger",
+              "admin2_code": "8631677",
+              "admin3_name": null,
+              "admin3_code": null,
+              "source_rows": 1,
+              "chosen_by": null
+            }
           },
           {
             "status": "matched",
@@ -1073,7 +1437,21 @@
             "cell": "882da9068bfffff",
             "distance_band": null,
             "candidates": [],
-            "rank_basis": null
+            "rank_basis": null,
+            "record": {
+              "country": "TR",
+              "code": "02700",
+              "place_name": "Yayladali",
+              "accuracy": "4",
+              "admin1_name": "Adiyaman",
+              "admin1_code": "02",
+              "admin2_name": "Gerger",
+              "admin2_code": "8631677",
+              "admin3_name": null,
+              "admin3_code": null,
+              "source_rows": 1,
+              "chosen_by": null
+            }
           },
           {
             "status": "matched",
@@ -1104,7 +1482,21 @@
             "cell": "882da9348bfffff",
             "distance_band": null,
             "candidates": [],
-            "rank_basis": null
+            "rank_basis": null,
+            "record": {
+              "country": "TR",
+              "code": "02700",
+              "place_name": "Ortaca",
+              "accuracy": "4",
+              "admin1_name": "Adiyaman",
+              "admin1_code": "02",
+              "admin2_name": "Gerger",
+              "admin2_code": "8631677",
+              "admin3_name": null,
+              "admin3_code": null,
+              "source_rows": 1,
+              "chosen_by": null
+            }
           },
           {
             "status": "matched",
@@ -1135,7 +1527,21 @@
             "cell": "882da91487fffff",
             "distance_band": null,
             "candidates": [],
-            "rank_basis": null
+            "rank_basis": null,
+            "record": {
+              "country": "TR",
+              "code": "02700",
+              "place_name": "Sutepe",
+              "accuracy": "4",
+              "admin1_name": "Adiyaman",
+              "admin1_code": "02",
+              "admin2_name": "Gerger",
+              "admin2_code": "8631677",
+              "admin3_name": null,
+              "admin3_code": null,
+              "source_rows": 1,
+              "chosen_by": null
+            }
           },
           {
             "status": "matched",
@@ -1166,7 +1572,21 @@
             "cell": "882da9356bfffff",
             "distance_band": null,
             "candidates": [],
-            "rank_basis": null
+            "rank_basis": null,
+            "record": {
+              "country": "TR",
+              "code": "02700",
+              "place_name": "Gözpinar",
+              "accuracy": "4",
+              "admin1_name": "Adiyaman",
+              "admin1_code": "02",
+              "admin2_name": "Gerger",
+              "admin2_code": "8631677",
+              "admin3_name": null,
+              "admin3_code": null,
+              "source_rows": 1,
+              "chosen_by": null
+            }
           },
           {
             "status": "matched",
@@ -1197,7 +1617,21 @@
             "cell": "882da93159fffff",
             "distance_band": null,
             "candidates": [],
-            "rank_basis": null
+            "rank_basis": null,
+            "record": {
+              "country": "TR",
+              "code": "02700",
+              "place_name": "Yağmurlu",
+              "accuracy": "4",
+              "admin1_name": "Adiyaman",
+              "admin1_code": "02",
+              "admin2_name": "Gerger",
+              "admin2_code": "8631677",
+              "admin3_name": null,
+              "admin3_code": null,
+              "source_rows": 1,
+              "chosen_by": null
+            }
           },
           {
             "status": "matched",
@@ -1228,7 +1662,21 @@
             "cell": "882da93437fffff",
             "distance_band": null,
             "candidates": [],
-            "rank_basis": null
+            "rank_basis": null,
+            "record": {
+              "country": "TR",
+              "code": "02700",
+              "place_name": "Konacik",
+              "accuracy": "4",
+              "admin1_name": "Adiyaman",
+              "admin1_code": "02",
+              "admin2_name": "Gerger",
+              "admin2_code": "8631677",
+              "admin3_name": null,
+              "admin3_code": null,
+              "source_rows": 1,
+              "chosen_by": null
+            }
           },
           {
             "status": "matched",
@@ -1259,7 +1707,21 @@
             "cell": "882da93203fffff",
             "distance_band": null,
             "candidates": [],
-            "rank_basis": null
+            "rank_basis": null,
+            "record": {
+              "country": "TR",
+              "code": "02700",
+              "place_name": "Yukaridağlica",
+              "accuracy": "4",
+              "admin1_name": "Adiyaman",
+              "admin1_code": "02",
+              "admin2_name": "Gerger",
+              "admin2_code": "8631677",
+              "admin3_name": null,
+              "admin3_code": null,
+              "source_rows": 1,
+              "chosen_by": null
+            }
           },
           {
             "status": "matched",
@@ -1290,7 +1752,21 @@
             "cell": "882da906c9fffff",
             "distance_band": null,
             "candidates": [],
-            "rank_basis": null
+            "rank_basis": null,
+            "record": {
+              "country": "TR",
+              "code": "02700",
+              "place_name": "Gündoğdu",
+              "accuracy": "4",
+              "admin1_name": "Adiyaman",
+              "admin1_code": "02",
+              "admin2_name": "Gerger",
+              "admin2_code": "8631677",
+              "admin3_name": null,
+              "admin3_code": null,
+              "source_rows": 1,
+              "chosen_by": null
+            }
           },
           {
             "status": "matched",
@@ -1321,7 +1797,21 @@
             "cell": "882da9ba6bfffff",
             "distance_band": null,
             "candidates": [],
-            "rank_basis": null
+            "rank_basis": null,
+            "record": {
+              "country": "TR",
+              "code": "02700",
+              "place_name": "Geçitli",
+              "accuracy": "4",
+              "admin1_name": "Adiyaman",
+              "admin1_code": "02",
+              "admin2_name": "Gerger",
+              "admin2_code": "8631677",
+              "admin3_name": null,
+              "admin3_code": null,
+              "source_rows": 1,
+              "chosen_by": null
+            }
           },
           {
             "status": "matched",
@@ -1352,7 +1842,21 @@
             "cell": "882da93003fffff",
             "distance_band": null,
             "candidates": [],
-            "rank_basis": null
+            "rank_basis": null,
+            "record": {
+              "country": "TR",
+              "code": "02700",
+              "place_name": "Üçkaya",
+              "accuracy": "4",
+              "admin1_name": "Adiyaman",
+              "admin1_code": "02",
+              "admin2_name": "Gerger",
+              "admin2_code": "8631677",
+              "admin3_name": null,
+              "admin3_code": null,
+              "source_rows": 1,
+              "chosen_by": null
+            }
           },
           {
             "status": "matched",
@@ -1383,7 +1887,21 @@
             "cell": "882da91497fffff",
             "distance_band": null,
             "candidates": [],
-            "rank_basis": null
+            "rank_basis": null,
+            "record": {
+              "country": "TR",
+              "code": "02700",
+              "place_name": "Kütüklü",
+              "accuracy": "4",
+              "admin1_name": "Adiyaman",
+              "admin1_code": "02",
+              "admin2_name": "Gerger",
+              "admin2_code": "8631677",
+              "admin3_name": null,
+              "admin3_code": null,
+              "source_rows": 1,
+              "chosen_by": null
+            }
           },
           {
             "status": "matched",
@@ -1414,7 +1932,21 @@
             "cell": "882da93465fffff",
             "distance_band": null,
             "candidates": [],
-            "rank_basis": null
+            "rank_basis": null,
+            "record": {
+              "country": "TR",
+              "code": "02700",
+              "place_name": "Onevler",
+              "accuracy": "4",
+              "admin1_name": "Adiyaman",
+              "admin1_code": "02",
+              "admin2_name": "Gerger",
+              "admin2_code": "8631677",
+              "admin3_name": null,
+              "admin3_code": null,
+              "source_rows": 1,
+              "chosen_by": null
+            }
           },
           {
             "status": "matched",
@@ -1445,7 +1977,21 @@
             "cell": "882da9a90bfffff",
             "distance_band": null,
             "candidates": [],
-            "rank_basis": null
+            "rank_basis": null,
+            "record": {
+              "country": "TR",
+              "code": "02700",
+              "place_name": "Güngörmüş",
+              "accuracy": "4",
+              "admin1_name": "Adiyaman",
+              "admin1_code": "02",
+              "admin2_name": "Gerger",
+              "admin2_code": "8631677",
+              "admin3_name": null,
+              "admin3_code": null,
+              "source_rows": 1,
+              "chosen_by": null
+            }
           },
           {
             "status": "matched",
@@ -1476,7 +2022,21 @@
             "cell": "882da93349fffff",
             "distance_band": null,
             "candidates": [],
-            "rank_basis": null
+            "rank_basis": null,
+            "record": {
+              "country": "TR",
+              "code": "02700",
+              "place_name": "Açma",
+              "accuracy": "4",
+              "admin1_name": "Adiyaman",
+              "admin1_code": "02",
+              "admin2_name": "Gerger",
+              "admin2_code": "8631677",
+              "admin3_name": null,
+              "admin3_code": null,
+              "source_rows": 1,
+              "chosen_by": null
+            }
           },
           {
             "status": "matched",
@@ -1507,7 +2067,21 @@
             "cell": "882da93155fffff",
             "distance_band": null,
             "candidates": [],
-            "rank_basis": null
+            "rank_basis": null,
+            "record": {
+              "country": "TR",
+              "code": "02700",
+              "place_name": "Beybostan",
+              "accuracy": "4",
+              "admin1_name": "Adiyaman",
+              "admin1_code": "02",
+              "admin2_name": "Gerger",
+              "admin2_code": "8631677",
+              "admin3_name": null,
+              "admin3_code": null,
+              "source_rows": 1,
+              "chosen_by": null
+            }
           },
           {
             "status": "matched",
@@ -1538,7 +2112,21 @@
             "cell": "882da93083fffff",
             "distance_band": null,
             "candidates": [],
-            "rank_basis": null
+            "rank_basis": null,
+            "record": {
+              "country": "TR",
+              "code": "02700",
+              "place_name": "Gönen",
+              "accuracy": "4",
+              "admin1_name": "Adiyaman",
+              "admin1_code": "02",
+              "admin2_name": "Gerger",
+              "admin2_code": "8631677",
+              "admin3_name": null,
+              "admin3_code": null,
+              "source_rows": 1,
+              "chosen_by": null
+            }
           },
           {
             "status": "matched",
@@ -1569,7 +2157,21 @@
             "cell": "882da904d7fffff",
             "distance_band": null,
             "candidates": [],
-            "rank_basis": null
+            "rank_basis": null,
+            "record": {
+              "country": "TR",
+              "code": "02700",
+              "place_name": "Köklüce",
+              "accuracy": "4",
+              "admin1_name": "Adiyaman",
+              "admin1_code": "02",
+              "admin2_name": "Gerger",
+              "admin2_code": "8631677",
+              "admin3_name": null,
+              "admin3_code": null,
+              "source_rows": 1,
+              "chosen_by": null
+            }
           },
           {
             "status": "matched",
@@ -1600,7 +2202,21 @@
             "cell": "882da932a9fffff",
             "distance_band": null,
             "candidates": [],
-            "rank_basis": null
+            "rank_basis": null,
+            "record": {
+              "country": "TR",
+              "code": "02700",
+              "place_name": "Eskikent",
+              "accuracy": "4",
+              "admin1_name": "Adiyaman",
+              "admin1_code": "02",
+              "admin2_name": "Gerger",
+              "admin2_code": "8631677",
+              "admin3_name": null,
+              "admin3_code": null,
+              "source_rows": 1,
+              "chosen_by": null
+            }
           },
           {
             "status": "matched",
@@ -1631,7 +2247,21 @@
             "cell": "882da9a991fffff",
             "distance_band": null,
             "candidates": [],
-            "rank_basis": null
+            "rank_basis": null,
+            "record": {
+              "country": "TR",
+              "code": "02700",
+              "place_name": "Çamiçi",
+              "accuracy": "4",
+              "admin1_name": "Adiyaman",
+              "admin1_code": "02",
+              "admin2_name": "Gerger",
+              "admin2_code": "8631677",
+              "admin3_name": null,
+              "admin3_code": null,
+              "source_rows": 1,
+              "chosen_by": null
+            }
           },
           {
             "status": "matched",
@@ -1662,7 +2292,21 @@
             "cell": "882da93059fffff",
             "distance_band": null,
             "candidates": [],
-            "rank_basis": null
+            "rank_basis": null,
+            "record": {
+              "country": "TR",
+              "code": "02700",
+              "place_name": "Gerger",
+              "accuracy": "4",
+              "admin1_name": "Adiyaman",
+              "admin1_code": "02",
+              "admin2_name": "Gerger",
+              "admin2_code": "8631677",
+              "admin3_name": null,
+              "admin3_code": null,
+              "source_rows": 1,
+              "chosen_by": null
+            }
           },
           {
             "status": "matched",
@@ -1693,7 +2337,21 @@
             "cell": "882da906ddfffff",
             "distance_band": null,
             "candidates": [],
-            "rank_basis": null
+            "rank_basis": null,
+            "record": {
+              "country": "TR",
+              "code": "02700",
+              "place_name": "Çifthisar",
+              "accuracy": "4",
+              "admin1_name": "Adiyaman",
+              "admin1_code": "02",
+              "admin2_name": "Gerger",
+              "admin2_code": "8631677",
+              "admin3_name": null,
+              "admin3_code": null,
+              "source_rows": 1,
+              "chosen_by": null
+            }
           },
           {
             "status": "matched",
@@ -1724,7 +2382,21 @@
             "cell": "882da93427fffff",
             "distance_band": null,
             "candidates": [],
-            "rank_basis": null
+            "rank_basis": null,
+            "record": {
+              "country": "TR",
+              "code": "02700",
+              "place_name": "Budakli",
+              "accuracy": "4",
+              "admin1_name": "Adiyaman",
+              "admin1_code": "02",
+              "admin2_name": "Gerger",
+              "admin2_code": "8631677",
+              "admin3_name": null,
+              "admin3_code": null,
+              "source_rows": 1,
+              "chosen_by": null
+            }
           },
           {
             "status": "matched",
@@ -1755,7 +2427,21 @@
             "cell": "882da9a9cbfffff",
             "distance_band": null,
             "candidates": [],
-            "rank_basis": null
+            "rank_basis": null,
+            "record": {
+              "country": "TR",
+              "code": "02700",
+              "place_name": "Ağaçli",
+              "accuracy": "4",
+              "admin1_name": "Adiyaman",
+              "admin1_code": "02",
+              "admin2_name": "Gerger",
+              "admin2_code": "8631677",
+              "admin3_name": null,
+              "admin3_code": null,
+              "source_rows": 1,
+              "chosen_by": null
+            }
           },
           {
             "status": "matched",
@@ -1786,7 +2472,21 @@
             "cell": "882da9adb1fffff",
             "distance_band": null,
             "candidates": [],
-            "rank_basis": null
+            "rank_basis": null,
+            "record": {
+              "country": "TR",
+              "code": "02700",
+              "place_name": "Demirtaş",
+              "accuracy": "4",
+              "admin1_name": "Adiyaman",
+              "admin1_code": "02",
+              "admin2_name": "Gerger",
+              "admin2_code": "8631677",
+              "admin3_name": null,
+              "admin3_code": null,
+              "source_rows": 1,
+              "chosen_by": null
+            }
           },
           {
             "status": "matched",
@@ -1817,7 +2517,21 @@
             "cell": "882da93221fffff",
             "distance_band": null,
             "candidates": [],
-            "rank_basis": null
+            "rank_basis": null,
+            "record": {
+              "country": "TR",
+              "code": "02700",
+              "place_name": "Dağdeviren",
+              "accuracy": "3",
+              "admin1_name": "Adiyaman",
+              "admin1_code": "02",
+              "admin2_name": "Gerger",
+              "admin2_code": "8631677",
+              "admin3_name": null,
+              "admin3_code": null,
+              "source_rows": 9,
+              "chosen_by": "source_order"
+            }
           },
           {
             "status": "matched",
@@ -1848,7 +2562,21 @@
             "cell": "882da9a9c9fffff",
             "distance_band": null,
             "candidates": [],
-            "rank_basis": null
+            "rank_basis": null,
+            "record": {
+              "country": "TR",
+              "code": "02700",
+              "place_name": "Saraycik",
+              "accuracy": "4",
+              "admin1_name": "Adiyaman",
+              "admin1_code": "02",
+              "admin2_name": "Gerger",
+              "admin2_code": "8631677",
+              "admin3_name": null,
+              "admin3_code": null,
+              "source_rows": 2,
+              "chosen_by": "source_order"
+            }
           },
           {
             "status": "matched",
@@ -1879,7 +2607,21 @@
             "cell": "882da90415fffff",
             "distance_band": null,
             "candidates": [],
-            "rank_basis": null
+            "rank_basis": null,
+            "record": {
+              "country": "TR",
+              "code": "02700",
+              "place_name": "Gümüşkaşik",
+              "accuracy": "4",
+              "admin1_name": "Adiyaman",
+              "admin1_code": "02",
+              "admin2_name": "Gerger",
+              "admin2_code": "8631677",
+              "admin3_name": null,
+              "admin3_code": null,
+              "source_rows": 1,
+              "chosen_by": null
+            }
           },
           {
             "status": "matched",
@@ -1910,7 +2652,21 @@
             "cell": "882da93709fffff",
             "distance_band": null,
             "candidates": [],
-            "rank_basis": null
+            "rank_basis": null,
+            "record": {
+              "country": "TR",
+              "code": "02700",
+              "place_name": "Dallarca",
+              "accuracy": "4",
+              "admin1_name": "Adiyaman",
+              "admin1_code": "02",
+              "admin2_name": "Gerger",
+              "admin2_code": "8631677",
+              "admin3_name": null,
+              "admin3_code": null,
+              "source_rows": 1,
+              "chosen_by": null
+            }
           },
           {
             "status": "matched",
@@ -1941,7 +2697,21 @@
             "cell": "882da930c7fffff",
             "distance_band": null,
             "candidates": [],
-            "rank_basis": null
+            "rank_basis": null,
+            "record": {
+              "country": "TR",
+              "code": "02700",
+              "place_name": "Kaşyazi",
+              "accuracy": "4",
+              "admin1_name": "Adiyaman",
+              "admin1_code": "02",
+              "admin2_name": "Gerger",
+              "admin2_code": "8631677",
+              "admin3_name": null,
+              "admin3_code": null,
+              "source_rows": 1,
+              "chosen_by": null
+            }
           },
           {
             "status": "matched",
@@ -1972,7 +2742,21 @@
             "cell": "882da93269fffff",
             "distance_band": null,
             "candidates": [],
-            "rank_basis": null
+            "rank_basis": null,
+            "record": {
+              "country": "TR",
+              "code": "02700",
+              "place_name": "Burçakli",
+              "accuracy": "4",
+              "admin1_name": "Adiyaman",
+              "admin1_code": "02",
+              "admin2_name": "Gerger",
+              "admin2_code": "8631677",
+              "admin3_name": null,
+              "admin3_code": null,
+              "source_rows": 1,
+              "chosen_by": null
+            }
           }
         ],
         "rank_basis": "population"
@@ -2038,7 +2822,21 @@
             "cell": "882da9ce53fffff",
             "distance_band": null,
             "candidates": [],
-            "rank_basis": null
+            "rank_basis": null,
+            "record": {
+              "country": "TR",
+              "code": "02800",
+              "place_name": "Samsat",
+              "accuracy": "4",
+              "admin1_name": "Adiyaman",
+              "admin1_code": "02",
+              "admin2_name": "Samsat",
+              "admin2_code": "8631678",
+              "admin3_name": null,
+              "admin3_code": null,
+              "source_rows": 1,
+              "chosen_by": null
+            }
           },
           {
             "status": "matched",
@@ -2069,7 +2867,21 @@
             "cell": "882da9c531fffff",
             "distance_band": null,
             "candidates": [],
-            "rank_basis": null
+            "rank_basis": null,
+            "record": {
+              "country": "TR",
+              "code": "02800",
+              "place_name": "Taşkuyu",
+              "accuracy": "4",
+              "admin1_name": "Adiyaman",
+              "admin1_code": "02",
+              "admin2_name": "Samsat",
+              "admin2_code": "8631678",
+              "admin3_name": null,
+              "admin3_code": null,
+              "source_rows": 1,
+              "chosen_by": null
+            }
           },
           {
             "status": "matched",
@@ -2100,7 +2912,21 @@
             "cell": "882da9c657fffff",
             "distance_band": null,
             "candidates": [],
-            "rank_basis": null
+            "rank_basis": null,
+            "record": {
+              "country": "TR",
+              "code": "02800",
+              "place_name": "Kuştepe",
+              "accuracy": "4",
+              "admin1_name": "Adiyaman",
+              "admin1_code": "02",
+              "admin2_name": "Samsat",
+              "admin2_code": "8631678",
+              "admin3_name": null,
+              "admin3_code": null,
+              "source_rows": 1,
+              "chosen_by": null
+            }
           },
           {
             "status": "matched",
@@ -2131,7 +2957,21 @@
             "cell": "882da9c521fffff",
             "distance_band": null,
             "candidates": [],
-            "rank_basis": null
+            "rank_basis": null,
+            "record": {
+              "country": "TR",
+              "code": "02800",
+              "place_name": "Uzuntepe",
+              "accuracy": "4",
+              "admin1_name": "Adiyaman",
+              "admin1_code": "02",
+              "admin2_name": "Samsat",
+              "admin2_code": "8631678",
+              "admin3_name": null,
+              "admin3_code": null,
+              "source_rows": 1,
+              "chosen_by": null
+            }
           },
           {
             "status": "matched",
@@ -2162,7 +3002,21 @@
             "cell": "882da9ce01fffff",
             "distance_band": null,
             "candidates": [],
-            "rank_basis": null
+            "rank_basis": null,
+            "record": {
+              "country": "TR",
+              "code": "02800",
+              "place_name": "Yarimbağ",
+              "accuracy": "4",
+              "admin1_name": "Adiyaman",
+              "admin1_code": "02",
+              "admin2_name": "Samsat",
+              "admin2_code": "8631678",
+              "admin3_name": null,
+              "admin3_code": null,
+              "source_rows": 1,
+              "chosen_by": null
+            }
           },
           {
             "status": "matched",
@@ -2193,7 +3047,21 @@
             "cell": "882da9c555fffff",
             "distance_band": null,
             "candidates": [],
-            "rank_basis": null
+            "rank_basis": null,
+            "record": {
+              "country": "TR",
+              "code": "02800",
+              "place_name": "Doğanca",
+              "accuracy": "4",
+              "admin1_name": "Adiyaman",
+              "admin1_code": "02",
+              "admin2_name": "Samsat",
+              "admin2_code": "8631678",
+              "admin3_name": null,
+              "admin3_code": null,
+              "source_rows": 1,
+              "chosen_by": null
+            }
           },
           {
             "status": "matched",
@@ -2224,7 +3092,21 @@
             "cell": "882da9ce67fffff",
             "distance_band": null,
             "candidates": [],
-            "rank_basis": null
+            "rank_basis": null,
+            "record": {
+              "country": "TR",
+              "code": "02800",
+              "place_name": "Kirmacik",
+              "accuracy": "4",
+              "admin1_name": "Adiyaman",
+              "admin1_code": "02",
+              "admin2_name": "Samsat",
+              "admin2_code": "8631678",
+              "admin3_name": null,
+              "admin3_code": null,
+              "source_rows": 1,
+              "chosen_by": null
+            }
           },
           {
             "status": "matched",
@@ -2255,7 +3137,21 @@
             "cell": "882da9c583fffff",
             "distance_band": null,
             "candidates": [],
-            "rank_basis": null
+            "rank_basis": null,
+            "record": {
+              "country": "TR",
+              "code": "02800",
+              "place_name": "Çiçek",
+              "accuracy": "4",
+              "admin1_name": "Adiyaman",
+              "admin1_code": "02",
+              "admin2_name": "Samsat",
+              "admin2_code": "8631678",
+              "admin3_name": null,
+              "admin3_code": null,
+              "source_rows": 1,
+              "chosen_by": null
+            }
           },
           {
             "status": "matched",
@@ -2286,7 +3182,21 @@
             "cell": "882da9c569fffff",
             "distance_band": null,
             "candidates": [],
-            "rank_basis": null
+            "rank_basis": null,
+            "record": {
+              "country": "TR",
+              "code": "02800",
+              "place_name": "Göltarla",
+              "accuracy": "4",
+              "admin1_name": "Adiyaman",
+              "admin1_code": "02",
+              "admin2_name": "Samsat",
+              "admin2_code": "8631678",
+              "admin3_name": null,
+              "admin3_code": null,
+              "source_rows": 1,
+              "chosen_by": null
+            }
           },
           {
             "status": "matched",
@@ -2317,7 +3227,21 @@
             "cell": "882da9c0e5fffff",
             "distance_band": null,
             "candidates": [],
-            "rank_basis": null
+            "rank_basis": null,
+            "record": {
+              "country": "TR",
+              "code": "02800",
+              "place_name": "Bağarasi",
+              "accuracy": "4",
+              "admin1_name": "Adiyaman",
+              "admin1_code": "02",
+              "admin2_name": "Samsat",
+              "admin2_code": "8631678",
+              "admin3_name": null,
+              "admin3_code": null,
+              "source_rows": 1,
+              "chosen_by": null
+            }
           },
           {
             "status": "matched",
@@ -2348,7 +3272,21 @@
             "cell": "882da9ce4dfffff",
             "distance_band": null,
             "candidates": [],
-            "rank_basis": null
+            "rank_basis": null,
+            "record": {
+              "country": "TR",
+              "code": "02800",
+              "place_name": "Ovacik",
+              "accuracy": "4",
+              "admin1_name": "Adiyaman",
+              "admin1_code": "02",
+              "admin2_name": "Samsat",
+              "admin2_code": "8631678",
+              "admin3_name": null,
+              "admin3_code": null,
+              "source_rows": 1,
+              "chosen_by": null
+            }
           },
           {
             "status": "matched",
@@ -2379,7 +3317,21 @@
             "cell": "882da9c1cbfffff",
             "distance_band": null,
             "candidates": [],
-            "rank_basis": null
+            "rank_basis": null,
+            "record": {
+              "country": "TR",
+              "code": "02800",
+              "place_name": "Bayirli",
+              "accuracy": "4",
+              "admin1_name": "Adiyaman",
+              "admin1_code": "02",
+              "admin2_name": "Samsat",
+              "admin2_code": "8631678",
+              "admin3_name": null,
+              "admin3_code": null,
+              "source_rows": 1,
+              "chosen_by": null
+            }
           },
           {
             "status": "matched",
@@ -2410,7 +3362,21 @@
             "cell": "882da9c1a9fffff",
             "distance_band": null,
             "candidates": [],
-            "rank_basis": null
+            "rank_basis": null,
+            "record": {
+              "country": "TR",
+              "code": "02800",
+              "place_name": "Kizilöz",
+              "accuracy": "4",
+              "admin1_name": "Adiyaman",
+              "admin1_code": "02",
+              "admin2_name": "Samsat",
+              "admin2_code": "8631678",
+              "admin3_name": null,
+              "admin3_code": null,
+              "source_rows": 1,
+              "chosen_by": null
+            }
           },
           {
             "status": "matched",
@@ -2441,7 +3407,21 @@
             "cell": "882da9c503fffff",
             "distance_band": null,
             "candidates": [],
-            "rank_basis": null
+            "rank_basis": null,
+            "record": {
+              "country": "TR",
+              "code": "02800",
+              "place_name": "Akdamar",
+              "accuracy": "4",
+              "admin1_name": "Adiyaman",
+              "admin1_code": "02",
+              "admin2_name": "Samsat",
+              "admin2_code": "8631678",
+              "admin3_name": null,
+              "admin3_code": null,
+              "source_rows": 1,
+              "chosen_by": null
+            }
           },
           {
             "status": "matched",
@@ -2472,7 +3452,21 @@
             "cell": "882da9cee3fffff",
             "distance_band": null,
             "candidates": [],
-            "rank_basis": null
+            "rank_basis": null,
+            "record": {
+              "country": "TR",
+              "code": "02800",
+              "place_name": "Kovanoluk",
+              "accuracy": "4",
+              "admin1_name": "Adiyaman",
+              "admin1_code": "02",
+              "admin2_name": "Samsat",
+              "admin2_code": "8631678",
+              "admin3_name": null,
+              "admin3_code": null,
+              "source_rows": 1,
+              "chosen_by": null
+            }
           },
           {
             "status": "matched",
@@ -2503,7 +3497,21 @@
             "cell": "882da9ced7fffff",
             "distance_band": null,
             "candidates": [],
-            "rank_basis": null
+            "rank_basis": null,
+            "record": {
+              "country": "TR",
+              "code": "02800",
+              "place_name": "Tepeönü",
+              "accuracy": "4",
+              "admin1_name": "Adiyaman",
+              "admin1_code": "02",
+              "admin2_name": "Samsat",
+              "admin2_code": "8631678",
+              "admin3_name": null,
+              "admin3_code": null,
+              "source_rows": 1,
+              "chosen_by": null
+            }
           },
           {
             "status": "matched",
@@ -2534,7 +3542,21 @@
             "cell": "882da9c567fffff",
             "distance_band": null,
             "candidates": [],
-            "rank_basis": null
+            "rank_basis": null,
+            "record": {
+              "country": "TR",
+              "code": "02800",
+              "place_name": "Gülpinar",
+              "accuracy": "3",
+              "admin1_name": "Adiyaman",
+              "admin1_code": "02",
+              "admin2_name": "Samsat",
+              "admin2_code": "8631678",
+              "admin3_name": null,
+              "admin3_code": null,
+              "source_rows": 1,
+              "chosen_by": null
+            }
           }
         ],
         "rank_basis": "population"
@@ -2600,7 +3622,21 @@
             "cell": "882da9825dfffff",
             "distance_band": null,
             "candidates": [],
-            "rank_basis": null
+            "rank_basis": null,
+            "record": {
+              "country": "TR",
+              "code": "02600",
+              "place_name": "Çelikhan",
+              "accuracy": "4",
+              "admin1_name": "Adiyaman",
+              "admin1_code": "02",
+              "admin2_name": "Çelikhan",
+              "admin2_code": "8631680",
+              "admin3_name": null,
+              "admin3_code": null,
+              "source_rows": 1,
+              "chosen_by": null
+            }
           },
           {
             "status": "matched",
@@ -2631,7 +3667,21 @@
             "cell": "882da9998dfffff",
             "distance_band": null,
             "candidates": [],
-            "rank_basis": null
+            "rank_basis": null,
+            "record": {
+              "country": "TR",
+              "code": "02600",
+              "place_name": "Yeşiltepe",
+              "accuracy": "4",
+              "admin1_name": "Adiyaman",
+              "admin1_code": "02",
+              "admin2_name": "Çelikhan",
+              "admin2_code": "8631680",
+              "admin3_name": null,
+              "admin3_code": null,
+              "source_rows": 1,
+              "chosen_by": null
+            }
           },
           {
             "status": "matched",
@@ -2662,7 +3712,21 @@
             "cell": "882da9876bfffff",
             "distance_band": null,
             "candidates": [],
-            "rank_basis": null
+            "rank_basis": null,
+            "record": {
+              "country": "TR",
+              "code": "02600",
+              "place_name": "Korucak",
+              "accuracy": "4",
+              "admin1_name": "Adiyaman",
+              "admin1_code": "02",
+              "admin2_name": "Çelikhan",
+              "admin2_code": "8631680",
+              "admin3_name": null,
+              "admin3_code": null,
+              "source_rows": 1,
+              "chosen_by": null
+            }
           },
           {
             "status": "matched",
@@ -2693,7 +3757,21 @@
             "cell": "882da9872dfffff",
             "distance_band": null,
             "candidates": [],
-            "rank_basis": null
+            "rank_basis": null,
+            "record": {
+              "country": "TR",
+              "code": "02600",
+              "place_name": "Mutlu",
+              "accuracy": "4",
+              "admin1_name": "Adiyaman",
+              "admin1_code": "02",
+              "admin2_name": "Çelikhan",
+              "admin2_code": "8631680",
+              "admin3_name": null,
+              "admin3_code": null,
+              "source_rows": 1,
+              "chosen_by": null
+            }
           },
           {
             "status": "matched",
@@ -2724,7 +3802,21 @@
             "cell": "882da980a1fffff",
             "distance_band": null,
             "candidates": [],
-            "rank_basis": null
+            "rank_basis": null,
+            "record": {
+              "country": "TR",
+              "code": "02600",
+              "place_name": "Yağizatli",
+              "accuracy": "4",
+              "admin1_name": "Adiyaman",
+              "admin1_code": "02",
+              "admin2_name": "Çelikhan",
+              "admin2_code": "8631680",
+              "admin3_name": null,
+              "admin3_code": null,
+              "source_rows": 1,
+              "chosen_by": null
+            }
           },
           {
             "status": "matched",
@@ -2755,7 +3847,21 @@
             "cell": "882da995cbfffff",
             "distance_band": null,
             "candidates": [],
-            "rank_basis": null
+            "rank_basis": null,
+            "record": {
+              "country": "TR",
+              "code": "02600",
+              "place_name": "Kalecik",
+              "accuracy": "4",
+              "admin1_name": "Adiyaman",
+              "admin1_code": "02",
+              "admin2_name": "Çelikhan",
+              "admin2_code": "8631680",
+              "admin3_name": null,
+              "admin3_code": null,
+              "source_rows": 1,
+              "chosen_by": null
+            }
           },
           {
             "status": "matched",
@@ -2786,7 +3892,21 @@
             "cell": "882da982e7fffff",
             "distance_band": null,
             "candidates": [],
-            "rank_basis": null
+            "rank_basis": null,
+            "record": {
+              "country": "TR",
+              "code": "02600",
+              "place_name": "Taşdamlar",
+              "accuracy": "3",
+              "admin1_name": "Adiyaman",
+              "admin1_code": "02",
+              "admin2_name": "Çelikhan",
+              "admin2_code": "8631680",
+              "admin3_name": null,
+              "admin3_code": null,
+              "source_rows": 6,
+              "chosen_by": "source_order"
+            }
           },
           {
             "status": "matched",
@@ -2817,7 +3937,21 @@
             "cell": "882da9854dfffff",
             "distance_band": null,
             "candidates": [],
-            "rank_basis": null
+            "rank_basis": null,
+            "record": {
+              "country": "TR",
+              "code": "02600",
+              "place_name": "Karaçayir",
+              "accuracy": "4",
+              "admin1_name": "Adiyaman",
+              "admin1_code": "02",
+              "admin2_name": "Çelikhan",
+              "admin2_code": "8631680",
+              "admin3_name": null,
+              "admin3_code": null,
+              "source_rows": 1,
+              "chosen_by": null
+            }
           },
           {
             "status": "matched",
@@ -2848,7 +3982,21 @@
             "cell": "882da9946dfffff",
             "distance_band": null,
             "candidates": [],
-            "rank_basis": null
+            "rank_basis": null,
+            "record": {
+              "country": "TR",
+              "code": "02600",
+              "place_name": "Çampinar",
+              "accuracy": "4",
+              "admin1_name": "Adiyaman",
+              "admin1_code": "02",
+              "admin2_name": "Çelikhan",
+              "admin2_code": "8631680",
+              "admin3_name": null,
+              "admin3_code": null,
+              "source_rows": 1,
+              "chosen_by": null
+            }
           },
           {
             "status": "matched",
@@ -2879,7 +4027,21 @@
             "cell": "882da99429fffff",
             "distance_band": null,
             "candidates": [],
-            "rank_basis": null
+            "rank_basis": null,
+            "record": {
+              "country": "TR",
+              "code": "02600",
+              "place_name": "Altintaş",
+              "accuracy": "4",
+              "admin1_name": "Adiyaman",
+              "admin1_code": "02",
+              "admin2_name": "Çelikhan",
+              "admin2_code": "8631680",
+              "admin3_name": null,
+              "admin3_code": null,
+              "source_rows": 1,
+              "chosen_by": null
+            }
           },
           {
             "status": "matched",
@@ -2910,7 +4072,21 @@
             "cell": "882da99545fffff",
             "distance_band": null,
             "candidates": [],
-            "rank_basis": null
+            "rank_basis": null,
+            "record": {
+              "country": "TR",
+              "code": "02600",
+              "place_name": "Gölbaği",
+              "accuracy": "4",
+              "admin1_name": "Adiyaman",
+              "admin1_code": "02",
+              "admin2_name": "Çelikhan",
+              "admin2_code": "8631680",
+              "admin3_name": null,
+              "admin3_code": null,
+              "source_rows": 1,
+              "chosen_by": null
+            }
           },
           {
             "status": "matched",
@@ -2941,7 +4117,21 @@
             "cell": "882da9ba55fffff",
             "distance_band": null,
             "candidates": [],
-            "rank_basis": null
+            "rank_basis": null,
+            "record": {
+              "country": "TR",
+              "code": "02600",
+              "place_name": "Aksu",
+              "accuracy": "4",
+              "admin1_name": "Adiyaman",
+              "admin1_code": "02",
+              "admin2_name": "Çelikhan",
+              "admin2_code": "8631680",
+              "admin3_name": null,
+              "admin3_code": null,
+              "source_rows": 1,
+              "chosen_by": null
+            }
           },
           {
             "status": "matched",
@@ -2972,7 +4162,21 @@
             "cell": "882dad6d8bfffff",
             "distance_band": null,
             "candidates": [],
-            "rank_basis": null
+            "rank_basis": null,
+            "record": {
+              "country": "TR",
+              "code": "02600",
+              "place_name": "Karagöl",
+              "accuracy": "4",
+              "admin1_name": "Adiyaman",
+              "admin1_code": "02",
+              "admin2_name": "Çelikhan",
+              "admin2_code": "8631680",
+              "admin3_name": null,
+              "admin3_code": null,
+              "source_rows": 1,
+              "chosen_by": null
+            }
           },
           {
             "status": "matched",
@@ -3003,7 +4207,21 @@
             "cell": "882da9952dfffff",
             "distance_band": null,
             "candidates": [],
-            "rank_basis": null
+            "rank_basis": null,
+            "record": {
+              "country": "TR",
+              "code": "02600",
+              "place_name": "Köseuşaği",
+              "accuracy": "4",
+              "admin1_name": "Adiyaman",
+              "admin1_code": "02",
+              "admin2_name": "Çelikhan",
+              "admin2_code": "8631680",
+              "admin3_name": null,
+              "admin3_code": null,
+              "source_rows": 1,
+              "chosen_by": null
+            }
           }
         ],
         "rank_basis": "population"
@@ -3047,7 +4265,21 @@
         "cell": "8822d05429fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "country": "US",
+          "code": "99553",
+          "place_name": "Akutan",
+          "accuracy": "1",
+          "admin1_name": "Alaska",
+          "admin1_code": "AK",
+          "admin2_name": "Aleutians East",
+          "admin2_code": "013",
+          "admin3_name": null,
+          "admin3_code": null,
+          "source_rows": 1,
+          "chosen_by": null
+        }
       }
     },
     {
@@ -3088,7 +4320,21 @@
         "cell": "880cd8d817fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "country": "US",
+          "code": "99571",
+          "place_name": "Cold Bay",
+          "accuracy": "1",
+          "admin1_name": "Alaska",
+          "admin1_code": "AK",
+          "admin2_name": "Aleutians East",
+          "admin2_code": "013",
+          "admin3_name": null,
+          "admin3_code": null,
+          "source_rows": 1,
+          "chosen_by": null
+        }
       }
     },
     {
@@ -3129,7 +4375,21 @@
         "cell": "880cda9307fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "country": "US",
+          "code": "99583",
+          "place_name": "False Pass",
+          "accuracy": "1",
+          "admin1_name": "Alaska",
+          "admin1_code": "AK",
+          "admin2_name": "Aleutians East",
+          "admin2_code": "013",
+          "admin3_name": null,
+          "admin3_code": null,
+          "source_rows": 1,
+          "chosen_by": null
+        }
       }
     },
     {
@@ -3173,7 +4433,21 @@
         "cell": "88196da137fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "country": "NL",
+          "code": "9401AA",
+          "place_name": "Assen",
+          "accuracy": "6",
+          "admin1_name": "Drenthe",
+          "admin1_code": "01",
+          "admin2_name": "Assen Municipality",
+          "admin2_code": "0106",
+          "admin3_name": null,
+          "admin3_code": null,
+          "source_rows": 1,
+          "chosen_by": null
+        }
       }
     },
     {
@@ -3185,19 +4459,52 @@
         ]
       },
       "result": {
-        "status": "invalid_input",
+        "status": "matched",
         "kind": "postal",
-        "match": null,
-        "country": null,
-        "state": null,
-        "city": null,
-        "timezone": null,
-        "point": null,
-        "cell": null,
+        "match": "exact",
+        "country": {
+          "code": "FR",
+          "code3": "FRA",
+          "name": "France"
+        },
+        "state": {
+          "code": "FR-IDF",
+          "name": "Île-de-France"
+        },
+        "city": {
+          "id": "city:geonames:2988507",
+          "name": "Paris",
+          "name_en": "Paris",
+          "kind": "city",
+          "population": 2138551,
+          "point": {
+            "lat": 48.85341,
+            "lon": 2.3488
+          }
+        },
+        "timezone": "Europe/Paris",
+        "point": {
+          "lat": 48.8534,
+          "lon": 2.3488
+        },
+        "cell": "881fb46625fffff",
         "distance_band": null,
         "candidates": [],
         "rank_basis": null,
-        "hint": "Use postal(code, country=\"XX\"); preserve leading zeros."
+        "record": {
+          "country": "FR",
+          "code": "75001",
+          "place_name": "Paris",
+          "accuracy": "5",
+          "admin1_name": "Île-de-France",
+          "admin1_code": "11",
+          "admin2_name": "Paris",
+          "admin2_code": "75",
+          "admin3_name": "Paris",
+          "admin3_code": "751",
+          "source_rows": 2,
+          "chosen_by": "source_order"
+        }
       }
     },
     {
@@ -3222,7 +4529,7 @@
         "distance_band": null,
         "candidates": [],
         "rank_basis": null,
-        "hint": "Use postal(code, country=\"XX\"); preserve leading zeros."
+        "hint": "Use postal(code, country=\"XX\", limit=1..100); omit country to try every country; preserve leading zeros."
       }
     },
     {
@@ -3247,7 +4554,7 @@
         "distance_band": null,
         "candidates": [],
         "rank_basis": null,
-        "hint": "Use postal(code, country=\"XX\"); preserve leading zeros."
+        "hint": "Use postal(code, country=\"XX\", limit=1..100); omit country to try every country; preserve leading zeros."
       }
     },
     {
@@ -3272,7 +4579,7 @@
         "distance_band": null,
         "candidates": [],
         "rank_basis": null,
-        "hint": "Use postal(code, country=\"XX\"); preserve leading zeros."
+        "hint": "Use postal(code, country=\"XX\", limit=1..100); omit country to try every country; preserve leading zeros."
       }
     },
     {
@@ -3321,7 +4628,64 @@
         "distance_band": null,
         "candidates": [],
         "rank_basis": null,
-        "hint": "Use postal(code, country=\"XX\"); preserve leading zeros."
+        "hint": "Use postal(code, country=\"XX\", limit=1..100); omit country to try every country; preserve leading zeros."
+      }
+    },
+    {
+      "id": "postal-028",
+      "request": {
+        "kind": "postal",
+        "values": [
+          "1000"
+        ]
+      },
+      "result": {
+        "status": "matched",
+        "kind": "postal",
+        "match": "exact",
+        "country": {
+          "code": "BE",
+          "code3": "BEL",
+          "name": "Belgium"
+        },
+        "state": {
+          "code": "BE-BRU",
+          "name": "Bruxelles-Capitale, Région de"
+        },
+        "city": {
+          "id": "city:geonames:2800866",
+          "name": "Brussels",
+          "name_en": "Brussels",
+          "kind": "city",
+          "population": 1019022,
+          "point": {
+            "lat": 50.85045,
+            "lon": 4.34878
+          }
+        },
+        "timezone": "Europe/Brussels",
+        "point": {
+          "lat": 50.8504,
+          "lon": 4.3488
+        },
+        "cell": "881fa4418dfffff",
+        "distance_band": null,
+        "candidates": [],
+        "rank_basis": null,
+        "record": {
+          "country": "BE",
+          "code": "1000",
+          "place_name": "Bruxelles",
+          "accuracy": "4",
+          "admin1_name": "Bruxelles-Capitale",
+          "admin1_code": "BRU",
+          "admin2_name": "Bruxelles (19 communes)",
+          "admin2_code": "BRU",
+          "admin3_name": "Arrondissement Brussel-Hoofdstad",
+          "admin3_code": "21",
+          "source_rows": 1,
+          "chosen_by": null
+        }
       }
     }
   ]

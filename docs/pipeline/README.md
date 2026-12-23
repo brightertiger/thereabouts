@@ -680,11 +680,11 @@ report, `packs/<version>/acceptance/<family>.json`, has no timings (those go to
 the run log), so a rebuild writes the same bytes. Thresholds, sample sizes and
 the vector files are part of the unit parameters.
 
-### The optional nearest family
+### The nearest family
 
-`nearest` (k nearest airports, cities or postal codes) is supported but not in
-the default `release.packs.families`; name it to build it, for example
-`'release.packs.families=[core,postal,airports,locode,phone,ip,plates,nearest]'`.
+`nearest` (k nearest airports, cities or postal codes) is in the default
+`release.packs.families`: clients update to the newest version that has every
+family they have installed, so a release without it would strand its users.
 Like core it is standalone: it reads only the `airports`, `canonical_cities` and
 `postal_codes` tables, gets no `core_pack` option and has no dependency on the
 core unit, so `'release.packs.families=[nearest]'` alone is valid. Its
@@ -778,6 +778,6 @@ every skill example. It writes a Markdown report.
 `tests/e2e/test_fixture_e2e.py` runs the same driver on a fixture-scale release.
 
 The owner-run [release procedure](release-procedure.md) covers migration and
-symlink removal, preparing the build machine, the monthly pin/build cycle, staging
+symlink removal, preparing the build machine, the pin/build cycle, staging
 checks and registry submission. The registry PR text is a draft for future
 execution.

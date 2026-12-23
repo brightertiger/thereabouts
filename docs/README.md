@@ -21,11 +21,11 @@
 ## Maintainers
 
 - [Contributing](https://github.com/brightertiger/thereabouts/blob/main/.github/CONTRIBUTING.md) — toolchain, tests and what needs no pipeline data.
-- [Client status](clients/status.md) — generated state, conformance and measurements.
+- [Client status](clients/status.md) — the current version, what is tested and recorded measurements.
 - [Client release](clients/release.md) — building and releasing the Python and Node packages.
 - [Recorded measurements](https://github.com/brightertiger/thereabouts/tree/main/) — evidence read by benchmarks, tests and these guides.
 - [Pipeline guide](pipeline/README.md) — stages, configuration and commands.
 - [City policy](pipeline/city-policy.md) — city granularity and footprint conventions.
 - [`examples/ground-truth/`](https://github.com/brightertiger/thereabouts/tree/main/) — evaluation ground truth read by the evaluate stage and the examples.
-- [Release procedure](pipeline/release-procedure.md) — building, staging and publishing a monthly release.
+- [Release procedure](pipeline/release-procedure.md) — building, staging and publishing a release.
 - [Registry submission](pipeline/release-registry-pr.md) and [registry metadata](pipeline/release-registry.yaml) — draft release registration.

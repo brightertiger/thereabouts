@@ -1,7 +1,8 @@
 // User-selected inputs are streams, unlike immutable positioned pack artifacts.
 import fs from "node:fs";
 const retrySignal = new Int32Array(new SharedArrayBuffer(4));
-export function lineReader(fd) {
+// Raw lines, so the shared batch reader can fail a badly encoded row alone.
+export function byteReader(fd) {
   let pending = Buffer.alloc(0);
   return () => {
     for (;;) {
@@ -9,7 +10,7 @@ export function lineReader(fd) {
       if (index >= 0) {
         const line = pending.subarray(0, index + 1);
         pending = pending.subarray(index + 1);
-        return line.toString("utf8");
+        return line;
       }
       const bytes = Buffer.allocUnsafe(65536);
       let count;
@@ -26,7 +27,7 @@ export function lineReader(fd) {
       if (!count) {
         const last = pending;
         pending = Buffer.alloc(0);
-        return last.toString("utf8");
+        return last;
       }
       pending = Buffer.concat([pending, bytes.subarray(0, count)]);
     }

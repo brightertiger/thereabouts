@@ -103,6 +103,11 @@ pub(crate) fn encode(py: Python<'_>, value: &LookupResult) -> PyResult<Py<PyAny>
     }
     dict.set_item("candidates", candidates)?;
     dict.set_item("rank_basis", &value.rank_basis)?;
+    if let Some(record) = &value.record {
+        let record = serde_json::to_value(record)
+            .map_err(|e| crate::error(py, &thereabouts_core::Error::from(e)))?;
+        dict.set_item("record", crate::value_to_python(py, &record)?)?;
+    }
     if let Some(hint) = &value.hint {
         dict.set_item("hint", hint)?;
     }

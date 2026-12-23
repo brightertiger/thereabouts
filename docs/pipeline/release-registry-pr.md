@@ -18,7 +18,7 @@ Suggested description, to complete after staging acceptance:
 > UN/LOCODE observations, IP ranges, telephone metadata and timezone membership.
 > Cell files are grouped for direct object-storage reads. README examples cover
 > DuckDB, PyArrow and pandas; manifest SHA256 and logical table digests support
-> verification and comparisons between monthly releases.
+> verification and comparisons between releases.
 >
 > The derived database is distributed under ODbL 1.0. Per-source notices include
 > © OpenStreetMap contributors, Overture Maps Foundation, GeoNames and the other

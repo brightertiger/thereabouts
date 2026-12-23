@@ -32,11 +32,11 @@ test("54 unchanged legacy expectations through library (explicit status mapping)
     geo.close();
   }
   assert.deepEqual(counts, {
-    matched: 30,
+    matched: 31,
     unassigned: 1,
     ineligible: 4,
     outside_coverage: 2,
-    invalid_input: 11,
+    invalid_input: 10,
     coarse_cell_intended_change: 1,
     ambiguous: 3,
     not_found: 2,
@@ -76,11 +76,10 @@ test("legacy expectations through bin, preserving OS argument boundaries", async
       result = { status, stdout, stderr };
     } else result = console(root, args);
     if (
-      (r.kind === "postal" && !r.country) ||
-      (r.scheme &&
-        !["iata", "icao", "gps", "ident", "local"].includes(
-          r.scheme.toLowerCase(),
-        ))
+      r.scheme &&
+      !["iata", "icao", "gps", "ident", "local"].includes(
+        r.scheme.toLowerCase(),
+      )
     ) {
       assert.ok(c.error);
       assert.equal(result.status, 2);

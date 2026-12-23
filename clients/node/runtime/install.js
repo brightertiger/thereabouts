@@ -123,7 +123,7 @@ async function download(root, origin, pack, name, progress) {
       if (delay_ms === undefined)
         throw now
           ? dropped(
-              `${e.interrupted}\nTo delete the partial download instead: thereabouts data prune`,
+              `${e.interrupted}\nTo delete the partial download instead: npx thereabouts data prune`,
             )
           : e;
       progress.say("retry", {

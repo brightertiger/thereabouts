@@ -17,7 +17,7 @@ as an open Parquet dataset.
 | an H3 cell (resolution 0 to 8) | `h3` / `from_h3` / `fromH3` | core |
 | a town or city name | `geocode` | core |
 | messy place text, to one standard record | `standardize` | core |
-| a postal code and its country | `postal` | postal |
+| a postal code, with or without its country | `postal` | postal |
 | an airport code (IATA, ICAO, GPS, local) | `airport` | airports |
 | a UN/LOCODE | `locode` | locode |
 | an international phone number | `phone` | phone |
@@ -33,6 +33,8 @@ a plate result is format evidence, not a vehicle register. A `nearest` distance
 is straight-line, not travel distance; see
 [find the nearest airport, city or postal code](docs/guides/nearest-airport-city-postal-code.md).
 
+Comparing libraries? See [Thereabouts compared with reverse_geocoder, geopy and timezonefinder](docs/guides/reverse-geocoder-alternatives.md).
+
 ## Install
 
 ~~~sh
@@ -47,7 +49,7 @@ is bundled: you install data explicitly, and no lookup ever downloads anything.
 ## Install data
 
 ~~~sh
-thereabouts data install core postal airports
+thereabouts data install core postal airports nearest
 thereabouts data list
 ~~~
 
@@ -119,6 +121,7 @@ thereabouts airport CDG
 thereabouts nearest --lat 48.8566 --lon 2.3522 --kind postal -k 4
 thereabouts standardize "12 MG Road, Indiranagar, Bengaluru, Karnataka 560038" --json
 thereabouts reverse points.csv --csv      # batch: input columns kept, results appended
+thereabouts postal --input codes.csv --code-col zip --country-col cc --csv
 ~~~
 
 Results use the same fields in every client. Check `status` first: `matched`,
@@ -129,8 +132,9 @@ Guides: [Python](docs/clients/python.md), [Node](docs/clients/node.md),
 
 ## MCP server and agent skill
 
-`thereabouts mcp` runs a read-only MCP server on stdio with one tool per lookup
-plus `describe` for the dataset tables; setup for Claude Desktop, Claude Code and
+`thereabouts mcp` runs a read-only MCP server on stdio with one tool per lookup,
+`lookup_many` for lists of up to 100 items, `info` for the installed packs and
+`describe` for the dataset tables; setup for Claude Desktop, Claude Code and
 other clients is in [the MCP guide](docs/clients/mcp.md). The skill in
 [`skills/thereabouts`](skills/thereabouts/SKILL.md) teaches an agent to pick the
 right tool, read statuses correctly and answer questions about many places with
@@ -147,8 +151,8 @@ browse its tools and quality score, and in the official MCP registry as
 
 The same data is available as versioned Parquet tables (places, cells, names,
 postal codes, airports, IP ranges and more) with provenance and licence notices,
-restored by `thereabouts data install dataset` or read straight from the
-release. See the [dataset guide](docs/dataset/README.md) and the
+restored by `thereabouts data install dataset` or downloaded as one zip per table
+from the release. See the [dataset guide](docs/dataset/README.md) and the
 [data dictionary](docs/dataset/DATA_DICTIONARY.md).
 
 ## Tutorials
@@ -174,7 +178,8 @@ The clients are on [PyPI](https://pypi.org/project/thereabouts/)
 (`npm install thereabouts`). Dataset and packs release
 2026.10 is published on this repository's
 [GitHub Releases](https://github.com/brightertiger/thereabouts/releases), where
-`thereabouts data install` finds it. Releases are monthly. To build from source,
+`thereabouts data install` finds it. It was published on
+11 October 2026; there is no fixed schedule for the next one. To build from source,
 see [the contributing guide](.github/CONTRIBUTING.md).
 
 ## Roadmap

@@ -1,5 +1,6 @@
 """timezone through the Python client and the console, against the sample packs."""
 
+import csv
 import json
 from pathlib import Path
 
@@ -73,3 +74,37 @@ def test_a_coordinate_that_is_not_finite_is_invalid_input(tmp_path: Path) -> Non
                 refused = console(store, *query, output)
                 assert refused.returncode == 2, refused.stderr
                 assert "invalid_input" in refused.stdout and not refused.stderr
+
+
+def test_a_file_of_coordinates_is_answered_row_by_row(tmp_path: Path) -> None:
+    install_fixture(tmp_path, FIXTURES / "packs/timezone-sample")
+    points = tmp_path / "points.csv"
+    points.write_text("site,lat,lon\nsea,0,-30\nxj,43.8256,87.6168\nbad,north,0\n")
+    answered = console(tmp_path, "timezone", str(points), "--csv")
+    assert answered.returncode == 5  # One bad row; the others are answered.
+    rows = list(csv.DictReader(answered.stdout.splitlines()))
+    assert [row["thereabouts_status"] for row in rows] == [
+        "matched",
+        "ambiguous",
+        "invalid_input",
+    ]
+    assert rows[0]["thereabouts_timezone"] == "Etc/GMT+2"
+    assert json.loads(rows[1]["thereabouts_timezones"]) == [
+        "Asia/Shanghai",
+        "Asia/Urumqi",
+    ]
+    assert "numeric lat and lon" in rows[2]["thereabouts_hint"]
+
+
+def test_only_place_batches_have_a_timezones_column(tmp_path: Path) -> None:
+    for family, verb, column, value in (
+        ("core", "h3", "cell", "881fb46625fffff"),
+        ("postal", "postal", "code", "75001"),
+    ):
+        store = tmp_path / family
+        install_fixture(store, FIXTURES / f"packs/{family}-sample")
+        rows = store / "rows.csv"
+        rows.write_text(f"{column}\n{value}\n")
+        answered = console(store, verb, "--input", str(rows), "--csv")
+        header = answered.stdout.splitlines()[0].split(",")
+        assert ("thereabouts_timezones" in header) is (family == "core"), header

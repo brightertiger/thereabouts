@@ -371,7 +371,7 @@ SHA-256 and whole-pack structural verification are opt-in at open
 `verify_pack` always checks every hash, every record and catalogue ordering
 across shard boundaries. Default opening does not promise detection of damage
 in unused payloads. Neither lookup nor verification performs network I/O. Missing store installations raise `data_not_installed` with message
-`thereabouts data install core`. A missing explicit directory raises
+`core data is not installed. Install it once with: thereabouts data install core`. A missing explicit directory raises
 `pack_not_found` and includes the path. Writer inputs raise
 `writer_input_error` (Python `WriterInputError`, a `ValueError` subclass); staging
 IO failures use `writer_error`. A stale stage names the directory to remove
@@ -687,12 +687,17 @@ the source place name. The public point is the source point, separately from
 city.point; missing coordinates are never inferred.
 
 postal(code, country=...) returns kind: postal, match: exact for matches.
-Missing/invalid country, empty/NUL code, and non-string input return
+An invalid country, empty/NUL code, and non-string input return
 invalid_input with an actionable hint; this optional field is omitted when
-absent. No country is inferred. Duplicate observations for the same canonical
+absent. Without a country the code is looked up under every country prefix of
+the key FST. All answers are ranked together: one is matched, several are
+ambiguous, and candidates are cut to limit (1 to 100; default 5 without a
+country, no cut with one) after the shared flat context is computed. Duplicate observations for the same canonical
 city and country/state context form one answer. Unmapped observations retain
 source identity instead. A grouped answer uses the first source point ordered
-by source, source_id, then name. Several distinct answers produce ambiguous,
+by source, source_id, then name. That row is also the primary behind record;
+record.source_rows counts the merged rows and record.chosen_by is source_order
+when there are several. Several distinct answers produce ambiguous,
 shared flat context and candidates ranked by population, with stable identity ties.
 A postal observation without linked country geography inherits the country of
 its FST key from the countries table. Its evidence reason is country_from_key;
@@ -703,9 +708,15 @@ error. Existing linked geography takes precedence over conflicting key context.
 rank_basis is population. Missing populations rank as zero, without claiming
 a population value. Misses have not_found.
 
+Every matched forward answer and candidate has record, the typed source row
+behind it (see the Python client's "The source record"). It is built from the
+existing evidence, details and evidence_strings tables, so no pack changes. A
+scalar lookup therefore reads those tables even without evidence; only column
+batches and standardize leave them unread.
+
 Forward column batches include candidate_offsets (u64, N+1 entries, starting
 at 0), plus the usual columns with a candidate_ prefix for the concatenated
-matched candidates. Offsets slice candidate rows for each input. Dictionary
+matched candidates. Columns do not carry record. Offsets slice candidate rows for each input. Dictionary
 categories and validity masks follow the reverse convention; hint is a nullable
 dictionary string column. Scalar and batch calls use the same core lookup.
 

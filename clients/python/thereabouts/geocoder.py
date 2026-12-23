@@ -1,20 +1,22 @@
 """Synchronous offline lookups with explicit coordinates and no downloads."""
 
-from collections.abc import Iterable, Iterator, Mapping
+from collections.abc import Iterable, Iterator, Mapping, Sequence
 from pathlib import Path
 from threading import Lock
 from types import TracebackType
-from typing import Any, Protocol
+from typing import TYPE_CHECKING, Any, Protocol
 
 import numpy as np
 from numpy.typing import NDArray
 
 from . import standardize as std
-from .errors import TIMEZONE_MISSING, DataNotInstalledError
 from .forward_queries import ForwardQueries
 from .handles import Handles
 from .results import Nearest, Result, TimezoneResult
 from .standardize import Parser, Standard
+
+if TYPE_CHECKING:
+    import pyarrow as pa
 
 
 class Coordinates(Protocol):
@@ -102,6 +104,20 @@ class Geocoder(ForwardQueries):
         return self._handles.get("core").reverse_columns(
             np.asarray(lat, dtype=np.float64), np.asarray(lon, dtype=np.float64)
         )
+
+    def reverse_table(
+        self, lat: Any, lon: Any, columns: Sequence[str] | None = None
+    ) -> "pa.Table":
+        """Reverse geocode two coordinate columns into a pyarrow.Table, row for row.
+
+        lat and lon are lists, or NumPy, pandas, Polars or Arrow columns of
+        numbers. columns picks and orders the output (default: all), by the names
+        reverse_columns uses. Missing values are Arrow nulls, and a row whose lat
+        or lon is null or NaN is null throughout. Needs thereabouts[arrow].
+        """
+        from .arrow import reverse_table
+
+        return reverse_table(self.reverse_columns, lat, lon, columns)
 
     def standardize(
         self,
@@ -205,10 +221,7 @@ class Geocoder(ForwardQueries):
             for v in (lat, lon)
         ):
             lat, lon = float("nan"), 0.0
-        try:
-            reader = self._handles.first("timezone", "core")
-        except DataNotInstalledError as exc:
-            raise DataNotInstalledError(TIMEZONE_MISSING) from exc
+        reader = self._handles.first("timezone", "core")
         return TimezoneResult.from_dict(reader.timezone(float(lat), float(lon)))
 
     def close(self) -> None:

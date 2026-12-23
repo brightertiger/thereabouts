@@ -5,7 +5,7 @@ use super::{
     observation::Observation,
     table::{self, Table},
 };
-use crate::{Error, Result, error::ensure};
+use crate::{Error, Result, error::ensure, result::Detail};
 use fst::{IntoStreamer, Streamer};
 use serde::{Deserialize, Serialize};
 use std::{collections::BTreeMap, sync::Arc};
@@ -270,7 +270,7 @@ impl Compact {
     pub(crate) fn lookup(
         &self,
         key: &str,
-        evidence: bool,
+        detail: Detail,
         count: usize,
     ) -> Result<Vec<Arc<Observation>>> {
         let mut records = Vec::new();
@@ -282,8 +282,8 @@ impl Compact {
             };
             let location = first(&self.table("records")?.row(row)?)?;
             let mut record =
-                self.record(location, row as u64 + 1, "evidence", row, evidence, count)?;
-            if evidence {
+                self.record(location, row as u64 + 1, "evidence", row, detail, count)?;
+            if detail >= Detail::Record {
                 match self.family.as_str() {
                     "postal" => record.text[3] = key.split_once('\0').map(|(_, code)| code.into()),
                     "locode" => {
@@ -299,7 +299,7 @@ impl Compact {
                     _ => {}
                 }
             }
-            if self.family == "airports" && evidence {
+            if self.family == "airports" && detail >= Detail::Record {
                 let span = self.table("airport_evidence")?.row(posting)?;
                 ensure(span.len() == 2, "Invalid airport evidence span")?;
                 let first = index(first(&span)?)?;
@@ -339,10 +339,34 @@ impl Compact {
         }
         Ok(records)
     }
+    /// Distinct key parts before the first separator, one index seek per part.
+    pub(crate) fn namespaces(&self) -> Result<Vec<String>> {
+        let map = self
+            .keys
+            .as_ref()
+            .ok_or_else(|| Error::Corrupt("Missing exact index".into()))?;
+        let mut found = Vec::<String>::new();
+        loop {
+            let after = found
+                .last()
+                .map_or_else(String::new, |n| format!("{n}\u{1}"));
+            let mut stream = map.range().ge(after).into_stream();
+            let Some((key, _)) = stream.next() else {
+                return Ok(found);
+            };
+            let namespace = std::str::from_utf8(key)
+                .ok()
+                .and_then(|key| key.split_once('\0'))
+                .map(|(namespace, _)| namespace.to_owned())
+                .filter(|namespace| found.last().is_none_or(|last| last < namespace))
+                .ok_or_else(|| Error::Corrupt("Invalid key namespace".into()))?;
+            found.push(namespace);
+        }
+    }
     pub(crate) fn prefix(
         &self,
         key: &str,
-        evidence: bool,
+        detail: Detail,
         count: usize,
     ) -> Result<Vec<Arc<Observation>>> {
         for length in (1..=key.len()).rev() {
@@ -350,7 +374,7 @@ impl Compact {
                 .get(..length)
                 .ok_or_else(|| Error::Corrupt("Invalid prefix boundary".into()))?;
             if self.keys.as_ref().is_some_and(|m| m.contains_key(prefix)) {
-                return self.lookup(prefix, evidence, count);
+                return self.lookup(prefix, detail, count);
             }
         }
         Ok(vec![])

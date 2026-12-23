@@ -60,7 +60,7 @@ test("every verb has help; bare help, version, fields and invalid flags need no 
     [],
     ["--bogus"],
     ["reverse", "--lat", "1"],
-    ["postal", "75001"],
+    ["postal", "75001", "--limit", "0"],
     ["data", "update", "--check", "--prune"],
     ["ip", "1", "--json", "--csv"],
   ]) {
@@ -82,7 +82,7 @@ test("every verb has help; bare help, version, fields and invalid flags need no 
     ),
     3,
   );
-  assert.equal(h.err().split("\n").at(-2), "thereabouts data install core");
+  assert.equal(h.err().split("\n").at(-2), "npx thereabouts data install core");
 });
 test("shared table/JSON/NDJSON/CSV rendering and candidate indentation", async (t) => {
   const root = temporary(t);

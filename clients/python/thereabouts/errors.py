@@ -1,7 +1,7 @@
 """Public failures for pack discovery, integrity and lifecycle."""
 
 # `timezone` has two ways forward; the command line prints the same text.
-TIMEZONE_MISSING = (
+_TIMEZONE = (
     "timezone data is not installed. Install one of:\n"
     "thereabouts data install core      # answers on land, in every release\n"
     "thereabouts data install timezone  # small, also covers open water"
@@ -15,9 +15,22 @@ class GeocoderError(Exception):
 
 
 class DataNotInstalledError(GeocoderError):
-    """No core pack is installed in the selected store."""
+    """The pack a lookup needs is not installed; `family` names it."""
 
     code = "data_not_installed"
+
+    def __init__(self, family: str = "core") -> None:
+        super().__init__(
+            _TIMEZONE
+            if family == "timezone"
+            else f"{family} data is not installed. "
+            f"Install it once with: thereabouts data install {family}"
+        )
+        self.family = family
+
+    def __reduce__(self) -> tuple[type["DataNotInstalledError"], tuple[str]]:
+        # The default would rebuild the error from its message, not its family.
+        return type(self), (self.family,)
 
 
 class ClosedGeocoderError(GeocoderError):

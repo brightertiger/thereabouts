@@ -9,6 +9,7 @@ thereabouts data install core postal airports     # see data-install.md
 ~~~
 
 Add the MCP server with `pip install "thereabouts[mcp]"`; see [mcp.md](mcp.md).
+Add [Arrow tables](#arrow-tables) with `pip install "thereabouts[arrow]"`.
 
 ## Open a geocoder
 
@@ -38,7 +39,7 @@ Keyword arguments name every option. Every lookup accepts `evidence=True`.
 geo.reverse(lat=48.8566, lon=2.3522)
 geo.from_h3("881fb46625fffff")                    # ancestor at resolution 0 to 8
 geo.geocode("Paris", country="FR", limit=5)       # also subdivision=, prefer="population"
-geo.postal("75001", country="FR")                 # country is required
+geo.postal("75001", country="FR")                 # omit country to try every country; limit=
 geo.airport("CDG", scheme="iata")                 # iata, icao, gps, local, ident; country=
 geo.locode("FRPAR")                               # or a 3-character code with country=
 geo.phone("+33 1 2345 6789")                      # leading + required; country=
@@ -54,7 +55,48 @@ forward pack keeps its own source fields and leaves city and timezone empty.
 How often each lookup is right is on the [accuracy page](accuracy.md).
 
 The module-level `thereabouts.reverse(lat=, lon=)` opens the default store on
-first use.
+first use. The first `geocode` or `standardize` call reads the city-name index
+into memory, so it is slower than the ones after it; the other lookups never load
+it.
+
+### The source record
+
+`country`, `state` and `city` say where a code is. `record` says what it is, as
+the source publishes it. Every postal, airport, LOCODE, phone and IP match has
+one, and so does every candidate:
+
+~~~python
+geo.airport("CDG").record.name                    # the airport's name
+geo.locode("BEANR").record.functions              # ("port", ...)
+geo.postal("75001").candidates[0].record.place_name
+~~~
+
+| `kind` | `record` keys |
+| --- | --- |
+| `airport` | `code`, `scheme` (the code and scheme that matched), `name`, `type`, `municipality`, `region` |
+| `trade_location` | `code`, `name`, `name_ascii`, `function` (flags as published), `functions` (in words: `port`, `rail_terminal`, `road_terminal`, `airport`, `postal_exchange_office`, `inland_clearance_depot`, `fixed_transport`, `border_crossing`), `region`, `iata`, `status` |
+| `postal` | `country`, `code` (normalized), `place_name`, `accuracy` (the source's category, not metres), `admin1_name` to `admin3_code`, `source_rows`, `chosen_by` |
+| `phone_prefix` | `prefix`, `scheme` (`prefix` or `calling_code`), `description`, `language`, `calling_code`, `source_rows`, `chosen_by` |
+| `ip_range` | `ip_start`, `ip_end`, `country`, `region`, `city` (the provider's own text) |
+
+A postal or phone answer can merge several source rows. `source_rows` counts
+them and `record` is the primary one. `chosen_by` says how it was chosen:
+`source_order` is the first row by source and `source_id` (the row that also
+gives `point`), and `english` is the first English description of a phone
+prefix. It is null for a single row. `evidence` lists every row.
+
+`record` is `None` for misses and for reverse, geocode and plate results, and
+`to_dict()` then omits it. The column APIs (`airport_columns` and the others)
+do not carry it.
+
+### Postal codes without a country
+
+Without a country, `postal` tries the code in every country of the pack. One hit
+is `matched`. Several are `ambiguous`, ranked by population, which is not a
+likelihood: pass the country when you know it. `limit` (1 to 100) caps the
+candidates; the default is 5 without a country and all of them with one. The
+flat fields always describe every candidate, listed or not. A malformed country
+is `invalid_input`.
 
 ## Standardize
 
@@ -149,8 +191,8 @@ A `city` item and a `postal` item, each inside `items`:
 | `not_found` | nothing passes the filters within `max_km`; an ordinary miss |
 | `invalid_input` | a coordinate out of range or not finite, `k` outside 1 to 50, `max_km` not above 0, a filter that does not belong to the kind, or an unknown airport type; an unknown `kind` raises `ValueError` |
 
-Without the pack, `nearest` raises `DataNotInstalledError` whose message names
-`thereabouts data install nearest`.
+Without the pack, `nearest` raises `DataNotInstalledError`: "nearest data is not
+installed. Install it once with: thereabouts data install nearest".
 
 `distance_km` is the straight-line (great-circle) distance to the source's
 point, rounded to 0.001 km: the airport's reference point, the canonical city
@@ -231,6 +273,48 @@ dictionary-encoded string columns, fixed-width numeric arrays and validity masks
 candidates are omitted. Forward verbs have `*_columns` forms, such as
 `postal_columns` and `ip_columns`.
 
+Each string field is an int32 code array with a `<field>_categories` array of the
+strings. **Code `-1` means the string is missing**; test for it before indexing,
+because `categories[-1]` is the last category, not a missing value:
+
+~~~python
+codes, names = cols["country_code"], cols["country_code_categories"]
+countries = [names[code] if code >= 0 else None for code in codes]
+~~~
+
+pandas decodes it directly, with `-1` as missing:
+`pd.Categorical.from_codes(codes, names)`. Numeric fields have a boolean
+`<field>_valid` mask; a slot it marks false holds no value.
+
+### Arrow tables
+
+`reverse_table` returns the same columns as a `pyarrow.Table` with real nulls,
+which pandas, Polars and DuckDB all read. It needs PyArrow:
+`pip install "thereabouts[arrow]"`.
+
+~~~python
+table = geo.reverse_table(
+    [48.8566, 19.0, None],
+    [2.3522, 72.6, None],
+    columns=["status", "country_code", "city_name", "timezone"],
+)
+~~~
+
+`lat` and `lon` can be lists, or NumPy, pandas, Polars or Arrow columns of
+numbers. There is one output row per input row, in order. A row whose `lat` or
+`lon` is null or NaN is null in every column, `status` included; an
+out-of-range coordinate has status `invalid_input`. `columns` picks and orders
+the output, by default all of:
+
+- text: `status`, `kind`, `match`, `country_code`, `country_code3`,
+  `country_name`, `state_code`, `state_name`, `city_id`, `city_name`,
+  `city_name_en`, `city_kind`, `timezone`, `cell`, `rank_basis`, `hint`
+- numbers: `point_lat`, `point_lon`, `city_point_lat`, `city_point_lon`,
+  `distance_band_greater_than_km`, `distance_band_at_most_km`, `city_population`
+
+An unknown name raises `ValueError` before any lookup. See the
+[pandas, Polars and DuckDB examples](../guides/reverse-geocode-pandas-dataframe.md#one-table-for-pandas-polars-and-duckdb).
+
 ## Errors
 
 Invalid query values return `status="invalid_input"`. Data, discovery and
@@ -238,7 +322,7 @@ lifecycle failures raise subclasses of `GeocoderError`, each with a stable `code
 
 | Exception | Code |
 | --- | --- |
-| `DataNotInstalledError` | `data_not_installed`; the message names the install command |
+| `DataNotInstalledError` | `data_not_installed`; the message names the install command and `family` the pack |
 | `IncompatibleDataError` | `incompatible_data` |
 | `CorruptPackError` | corrupt checksum, record or inventory |
 | `ClosedGeocoderError` | `closed_geocoder` |

@@ -128,25 +128,102 @@ city is the nearest settlement and farther than the distant threshold. See
 `reverse_many` yields one result at a time. For millions of rows use
 `reverse_columns`, which takes two NumPy arrays and returns dictionary-encoded
 string columns, numeric arrays and validity masks, with candidates omitted.
-Remove rows with missing or invalid coordinates first.
+
+Each string field, such as `country_code`, is an array of integer codes, and
+`<field>_categories` holds the strings they point to. **A missing string has the
+code `-1`.** Do not decode with `categories[codes]`: NumPy reads `-1` as "the last
+one", so a point at sea would get a real country. pandas reads `-1` as missing,
+so build a categorical from the codes:
 
 ~~~python
+def text_column(cols, field):
+    return pd.Categorical.from_codes(cols[field], cols[f"{field}_categories"])
+
 with Geocoder() as geo:
     cols = geo.reverse_columns(
-        df["lat"].to_numpy(dtype=float), df["lon"].to_numpy(dtype=float)
+        df.loc[has_point, "lat"].to_numpy(), df.loc[has_point, "lon"].to_numpy()
     )
-print(cols.keys())
+
+found = pd.DataFrame(
+    {
+        "country": text_column(cols, "country_code"),
+        "city": text_column(cols, "city_name"),
+        "timezone": text_column(cols, "timezone"),
+        "status": text_column(cols, "status"),
+    },
+    index=df.index[has_point],
+)
+print(df[["store"]].join(found))
 ~~~
 
 ~~~text
-dict_keys(['status', 'status_categories', 'kind', 'kind_categories', 'match', 'match_categories', 'country_code', 'country_code_categories', 'country_code3', 'country_code3_categories', 'country_name', 'country_name_categories', 'state_code', 'state_code_categories', 'state_name', 'state_name_categories', 'city_id', 'city_id_categories', 'city_name', 'city_name_categories', 'city_name_en', 'city_name_en_categories', 'city_kind', 'city_kind_categories', 'timezone', 'timezone_categories', 'cell', 'cell_categories', 'rank_basis', 'rank_basis_categories', 'hint', 'hint_categories', 'point_lat', 'point_lat_valid', 'point_lon', 'point_lon_valid', 'city_point_lat', 'city_point_lat_valid', 'city_point_lon', 'city_point_lon_valid', 'distance_band_greater_than_km', 'distance_band_greater_than_km_valid', 'distance_band_at_most_km', 'distance_band_at_most_km_valid', 'city_population', 'city_population_valid'])
+         store country       city        timezone         status
+0        Paris      FR      Paris    Europe/Paris        matched
+1    Singapore      SG  Singapore  Asia/Singapore        matched
+2       Mumbai      IN     Mumbai    Asia/Kolkata        matched
+3  Lost at sea     NaN        NaN             NaN      not_found
+4       No GPS     NaN        NaN             NaN            NaN
+5      Bad row     NaN        NaN             NaN  invalid_input
 ~~~
 
-Each string field, such as `country_code` or `timezone`, comes with a
-`<field>_categories` entry that holds its dictionary. Numeric fields, such as
-`point_lat` and `city_population`, come with a `_valid` mask. Use
-`city_name`, `country_code` and `timezone` for the three columns this page
-builds. See the [Python client](../clients/python.md#batches).
+Numeric fields, such as `point_lat` and `city_population`, come with a `_valid`
+mask instead; keep only the values it marks:
+`pd.Series(cols["city_population"]).where(cols["city_population_valid"])`.
+See the [Python client](../clients/python.md#batches) for the same rule with NumPy.
+
+## One table for pandas, Polars and DuckDB
+
+`reverse_table` returns the columns you name as an Arrow table, one row per input
+row, with real nulls. Rows without a coordinate can stay in: they come back null.
+It needs the `arrow` extra.
+
+~~~sh
+pip install "thereabouts[arrow]"     # and pandas, polars or duckdb
+~~~
+
+**pandas**
+
+~~~python
+import pandas as pd
+from thereabouts import Geocoder
+
+COLUMNS = ["status", "country_code", "state_name", "city_name", "timezone"]
+
+df = pd.DataFrame(
+    {"lat": [48.8566, 1.3521, 19.0, None], "lon": [2.3522, 103.8198, 72.6, None]}
+)
+with Geocoder() as geo:
+    table = geo.reverse_table(df["lat"], df["lon"], columns=COLUMNS)
+out = df.join(table.to_pandas().set_index(df.index))
+~~~
+
+**Polars**
+
+~~~python
+import polars as pl
+
+frame = pl.DataFrame(
+    {"lat": [48.8566, 1.3521, 19.0, None], "lon": [2.3522, 103.8198, 72.6, None]}
+)
+with Geocoder() as geo:
+    table = geo.reverse_table(frame["lat"], frame["lon"], columns=COLUMNS)
+out = frame.hstack(pl.from_arrow(table))
+~~~
+
+**DuckDB** reads the table by its variable name:
+
+~~~python
+import duckdb
+
+con = duckdb.connect()
+con.sql("CREATE TABLE points AS SELECT * FROM (VALUES (48.8566, 2.3522), (19.0, 72.6)) t(lat, lon)")
+points = con.sql("SELECT lat, lon FROM points").to_arrow_table()
+with Geocoder() as geo:
+    places = geo.reverse_table(points["lat"], points["lon"], columns=COLUMNS)
+print(con.sql("SELECT country_code, count(*) AS n FROM places GROUP BY ALL ORDER BY ALL"))
+~~~
+
+The [Python client](../clients/python.md#arrow-tables) lists every column.
 
 ## When this is the wrong tool
 

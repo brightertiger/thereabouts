@@ -26,7 +26,7 @@ from ..helpers import SyntheticStage
 from ..test_names import alias
 from ..test_names_plates_graph import plates_receipt
 
-FAMILIES = ("core", "postal", "airports", "locode", "phone", "ip", "plates")
+FAMILIES = ("core", "postal", "airports", "locode", "phone", "ip", "plates", "nearest")
 Row = dict[str, Any]
 
 

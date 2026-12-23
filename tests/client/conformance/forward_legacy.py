@@ -58,6 +58,12 @@ def assert_result(result: Result, case: dict[str, Any]) -> str:
         original = json.loads((FIXTURES / "conformance.json").read_text())
         expected = next(c["result"] for c in original["cases"] if c["id"] == 32)
         case = {"id": 52, "request": case["request"], "result": expected}
+    if case["id"] == 50:
+        # Approved: a postal lookup without a country tries every country. Only AA
+        # has this code, so the answer is case 26's.
+        original = json.loads((FIXTURES / "conformance.json").read_text())
+        expected = next(c["result"] for c in original["cases"] if c["id"] == 26)
+        case = {"id": 50, "request": case["request"], "result": expected}
     if "error" in case:
         assert case["error"]["name"] in {"ContextRequiredError", "InvalidInputError"}
         assert result.status == "invalid_input" and result.hint is not None

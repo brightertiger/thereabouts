@@ -51,11 +51,15 @@ def console(
     )
 
 
-def install_fixture(root: Path, source: Path) -> None:
+def install_fixture(root: Path, source: Path, version: str | None = None) -> None:
+    """Install one fixture pack, relabelled to `version` when the store needs it."""
     info = json.loads((source / "manifest.json").read_text())
+    info["data_version"] = version or info["data_version"]
     relative = Path("packs") / info["family"] / info["data_version"]
     destination = root / relative
     shutil.copytree(source, destination)
+    if version is not None:
+        (destination / "manifest.json").write_text(json.dumps(info))
     pin_path = root / "active.json"
     pin = (
         json.loads(pin_path.read_text())

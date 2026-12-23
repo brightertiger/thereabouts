@@ -493,7 +493,10 @@ test("update moves every family and prune frees the old version", async (t) => {
   const absent = await call(["data", "install", "timezone"]);
   assert.equal(absent.code, 4);
   assert.match(absent.err, /no pack this client can use for: timezone/);
-  assert.match(absent.err, /on land with core: thereabouts data install core/);
+  assert.match(
+    absent.err,
+    /on land with core: npx thereabouts data install core/,
+  );
   releases(origin, ["phone-synthetic", "postal-synthetic", "timezone-sample"]);
   assert.equal((await call(["data", "install", "timezone"])).code, 0);
   // An interrupted removal took the manifest first; prune still finds the rest.

@@ -53,6 +53,74 @@ class Evidence:
 
 
 @dataclass(frozen=True, slots=True)
+class AirportRecord:
+    code: str
+    scheme: str
+    name: str | None
+    type: str | None
+    municipality: str | None
+    region: str | None
+
+
+@dataclass(frozen=True, slots=True)
+class LocodeRecord:
+    code: str
+    name: str | None
+    name_ascii: str | None
+    function: str | None
+    functions: tuple[str, ...]
+    region: str | None
+    iata: str | None
+    status: str | None
+
+
+@dataclass(frozen=True, slots=True)
+class PostalRecord:
+    country: str
+    code: str
+    place_name: str | None
+    accuracy: str | None
+    admin1_name: str | None
+    admin1_code: str | None
+    admin2_name: str | None
+    admin2_code: str | None
+    admin3_name: str | None
+    admin3_code: str | None
+    source_rows: int
+    chosen_by: str | None
+
+
+@dataclass(frozen=True, slots=True)
+class PhoneRecord:
+    prefix: str
+    scheme: str | None
+    description: str | None
+    language: str | None
+    calling_code: str | None
+    source_rows: int
+    chosen_by: str | None
+
+
+@dataclass(frozen=True, slots=True)
+class IpRecord:
+    ip_start: str
+    ip_end: str
+    country: str | None
+    region: str | None
+    city: str | None
+
+
+Record = AirportRecord | LocodeRecord | PostalRecord | PhoneRecord | IpRecord
+RECORDS: dict[str, type[Record]] = {
+    "airport": AirportRecord,
+    "trade_location": LocodeRecord,
+    "postal": PostalRecord,
+    "phone_prefix": PhoneRecord,
+    "ip_range": IpRecord,
+}
+
+
+@dataclass(frozen=True, slots=True)
 class Result:
     """A detached match; ambiguity retains fields shared by every candidate."""
 
@@ -71,6 +139,7 @@ class Result:
     evidence: Evidence | None = None
     hint: str | None = None
     timezones: tuple[str, ...] = ()
+    record: Record | None = None
 
     @classmethod
     def from_dict(cls, value: dict[str, Any]) -> "Result":
@@ -91,6 +160,11 @@ class Result:
             data["city"] = City(**city)
         data["candidates"] = tuple(map(cls.from_dict, data["candidates"]))
         data["timezones"] = tuple(data.get("timezones", ()))
+        if data.get("record") is not None:
+            record = data["record"].copy()
+            if "functions" in record:
+                record["functions"] = tuple(record["functions"])
+            data["record"] = RECORDS[data["kind"]](**record)
         if data.get("evidence") is not None:
             evidence = data["evidence"].copy()
             evidence["timezones"] = tuple(evidence["timezones"])
@@ -102,7 +176,7 @@ class Result:
         return cls(**data)
 
     def to_dict(self) -> dict[str, Any]:
-        """Return snake_case JSON data, omitting evidence unless requested."""
+        """Return snake_case JSON data, omitting absent record, hint and evidence."""
         data = asdict(self)
         if self.hint is None:
             del data["hint"]
@@ -110,6 +184,10 @@ class Result:
             data["timezones"] = list(self.timezones)
         else:
             del data["timezones"]
+        if self.record is None:
+            del data["record"]
+        elif isinstance(self.record, LocodeRecord):
+            data["record"]["functions"] = list(self.record.functions)
         data["candidates"] = [result.to_dict() for result in self.candidates]
         if self.evidence is None:
             del data["evidence"]

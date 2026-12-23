@@ -2,7 +2,7 @@
 use crate::{
     Result,
     format::Pack,
-    result::{Kind, LookupResult, Status},
+    result::{Detail, Kind, LookupResult, Status},
 };
 /// Normalize international E.164 input; spaces, parentheses and hyphens are presentation.
 #[must_use]
@@ -22,17 +22,18 @@ pub fn normalize(value: &str) -> Option<String> {
 }
 impl Pack {
     /// Match the longest stored E.164 prefix; unresolved shared codes return countries as candidates.
-    pub fn phone(&self, value: &str, evidence: bool) -> Result<LookupResult> {
-        self.phone_in_country(value, None, evidence)
+    pub fn phone(&self, value: &str, detail: impl Into<Detail>) -> Result<LookupResult> {
+        self.phone_in_country(value, None, detail)
     }
     /// Narrow the longest E.164 prefix by an explicit country; never guess a national dial plan.
     pub fn phone_in_country(
         &self,
         value: &str,
         hint: Option<&str>,
-        evidence: bool,
+        detail: impl Into<Detail>,
     ) -> Result<LookupResult> {
         self.require_family("phone")?;
+        let detail = detail.into();
         let country = hint.and_then(crate::forward::country);
         if hint.is_some() && country.is_none() {
             let mut result = LookupResult::empty(Status::InvalidInput);
@@ -47,9 +48,9 @@ impl Pack {
                 Some("Use phone(\"+91 22 1234 5678\") with an international calling code.".into());
             return Ok(result);
         };
-        let observations = self.prefix_observations(&digits, evidence)?;
+        let observations = self.prefix_observations(&digits, detail)?;
         if country.is_none() {
-            return self.forward_result(observations, Kind::PhonePrefix, evidence);
+            return self.forward_result(observations, Kind::PhonePrefix, detail);
         }
         let mut records = Vec::new();
         for record in observations {
@@ -63,7 +64,7 @@ impl Pack {
                 records.push(record);
             }
         }
-        self.forward_result(records, Kind::PhonePrefix, evidence)
+        self.forward_result(records, Kind::PhonePrefix, detail)
     }
 }
 #[cfg(test)]

@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { Geocoder } from "../runtime/index.js";
@@ -46,6 +47,11 @@ test("timezone: the sample vectors, the core fallback, and the CLI matches nativ
   for (const [name, packs] of Object.entries(stores)) {
     const root = temporary(t);
     fixtureStore(root, packs);
+    const points = path.join(root, "points.csv");
+    fs.writeFileSync(
+      points,
+      "site,lat,lon\nsea,0,-30\noverlap,43.8256,87.6168\nbad,north,0\n",
+    );
     for (const args of [
       ["timezone", "--lat", "0", "--lon", "-30", "--json"],
       ["timezone", "--lat", "0", "--lon", "-30", "--strict"],
@@ -54,7 +60,9 @@ test("timezone: the sample vectors, the core fallback, and the CLI matches nativ
       ["timezone", "--lat", "91", "--lon", "0"],
       ["timezone", "--lat", "nan", "--lon", "0", "--json"],
       ["nearest", "--lat", "0", "--lon", "inf", "--kind", "city", "--json"],
-      ["timezone", "points.csv"],
+      ["timezone", points, "--csv"],
+      ["timezone", points, "--json"],
+      ["timezone", points, "--format", "table", "--lon-col", "x"],
       ["timezone", "--lat", "1"],
     ]) {
       const js = console(root, args),
@@ -64,7 +72,8 @@ test("timezone: the sample vectors, the core fallback, and the CLI matches nativ
           { encoding: "utf8", timeout: 30_000 },
         );
       assert.deepEqual(
-        [js.status, js.stdout, js.stderr],
+        // Node names its own command in install advice.
+        [js.status, js.stdout, js.stderr.replaceAll("npx ", "")],
         [rust.status, rust.stdout, rust.stderr],
         `${name}: ${args.join(" ")}`,
       );

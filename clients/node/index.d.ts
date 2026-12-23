@@ -70,6 +70,70 @@ export interface Evidence {
   readonly timezones: readonly string[];
   readonly source_ids: Json;
 }
+/** `kind` airport. */
+export interface AirportRecord {
+  /** The matched code and the scheme it matched. */
+  readonly code: string;
+  readonly scheme: "iata" | "icao" | "gps" | "local" | "ident";
+  readonly name: string | null;
+  readonly type: string | null;
+  readonly municipality: string | null;
+  readonly region: string | null;
+}
+/** `kind` trade_location. */
+export interface LocodeRecord {
+  readonly code: string;
+  readonly name: string | null;
+  readonly name_ascii: string | null;
+  /** Function flags as published; `functions` spells them out. */
+  readonly function: string | null;
+  readonly functions: readonly string[];
+  readonly region: string | null;
+  readonly iata: string | null;
+  readonly status: string | null;
+}
+/** `kind` postal. */
+export interface PostalRecord {
+  readonly country: string;
+  readonly code: string;
+  readonly place_name: string | null;
+  /** The source's accuracy category, not metres. */
+  readonly accuracy: string | null;
+  readonly admin1_name: string | null;
+  readonly admin1_code: string | null;
+  readonly admin2_name: string | null;
+  readonly admin2_code: string | null;
+  readonly admin3_name: string | null;
+  readonly admin3_code: string | null;
+  /** Source rows merged into the answer; the record is the primary one. */
+  readonly source_rows: number;
+  /** How the primary was chosen; null for a single row. */
+  readonly chosen_by: "source_order" | null;
+}
+/** `kind` phone_prefix. */
+export interface PhoneRecord {
+  readonly prefix: string;
+  readonly scheme: "prefix" | "calling_code" | null;
+  readonly description: string | null;
+  readonly language: string | null;
+  readonly calling_code: string | null;
+  readonly source_rows: number;
+  readonly chosen_by: "english" | "source_order" | null;
+}
+/** `kind` ip_range. */
+export interface IpRecord {
+  readonly ip_start: string;
+  readonly ip_end: string;
+  readonly country: string | null;
+  readonly region: string | null;
+  readonly city: string | null;
+}
+export type SourceRecord =
+  | AirportRecord
+  | LocodeRecord
+  | PostalRecord
+  | PhoneRecord
+  | IpRecord;
 export interface Result {
   readonly status: Status;
   readonly kind: Kind;
@@ -88,6 +152,9 @@ export interface Result {
   } | null;
   readonly candidates: readonly Result[];
   readonly rank_basis: string | null;
+  /** What was looked up, in the shape of this result's `kind`; absent for misses,
+   * and for reverse, geocode and plate. */
+  readonly record?: SourceRecord;
   readonly hint?: string;
   readonly evidence?: Evidence;
 }
@@ -108,7 +175,12 @@ export class Geocoder {
   static open(options?: OpenOptions): Promise<Geocoder>;
   reverse(point: Point & Options): Promise<Result>;
   fromH3(cell: string, options?: Options): Promise<Result>;
-  postal(code: string, options?: CountryOptions): Promise<Result>;
+  /** Without a country every postal system is tried; `limit` (1 to 100) caps the
+   * candidates (default 5 without a country, all with one). */
+  postal(
+    code: string,
+    options?: CountryOptions & { limit?: number },
+  ): Promise<Result>;
   airport(
     code: string,
     options?: CountryOptions & {

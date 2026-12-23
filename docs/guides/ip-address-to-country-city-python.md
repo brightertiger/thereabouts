@@ -93,7 +93,8 @@ is the provider's range location, not the server.
 
 Open the `Geocoder` once for the whole column. For very long columns,
 `geo.ip_columns(addresses)` returns NumPy columns instead of one result per
-address.
+address. A missing string there has the code `-1`; see
+[batches](../clients/python.md#batches) for how to decode it.
 
 ## Read the status
 

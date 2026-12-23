@@ -9,13 +9,13 @@ and lookups never download data. The code is MIT licensed; the embedded ISO 3166
 
 ~~~sh
 npm install thereabouts
-npx thereabouts data install core postal airports
+npx thereabouts data install core postal airports locode phone ip plates nearest
 ~~~
 
 ~~~js
 import { Geocoder } from "thereabouts";
 
-const geo = await Geocoder.open({ dataDir: "./store" });
+const geo = await Geocoder.open();
 try {
   console.log(await geo.reverse({ lat: 48.8566, lon: 2.3522 }));
   console.log(await geo.geocode("Paris", { country: "FR", limit: 5 }));
@@ -34,6 +34,9 @@ try {
   await geo.close();
 }
 ~~~
+
+Each lookup needs only its own pack, so install the ones you use: core answers
+reverse, geocode and standardize.
 
 standardize turns messy place text, a coordinate pair or an H3 cell into one record
 with ISO-coded country, subdivision and city, an H3 cell and a timezone. The
@@ -88,6 +91,7 @@ manifests, inventory and sizes. Keep pack files immutable.
 npx thereabouts --data-dir ./store data install core postal
 npx thereabouts --data-dir ./store reverse --lat 48.8566 --lon 2.3522 --json
 npx thereabouts --data-dir ./store reverse points.csv --csv
+npx thereabouts --data-dir ./store postal --input codes.csv --country-col country --csv
 npx thereabouts --data-dir ./store nearest --lat 48.8566 --lon 2.3522 --kind city -k 1
 npx thereabouts --data-dir ./store data verify --full
 ~~~

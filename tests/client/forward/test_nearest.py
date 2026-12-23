@@ -39,5 +39,10 @@ def test_console_prints_the_same_result(tmp_path: Path) -> None:
             == geo.nearest(48.8566, 2.3522, "city", k=2).to_dict()
         )
     assert console(tmp_path, *args, "-k", "0").returncode == 2
-    batch = console(tmp_path, "nearest", "points.csv")
-    assert batch.returncode == 2 and "no CSV batch" in batch.stderr
+    points = tmp_path / "points.csv"
+    points.write_text("id,lat,lon\na,48.8566,2.3522\nb,95,0\n")
+    batch = console(tmp_path, "nearest", str(points), "--kind", "city", "-k", "2")
+    assert batch.returncode == 5, batch.stderr
+    row, bad = map(json.loads, batch.stdout.splitlines())
+    assert row["thereabouts_items"] == json.loads(result.stdout)["items"]
+    assert (bad["id"], bad["thereabouts_status"]) == ("b", "invalid_input")

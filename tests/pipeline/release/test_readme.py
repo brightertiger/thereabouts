@@ -11,7 +11,6 @@ from h3.api import basic_int as h3
 
 from pipeline.config import load
 from pipeline.release.assemble import assemble
-from pipeline.release.metadata import licences
 from pipeline.release.readme import closure, render
 from pipeline.release.source import external
 from pipeline.release.tables import schema_description
@@ -24,34 +23,27 @@ from .synthetic import snapshot
 PARIS = int("871fb4662ffffff", 16)
 
 
-def test_committed_readme_matches_template_and_measured_subset() -> None:
-    evidence = json.loads(
+def test_committed_readme_is_the_world_release() -> None:
+    """The dataset guide is the current template over the published figures."""
+    release = json.loads(
         (
-            REPOSITORY
-            / "tests/benchmarks/measurements"
-            / "PIPELINE_RELEASE_MEASUREMENTS.json"
+            REPOSITORY / "tests/benchmarks/measurements/WORLD_RELEASE_README.json"
         ).read_text()
-    )["readme_render"]
-    config = load(profile=evidence["profile"], overrides=evidence["overrides"])
+    )
+    config = load(overrides=[f"release.version='{release['version']}'"])
     generated = render(
         config,
-        evidence["statistics"],
+        release["statistics"],
         schema_description(REPOSITORY / config.release.schema),
-        licences(config, set(evidence["sources"])),
-        evidence["policy"],
-        {},
+        release["sources"],
+        release["policy"],
+        {key: release[key] for key in ("quality_gates", "closure")},
         REPOSITORY / config.release.readme_template,
-    ).encode()
-    # The recorded readme_sha256 is the 2026-10-04 render, before the template
-    # gained the dictionary, world wording, versioned _SUCCESS receipts and the
-    # quality gates and place closure, which that export did not record.
-    assert generated == (REPOSITORY / "docs/dataset/README.md").read_bytes()
-    # Tables added after that export are documented, without invented counts.
-    text = generated.decode()
-    for name in schema_description(REPOSITORY / config.release.schema):
-        section = text.split(f"### `{name}`\n")[1].split("\n### ")[0]
-        unmeasured = "Not measured in this export." in section
-        assert unmeasured == (name not in evidence["statistics"])
+    )
+    assert generated == (REPOSITORY / "docs/dataset/README.md").read_text()
+    assert "66,226,650 rows" in generated
+    for table in schema_description(REPOSITORY / config.release.schema):
+        assert f"/download/v2026.10/dataset-{table}.zip)" in generated
 
 
 def test_worked_examples_answer_from_an_assembled_dataset(

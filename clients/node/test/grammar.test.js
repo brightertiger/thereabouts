@@ -30,7 +30,8 @@ function parity(root, args, input = "") {
   const label = args.join(" ");
   assert.equal(js.status, rust.status, label);
   assert.equal(js.stdout, rust.stdout, label);
-  assert.equal(js.stderr, rust.stderr, label);
+  // Node names its own command in install advice.
+  assert.equal(js.stderr.replaceAll("npx ", ""), rust.stderr, label);
   return js;
 }
 
@@ -60,7 +61,8 @@ test("JSON grammar supplies identical native and Node help and argument errors",
     ["geocode", "Paris", "--limit", "0"],
     ["geocode", "Paris", "--limit", "1.5"],
     ["geocode", "Paris", "--prefer", "bad"],
-    ["postal", "75001"],
+    ["postal"],
+    ["postal", "75001", "--limit", "0"],
     ["ip", "1", "2"],
     ["info", "--json", "--csv"],
     ["info", "--format", "bad"],

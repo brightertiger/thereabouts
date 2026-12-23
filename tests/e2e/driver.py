@@ -531,10 +531,7 @@ def console(
             report.settings,
             env,
         )
-        usage = case in USAGE_CASES or (
-            query.request["kind"] == "postal" and not query.request.get("country")
-        )
-        if usage:
+        if case in USAGE_CASES:
             # The grammar refuses these before the core: exit 2, no result.
             ok = completed.returncode == 2 and not completed.stdout.strip()
             lines[query.id] = (
@@ -628,9 +625,15 @@ async def mcp_session(report: Report, store: Path, queries: list[Query]) -> None
                 )
             for query in queries:
                 first.setdefault(tool(query), query)
+            cell = {"cell": first["h3"].request["values"][0]} if "h3" in first else {}
+            fixed: dict[str, Row] = {
+                "describe": {"table": "cells"},
+                "info": {},
+                "lookup_many": {"verb": "h3", "items": [cell]},
+            }
             for name, definition in sorted(tools.items()):
-                if name == "describe":
-                    arguments_ = {"table": "cells"}
+                if name in fixed:
+                    arguments_ = fixed[name]
                 else:
                     if name not in first:
                         raise AssertionError(f"no sample request for tool {name}")

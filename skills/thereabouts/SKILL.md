@@ -5,7 +5,7 @@ description: Answer geographic questions offline with the Thereabouts MCP server
 
 # Thereabouts: offline geographic context
 
-Thereabouts answers from local data with no network and no API key. There are two interfaces. The MCP server (`thereabouts mcp`) looks up one thing at a time. The Parquet dataset, read with DuckDB, answers questions about many places. Street addresses, routing, travel time and live data are out of scope.
+Thereabouts answers from local data with no network and no API key. There are two interfaces. The MCP server (`thereabouts mcp`) looks up one place, or a list of up to 100 with `lookup_many`. The Parquet dataset, read with DuckDB, answers questions about many places. Street addresses, routing, travel time and live data are out of scope.
 
 Examples are written as `tool {arguments}` followed by an abridged result.
 
@@ -16,7 +16,7 @@ Examples are written as `tool {arguments}` followed by an abridged result.
 | latitude and longitude | `reverse` | core |
 | an H3 cell, resolution 0 to 8 | `h3` | core |
 | a city or town name | `geocode` | core |
-| a postal code and its country | `postal` | postal |
+| a postal code, with or without its country | `postal` | postal |
 | an airport code | `airport` | airports |
 | a UN/LOCODE | `locode` | locode |
 | an IP address | `ip` | ip |
@@ -24,6 +24,8 @@ Examples are written as `tool {arguments}` followed by an abridged result.
 | a vehicle plate | `plate` | plates |
 | a coordinate, and you want the nearest airports, cities or postal codes | `nearest` | nearest |
 | a coordinate, and you want only the timezone, or it may be at sea | `timezone` | timezone (core answers on land) |
+| a list of up to 100 of any one input above, except `nearest` | `lookup_many` | the pack of that tool |
+| a question about what is installed, or a data version to cite | `info` | none |
 | counts, rankings, joins over many places | DuckDB SQL, see below | the dataset, not a pack |
 | what the dataset tables mean | `describe` | none |
 
@@ -94,7 +96,7 @@ nearest {"lat": 48.8566, "lon": 2.3522, "kind": "airport", "k": 1}
 }
 ```
 
-Say "straight-line distance", never travel distance or time. A postal point is a GeoNames place point, not the centre of the postal area; codes that share it come back as one item (`code`, plus `codes_at_point` and up to 9 `other_codes`), `accuracy` is a source category, not metres, and postal coverage is partial in some countries. `not_found` means nothing passed the filters within `max_km`. `reverse` never picks a nearest city; use `nearest` for that.
+Say "straight-line distance", never travel distance or time. A postal point is a GeoNames place point, not the centre of the postal area; codes that share it come back as one item (`code`, plus `codes_at_point` and up to 9 `other_codes`), `accuracy` is a source category, not metres, and postal coverage is partial in some countries. `not_found` means nothing passed the filters within `max_km`. For the one place a coordinate belongs to, use `reverse`; use `nearest` for distances or several results.
 
 **`timezone` also answers at sea.** It returns `status`, `timezone`, `timezones`, `origin` and sometimes `hint`. Open water has nautical zones whose sign is inverted by convention: `Etc/GMT+2` is UTC-2. Where zones overlap, `status` is `ambiguous`, `timezone` is null and `timezones` lists them; show them all. `not_found` with a `hint` that names the timezone pack means only `core` is installed, which covers land only.
 
@@ -122,7 +124,22 @@ reverse {"lat": 19.0, "lon": 72.6, "evidence": true}
 }
 ```
 
-**Ambiguity is preserved, never resolved.** A postal code, airport code or plate that fits several places returns `ambiguous`. Do not pick the first candidate; present the ranked list or ask for the missing context, such as the country of an airport code or a plate. `geocode` takes `prefer="population"` only when the user wants the largest.
+**`record` names the thing, `city` only places it.** A `postal`, `airport`, `locode`, `phone` or `ip` match, and each candidate, carries `record`: the airport's own name and type, a LOCODE's `functions`, the postal `place_name`, a phone prefix's `description` or an IP interval. Quote the airport from `record.name`, not from `city`.
+
+```mcp
+airport {"code": "CDG"}
+```
+
+```json
+{
+  "status": "matched",
+  "kind": "airport",
+  "country": {"code": "FR"},
+  "record": {"code": "CDG", "scheme": "iata", "name": "Charles de Gaulle International Airport", "type": "large_airport"}
+}
+```
+
+**Ambiguity is preserved, never resolved.** A postal code, airport code or plate that fits several places returns `ambiguous`. Do not pick the first candidate; present the ranked list or ask for the missing context, such as the country of a postal code, an airport code or a plate. `postal` without a country tries every country and returns the 5 most populous candidates (`limit`); population is not a likelihood. `geocode` takes `prefer="population"` only when the user wants the largest.
 
 ```mcp
 postal {"code": "744301", "country": "IN"}
@@ -145,7 +162,7 @@ plate {"text": "AB 1234"}
 {"status": "ambiguous", "kind": "plate", "country": null}
 ```
 
-**Read the hint on `invalid_input`.** The hint names the fix. Postal codes need a two-letter country; phone numbers need a leading `+`; coordinates must be in range.
+**Read the hint on `invalid_input`.** The hint names the fix. Countries are two-letter codes; phone numbers need a leading `+`; coordinates must be in range.
 
 ```mcp
 reverse {"lat": 95, "lon": 0}
@@ -218,6 +235,33 @@ phone {"number": "+32 2 555 1234"}
 ```
 
 A plate result is format evidence, not a vehicle register; see the ambiguous example above.
+
+**One call for a list.** `lookup_many` runs one tool over up to 100 items and returns one compact row per item, in order. Each item holds that tool's own arguments. An ambiguous row carries `candidates` as a count: call the single tool for the ones that matter. A bad item is an `invalid_input` row with a `hint`; the others still run. `fields` picks other result paths, such as `["status", "record.name", "record.type"]` for airports.
+
+```mcp
+lookup_many {"verb": "postal", "items": [{"code": "75001", "country": "FR"}, {"code": "744301", "country": "IN"}, {"zip": "75001"}]}
+```
+
+```json
+{
+  "verb": "postal",
+  "rows": [
+    {"status": "matched", "country.code": "FR", "timezone": "Europe/Paris"},
+    {"status": "ambiguous", "country.code": "IN", "candidates": 4},
+    {"status": "invalid_input", "country.code": null}
+  ]
+}
+```
+
+**Say which release an answer comes from.** `info` gives the data version, the installed packs and the install command of each missing one.
+
+```mcp
+info {}
+```
+
+```json
+{"missing": []}
+```
 
 ## Questions about many places
 

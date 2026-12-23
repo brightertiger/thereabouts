@@ -33,6 +33,22 @@ jobs:
           cargo clippy --locked --all-targets --all-features -- -D warnings
           cargo test --locked
           cargo check --locked -p thereabouts-core -p thereabouts-cli-core -p thereabouts-wasm --target wasm32-unknown-unknown
+  # uv.lock holds older versions than the published ranges allow. The pipeline
+  # refuses any environment that differs from the lock, so only client suites run.
+  newest-dependencies:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: "1.99"
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - run: uv sync --locked --all-extras
+      - run: uv pip install --upgrade "numpy<3" "mcp<3"
+      - run: uv pip list | grep -i -E "^(numpy|mcp) "
+      - run: uv run --no-sync pytest tests/client tests/e2e tests/skill
   wheels:
     needs: qualify
     strategy:

@@ -65,7 +65,6 @@ for (const name of bundles) {
       } else output = console(root, args);
       if (
         USAGE.has(c.id) ||
-        (c.request.kind === "postal" && !c.request.country) ||
         (c.request.limit !== undefined &&
           (c.request.limit < 1 || c.request.limit > 100))
       ) {

@@ -14,7 +14,7 @@ pub enum Error {
     #[error("Server ignored the resume range")]
     RangeIgnored,
     /// Discovery never installs implicitly.
-    #[error("thereabouts data install {0}")]
+    #[error("{}", thereabouts_core::error::missing_data(.0))]
     Missing(String),
     /// An existing installation is unusable.
     #[error(transparent)]

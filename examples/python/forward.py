@@ -68,7 +68,7 @@ def main() -> None:
             ],
         )
         section(
-            "postal: the country is required",
+            "postal: without a country, every country is tried",
             [
                 ("75001, FR", lambda: geo.postal("75001", country="FR")),
                 ("10001, US", lambda: geo.postal("10001", country="US")),

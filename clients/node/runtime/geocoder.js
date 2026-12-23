@@ -154,7 +154,7 @@ export class Geocoder {
       throw new TypeError("Query options must be an object");
     const allowed = {
       h3: [],
-      postal: ["country"],
+      postal: ["country", "limit"],
       airport: ["country", "scheme"],
       locode: ["country"],
       phone: ["country"],
@@ -178,9 +178,10 @@ export class Geocoder {
       text: typeof text === "string" ? text : "",
       ...options,
     };
+    // Zero is the core's invalid_input; an absent limit is the verb's default.
     if (
-      verb === "geocode" &&
-      (!Number.isInteger(request.limit ?? 5) || (request.limit ?? 5) < 0)
+      request.limit != null &&
+      (!Number.isInteger(request.limit) || request.limit < 0)
     )
       request.limit = 0;
     try {

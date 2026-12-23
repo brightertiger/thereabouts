@@ -8,7 +8,8 @@
 - `reverse` and `from_h3` return `timezones`, every zone at the point, without
   `evidence`. CSV output of a single `reverse` or `h3` lookup gains a `timezones` column
   at the end of the row, or before `evidence` with `--evidence`, so `evidence` moves one
-  place right. Batch CSV gains `thereabouts_timezones` in the same place.
+  place right. Batches of those two verbs gain `thereabouts_timezones` in
+  the same place.
 - Installs show progress, resume dropped downloads, and fall back to the public URL when
   a token is refused.
 - `data update` upgrades every installed family; `data prune` frees old versions and
@@ -22,6 +23,31 @@
 - Changed: after the last retry, HTTP 5xx, 408 and 429 during an install exit 2, not 4.
 - Docs: an accuracy and speed page for `geocode` and `plate`, generated from frozen test
   sets by a repeatable workflow.
+- Postal, airport, LOCODE, phone and IP matches and candidates carry `record`, the thing
+  the code names (for an airport: its name, type, municipality and codes). `evidence` is
+  unchanged.
+- `postal` works without a country and takes `limit`. A missing country is no longer
+  `invalid_input`: one hit is `matched`, several are `ambiguous` with candidates.
+- Opening `core` no longer loads the city-name index; the first `geocode` or
+  `standardize` does.
+- CLI: every lookup verb except `standardize` reads CSV or NDJSON files, with column flags
+  for the main input and its context. `reverse`, `nearest` and `timezone` take the
+  file as their value (`nearest FILE --kind airport`); the others take `--input FILE`. `--lat-col` and
+  `--lon-col` also name NDJSON keys. In Node, a batch row that is not valid UTF-8 now
+  fails alone.
+- MCP: `info` reports installed packs and the data version; `lookup_many` looks up to
+  100 items in one call. `scheme` and `prefer` list their allowed values and accept
+  any letter case; other values now fail the argument check instead of returning
+  `invalid_input`.
+- Python: `reverse_table` returns a PyArrow table with real nulls (`thereabouts[arrow]`).
+- Missing-data errors in the libraries now say what is missing and how to install it.
+  Python's `DataNotInstalledError` has a `family` attribute, and the Node command line
+  suggests `npx thereabouts data install <pack>`.
+- NumPy 2.4 and later are supported (`numpy>=2.0,<3`), and the `mcp` extra accepts MCP
+  2.2 and later 2.x. CI tests the clients against the newest of both.
+- Quick starts install every pack they call.
+- Docs: the dataset guide covers the world release, with download links; the column
+  API's `-1` code for a missing string is documented.
 
 ## 0.3.3 — 2026-12-16
 

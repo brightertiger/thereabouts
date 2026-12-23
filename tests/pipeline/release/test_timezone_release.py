@@ -21,6 +21,8 @@ def test_acceptance_agrees_with_the_source_cells_and_rejects_a_wrong_pack(
 ) -> None:
     release = load().release
     assert "timezone" not in release.packs.families
+    alone = load(overrides=["release.packs.families=[timezone]"]).release.packs
+    assert alone.families == ["timezone"]
     settings = release.acceptance
     assert set(TIMEZONE_CHECKS) <= set(settings.minimum)
     assert "timezone_points" not in acceptance_parameters(settings, "nearest")

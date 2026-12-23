@@ -187,6 +187,141 @@ pub struct Evidence {
     /// Source identifiers published in the city catalogue evidence.
     pub source_ids: Option<serde_json::Value>,
 }
+/// The airport a code resolved to, as `OurAirports` publishes it.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct AirportRecord {
+    /// The matched code, normalized.
+    pub code: String,
+    /// The code scheme that matched: iata, icao, gps, local or ident.
+    pub scheme: String,
+    /// Airport name.
+    pub name: Option<String>,
+    /// `OurAirports` type, such as `large_airport` or heliport.
+    pub r#type: Option<String>,
+    /// Municipality text; it can differ from the canonical city.
+    pub municipality: Option<String>,
+    /// Source region code, such as FR-IDF.
+    pub region: Option<String>,
+}
+/// The UN/LOCODE entry a code resolved to.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct LocodeRecord {
+    /// The full five-character code.
+    pub code: String,
+    /// Location name.
+    pub name: Option<String>,
+    /// Location name without diacritics.
+    pub name_ascii: Option<String>,
+    /// Function flags as published.
+    pub function: Option<String>,
+    /// The flags in words: port, `rail_terminal`, `road_terminal`, airport, `postal_exchange_office`, `inland_clearance_depot`, `fixed_transport` or `border_crossing`; empty when unknown.
+    pub functions: Vec<String>,
+    /// Source subdivision code, without the country.
+    pub region: Option<String>,
+    /// IATA code, published only when it differs from the location part.
+    pub iata: Option<String>,
+    /// UN/LOCODE entry status code.
+    pub status: Option<String>,
+}
+/// The source place behind a postal answer.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PostalRecord {
+    /// Two-letter country whose postal system holds the code.
+    pub country: String,
+    /// The matched code, normalized: upper case, without spaces.
+    pub code: String,
+    /// Source place name.
+    pub place_name: Option<String>,
+    /// The source's accuracy category, not metres.
+    pub accuracy: Option<String>,
+    /// First-level administrative name in the source.
+    pub admin1_name: Option<String>,
+    /// First-level administrative code in the source.
+    pub admin1_code: Option<String>,
+    /// Second-level administrative name in the source.
+    pub admin2_name: Option<String>,
+    /// Second-level administrative code in the source.
+    pub admin2_code: Option<String>,
+    /// Third-level administrative name in the source.
+    pub admin3_name: Option<String>,
+    /// Third-level administrative code in the source.
+    pub admin3_code: Option<String>,
+    /// Source rows merged into this answer; this record is the primary one.
+    pub source_rows: u32,
+    /// How the primary was chosen when several rows merged: `source_order`, the first row by source and `source_id`, which also gives the point; null for one row.
+    pub chosen_by: Option<String>,
+}
+/// The published prefix a phone number matched.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PhoneRecord {
+    /// The matched digits, without the plus.
+    pub prefix: String,
+    /// prefix for a geographic prefix, `calling_code` for a country's calling code.
+    pub scheme: Option<String>,
+    /// Published description of the prefix, usually a place name.
+    pub description: Option<String>,
+    /// Language of the description.
+    pub language: Option<String>,
+    /// Country calling code.
+    pub calling_code: Option<String>,
+    /// Source rows merged into this answer; this record is the primary one.
+    pub source_rows: u32,
+    /// How the primary was chosen when several rows merged: english, the first English description, or `source_order`, the first described row by source and `source_id`; null for one row.
+    pub chosen_by: Option<String>,
+}
+/// The published interval that contains an IP address.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct IpRecord {
+    /// First address of the interval.
+    pub ip_start: String,
+    /// Last address of the interval, inclusive.
+    pub ip_end: String,
+    /// Two-letter country code from the provider.
+    pub country: Option<String>,
+    /// Region text from the provider.
+    pub region: Option<String>,
+    /// City text from the provider.
+    pub city: Option<String>,
+}
+/// The source record behind a forward answer; the answer's kind says which shape it has.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum Record {
+    /// kind airport.
+    Airport(AirportRecord),
+    /// kind `trade_location`.
+    Locode(LocodeRecord),
+    /// kind postal.
+    Postal(PostalRecord),
+    /// kind `phone_prefix`.
+    Phone(PhoneRecord),
+    /// kind `ip_range`.
+    Ip(IpRecord),
+}
+/// How much of the source a forward lookup reads. `false` is `Record`, `true` is `Evidence`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub enum Detail {
+    /// Geography only, for batch columns and internal callers that drop the record.
+    Place,
+    /// Geography and the typed source record.
+    Record,
+    /// The record and audit evidence.
+    Evidence,
+}
+impl From<bool> for Detail {
+    fn from(evidence: bool) -> Self {
+        if evidence {
+            Self::Evidence
+        } else {
+            Self::Record
+        }
+    }
+}
 /// One detached lookup answer, serialized identically by every binding.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct LookupResult {
@@ -218,6 +353,9 @@ pub struct LookupResult {
     pub candidates: Vec<Self>,
     /// Forward ranking rule, absent for reverse lookups.
     pub rank_basis: Option<String>,
+    /// What was looked up, as its source publishes it: the airport, LOCODE entry, postal place, phone prefix or IP interval. Omitted from JSON when there is none, as for reverse, geocode and plate.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub record: Option<Record>,
     /// Actionable input guidance, emitted only when a query needs correction.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub hint: Option<String>,
@@ -249,6 +387,7 @@ impl LookupResult {
         shared!(cell);
         shared!(distance_band);
         shared!(hint);
+        shared!(record);
         self.r#match = self
             .candidates
             .iter()
@@ -273,6 +412,7 @@ impl LookupResult {
             distance_band: None,
             candidates: vec![],
             rank_basis: None,
+            record: None,
             hint: None,
             evidence: None,
         }

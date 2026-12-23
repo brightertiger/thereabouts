@@ -132,8 +132,8 @@ fn execute(cli: &Cli, io: &mut dyn Io) -> Result<i32> {
         Command::Nearest { .. } => {
             return crate::nearest::run(command, &root, &cli.global, format, io);
         }
-        Command::Timezone { lat, lon } => {
-            return crate::timezone::run(*lat, *lon, &root, &cli.global, format, io);
+        Command::Timezone { .. } => {
+            return crate::timezone::run(command, &root, &cli.global, format, io);
         }
         Command::Mcp => {
             // A native host may supply its own MCP bridge; Python owns the optional SDK.
@@ -142,23 +142,19 @@ fn execute(cli: &Cli, io: &mut dyn Io) -> Result<i32> {
         command => {
             let (pack, path) = query::open(&root, command)?;
             let family = query::family(command).unwrap_or("core");
-            if let Command::Reverse {
-                file: Some(file),
-                lat_col,
-                lon_col,
-                ..
-            } = command
-            {
-                return batch::run(
-                    file,
-                    lat_col.as_deref(),
-                    lon_col.as_deref(),
-                    &pack,
-                    &cli.global,
-                    format,
-                    io,
-                )
-                .map_err(|e| e.at_pack(&path, family));
+            if let Some(source) = command.batch() {
+                let evidence = cli.global.evidence;
+                let mut lookup = |row: &batch::Query| {
+                    let answer = match row {
+                        batch::Query::Point(lat, lon) => pack.reverse(*lat, *lon, evidence)?,
+                        batch::Query::Text(value, context) => {
+                            query::run(&pack, &command.at(value, context), evidence)?
+                        }
+                    };
+                    Ok(batch::Answer::Place(Box::new(answer)))
+                };
+                return batch::run(source, &mut lookup, &cli.global, format, io)
+                    .map_err(|e| e.at_pack(&path, family));
             }
             let answer = query::run(&pack, command, cli.global.evidence)
                 .map_err(|e| e.at_pack(&path, family))?;

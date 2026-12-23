@@ -392,7 +392,7 @@ export function select(value, requested, version) {
       lacking
         ? `Release ${lacking.version} has no pack this client can use for: ${lacking.missing.join(", ")}` +
             (lacking.missing.includes("timezone")
-              ? ". The timezone lookup works on land with core: thereabouts data install core"
+              ? ". The timezone lookup works on land with core: npx thereabouts data install core"
               : "")
         : "Requested dataset is unavailable or incompatible",
     );
@@ -495,7 +495,7 @@ export async function* archive(
     throw integrity(
       "Invalid download status, length or resume range" +
         (offset
-          ? "; the partial download is kept. To delete it: thereabouts data prune"
+          ? "; the partial download is kept. To delete it: npx thereabouts data prune"
           : ""),
     );
   }

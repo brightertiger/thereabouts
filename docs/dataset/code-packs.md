@@ -2,25 +2,28 @@
 
 Postal and airport packs support offline code lookups. Their format and result
 semantics are specified in [pack-format.md](pack-format.md), and current sizes
-and measurements are in [../clients/status.md](../clients/status.md).
+are in the [pack table](../index.md#install-data).
 
 ```python
 from thereabouts import Geocoder
 
 with Geocoder(data_dir="/path/to/store") as geo:
     result = geo.postal("75001", country="FR")
-    print(result.to_dict())
+    print(result.record.place_name, result.to_dict())
     airport = geo.airport("CDG", scheme="iata")
     for candidate in airport.candidates:
-        print(candidate.country, candidate.city)
+        print(candidate.record.name, candidate.country, candidate.city)
 ```
 
-Postal input requires a country and retains leading zeros. Airport defaults to
+Postal input retains leading zeros. Without a country, the code is tried in every
+country of the pack, and up to `limit` candidates (default 5) are returned when
+several match. `record` names what the code stands for, such as the airport or the
+postal place. Airport defaults to
 IATA/ICAO search; scheme can be iata, icao, gps, local or ident. Country narrows
 ambiguous codes and is required for local codes. Invalid input returns
 `status: invalid_input` with a hint. Ambiguity returns ranked candidates and
 fills flat fields only where all candidates agree. Request `evidence=True` for
-source details; there is no invented precision or distance.
+every source row; there is no invented precision or distance.
 
 Use `Geocoder(pack="/path/to/postal-pack")` for a standalone pack, or
 `Geocoder(packs={"core": core_path, "postal": postal_path, "airports": airport_path})`

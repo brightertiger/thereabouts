@@ -1,6 +1,6 @@
 //! Whole-table integrity checks include cold evidence and unassigned address gaps.
 use super::{Compact, ip::start};
-use crate::{Error, Result, error::ensure};
+use crate::{Error, Result, error::ensure, result::Detail};
 use fst::Streamer;
 impl Compact {
     fn verify_airport_spans(&self) -> Result<()> {
@@ -37,7 +37,7 @@ impl Compact {
             while let Some((key, _)) = stream.next() {
                 let key = std::str::from_utf8(key)
                     .map_err(|_| Error::Corrupt("Invalid key UTF-8".into()))?;
-                self.lookup(key, true, count)?;
+                self.lookup(key, Detail::Evidence, count)?;
             }
         } else {
             let mut count_sources = 0;
@@ -67,7 +67,7 @@ impl Compact {
                     } else {
                         count_sources += 1;
                     }
-                    self.interval((version, address), true, count)?;
+                    self.interval((version, address), Detail::Evidence, count)?;
                     previous = Some(address);
                 }
             }

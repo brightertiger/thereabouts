@@ -19,8 +19,8 @@ families:
     answers: Postal code to place.
     tools: [postal]
     tables: [postal_codes, places, canonical_cities, place_to_city, countries, subdivisions]
-    inputs: A code and the country it belongs to. Codes repeat across countries, so the country is required. Spaces are ignored; hyphens and leading zeros are kept.
-    notes: One code can name several places; the result is then ambiguous with ranked candidates.
+    inputs: A code and, when known, the country it belongs to. Codes repeat across countries; without a country every country in the pack is tried. Spaces are ignored; hyphens and leading zeros are kept.
+    notes: One code can name several places, or belong to several countries; the result is then ambiguous with ranked candidates.
   airports:
     answers: Airport code to airport.
     tools: [airport]

@@ -41,7 +41,15 @@
         "cell": "882a134215fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "code": "00A",
+          "scheme": "ident",
+          "name": "Total RF Heliport",
+          "type": "heliport",
+          "municipality": "Bensalem",
+          "region": "US-PA"
+        }
       }
     },
     {
@@ -83,7 +91,15 @@
         "cell": "8826f0c967fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "code": "00AA",
+          "scheme": "ident",
+          "name": "Aero B Ranch Airport",
+          "type": "small_airport",
+          "municipality": "Leoti",
+          "region": "US-KS"
+        }
       }
     },
     {
@@ -125,7 +141,15 @@
         "cell": "880c50a5a7fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "code": "00AK",
+          "scheme": "ident",
+          "name": "Lowell Field",
+          "type": "small_airport",
+          "municipality": "Anchor Point",
+          "region": "US-AK"
+        }
       }
     },
     {
@@ -167,7 +191,15 @@
         "cell": "881fa63b61fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "code": "BE-0001",
+          "scheme": "ident",
+          "name": "Froidchapelle Glider Field",
+          "type": "closed",
+          "municipality": "Froidchapelle",
+          "region": "BE-WHT"
+        }
       }
     },
     {
@@ -212,7 +244,15 @@
         "cell": "881fa60ca3fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "code": "BE-0002",
+          "scheme": "ident",
+          "name": "Chimay-Virelles Ulmodrome",
+          "type": "closed",
+          "municipality": "Chimay",
+          "region": "BE-WHT"
+        }
       }
     },
     {
@@ -257,7 +297,15 @@
         "cell": "881fa05345fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "code": "BE-0003",
+          "scheme": "ident",
+          "name": "Sovet Airfield",
+          "type": "closed",
+          "municipality": "Ciney",
+          "region": "BE-WNA"
+        }
       }
     },
     {
@@ -302,7 +350,15 @@
         "cell": "881fa54d23fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "code": "EH58",
+          "scheme": "ident",
+          "name": "Brunssum Joint Force Command Heliport",
+          "type": "heliport",
+          "municipality": "Brunssum",
+          "region": "NL-LI"
+        }
       }
     },
     {
@@ -344,7 +400,15 @@
         "cell": "88196dd98bfffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "code": "EHAD",
+          "scheme": "ident",
+          "name": "Ameland Heliport",
+          "type": "heliport",
+          "municipality": "Ballum",
+          "region": "NL-FR"
+        }
       }
     },
     {
@@ -372,7 +436,15 @@
         "cell": "881960b0adfffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "code": "EHAK",
+          "scheme": "ident",
+          "name": "A12-CPP Platform Helipad",
+          "type": "heliport",
+          "municipality": "North Sea",
+          "region": "NL-XX"
+        }
       }
     },
     {
@@ -414,7 +486,15 @@
         "cell": "881fa3cdc3fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "code": "ELLX",
+          "scheme": "ident",
+          "name": "Luxembourg-Findel International Airport",
+          "type": "large_airport",
+          "municipality": "Luxembourg",
+          "region": "LU-L"
+        }
       }
     },
     {
@@ -456,7 +536,15 @@
         "cell": "881fa06893fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "code": "ELNT",
+          "scheme": "ident",
+          "name": "Wiltz-Noertrange Airfield",
+          "type": "small_airport",
+          "municipality": "Winseler",
+          "region": "LU-W"
+        }
       }
     },
     {
@@ -498,7 +586,15 @@
         "cell": "881fa3c305fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "code": "ELUS",
+          "scheme": "ident",
+          "name": "Useldange Glider Field",
+          "type": "small_airport",
+          "municipality": "Useldange",
+          "region": "LU-RD"
+        }
       }
     },
     {
@@ -543,7 +639,15 @@
         "cell": "881f80293dfffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "code": "FR-0001",
+          "scheme": "ident",
+          "name": "Emile Muller Hospital Heliport",
+          "type": "heliport",
+          "municipality": "Mulhouse",
+          "region": "FR-GES"
+        }
       }
     },
     {
@@ -588,7 +692,15 @@
         "cell": "881f856069fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "code": "FR-0002",
+          "scheme": "ident",
+          "name": "Hautepierre Hospital Heliport",
+          "type": "heliport",
+          "municipality": "Strasbourg",
+          "region": "FR-GES"
+        }
       }
     },
     {
@@ -633,7 +745,15 @@
         "cell": "881f850d9bfffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "code": "FR-0003",
+          "scheme": "ident",
+          "name": "Haguenau Hospital Heliport",
+          "type": "heliport",
+          "municipality": "Haguenau",
+          "region": "FR-GES"
+        }
       }
     },
     {
@@ -675,7 +795,15 @@
         "cell": "883d1e79b9fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "code": "HU-0072",
+          "scheme": "ident",
+          "name": "Helipad",
+          "type": "heliport",
+          "municipality": "Kedareshwar",
+          "region": "IN-UT"
+        }
       }
     },
     {
@@ -717,7 +845,15 @@
         "cell": "883d22b6a9fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "code": "IN-0001",
+          "scheme": "ident",
+          "name": "Siachen Base Camp Heliport",
+          "type": "heliport",
+          "municipality": "Nubra",
+          "region": "IN-LA"
+        }
       }
     },
     {
@@ -759,7 +895,15 @@
         "cell": "883c52d631fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "code": "IN-0002",
+          "scheme": "ident",
+          "name": "Tawang Air Force Station",
+          "type": "heliport",
+          "municipality": "Tawang",
+          "region": "IN-AR"
+        }
       }
     },
     {
@@ -804,7 +948,15 @@
         "cell": "882d33ad67fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "code": "LTAB",
+          "scheme": "ident",
+          "name": "Güvercinlik Airport",
+          "type": "small_airport",
+          "municipality": "Ankara",
+          "region": "TR-06"
+        }
       }
     },
     {
@@ -846,7 +998,15 @@
         "cell": "882d06ca61fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "code": "LTAC",
+          "scheme": "ident",
+          "name": "Esenboğa International Airport",
+          "type": "large_airport",
+          "municipality": "Ankara",
+          "region": "TR-06"
+        }
       }
     },
     {
@@ -891,7 +1051,15 @@
         "cell": "882d33a8d3fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "code": "LTAD",
+          "scheme": "ident",
+          "name": "Etimesgut Air Base",
+          "type": "medium_airport",
+          "municipality": "Ankara",
+          "region": "TR-06"
+        }
       }
     },
     {
@@ -933,7 +1101,15 @@
         "cell": "882a134215fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "code": "00A",
+          "scheme": "ident",
+          "name": "Total RF Heliport",
+          "type": "heliport",
+          "municipality": "Bensalem",
+          "region": "US-PA"
+        }
       }
     },
     {
@@ -976,7 +1152,15 @@
         "cell": "881fb42a99fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "code": "CDG",
+          "scheme": "iata",
+          "name": "Charles de Gaulle International Airport",
+          "type": "large_airport",
+          "municipality": "Paris (Roissy-en-France, Val-d'Oise)",
+          "region": "FR-IDF"
+        }
       }
     },
     {
@@ -1019,7 +1203,15 @@
         "cell": "881fb42a99fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "code": "LFPG",
+          "scheme": "icao",
+          "name": "Charles de Gaulle International Airport",
+          "type": "large_airport",
+          "municipality": "Paris (Roissy-en-France, Val-d'Oise)",
+          "region": "FR-IDF"
+        }
       }
     },
     {
@@ -1063,7 +1255,15 @@
         "cell": "881fb42a99fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "code": "CDG",
+          "scheme": "iata",
+          "name": "Charles de Gaulle International Airport",
+          "type": "large_airport",
+          "municipality": "Paris (Roissy-en-France, Val-d'Oise)",
+          "region": "FR-IDF"
+        }
       }
     },
     {
@@ -1278,7 +1478,15 @@
         "cell": "881fb42a99fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "code": "CDG",
+          "scheme": "iata",
+          "name": "Charles de Gaulle International Airport",
+          "type": "large_airport",
+          "municipality": "Paris (Roissy-en-France, Val-d'Oise)",
+          "region": "FR-IDF"
+        }
       }
     }
   ]
