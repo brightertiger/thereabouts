@@ -2,7 +2,10 @@
 #![allow(clippy::unwrap_used, clippy::indexing_slicing)]
 mod support;
 use serde_json::Value;
-use std::{fs, io::Cursor};
+use std::{
+    fs,
+    io::{self, Cursor},
+};
 use support::{Host, install};
 
 #[test]
@@ -165,6 +168,71 @@ fn csv_and_ndjson_preserve_inputs_and_continue_after_bad_rows() {
     );
     host.input = Cursor::new(b"north,east\n0,0\n".to_vec());
     assert_eq!(host.run(&["reverse", "-"]), 2);
+}
+
+struct Broken;
+impl io::Read for Broken {
+    fn read(&mut self, _: &mut [u8]) -> io::Result<usize> {
+        Err(io::Error::other("device failed"))
+    }
+}
+#[test]
+fn batches_never_drop_rows_after_bad_encoding_or_a_failed_read() {
+    let temp = tempfile::tempdir().unwrap();
+    install(temp.path(), &["core"]);
+    let mut host = Host::new(temp.path());
+    let csv: &[u8] =
+        b"id,lat,lon,note\n1,48.8566,2.3522,ok\n2,48.8566,2.3522,S\xe3o\n3,48.8566,2.3522,ok\n";
+    let ndjson: &[u8] = b"{\"lat\":48.8566,\"lon\":2.3522}\n{\"note\":\"S\xe3o\"}\n{\"lat\":48.8566,\"lon\":2.3522}\n";
+    for (name, input, line) in [("p.csv", csv, "line 3"), ("p.ndjson", ndjson, "line 2")] {
+        let file = temp.path().join(name);
+        fs::write(&file, input).unwrap();
+        let file = file.to_str().unwrap();
+        // CSV output of NDJSON goes through the spool, which must agree.
+        assert_eq!(host.run(&["reverse", file, "--csv"]), 5, "{}", host.err);
+        assert_eq!(
+            csv::Reader::from_reader(host.out.as_bytes())
+                .records()
+                .count(),
+            3
+        );
+        assert!(host.out.contains(line), "{}", host.out);
+        assert_eq!(host.run(&["reverse", file, "--json"]), 5, "{}", host.err);
+        let value: Value = serde_json::from_str(&host.out).unwrap();
+        let rows = value["results"].as_array().unwrap();
+        let statuses: Vec<_> = rows.iter().map(|r| &r["thereabouts_status"]).collect();
+        assert_eq!(statuses, ["matched", "invalid_input", "matched"]);
+        let hint = rows[1]["thereabouts_hint"].as_str().unwrap();
+        assert!(hint.contains(line), "{hint}");
+        assert!(!host.out.contains('\u{fffd}'));
+        if name == "p.csv" {
+            assert_eq!(rows[1]["id"], "2");
+            assert_eq!(rows[1]["note"], Value::Null);
+        }
+    }
+
+    let path = thereabouts_cli::store::installed(temp.path(), "core").unwrap();
+    let pack = thereabouts_core::format::Pack::open(&path, false).unwrap();
+    for good in [&b"lat,lon\n0,0\n"[..], b"{\"lat\":0,\"lon\":0}\n{}\n"] {
+        let options = thereabouts_cli_core::batch::Options {
+            filename: "-".into(),
+            lat_col: None,
+            lon_col: None,
+            evidence: false,
+            strict: false,
+            fields: None,
+            format: thereabouts_cli_core::Format::Ndjson,
+        };
+        let input = io::BufReader::new(io::Read::chain(good, Broken));
+        let error =
+            thereabouts_cli_core::batch::run(&pack, &options, Some(Box::new(input)), &mut host)
+                .unwrap_err();
+        assert_eq!(error.exit_code(), 2);
+        assert!(
+            error.to_string().contains("line 3: device failed"),
+            "{error}"
+        );
+    }
 }
 
 #[test]

@@ -10,16 +10,16 @@ use std::{
 const MAX_FIELDS: usize = 4096;
 const MAX_FIELD_BYTES: usize = 1024 * 1024;
 pub(crate) fn collect(
-    first: &str,
+    first: &[u8],
     mut file: Box<dyn crate::io::Temporary>,
-    mut read: impl FnMut(&mut String) -> io::Result<usize>,
+    mut read: impl FnMut(&mut Vec<u8>) -> io::Result<usize>,
 ) -> Result<(Box<dyn crate::io::Temporary>, Vec<String>)> {
     let mut seen = BTreeSet::new();
     let mut fields = Vec::new();
     let mut bytes = 0usize;
     let mut line = first.to_owned();
     loop {
-        match serde_json::from_str::<crate::object::Object>(&line) {
+        match serde_json::from_slice::<crate::object::Object>(&line) {
             Ok(object) => {
                 for key in object.keys {
                     if seen.insert(key.clone()) {
@@ -40,7 +40,7 @@ pub(crate) fn collect(
                 "Tabular input exceeds column limit; use NDJSON output".into(),
             ));
         }
-        file.write_all(line.as_bytes())?;
+        file.write_all(&line)?;
         line.clear();
         if read(&mut line)? == 0 {
             break;

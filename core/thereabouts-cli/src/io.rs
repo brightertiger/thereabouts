@@ -12,6 +12,9 @@ impl Io for SystemIo {
     fn read_line(&mut self, line: &mut String) -> io::Result<usize> {
         io::stdin().lock().read_line(line)
     }
+    fn read_line_bytes(&mut self, line: &mut Vec<u8>) -> io::Result<usize> {
+        io::stdin().lock().read_until(b'\n', line)
+    }
     fn stdout(&mut self, value: &str) -> io::Result<()> {
         let mut output = io::stdout().lock();
         output.write_all(value.as_bytes())?;

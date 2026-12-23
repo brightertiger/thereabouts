@@ -7,7 +7,7 @@ use crate::{
 };
 use serde_json::{Map, Value};
 use std::{
-    cell::RefCell,
+    cell::{Cell, RefCell},
     io::{self, BufRead, BufReader, Cursor, Read},
 };
 use thereabouts_core::{
@@ -38,14 +38,27 @@ struct Input<'a, 'host> {
     host: &'a RefCell<&'host mut dyn Io>,
     file: Option<Box<dyn BufRead>>,
     pending: Cursor<Vec<u8>>,
+    /// Lines read so far; shared because the CSV reader owns the input.
+    lines: &'a Cell<u64>,
 }
 impl Input<'_, '_> {
-    fn line(&mut self, line: &mut String) -> io::Result<usize> {
-        if let Some(file) = &mut self.file {
-            file.read_line(line)
+    /// Append one raw line. A failed read names its line and ends the batch.
+    fn line(&mut self, line: &mut Vec<u8>) -> io::Result<usize> {
+        let read = if let Some(file) = &mut self.file {
+            file.read_until(b'\n', line)
         } else {
-            self.host.borrow_mut().read_line(line)
+            self.host.borrow_mut().read_line_bytes(line)
+        };
+        let number = self.lines.get() + 1;
+        let size = read.map_err(|e| {
+            io::Error::other(format!(
+                "Cannot read input line {number}: {e}; batch stopped"
+            ))
+        })?;
+        if size > 0 {
+            self.lines.set(number);
         }
+        Ok(size)
     }
 }
 impl Read for Input<'_, '_> {
@@ -54,9 +67,9 @@ impl Read for Input<'_, '_> {
             return Ok(0);
         }
         if self.pending.position() == self.pending.get_ref().len() as u64 {
-            let mut line = String::new();
+            let mut line = Vec::new();
             self.line(&mut line)?;
-            self.pending = Cursor::new(line.into_bytes());
+            self.pending = Cursor::new(line);
         }
         self.pending.read(buffer)
     }
@@ -160,13 +173,17 @@ pub fn run(
     let lat_col = options.lat_col.as_deref();
     let lon_col = options.lon_col.as_deref();
     let host = RefCell::new(io);
+    let lines = Cell::new(0);
     let mut source = Input {
         host: &host,
         file: input,
         pending: Cursor::new(Vec::new()),
+        lines: &lines,
     };
-    let mut first = String::new();
-    while source.line(&mut first)? > 0 && first.trim().is_empty() {
+    let mut first = Vec::new();
+    while source.line(&mut first)? > 0
+        && std::str::from_utf8(&first).is_ok_and(|s| s.trim().is_empty())
+    {
         first.clear();
     }
     if first.is_empty() {
@@ -186,23 +203,25 @@ pub fn run(
     if std::path::Path::new(file)
         .extension()
         .is_some_and(|e| e.eq_ignore_ascii_case("ndjson") || e.eq_ignore_ascii_case("jsonl"))
-        || first.trim_start().starts_with(['{', '['])
+        || matches!(first.trim_ascii_start().first(), Some(b'{' | b'['))
     {
         if lat_col.is_some() || lon_col.is_some() {
             return Err(Error::Usage("Column flags apply only to CSV input".into()));
         }
         if matches!(format, Format::Csv | Format::Table) {
+            let start = lines.get() - 1;
             let temporary = host.borrow_mut().temporary()?;
             let (file, fields) =
                 crate::batch_spool::collect(&first, temporary, |line| source.line(line))?;
             output.input_fields = fields;
             source.file = Some(Box::new(BufReader::new(file)));
+            lines.set(start);
             first.clear();
             source.line(&mut first)?;
         }
         ndjson(&mut source, first, &mut output, &host)?;
     } else if !first.is_empty() {
-        source.pending = Cursor::new(first.into_bytes());
+        source.pending = Cursor::new(first);
         csv(source, &mut output, lat_col, lon_col, &host)?;
     }
     output.renderer.finish(*host.borrow_mut())?;
@@ -215,12 +234,12 @@ pub fn run(
 
 fn ndjson(
     source: &mut Input<'_, '_>,
-    mut first: String,
+    mut first: Vec<u8>,
     output: &mut Output<'_>,
     host: &RefCell<&mut dyn Io>,
 ) -> Result<()> {
     loop {
-        match serde_json::from_str::<crate::object::Object>(&first) {
+        match serde_json::from_slice::<crate::object::Object>(&first) {
             Ok(object) => {
                 if matches!(output.format, Format::Json | Format::Ndjson) {
                     output.input_fields = object.keys;
@@ -233,12 +252,20 @@ fn ndjson(
                 if matches!(output.format, Format::Json | Format::Ndjson) {
                     output.input_fields = vec!["input".into()];
                 }
-                let input =
-                    Map::from_iter([("input".into(), Value::String(first.trim_end().into()))]);
+                let line = source.lines.get();
+                let (raw, why) = match std::str::from_utf8(&first) {
+                    Ok(text) => {
+                        let error = error.to_string();
+                        // The parser sees one line at a time, so its own line is always 1.
+                        let error = error.replace(" at line 1 column ", " at column ");
+                        (Value::String(text.trim_end().into()), error)
+                    }
+                    Err(_) => (Value::Null, "not valid UTF-8".into()),
+                };
                 output.row(
-                    input,
+                    Map::from_iter([("input".into(), raw)]),
                     None,
-                    Some(format!("Invalid NDJSON object: {error}")),
+                    Some(format!("Invalid NDJSON object on line {line}: {why}")),
                     *host.borrow_mut(),
                 )?;
             }
@@ -258,6 +285,7 @@ fn csv(
     lon_col: Option<&str>,
     host: &RefCell<&mut dyn Io>,
 ) -> Result<()> {
+    let lines = source.lines;
     let mut csv = csv::ReaderBuilder::new().flexible(true).from_reader(source);
     let headers = csv
         .headers()
@@ -279,30 +307,41 @@ fn csv(
     output.input_fields = headers.iter().map(str::to_owned).collect();
     let lat = column(&headers, lat_col, &["lat", "latitude"])?;
     let lon = column(&headers, lon_col, &["lon", "longitude", "lng"])?;
-    for record in csv.records() {
-        match record {
-            Ok(record) => {
-                let input = headers
-                    .iter()
-                    .enumerate()
-                    .map(|(i, h)| (h.into(), Value::String(record.get(i).unwrap_or("").into())))
-                    .collect();
-                let coords = (record.len() == headers.len())
-                    .then(|| {
-                        record
-                            .get(lat)?
-                            .parse::<f64>()
-                            .ok()
-                            .zip(record.get(lon)?.parse::<f64>().ok())
-                    })
-                    .flatten();
-                output.row(input, coords, None, *host.borrow_mut())?;
-            }
-            Err(error) => {
-                let input = headers.iter().map(|h| (h.into(), Value::Null)).collect();
-                output.row(input, None, Some(error.to_string()), *host.borrow_mut())?;
-            }
-        }
+    for record in csv.byte_records() {
+        // Only a failed read can end up here: rows may have any width and encoding.
+        // The CSV reader reports end of input after it, so the batch must stop.
+        let record = record.map_err(|error| match error.into_kind() {
+            csv::ErrorKind::Io(error) => Error::from(error),
+            other => Error::Usage(format!("Cannot read CSV input: {other:?}")),
+        })?;
+        let mut why = None;
+        let input = headers
+            .iter()
+            .enumerate()
+            .map(|(i, header)| {
+                let value = std::str::from_utf8(record.get(i).unwrap_or_default());
+                if value.is_err() {
+                    why.get_or_insert_with(|| {
+                        format!(
+                            "Column {header} is not valid UTF-8 in the row ending on line {}",
+                            lines.get()
+                        )
+                    });
+                }
+                let value = value.map_or(Value::Null, |v| Value::String(v.into()));
+                (header.to_owned(), value)
+            })
+            .collect();
+        let number = |i| {
+            std::str::from_utf8(record.get(i)?)
+                .ok()?
+                .parse::<f64>()
+                .ok()
+        };
+        let coords = (why.is_none() && record.len() == headers.len())
+            .then(|| number(lat).zip(number(lon)))
+            .flatten();
+        output.row(input, coords, why, *host.borrow_mut())?;
     }
     Ok(())
 }

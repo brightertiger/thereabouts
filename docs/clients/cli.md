@@ -147,6 +147,9 @@ errors. Input names beginning thereabouts_ are reserved and rejected. JSON
 numeric lat/lon must be numbers, not strings or booleans; CSV fields parse as
 floating-point numbers. Out-of-range coordinates produce invalid_input.
 Malformed NDJSON records retain their raw text in an input field.
+A row that is not valid UTF-8 fails alone: the undecodable value is null and
+the hint names the line. If the input itself cannot be read to the end, the
+batch stops with an error naming the line and exits 2, never 5.
 
 Input encoding is independent of --format, which selects output. Files ending
 in .ndjson or .jsonl (case-insensitive) use NDJSON; otherwise the first nonblank
