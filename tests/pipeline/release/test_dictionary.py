@@ -174,7 +174,11 @@ def test_the_document_covers_the_schema_and_is_deterministic() -> None:
     schema = yaml.safe_load((REPOSITORY / "config/dataset.yaml").read_text())
     assert document["format"] == dictionary.FORMAT
     assert list(document["tables"]) == list(schema)
-    assert [t["name"] for t in document["tools"]][-1] == "describe"
+    assert [t["name"] for t in document["tools"]][-3:] == [
+        "describe",
+        "info",
+        "lookup_many",
+    ]
     assert document["tools"][0] == {**document["tools"][0], "pack": "core"}
     assert json.loads(dictionary.render_json(document)) == document
     assert dictionary.render_json(dictionary.build()) == dictionary.render_json(

@@ -129,8 +129,9 @@ Guides: [Python](clients/python.md), [Node](clients/node.md),
 
 ## MCP server and agent skill
 
-`thereabouts mcp` runs a read-only MCP server on stdio with one tool per lookup
-plus `describe` for the dataset tables; setup for Claude Desktop, Claude Code and
+`thereabouts mcp` runs a read-only MCP server on stdio with one tool per lookup,
+`lookup_many` for lists of up to 100 items, `info` for the installed packs and
+`describe` for the dataset tables; setup for Claude Desktop, Claude Code and
 other clients is in [the MCP guide](clients/mcp.md). The skill in
 [`skills/thereabouts`](https://github.com/brightertiger/thereabouts/blob/main/skills/thereabouts/SKILL.md) teaches an agent to pick the
 right tool, read statuses correctly and answer questions about many places with

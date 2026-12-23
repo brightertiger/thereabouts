@@ -148,6 +148,60 @@ Each string field, such as `country_code` or `timezone`, comes with a
 `city_name`, `country_code` and `timezone` for the three columns this page
 builds. See the [Python client](../clients/python.md#batches).
 
+## One table for pandas, Polars and DuckDB
+
+`reverse_table` returns the columns you name as an Arrow table, one row per input
+row, with real nulls. Rows without a coordinate can stay in: they come back null.
+It needs the `arrow` extra.
+
+~~~sh
+pip install "thereabouts[arrow]"     # and pandas, polars or duckdb
+~~~
+
+**pandas**
+
+~~~python
+import pandas as pd
+from thereabouts import Geocoder
+
+COLUMNS = ["status", "country_code", "state_name", "city_name", "timezone"]
+
+df = pd.DataFrame(
+    {"lat": [48.8566, 1.3521, 19.0, None], "lon": [2.3522, 103.8198, 72.6, None]}
+)
+with Geocoder() as geo:
+    table = geo.reverse_table(df["lat"], df["lon"], columns=COLUMNS)
+out = df.join(table.to_pandas().set_index(df.index))
+~~~
+
+**Polars**
+
+~~~python
+import polars as pl
+
+frame = pl.DataFrame(
+    {"lat": [48.8566, 1.3521, 19.0, None], "lon": [2.3522, 103.8198, 72.6, None]}
+)
+with Geocoder() as geo:
+    table = geo.reverse_table(frame["lat"], frame["lon"], columns=COLUMNS)
+out = frame.hstack(pl.from_arrow(table))
+~~~
+
+**DuckDB** reads the table by its variable name:
+
+~~~python
+import duckdb
+
+con = duckdb.connect()
+con.sql("CREATE TABLE points AS SELECT * FROM (VALUES (48.8566, 2.3522), (19.0, 72.6)) t(lat, lon)")
+points = con.sql("SELECT lat, lon FROM points").to_arrow_table()
+with Geocoder() as geo:
+    places = geo.reverse_table(points["lat"], points["lon"], columns=COLUMNS)
+print(con.sql("SELECT country_code, count(*) AS n FROM places GROUP BY ALL ORDER BY ALL"))
+~~~
+
+The [Python client](../clients/python.md#arrow-tables) lists every column.
+
 ## When this is the wrong tool
 
 Thereabouts returns country, subdivision, city and timezone for a point. It

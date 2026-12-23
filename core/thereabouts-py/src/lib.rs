@@ -529,6 +529,10 @@ fn _core(m: &Bound<'_, PyModule>) -> PyResult<()> {
             .map(|k| (k.code, k.exit, k.class))
             .collect::<Vec<_>>(),
     )?;
+    m.add(
+        "RESULT_FIELDS",
+        thereabouts_cli_core::render::FIELDS.to_vec(),
+    )?;
     {
         use thereabouts_cli_core::transport;
         m.add("MAX_ARCHIVE_BYTES", transport::MAX_ARCHIVE_BYTES)?;

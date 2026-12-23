@@ -96,7 +96,8 @@ def tools(document: Row) -> list[str]:
                     item["description"],
                 ]
             )
-        lines += grid(["Parameter", "Type", "Required", "Default", "Description"], rows)
+        header = ["Parameter", "Type", "Required", "Default", "Description"]
+        lines += grid(header, rows) if rows else ["No parameters.", ""]
     lines += ["## Resources", ""]
     for resource in document["resources"]:
         kind, note = resource["mime_type"], resource["description"]

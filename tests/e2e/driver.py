@@ -615,9 +615,15 @@ async def mcp_session(report: Report, store: Path, queries: list[Query]) -> None
                 )
             for query in queries:
                 first.setdefault(tool(query), query)
+            cell = {"cell": first["h3"].request["values"][0]} if "h3" in first else {}
+            fixed: dict[str, Row] = {
+                "describe": {"table": "cells"},
+                "info": {},
+                "lookup_many": {"verb": "h3", "items": [cell]},
+            }
             for name, definition in sorted(tools.items()):
-                if name == "describe":
-                    arguments_ = {"table": "cells"}
+                if name in fixed:
+                    arguments_ = fixed[name]
                 else:
                     if name not in first:
                         raise AssertionError(f"no sample request for tool {name}")

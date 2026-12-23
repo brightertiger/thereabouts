@@ -1,8 +1,8 @@
 # Thereabouts over MCP
 
 The MCP server is read-only and offline. It offers the tools `reverse`, `h3`, `geocode`,
-`postal`, `airport`, `locode`, `phone`, `ip` and `plate`, plus `describe` for the dataset
-tables. No tool installs data, so install the packs first (see `../README.md`).
+`postal`, `airport`, `locode`, `phone`, `ip` and `plate`, plus `lookup_many` for a list of
+up to 100 of them, `info` for the installed packs and `describe` for the dataset tables. No tool installs data, so install the packs first (see `../README.md`).
 
 ## Setup
 

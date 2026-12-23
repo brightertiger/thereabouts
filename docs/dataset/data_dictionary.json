@@ -315,7 +315,7 @@
     },
     {
       "name": "airport",
-      "description": "Find an airport by IATA/ICAO or a specified code scheme.\n\nNeeds the airports pack. The point is the airport's own point and the\ncity is the canonical city around it, which can differ from the name in\nthe airport's title. record holds the airport itself: name, type,\nmunicipality, region, and the code and scheme that matched. The local\nscheme needs a country; an unknown scheme is invalid_input. A code shared\nby several airports is ambiguous.",
+      "description": "Find an airport by IATA/ICAO or a specified code scheme.\n\nNeeds the airports pack. The point is the airport's own point and the\ncity is the canonical city around it, which can differ from the name in\nthe airport's title. record holds the airport itself: name, type,\nmunicipality, region, and the code and scheme that matched. The local\nscheme needs a country. A code shared by several airports is ambiguous.",
       "read_only": true,
       "parameters": [
         {
@@ -462,7 +462,7 @@
     },
     {
       "name": "nearest",
-      "description": "Find the k nearest airports, cities or postal codes to a coordinate.\n\nNeeds the nearest pack. Returns status, kind, origin, rank_basis\n(distance) and items, nearest first; each item has distance_km, point and\none of airport (ident, iata, icao, name, type, municipality, country,\nregion), city (city_id, the same id reverse returns, name, name_en,\ncountry, kind, population) or postal (country, code, place_name, accuracy:\nthe source category, not metres, codes_at_point, other_codes). Postal\ncodes that share one point are one item: code is the primary,\ncodes_at_point counts them all and other_codes lists up to 9 more; k\ncounts points. distance_km is the straight-line\n(great-circle) distance to the source's point, rounded to 0.001 km, not\ntravel distance; a postal point is a GeoNames place point, which several\ncodes can share, not the centre of the area. status is matched with at\nleast one item, not_found when nothing passes the filters within max_km,\nand invalid_input for an out-of-range coordinate, k outside 1 to 50 or\nmax_km not above 0. To start from a postal or airport code, look it up\nfirst and pass its point. reverse never picks a nearest city; this tool\ndoes.",
+      "description": "Find the k nearest airports, cities or postal codes to a coordinate.\n\nNeeds the nearest pack. Returns status, kind, origin, rank_basis\n(distance) and items, nearest first; each item has distance_km, point and\none of airport (ident, iata, icao, name, type, municipality, country,\nregion), city (city_id, the same id reverse returns, name, name_en,\ncountry, kind, population) or postal (country, code, place_name, accuracy:\nthe source category, not metres, codes_at_point, other_codes). Postal\ncodes that share one point are one item: code is the primary,\ncodes_at_point counts them all and other_codes lists up to 9 more; k\ncounts points. distance_km is the straight-line\n(great-circle) distance to the source's point, rounded to 0.001 km, not\ntravel distance; a postal point is a GeoNames place point, which several\ncodes can share, not the centre of the area. status is matched with at\nleast one item, not_found when nothing passes the filters within max_km,\nand invalid_input for an out-of-range coordinate, k outside 1 to 50 or\nmax_km not above 0. To start from a postal or airport code, look it up\nfirst and pass its point. For the one place a coordinate belongs to, use\nreverse; use this for distances or several results.",
       "read_only": true,
       "parameters": [
         {
@@ -531,6 +531,40 @@
           "type": "string or null",
           "required": false,
           "description": "Dataset table name; omit to list every table",
+          "default": null
+        }
+      ],
+      "pack": null
+    },
+    {
+      "name": "info",
+      "description": "Report the installed data packs, their version and the client version.\n\nTakes no arguments and needs no pack. installed lists each pack family\nwith the tools it serves. missing lists the others with the command the\nuser must run to install each. data_version is the release every\ninstalled pack belongs to; quote it when an answer needs a source.",
+      "read_only": true,
+      "parameters": [],
+      "pack": null
+    },
+    {
+      "name": "lookup_many",
+      "description": "Run one lookup tool over a list of up to 100 items.\n\nNeeds the pack of the chosen verb. Returns rows, one per item in the same\norder, each keyed by the field paths. An ambiguous row adds candidates,\nthe number of candidates; call the single tool to see them. An item with\nmissing, unknown or malformed arguments is an invalid_input row whose\nhint says what to fix, and the other items still run. nearest is not a\nbatch verb, because each of its answers is a list. For more than a few\nhundred places, use SQL over the dataset or the libraries.",
+      "read_only": true,
+      "parameters": [
+        {
+          "name": "verb",
+          "type": "string",
+          "required": true,
+          "description": "The lookup tool to run"
+        },
+        {
+          "name": "items",
+          "type": "array",
+          "required": true,
+          "description": "Up to 100 objects, each holding that tool's own arguments, such as {\"code\": \"75001\", \"country\": \"FR\"}"
+        },
+        {
+          "name": "fields",
+          "type": "array or null",
+          "required": false,
+          "description": "Result paths to return, such as city.name, match or point.lat; not for standardize. Null means status, country.code, state.name, city.name, timezone and hint",
           "default": null
         }
       ],

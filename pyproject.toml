@@ -22,6 +22,7 @@ keywords = [
 dependencies = ["numpy>=2.0,<2.4"]
 
 [project.optional-dependencies]
+arrow = ["pyarrow>=19"]
 mcp = ["mcp==2.2.0"]
 repostal = ["repostal>=0.2.0"]
 

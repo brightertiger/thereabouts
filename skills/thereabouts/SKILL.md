@@ -5,7 +5,7 @@ description: Answer geographic questions offline with the Thereabouts MCP server
 
 # Thereabouts: offline geographic context
 
-Thereabouts answers from local data with no network and no API key. There are two interfaces. The MCP server (`thereabouts mcp`) looks up one thing at a time. The Parquet dataset, read with DuckDB, answers questions about many places. Street addresses, routing, travel time and live data are out of scope.
+Thereabouts answers from local data with no network and no API key. There are two interfaces. The MCP server (`thereabouts mcp`) looks up one place, or a list of up to 100 with `lookup_many`. The Parquet dataset, read with DuckDB, answers questions about many places. Street addresses, routing, travel time and live data are out of scope.
 
 Examples are written as `tool {arguments}` followed by an abridged result.
 
@@ -23,6 +23,8 @@ Examples are written as `tool {arguments}` followed by an abridged result.
 | a phone number with a leading `+` | `phone` | phone |
 | a vehicle plate | `plate` | plates |
 | a coordinate, and you want the nearest airports, cities or postal codes | `nearest` | nearest |
+| a list of up to 100 of any one input above, except `nearest` | `lookup_many` | the pack of that tool |
+| a question about what is installed, or a data version to cite | `info` | none |
 | counts, rankings, joins over many places | DuckDB SQL, see below | the dataset, not a pack |
 | what the dataset tables mean | `describe` | none |
 
@@ -93,7 +95,7 @@ nearest {"lat": 48.8566, "lon": 2.3522, "kind": "airport", "k": 1}
 }
 ```
 
-Say "straight-line distance", never travel distance or time. A postal point is a GeoNames place point, not the centre of the postal area; codes that share it come back as one item (`code`, plus `codes_at_point` and up to 9 `other_codes`), `accuracy` is a source category, not metres, and postal coverage is partial in some countries. `not_found` means nothing passed the filters within `max_km`. `reverse` never picks a nearest city; use `nearest` for that.
+Say "straight-line distance", never travel distance or time. A postal point is a GeoNames place point, not the centre of the postal area; codes that share it come back as one item (`code`, plus `codes_at_point` and up to 9 `other_codes`), `accuracy` is a source category, not metres, and postal coverage is partial in some countries. `not_found` means nothing passed the filters within `max_km`. For the one place a coordinate belongs to, use `reverse`; use `nearest` for distances or several results.
 
 **`not_found` is an answer.** Open water, land outside the installed coverage and unassigned land all give `not_found` with null geography. Request evidence to tell them apart: `no_land` is water inside covered blocks (a world pack reports ocean this way), `outside_coverage` is a block the pack does not contain, as in a subset pack.
 
@@ -222,6 +224,33 @@ phone {"number": "+32 2 555 1234"}
 ```
 
 A plate result is format evidence, not a vehicle register; see the ambiguous example above.
+
+**One call for a list.** `lookup_many` runs one tool over up to 100 items and returns one compact row per item, in order. Each item holds that tool's own arguments. An ambiguous row carries `candidates` as a count: call the single tool for the ones that matter. A bad item is an `invalid_input` row with a `hint`; the others still run. `fields` picks other result paths, such as `["status", "city.name", "match"]`.
+
+```mcp
+lookup_many {"verb": "postal", "items": [{"code": "75001", "country": "FR"}, {"code": "744301", "country": "IN"}, {"code": "75001"}]}
+```
+
+```json
+{
+  "verb": "postal",
+  "rows": [
+    {"status": "matched", "country.code": "FR", "timezone": "Europe/Paris"},
+    {"status": "ambiguous", "country.code": "IN", "candidates": 4},
+    {"status": "invalid_input", "country.code": null}
+  ]
+}
+```
+
+**Say which release an answer comes from.** `info` gives the data version, the installed packs and the install command of each missing one.
+
+```mcp
+info {}
+```
+
+```json
+{"missing": []}
+```
 
 ## Questions about many places
 
