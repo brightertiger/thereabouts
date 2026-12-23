@@ -27,10 +27,10 @@ Use `npx thereabouts ...` for the Node package. The full command grammar is in
 | `nearest` | nearest airports, cities and postal codes to a coordinate |
 
 All installed families share one dataset version. Installing more families at
-the active version keeps the others; moving to another version needs every
-active family in the same request. A forward family installed with `core`
-returns canonical city and timezone detail. `nearest` stands alone: it needs
-no other family and does not read `core`.
+the active version keeps the others; `data update` moves all of them to a newer
+version together (with `data install`, every active family must be named). A
+forward family installed with `core` returns canonical city and timezone detail.
+`nearest` stands alone: it needs no other family and does not read `core`.
 
 ## Sources
 
@@ -40,7 +40,7 @@ By default packs come from this project's GitHub Releases
 | Choice | How |
 | --- | --- |
 | Another source for one install | `--from DIR_OR_URL` |
-| Another source for install, `data list --remote` and `data update --check` | `THEREABOUTS_RELEASE_URL` |
+| Another source for install, `data list --remote` and `data update` | `THEREABOUTS_RELEASE_URL` |
 | A specific dataset version | `--version V` |
 
 A source is a directory, or an HTTP(S) base URL, that holds `index.json` and the
@@ -51,7 +51,8 @@ The project's releases are public, so no token is needed. To install from a
 private copy of the releases, set `THEREABOUTS_RELEASE_TOKEN` (or
 `GITHUB_TOKEN`) to a token that can read its contents. The token is sent only to
 the GitHub API origin and never across a redirect, and only for GitHub-shaped
-release URLs.
+release URLs. If GitHub refuses the token (401 or 403), the client names the
+variable it came from and downloads from the public URL without it.
 
 ## Environment variables
 
@@ -94,17 +95,51 @@ an older version is still on disk. Treat installed pack files as immutable.
 | `data install PACK... [--version V] [--from SRC]` | download, verify and activate packs |
 | `data install dataset [--version V] [--from SRC]` | restore the Parquet dataset |
 | `data list [--remote]` | local inventory, or the releases available |
-| `data update --check` | compare the active version with the release index |
+| `data update` | upgrade every installed family to the newest release |
+| `data update --check` | report a newer release and its download size; add `--exit-code` to exit 10 when there is one |
+| `data prune [--yes]` | list, then delete, inactive versions and leftover downloads |
+| `data update --prune [--yes]` | update, then prune |
 | `data verify [--full]` | check sizes, or every hash with `--full` |
 | `data remove PACK [--yes]` | remove a family |
 | `data path` | print the resolved data directory |
-| `info` | installed data identities and capabilities |
+| `info` | installed data identities, age in months and capabilities |
 
 An install checks every archive's size and SHA-256, unpacks into staging, and
 writes `active.json` atomically only after everything verified. A failed
-install keeps the previous version. Interrupted downloads resume from the
-partial file on the next explicit install. Archives are extracted with strict
+install keeps the previous version. Progress goes to standard error, and
+`--quiet` hides it. A dropped download resumes by itself a few times; after that,
+run the same command again and it continues from the partial file. Archives are extracted with strict
 path rules, so a hostile archive cannot write outside the store.
+
+## Updating and freeing disk space
+
+~~~sh
+thereabouts data update --check   # is there a newer release, and how large is it?
+thereabouts data update           # upgrade every installed family together
+thereabouts data prune            # list what is unused, then ask before deleting
+~~~
+
+An update prints the download and disk cost first. It needs room for the new
+version beside the old one, which stays on disk until you prune it. If a newer
+release lacks a family you have installed, the command names the release and the
+family, and the store stays on its current version. For a script, `--exit-code`
+turns the check into an exit status:
+
+~~~sh
+thereabouts data update --check --exit-code --quiet > update.json
+case $? in
+  0)  echo "up to date" ;;
+  10) thereabouts data update --prune --yes ;;
+  *)  echo "check failed" >&2 ;;
+esac
+~~~
+
+`data prune` deletes versions that are not active, partial downloads and
+unfinished unpacking. It never touches the active version or `dataset/`. A
+program that opened an old version before the update may still be reading it, so
+restart long-running programs before you prune.
+
+## The Parquet dataset
 
 The dataset is a separate, larger download (about 2.6 GB for the first world
 release). It restores to `dataset/<version>/` after reserving the space needed,
@@ -116,7 +151,7 @@ complete. An existing version is verified, never overwritten.
 Opening a geocoder, running a lookup and starting the MCP server never contact
 the network and never install anything. A missing pack raises or reports
 `data_not_installed` with the exact command to run. Only `data install`,
-`data list --remote` and `data update --check` use the network.
+`data list --remote` and `data update` use the network.
 
 ## Troubleshooting
 

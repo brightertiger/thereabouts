@@ -27,7 +27,8 @@ export function systemIo() {
     env: process.env,
     stdinTTY: !!process.stdin.isTTY,
     stdoutTTY: !!process.stdout.isTTY,
-    columns: process.stdout.columns,
+    stderrTTY: !!process.stderr.isTTY,
+    columns: process.stdout.columns ?? process.stderr.columns,
   };
 }
 export async function run(argv, io = systemIo()) {
@@ -93,13 +94,14 @@ async function execute(parsed, io) {
   }
   if (command === "info" || command.startsWith("data ")) {
     const { manage } = await import("./management.js");
-    const value = await manage(command, values, o, root, io);
+    const { value, exit = 0 } = await manage(command, values, o, root, io);
     if (["table", "csv"].includes(format) && Array.isArray(value.packs)) {
       const rows =
         command === "info"
           ? value.packs.map((p) => ({
               family: p.family,
               data_version: p.data_version,
+              age_months: p.age_months,
               format_minor: p.format_minor,
               client_version: VERSION,
               attribution: p.attribution,
@@ -109,9 +111,12 @@ async function execute(parsed, io) {
       else withIo(io, () => module.renderRows(JSON.stringify(rows), format));
       return 0;
     }
-    return withIo(io, () =>
+    // Standard error already says it, and the column would not fit 80 columns.
+    if (format === "table") delete value.skipped;
+    withIo(io, () =>
       module.render(JSON.stringify(value), format, undefined, false),
     );
+    return exit;
   }
   const selected =
     {

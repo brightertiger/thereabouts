@@ -249,7 +249,7 @@ pub fn extract_zip(zip: &str, staging: &str, unpacked_size: f64) -> Result<Strin
 /// Transport caps and the default release URL, defined once in the shared CLI core.
 #[wasm_bindgen(js_name = transport)]
 pub fn transport() -> Result<String, JsValue> {
-    use thereabouts_cli_core::transport;
+    use thereabouts_cli_core::{lifecycle, transport};
     json(&serde_json::json!({
         "max_archive_bytes": transport::MAX_ARCHIVE_BYTES,
         "max_unpacked_bytes": transport::MAX_UNPACKED_BYTES,
@@ -260,9 +260,29 @@ pub fn transport() -> Result<String, JsValue> {
         "token_variables": transport::TOKEN_VARIABLES,
         "index_format": transport::INDEX_FORMAT,
         "archive_suffix": transport::ARCHIVE_SUFFIX,
+        "retry_delays_ms": lifecycle::RETRY_DELAYS_MS,
+        "retry_reset_bytes": lifecycle::RETRY_RESET_BYTES,
+        "redraw_ms": lifecycle::REDRAW_MS,
+        "update_available_exit": lifecycle::UPDATE_AVAILABLE_EXIT,
         "dataset_manifest": thereabouts_cli_core::zip::MANIFEST,
         "dataset_manifest_format": thereabouts_cli_core::zip::MANIFEST_FORMAT,
     }))
+}
+
+/// Wording of one install, update or prune event, the same in every host.
+#[wasm_bindgen(js_name = lifecycleText)]
+pub fn lifecycle_text(event: &str) -> Result<String, JsValue> {
+    let event: thereabouts_cli_core::lifecycle::Event =
+        serde_json::from_str(event).map_err(|e| cli_error(e.into()))?;
+    Ok(event.to_string())
+}
+/// Whole months from a `YYYY.MM` data version to `now_ms`; undefined when it is no date.
+#[wasm_bindgen(js_name = ageMonths)]
+#[must_use]
+#[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+pub fn age_months(version: &str, now_ms: f64) -> Option<u32> {
+    thereabouts_cli_core::lifecycle::age_months(version, now_ms as u64)
+        .and_then(|months| months.try_into().ok())
 }
 
 /// The core's failure-kind table: code, exit status and the class Node raises.

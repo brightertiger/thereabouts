@@ -189,7 +189,17 @@ pub(crate) enum Data {
     },
     Path,
     Update {
-        #[arg(long, required = true)]
+        #[arg(long, conflicts_with = "prune")]
         check: bool,
+        #[arg(long, requires = "check")]
+        exit_code: bool,
+        #[arg(long)]
+        prune: bool,
+        #[arg(long)]
+        yes: bool,
+    },
+    Prune {
+        #[arg(long)]
+        yes: bool,
     },
 }

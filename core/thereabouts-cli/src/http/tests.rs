@@ -179,6 +179,12 @@ fn reply(status: &str, headers: &str, body: &[u8]) -> Vec<u8> {
     response.extend_from_slice(body);
     response
 }
+fn secret() -> Token {
+    Token {
+        variable: "GITHUB_TOKEN",
+        value: "secret".into(),
+    }
+}
 const DATA: &[u8] = b"0123456789";
 /// GitHub's object host: `/1/core.tar.zst` honours Range, `/2/index.json` is the index.
 fn objects() -> (String, Log) {
@@ -261,7 +267,7 @@ fn a_token_reads_through_the_api_and_stays_at_its_origin() {
     });
     let client = Http::new(
         &format!("{web}/o/r/releases/download/v1"),
-        Some("secret".into()),
+        Some(secret()),
         &api,
     )
     .unwrap();
@@ -307,13 +313,13 @@ fn a_token_reads_through_the_api_and_stays_at_its_origin() {
 #[test]
 fn a_token_is_unused_for_other_release_urls() {
     let (mirror, log) = serve(|_| reply("200 OK", "", b"{}"));
-    let client = Http::new(&format!("{mirror}/mirror/"), Some("secret".into()), &mirror).unwrap();
+    let client = Http::new(&format!("{mirror}/mirror/"), Some(secret()), &mirror).unwrap();
     assert_eq!(client.index().unwrap(), b"{}");
     assert!(log.lock().unwrap().first().unwrap().authorization.is_none());
     assert!(
         Http::new(
             "https://github.com/o/r/releases/latest/download/",
-            Some("secret".into()),
+            Some(secret()),
             "http://api.example.com"
         )
         .is_err()
@@ -337,4 +343,31 @@ fn unsafe_and_excessive_redirects_and_downgraded_entries_are_refused() {
         .unwrap()
         .to_string();
     assert!(error.contains("Unsafe archive URL"), "{error}");
+}
+#[test]
+fn a_refused_token_is_named_once_and_the_public_urls_are_used() {
+    for status in ["401 Unauthorized", "403 Forbidden"] {
+        let (web, web_log) = serve(|seen| match seen.path.as_str() {
+            "/o/r/releases/latest/download/index.json" => reply("200 OK", "", b"{}"),
+            _ => reply("200 OK", "", DATA),
+        });
+        let (api, api_log) = serve(move |_| reply(status, "", b""));
+        let base = format!("{web}/o/r/releases/latest/download/");
+        let client = Http::new(&base, Some(secret()), &api).unwrap();
+        assert_eq!(client.index().unwrap(), b"{}");
+        let notice = client.notice().unwrap().to_string();
+        assert!(notice.contains("GITHUB_TOKEN") && notice.contains(&status[..3]));
+        assert!(!notice.contains("secret"));
+        let url = format!("{web}/o/r/releases/download/v1/core.tar.zst");
+        let api_url = format!("{api}/repos/o/r/releases/assets/1");
+        let file = Locator {
+            url: &url,
+            api_url: Some(&api_url),
+        };
+        assert_eq!(read(client.open_file(file, 0, 10).unwrap()), DATA);
+        assert!(client.notice().is_none());
+        assert_eq!(api_log.lock().unwrap().len(), 1);
+        let public = web_log.lock().unwrap().clone();
+        assert!(public.len() == 2 && public.iter().all(|r| r.authorization.is_none()));
+    }
 }

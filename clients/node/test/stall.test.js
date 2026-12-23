@@ -40,8 +40,7 @@ test("per-read stall interrupts with resume advice; steady bodies outlive the bu
     if (stalled) {
       await assert.rejects(read(), {
         exitCode: 2,
-        message:
-          /Download interrupted; run the same data install again to resume/,
+        message: /Download interrupted; run the same command again to resume/,
       });
       assert.equal(bytes, 1);
     } else {

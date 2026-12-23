@@ -17,10 +17,15 @@ import {
   select,
   selectDataset,
   archive,
+  dropped,
+  notice,
   DATASET_MANIFEST_FORMAT,
+  RETRY_DELAYS_MS,
+  RETRY_RESET_BYTES,
 } from "./transport.js";
 import { convert, integrity, usage, DataNotInstalledError } from "./errors.js";
 import { wasm } from "./wasm.js";
+import { Progress } from "./progress.js";
 export const DISK_MARGIN_BYTES = 64 * 1024 * 1024;
 // Every compressed download plus its expanded tar stream, which bounds the files.
 export function precheck(root, bytes) {
@@ -60,56 +65,130 @@ async function extract(filename, staging, pack) {
   }
   return summary.files.map((f) => f.path).sort();
 }
-// Download (or resume) one release file ({url, api_url?, size, sha256}).
-async function download(root, origin, pack) {
-  const filename = safePath(root, `.downloads/${pack.sha256}.part`);
-  fs.mkdirSync(path.dirname(filename), { recursive: true });
-  const fd = fs.openSync(filename, "a");
-  let offset = fs.fstatSync(fd).size;
+function warn(origin, progress) {
+  const refused = notice(origin);
+  if (refused) progress.warn("rejected", refused);
+}
+// Load the index and show any warning the source has, on success and on failure.
+export async function load(origin, progress) {
   try {
-    if (offset > pack.size) {
-      fs.unlinkSync(filename);
-      throw integrity("Partial download exceeds advertised size");
-    }
-    if (offset < pack.size)
-      for await (const bytes of archive(origin, pack, offset)) {
-        if (offset + bytes.length > pack.size)
-          throw integrity("Download exceeds advertised size");
-        let written = 0;
-        while (written < bytes.length)
-          written += fs.writeSync(fd, bytes, written, bytes.length - written);
-        offset += bytes.length;
-      }
-    fs.fsyncSync(fd);
-    if (offset !== pack.size)
-      throw usage(
-        "Download interrupted; run the same data install again to resume: incomplete response",
-      );
+    return await index(origin);
   } finally {
-    fs.closeSync(fd);
+    warn(origin, progress);
   }
+}
+const partialPath = (root, pack) =>
+  safePath(root, `.downloads/${pack.sha256}.part`);
+// Bytes already kept from an earlier attempt.
+function partial(root, pack) {
+  return (
+    fs.statSync(partialPath(root, pack), { throwIfNoEntry: false })?.size ?? 0
+  );
+}
+// Installed versions cost nothing; a partial download costs its remainder.
+export function cost(root, version, dataset, families) {
+  const total = { download: 0, unpacked: 0 };
+  for (const name of families) {
+    const pack = dataset.packs[name];
+    if (fs.existsSync(safePath(root, `packs/${name}/${version}`))) continue;
+    total.download += Math.max(0, pack.size - partial(root, pack));
+    total.unpacked += pack.unpacked_size;
+  }
+  return total;
+}
+// Download (or resume) one release file ({url, api_url?, size, sha256}). A dropped
+// transfer resumes a few times with growing waits. An unnamed file is small and
+// reports no phases.
+async function download(root, origin, pack, name, progress) {
+  const filename = partialPath(root, pack);
+  fs.mkdirSync(path.dirname(filename), { recursive: true });
+  let failures = 0,
+    held = partial(root, pack);
+  for (;;) {
+    try {
+      await transfer(filename, origin, pack, name, progress);
+      break;
+    } catch (e) {
+      if (e.interrupted === undefined) throw e;
+      const now = partial(root, pack);
+      if (now - held >= RETRY_RESET_BYTES) failures = 0;
+      held = now;
+      const delay_ms = RETRY_DELAYS_MS[failures++];
+      if (delay_ms === undefined) throw e;
+      progress.say("retry", {
+        name: name ?? "release file",
+        detail: e.interrupted,
+        delay_ms,
+      });
+      await progress.pause(delay_ms);
+    } finally {
+      progress.end();
+    }
+  }
+  if (name) progress.say("verify", { name });
   if (sha256(filename) !== pack.sha256) {
     fs.unlinkSync(filename);
     throw integrity("Downloaded archive checksum mismatch");
   }
   return filename;
 }
-async function one(root, origin, version, name, pack) {
+// One attempt: append from the end of the partial file until the size is reached.
+async function transfer(filename, origin, pack, name, progress) {
+  const fd = fs.openSync(filename, "a");
+  try {
+    let offset = fs.fstatSync(fd).size;
+    if (offset > pack.size) {
+      fs.unlinkSync(filename);
+      throw integrity("Partial download exceeds advertised size");
+    }
+    if (offset === pack.size) return;
+    let started = false;
+    const start = () => {
+      if (started) return;
+      started = true;
+      warn(origin, progress);
+      if (name) progress.begin(name, offset, pack.size);
+    };
+    try {
+      for await (const bytes of archive(origin, pack, offset)) {
+        start();
+        if (offset + bytes.length > pack.size)
+          throw integrity("Download exceeds advertised size");
+        let written = 0;
+        while (written < bytes.length)
+          written += fs.writeSync(fd, bytes, written, bytes.length - written);
+        offset += bytes.length;
+        progress.advance(offset);
+      }
+    } finally {
+      progress.end();
+      warn(origin, progress);
+    }
+    fs.fsyncSync(fd);
+    if (offset !== pack.size) throw dropped("incomplete response");
+  } finally {
+    fs.closeSync(fd);
+  }
+}
+async function one(root, origin, version, name, pack, progress) {
   const destination = safePath(root, `packs/${name}/${version}`);
   if (fs.existsSync(destination)) {
+    progress.say("check", { name });
     await identity(destination, version, name, pack);
     const receipt = readJson(safePath(destination, ".archive.json"));
     if (receipt.sha256 !== pack.sha256 || receipt.size !== pack.size)
       throw integrity("Installed release archive identity changed");
     return pointer(root, destination);
   }
-  const filename = await download(root, origin, pack),
+  const filename = await download(root, origin, pack, name, progress),
     staging = safePath(root, `.staging/${pack.sha256}`);
   fs.rmSync(staging, { recursive: true, force: true });
   fs.mkdirSync(staging, { recursive: true });
   try {
-    const files = await extract(filename, staging, pack),
-      info = await identity(staging, version, name, pack),
+    progress.say("unpack", { name, bytes: pack.unpacked_size });
+    const files = await extract(filename, staging, pack);
+    progress.say("check", { name });
+    const info = await identity(staging, version, name, pack),
       expected = ["manifest.json", ...info.files.map((f) => f.path)].sort();
     if (files.join("\n") !== expected.join("\n"))
       throw integrity("Archive files differ from the pack manifest");
@@ -124,10 +203,27 @@ async function one(root, origin, version, name, pack) {
     fs.rmSync(staging, { recursive: true, force: true });
   }
 }
-export async function install(root, origin, requested, version) {
+export async function install(
+  root,
+  origin,
+  requested,
+  version,
+  progress = new Progress(),
+) {
   if (!requested.length) throw usage("Name at least one pack to install");
-  const [selected, dataset] = select(await index(origin), requested, version),
-    release = await lock(root);
+  const chosen = select(await load(origin, progress), requested, version);
+  return transaction(root, origin, requested, chosen, null, progress);
+}
+// Install one selected release; `from` names the active version an update replaces.
+export async function transaction(
+  root,
+  origin,
+  requested,
+  [selected, dataset],
+  from,
+  progress,
+) {
+  const release = await lock(root);
   try {
     let pin = active(root);
     if (pin && pin.data_version !== selected) {
@@ -158,14 +254,14 @@ export async function install(root, origin, requested, version) {
           }
         }
     }
-    precheck(
-      root,
-      requested.reduce(
-        (sum, name) =>
-          sum + dataset.packs[name].size + dataset.packs[name].unpacked_size,
-        0,
-      ),
-    );
+    const needed = cost(root, selected, dataset, requested);
+    progress.say("plan", {
+      names: requested,
+      version: selected,
+      from,
+      ...needed,
+    });
+    precheck(root, needed.download + needed.unpacked);
     for (const name of requested)
       pin.packs[name] = await one(
         root,
@@ -173,6 +269,7 @@ export async function install(root, origin, requested, version) {
         selected,
         name,
         dataset.packs[name],
+        progress,
       );
     await activate(root, pin);
     return pin;
@@ -276,41 +373,63 @@ function verifyTree(root, expected) {
 }
 const key = (f) => `${f.path}\0${f.size}\0${f.sha256}`;
 // Restore dataset/<version>/ from the release's table zips, all or nothing.
-export async function installDataset(root, origin, version) {
-  const [selected, file] = selectDataset(await index(origin), version),
+export async function installDataset(
+  root,
+  origin,
+  version,
+  progress = new Progress(),
+) {
+  const [selected, file] = selectDataset(await load(origin, progress), version),
     release = await lock(root);
   try {
-    const described = await download(root, origin, file),
+    const described = await download(root, origin, file, null, progress),
       listed = readJson(described),
       expected = datasetFiles(listed, selected),
-      destination = safePath(root, `dataset/${selected}`);
+      destination = safePath(root, `dataset/${selected}`),
+      unpacked = [...expected.values()].reduce((sum, m) => sum + m.size, 0),
+      name = "dataset";
     const summary = (installed) => ({
       dataset: {
         version: selected,
         path: destination,
         files: expected.size,
-        bytes: [...expected.values()].reduce((sum, m) => sum + m.size, 0),
+        bytes: unpacked,
         installed,
       },
     });
     if (fs.existsSync(destination)) {
+      progress.say("check", { name });
       verifyTree(destination, expected);
       fs.rmSync(described, { force: true });
       return summary(false);
     }
-    precheck(
-      root,
-      listed.archives.reduce((s, a) => s + a.size + a.unpacked_size, 0) +
-        listed.files.reduce((s, d) => s + d.size, 0),
+    const bytes = [...listed.archives, ...listed.files].reduce(
+      (sum, item) => sum + item.size,
+      0,
     );
+    progress.say("plan", {
+      names: [name],
+      version: selected,
+      from: null,
+      download: bytes,
+      unpacked,
+    });
+    precheck(root, bytes + unpacked);
     const staging = safePath(root, `.staging/dataset-${selected}`),
       fetched = [described];
     fs.rmSync(staging, { recursive: true, force: true });
     fs.mkdirSync(staging, { recursive: true });
     try {
       for (const item of listed.archives) {
-        const filename = await download(root, origin, item);
+        const filename = await download(
+          root,
+          origin,
+          item,
+          item.name,
+          progress,
+        );
         fetched.push(filename);
+        progress.say("unpack", { name: item.name, bytes: item.unpacked_size });
         let extracted;
         try {
           extracted = JSON.parse(
@@ -328,12 +447,13 @@ export async function installDataset(root, origin, version) {
           );
       }
       for (const document of listed.files) {
-        const filename = await download(root, origin, document);
+        const filename = await download(root, origin, document, null, progress);
         fetched.push(filename);
         const target = safePath(staging, document.path);
         if (fs.existsSync(target)) throw integrity("Duplicate dataset file");
         fs.copyFileSync(filename, target);
       }
+      progress.say("check", { name });
       verifyTree(staging, expected);
       fs.mkdirSync(path.dirname(destination), { recursive: true });
       fs.renameSync(staging, destination);

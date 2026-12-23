@@ -7,6 +7,9 @@ pub enum Error {
     /// Invalid flags, unsupported input shape or declined confirmation.
     #[error("{0}")]
     Usage(String),
+    /// A transfer dropped; the partial file is kept and the command can resume it.
+    #[error("Download interrupted; run the same command again to resume: {0}")]
+    Interrupted(String),
     /// Discovery never installs implicitly.
     #[error("thereabouts data install {0}")]
     Missing(String),
@@ -26,9 +29,7 @@ pub enum Error {
 impl Error {
     /// Preserve partial downloads and give the same retry instruction for reset, EOF or stall.
     pub fn download_interrupted(detail: impl std::fmt::Display) -> Self {
-        Self::Usage(format!(
-            "Download interrupted; run the same data install again to resume: {detail}"
-        ))
+        Self::Interrupted(detail.to_string())
     }
 
     /// Add repair instructions while preserving missing, usage and incompatibility codes.
@@ -38,6 +39,7 @@ impl Error {
         if matches!(
             self,
             Self::Usage(_)
+                | Self::Interrupted(_)
                 | Self::Missing(_)
                 | Self::Io(_)
                 | Self::Pack(
@@ -62,7 +64,7 @@ impl Error {
     #[must_use]
     pub fn exit_code(&self) -> i32 {
         match self {
-            Self::Usage(_) | Self::Io(_) => 2,
+            Self::Usage(_) | Self::Interrupted(_) | Self::Io(_) => 2,
             Self::Missing(_) => 3,
             Self::Pack(error) => error.exit_code(),
             _ => 4,

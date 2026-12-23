@@ -32,6 +32,9 @@ impl Io for Host {
     fn terminal_columns(&self) -> usize {
         self.0.terminal_columns()
     }
+    fn stderr_tty(&self) -> bool {
+        self.0.stderr_tty()
+    }
     fn stdout_tty(&self) -> bool {
         self.0.stdout_tty()
     }
