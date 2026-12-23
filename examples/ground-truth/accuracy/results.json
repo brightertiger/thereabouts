@@ -2,12 +2,12 @@
   "schema": 1,
   "run": {
     "date": "2026-12-23",
-    "commit": "3b2f53f6435cfb2c18e07b1eb32e86f4c07e54a7",
+    "commit": "a63f0f85d2cbb85af2858a3a49e01e43fa5275a7",
     "client_version": "0.3.3",
     "data_version": "2026.10",
     "python": "3.12.3",
     "platform": "Linux x86_64",
-    "cpu": "AMD EPYC 9V45 96-Core Processor",
+    "cpu": "AMD EPYC 7763 64-Core Processor",
     "cores": 4,
     "memory_gb": 16.8,
     "repeats": 5
@@ -322,88 +322,88 @@
       {
         "step": "start",
         "ms": 0.0,
-        "ms_max": 0.001,
-        "rss_mb": 48.4
+        "ms_max": 0.0,
+        "rss_mb": 49.6
       },
       {
         "step": "open",
-        "ms": 1043.406,
-        "ms_max": 1057.907,
-        "rss_mb": 227.6
+        "ms": 167.4,
+        "ms_max": 178.044,
+        "rss_mb": 87.8
       },
       {
         "step": "first reverse",
-        "ms": 4.633,
-        "ms_max": 4.719,
-        "rss_mb": 227.7
+        "ms": 6.024,
+        "ms_max": 6.638,
+        "rss_mb": 88.3
       },
       {
         "step": "second reverse",
-        "ms": 1.862,
-        "ms_max": 2.077,
-        "rss_mb": 227.7
+        "ms": 1.828,
+        "ms_max": 2.725,
+        "rss_mb": 88.3
       },
       {
         "step": "first geocode",
-        "ms": 0.955,
-        "ms_max": 1.22,
-        "rss_mb": 227.8
+        "ms": 1247.754,
+        "ms_max": 1258.504,
+        "rss_mb": 226.2
       },
       {
         "step": "second geocode",
-        "ms": 0.03,
-        "ms_max": 0.067,
-        "rss_mb": 227.8
+        "ms": 0.056,
+        "ms_max": 0.084,
+        "rss_mb": 226.2
       },
       {
         "step": "peak",
         "ms": null,
         "ms_max": null,
-        "rss_mb": 227.7
+        "rss_mb": 225.9
       }
     ],
     "warm": [
       {
         "step": "start",
         "ms": 0.0,
-        "ms_max": 0.001,
-        "rss_mb": 48.5
+        "ms_max": 0.0,
+        "rss_mb": 49.7
       },
       {
         "step": "open",
-        "ms": 941.867,
-        "ms_max": 1049.947,
-        "rss_mb": 227.6
+        "ms": 116.178,
+        "ms_max": 118.729,
+        "rss_mb": 88.0
       },
       {
         "step": "first reverse",
-        "ms": 2.745,
-        "ms_max": 2.838,
-        "rss_mb": 227.6
+        "ms": 4.135,
+        "ms_max": 4.215,
+        "rss_mb": 88.5
       },
       {
         "step": "second reverse",
-        "ms": 0.203,
-        "ms_max": 0.219,
-        "rss_mb": 227.6
+        "ms": 0.262,
+        "ms_max": 0.265,
+        "rss_mb": 88.5
       },
       {
         "step": "first geocode",
-        "ms": 0.079,
-        "ms_max": 0.083,
-        "rss_mb": 227.8
+        "ms": 1222.165,
+        "ms_max": 1225.402,
+        "rss_mb": 226.4
       },
       {
         "step": "second geocode",
-        "ms": 0.02,
-        "ms_max": 0.02,
-        "rss_mb": 227.8
+        "ms": 0.056,
+        "ms_max": 0.057,
+        "rss_mb": 226.4
       },
       {
         "step": "peak",
         "ms": null,
         "ms_max": null,
-        "rss_mb": 227.6
+        "rss_mb": 226.2
       }
     ]
   },
@@ -411,32 +411,32 @@
     {
       "case": "Ordinary address",
       "status": "matched",
-      "ms": 0.052,
-      "ms_max": 2.984
+      "ms": 0.1,
+      "ms_max": 3.735
     },
     {
       "case": "One letter, `C`",
       "status": "not_found",
-      "ms": 0.008,
-      "ms_max": 0.02
+      "ms": 0.031,
+      "ms_max": 0.255
     },
     {
       "case": "`C C C ...`, 256 characters",
       "status": "not_found",
-      "ms": 0.727,
-      "ms_max": 0.761
+      "ms": 1.175,
+      "ms_max": 1.232
     },
     {
       "case": "`A B C ...`, 256 characters",
       "status": "not_found",
-      "ms": 0.786,
-      "ms_max": 1.56
+      "ms": 1.282,
+      "ms_max": 2.001
     },
     {
       "case": "64 one-letter parts from a parser",
       "status": "ambiguous",
-      "ms": 1158.73,
-      "ms_max": 11802.263
+      "ms": 1583.262,
+      "ms_max": 12512.662
     }
   ]
 }

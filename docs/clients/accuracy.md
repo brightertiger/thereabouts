@@ -4,7 +4,7 @@ How often each lookup is right on the published world packs. This page is
 generated from a results file by [`eval/accuracy`](https://github.com/brightertiger/thereabouts/tree/main/examples/ground-truth/accuracy), which also
 holds the test sets. The sets were fixed before anything was scored.
 
-Measured on 2026-12-23 with data 2026.10 and the client built from source (version 0.3.3, commit `3b2f53f64`), on Linux x86_64, AMD EPYC 9V45 96-Core Processor, 4 cores, 17 GB of memory, Python 3.12.3. Timings are over 5 runs.
+Measured on 2026-12-23 with data 2026.10 and the client built from source (version 0.3.3, commit `a63f0f85d`), on Linux x86_64, AMD EPYC 7763 64-Core Processor, 4 cores, 17 GB of memory, Python 3.12.3. Timings are over 5 runs.
 
 How to read the tables:
 
@@ -87,13 +87,13 @@ of the whole process after the step, warm.
 
 | Step | Cold | Warm | Memory |
 | --- | ---: | ---: | ---: |
-| Python and the client loaded |  |  | 48 MB |
-| Open | 1,043 ms | 942 ms | 228 MB |
-| First reverse | 4.63 ms | 2.75 ms | 228 MB |
-| Second reverse | 1.86 ms | 0.203 ms | 228 MB |
-| First geocode | 0.955 ms | 0.079 ms | 228 MB |
-| Second geocode | 0.03 ms | 0.02 ms | 228 MB |
-| Peak |  |  | 228 MB |
+| Python and the client loaded |  |  | 50 MB |
+| Open | 167 ms | 116 ms | 88 MB |
+| First reverse | 6.02 ms | 4.13 ms | 88 MB |
+| Second reverse | 1.83 ms | 0.262 ms | 88 MB |
+| First geocode | 1,248 ms | 1,222 ms | 226 MB |
+| Second geocode | 0.056 ms | 0.056 ms | 226 MB |
+| Peak |  |  | 226 MB |
 
 ## Slow `standardize` inputs
 
@@ -103,8 +103,8 @@ parser is not included. `core` and `postal` are installed.
 
 | Input | Median | Slowest |
 | --- | ---: | ---: |
-| Ordinary address | 0.052 ms | 2.98 ms |
-| One letter, `C` | 0.008 ms | 0.02 ms |
-| `C C C ...`, 256 characters | 0.727 ms | 0.761 ms |
-| `A B C ...`, 256 characters | 0.786 ms | 1.56 ms |
-| 64 one-letter parts from a parser | 1,159 ms | 11,802 ms |
+| Ordinary address | 0.1 ms | 3.73 ms |
+| One letter, `C` | 0.031 ms | 0.255 ms |
+| `C C C ...`, 256 characters | 1.18 ms | 1.23 ms |
+| `A B C ...`, 256 characters | 1.28 ms | 2 ms |
+| 64 one-letter parts from a parser | 1,583 ms | 12,513 ms |
