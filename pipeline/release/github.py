@@ -545,7 +545,7 @@ def publish(
         )
     if dry_run:
         return summary(result, settings)
-    token = os.environ.get(TOKEN_ENV, "")
+    token = os.environ.get(TOKEN_ENV, "").strip()
     if not token:
         raise ValueError(f"GitHub publication reads its token from {TOKEN_ENV}")
     client = Client(settings.github, token, settings.read_bytes)

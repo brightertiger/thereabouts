@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pytest
 
+from pipeline.cli import main as pipeline_main
 from pipeline.config import load
 from pipeline.release_command import main
 from pipeline.runtime.context import context
@@ -76,6 +77,25 @@ def test_upload_plans_offline_then_publishes(
         published = json.loads(capsys.readouterr().out)
         assert published["state"] == "published"
         assert fake.published("v2026.10") is not None
+
+
+def test_a_malformed_token_is_never_printed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    built = build(tmp_path)
+    prove(built)
+    with running(FakeGithub(private=False)) as fake:
+        command = ["release", *arguments(built, fake)]
+        monkeypatch.setenv("GITHUB_TOKEN", "dummyhead\ndummytail")
+        assert pipeline_main(command) == 2
+        printed = "".join(capsys.readouterr())
+        assert "GITHUB_TOKEN" in printed
+        assert "dummyhead" not in printed and "dummytail" not in printed
+        assert fake.requests == []
+        # A trailing line ending, as from a token file, is harmless.
+        monkeypatch.setenv("GITHUB_TOKEN", fake.token + "\r\n")
+        assert pipeline_main(command) == 0
+        assert fake.token not in "".join(capsys.readouterr())
 
 
 def test_the_publish_stage_dispatches_to_github(

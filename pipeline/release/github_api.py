@@ -66,6 +66,12 @@ class Client:
     ) -> None:
         if not token:
             raise GithubError("GitHub publication needs a token in GITHUB_TOKEN")
+        # http.client quotes an invalid header value, token included, in its error.
+        if not all("!" <= character <= "~" for character in token):
+            raise GithubError(
+                "The token in GITHUB_TOKEN contains whitespace, control or "
+                "non-ASCII characters"
+            )
         self.api = service_url(settings.api_url, "GitHub API URL")
         self.uploads = service_url(settings.upload_url, "GitHub upload URL")
         self.repository = settings.repository
