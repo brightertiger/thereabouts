@@ -11,8 +11,8 @@ use crate::{
 use h3o::Resolution;
 use serde::{Deserialize, Serialize};
 
-/// Sent with every answer that a core pack gave.
-pub const CORE_HINT: &str = "Answered from the core pack, which covers land only; the timezone pack also covers open water: thereabouts data install timezone";
+/// Sent when a core pack has no zone for the point, as in open water.
+pub const CORE_HINT: &str = "The core pack covers land only; the timezone pack also covers open water: thereabouts data install timezone";
 
 /// The answer: one zone, or every zone where several overlap.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -51,7 +51,9 @@ impl Pack {
         let cell = point.to_cell(Resolution::Eight);
         if core {
             answer.timezones = self.lookup(cell, false)?.timezones;
-            answer.hint = Some(CORE_HINT.into());
+            if answer.timezones.is_empty() {
+                answer.hint = Some(CORE_HINT.into());
+            }
         } else if let Some((_, label)) = self
             .block(address::address(cell).0)?
             .and_then(|block| block.lookup(cell))

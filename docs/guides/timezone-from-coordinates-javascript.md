@@ -92,7 +92,8 @@ Asia/Kolkata 01/07/2026, 17:30:00 GMT+5:30
 `timezone` returns the timezone and nothing else. With the small `timezone` pack
 (`npx thereabouts data install timezone`) it also answers in open water, and you do not
 need `core`. That pack is not in data release 2026.10. Until a release has it, the
-same call answers on land from `core`, and `hint` says so.
+same call answers on land from `core`; at sea it returns `not_found` with a `hint`
+that names the pack.
 
 ~~~js
 const t = await geo.timezone({ lat: 0.0, lon: -30.0 });

@@ -297,14 +297,15 @@ does.
 
 Find the IANA timezone at a latitude and longitude, on land or at sea.
 
-Needs the timezone pack, or the core pack, which covers land only (hint
-then says so). Returns status, timezone, timezones, origin and hint.
-status is matched for one zone; ambiguous where zones overlap, as in a
-disputed area: timezone is null and timezones lists them; not_found when
-the pack has no zone there; invalid_input for an out-of-range coordinate.
-Open water has nautical zones such as Etc/GMT+3, which is UTC-3: the sign
-is inverted by convention. The answer is for the H3 cell of about 1 km
-that holds the point. Use reverse when you also need the place.
+Needs the timezone pack, or the core pack, which covers land only (at
+sea it returns not_found and a hint). Returns status, timezone,
+timezones, origin and hint. status is matched for one zone; ambiguous
+where zones overlap, as in a disputed area: timezone is null and
+timezones lists them; not_found when the pack has no zone there;
+invalid_input for an out-of-range coordinate. Open water has nautical
+zones such as Etc/GMT+3, which is UTC-3: the sign is inverted by
+convention. The answer is for the H3 cell of about 1 km that holds the
+point. Use reverse when you also need the place.
 
 | Parameter | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |

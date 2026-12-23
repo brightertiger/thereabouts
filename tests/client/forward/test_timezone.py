@@ -45,7 +45,8 @@ def test_console_prefers_the_timezone_pack_and_falls_back_to_core(
     assert answer["status"] == "not_found"
     assert "thereabouts data install timezone" in answer["hint"]
     with Geocoder(data_dir=tmp_path / "core") as geo:
-        assert geo.timezone(48.8566, 2.3522).timezone == "Europe/Paris"
+        land = geo.timezone(48.8566, 2.3522)
+        assert (land.timezone, land.hint) == ("Europe/Paris", None)
 
     empty = console(tmp_path / "empty", *sea)
     assert empty.returncode == 3

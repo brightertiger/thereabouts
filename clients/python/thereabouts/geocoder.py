@@ -193,7 +193,7 @@ class Geocoder(ForwardQueries):
         """Return the IANA timezone at a coordinate, on land or at sea.
 
         Reads the timezone pack, or the core pack when that is absent: core
-        answers on land only, and the result's hint says so. Where zones overlap
+        answers on land only, and at sea its hint names the pack. Where zones overlap
         the status is ambiguous, timezone is None and timezones lists them.
         Out-of-range input has status invalid_input.
         """

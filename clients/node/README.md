@@ -52,7 +52,8 @@ them and other_codes lists up to 9 more. See the
 
 timezone({lat, lon}) returns the IANA timezone at a coordinate: status, timezone,
 timezones, origin and sometimes hint. The standalone timezone pack covers land and
-sea; without it the core pack answers on land and hint says so. See the
+sea; without it the core pack answers on land, and at sea the status is not_found
+with a hint that names the pack. See the
 [Node guide](https://github.com/brightertiger/thereabouts/blob/main/docs/clients/node.md#timezone).
 
 fromH3(cell, {evidence}) resolves stored ancestors at resolutions zero through

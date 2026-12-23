@@ -30,7 +30,10 @@ test("timezone: the sample vectors, the core fallback, and the CLI matches nativ
   try {
     const land = await core.timezone({ lat: 48.8566, lon: 2.3522 });
     assert.equal(land.timezone, "Europe/Paris");
-    assert.match(land.hint, /thereabouts data install timezone/);
+    assert.equal(land.hint, undefined);
+    const sea = await core.timezone({ lat: 0, lon: -30 });
+    assert.equal(sea.status, "not_found");
+    assert.match(sea.hint, /thereabouts data install timezone/);
   } finally {
     await core.close();
   }

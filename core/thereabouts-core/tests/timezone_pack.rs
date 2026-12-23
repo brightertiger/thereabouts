@@ -31,7 +31,7 @@ fn timezone_vectors_and_the_core_fallback() {
     let core = Pack::open(&root.join("packs/core-sample"), false).unwrap();
     let land = core.timezone(48.8566, 2.3522).unwrap();
     assert_eq!(land.timezone.as_deref(), Some("Europe/Paris"));
-    assert_eq!(land.hint.as_deref(), Some(CORE_HINT));
+    assert_eq!(land.hint, None);
     let sea = core.timezone(0.0, -30.0).unwrap();
     assert_eq!(sea.status, Status::NotFound);
     assert_eq!(sea.hint.as_deref(), Some(CORE_HINT));

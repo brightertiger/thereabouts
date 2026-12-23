@@ -526,7 +526,7 @@
     },
     {
       "name": "timezone",
-      "description": "Find the IANA timezone at a latitude and longitude, on land or at sea.\n\nNeeds the timezone pack, or the core pack, which covers land only (hint\nthen says so). Returns status, timezone, timezones, origin and hint.\nstatus is matched for one zone; ambiguous where zones overlap, as in a\ndisputed area: timezone is null and timezones lists them; not_found when\nthe pack has no zone there; invalid_input for an out-of-range coordinate.\nOpen water has nautical zones such as Etc/GMT+3, which is UTC-3: the sign\nis inverted by convention. The answer is for the H3 cell of about 1 km\nthat holds the point. Use reverse when you also need the place.",
+      "description": "Find the IANA timezone at a latitude and longitude, on land or at sea.\n\nNeeds the timezone pack, or the core pack, which covers land only (at\nsea it returns not_found and a hint). Returns status, timezone,\ntimezones, origin and hint. status is matched for one zone; ambiguous\nwhere zones overlap, as in a disputed area: timezone is null and\ntimezones lists them; not_found when the pack has no zone there;\ninvalid_input for an out-of-range coordinate. Open water has nautical\nzones such as Etc/GMT+3, which is UTC-3: the sign is inverted by\nconvention. The answer is for the H3 cell of about 1 km that holds the\npoint. Use reverse when you also need the place.",
       "read_only": true,
       "parameters": [
         {

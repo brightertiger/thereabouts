@@ -136,7 +136,7 @@ export class Geocoder {
    * Needs only the nearest pack. */
   nearest(options: NearestOptions): Promise<Nearest>;
   /** The IANA timezone at a coordinate, on land or at sea. Reads the timezone pack,
-   * or core on land when that pack is absent (`hint` then says so). */
+   * or core on land when that pack is absent (at sea, `hint` then names the pack). */
   timezone(point: Point): Promise<TimezoneResult>;
   /** Free text, structured parts, a coordinate pair or an H3 cell to one standard
    * record: country, subdivision and city with ISO codes, and an H3 cell. */
