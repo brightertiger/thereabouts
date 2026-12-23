@@ -570,8 +570,9 @@ The current optional server is available with:
     # Equivalent direct Python host:
     THEREABOUTS_DATA=./store python -m thereabouts.mcp_service.server
 
-It provides reverse, h3, geocode, standardize, postal, airport, locode, phone, ip
-and plate, returning the same result JSON as Python, including evidence when requested.
+It provides reverse, h3, geocode, standardize, postal, airport, locode, phone, ip,
+plate and nearest, returning the same result JSON as Python, including evidence when
+requested, plus lookup_many, info and describe (see [mcp.md](mcp.md)).
 There are no install or arbitrary-path tools. The optional thereabouts[mcp]
 extra is imported only for mcp; startup without it exits 2 with an explicit
 installation hint. No banner is printed on the MCP protocol stream.

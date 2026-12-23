@@ -182,8 +182,8 @@ Find an airport by IATA/ICAO or a specified code scheme.
 
 Needs the airports pack. The point is the airport's own point and the
 city is the canonical city around it, which can differ from the name in
-the airport's title. The local scheme needs a country; an unknown scheme
-is invalid_input. A code shared by several airports is ambiguous.
+the airport's title. The local scheme needs a country. A code shared by
+several airports is ambiguous.
 
 | Parameter | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
@@ -271,8 +271,8 @@ codes can share, not the centre of the area. status is matched with at
 least one item, not_found when nothing passes the filters within max_km,
 and invalid_input for an out-of-range coordinate, k outside 1 to 50 or
 max_km not above 0. To start from a postal or airport code, look it up
-first and pass its point. reverse never picks a nearest city; this tool
-does.
+first and pass its point. For the one place a coordinate belongs to, use
+reverse; use this for distances or several results.
 
 | Parameter | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
@@ -297,6 +297,35 @@ values of coded columns. Use it before writing SQL over the dataset.
 | Parameter | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
 | `table` | string or null | no | `null` | Dataset table name; omit to list every table |
+
+### `info`
+
+Report the installed data packs, their version and the client version.
+
+Takes no arguments and needs no pack. installed lists each pack family
+with the tools it serves. missing lists the others with the command the
+user must run to install each. data_version is the release every
+installed pack belongs to; quote it when an answer needs a source.
+
+No parameters.
+
+### `lookup_many`
+
+Run one lookup tool over a list of up to 100 items.
+
+Needs the pack of the chosen verb. Returns rows, one per item in the same
+order, each keyed by the field paths. An ambiguous row adds candidates,
+the number of candidates; call the single tool to see them. An item with
+missing, unknown or malformed arguments is an invalid_input row whose
+hint says what to fix, and the other items still run. nearest is not a
+batch verb, because each of its answers is a list. For more than a few
+hundred places, use SQL over the dataset or the libraries.
+
+| Parameter | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `verb` | string | yes |  | The lookup tool to run |
+| `items` | array | yes |  | Up to 100 objects, each holding that tool's own arguments, such as {"code": "75001", "country": "FR"} |
+| `fields` | array or null | no | `null` | Result paths to return, such as city.name, match or point.lat; not for standardize. Null means status, country.code, state.name, city.name, timezone and hint |
 
 ## Resources
 

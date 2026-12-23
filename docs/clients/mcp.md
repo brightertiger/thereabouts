@@ -61,7 +61,10 @@ default store for the platform.
 ## Tools
 
 Every tool is annotated read-only and idempotent, and returns the same result
-JSON as the libraries. All lookup tools take an optional `evidence` boolean.
+JSON as the libraries. The lookup
+tools up to `plate`, except `standardize`, take an optional `evidence` boolean.
+Arguments with a fixed set of values (`scheme`, `prefer`, `level`, `kind`, `verb`)
+list them in the tool schema, and any other value fails the argument check.
 
 | Tool | Arguments | Pack |
 | --- | --- | --- |
@@ -76,6 +79,8 @@ JSON as the libraries. All lookup tools take an optional `evidence` boolean.
 | `ip` | `address` | ip |
 | `plate` | `text`; `country`, `series` | plates |
 | `nearest` | `lat`, `lon`, `kind`; `k`, `max_km`, `country`, `airport_types`, `min_population` | nearest |
+| `lookup_many` | `verb`, `items`; `fields` | that of the verb |
+| `info` | none | none |
 | `describe` | `table` (optional) | none |
 
 `standardize` turns messy location text into one standard record (country,
@@ -89,6 +94,43 @@ characters.
 arguments it lists every table with its purpose, grain and key; with a table it
 returns the columns, units, joins and the values of coded columns. Use it before
 writing SQL.
+
+`info` reports the client version, the data version, the installed pack families
+with the tools each one serves, and the missing families with the command that
+installs each.
+
+## Lists of items
+
+`lookup_many` runs one lookup tool over up to 100 items in one call. `verb` is any
+lookup tool above except `nearest`, and each item holds that tool's own arguments.
+
+~~~json
+{"verb": "postal", "items": [{"code": "75001", "country": "FR"},
+                             {"code": "744301", "country": "IN"},
+                             {"code": "75001"}]}
+~~~
+
+The result is `verb` and `rows`, one compact row per item in the same order
+(illustrative):
+
+~~~json
+{"verb": "postal", "rows": [
+  {"status": "matched", "country.code": "FR", "state.name": "Île-de-France",
+   "city.name": "Paris", "timezone": "Europe/Paris", "hint": null},
+  {"status": "ambiguous", "country.code": "IN", "state.name": null,
+   "city.name": null, "timezone": null, "hint": null, "candidates": 4},
+  {"status": "invalid_input", "country.code": null, "state.name": null,
+   "city.name": null, "timezone": null, "hint": "country: Missing required argument"}]}
+~~~
+
+- An ambiguous row adds `candidates`, the number of candidates. Call the single
+  tool to see them.
+- An item with missing, unknown or malformed arguments becomes an `invalid_input`
+  row whose `hint` says what to fix. The other items still run. A missing pack
+  fails the whole call with `data_not_installed`.
+- `fields` replaces the default columns. It takes the paths of the command line's
+  `--fields`, such as `match`, `city.id` or `point.lat` (run `thereabouts --fields`
+  for the list). `standardize` rows always have the default columns.
 
 ## Nearest
 
@@ -163,6 +205,9 @@ area, and several codes can share one point). It is not travel distance. See
 [the guide](../guides/nearest-airport-city-postal-code.md#what-the-distance-means).
 
 ## Resources
+
+For the tables of the dataset, prefer the `describe` tool: it returns one table at a
+time, while each resource is the whole dictionary (about 150,000 characters).
 
 | URI | Content |
 | --- | --- |

@@ -18,6 +18,7 @@ ARCHIVE_SUFFIX: str
 WRITER_REVISION: str
 CORE_REVISION: str
 ERROR_KINDS: list[tuple[str, int, str]]
+RESULT_FIELDS: list[str]
 
 class Geocoder:
     def reverse(

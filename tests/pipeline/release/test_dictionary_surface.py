@@ -14,6 +14,8 @@ TOOLS = {"reverse", "h3", "geocode", "postal", "airport", "locode"} | {
     "plate",
     "standardize",
     "describe",
+    "info",
+    "lookup_many",
     "nearest",
 }
 
@@ -108,7 +110,11 @@ def test_families_match_the_supported_set_and_the_schema() -> None:
     for family in families.values():
         assert set(family["tables"]) <= set(tables)
         assert set(family["tools"]) <= TOOLS
-    assert {t for f in families.values() for t in f["tools"]} == TOOLS - {"describe"}
+    assert {t for f in families.values() for t in f["tools"]} == TOOLS - {
+        "describe",
+        "info",
+        "lookup_many",
+    }
 
 
 def test_tool_descriptions_name_the_pack_they_need() -> None:
