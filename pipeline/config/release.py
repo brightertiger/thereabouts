@@ -11,12 +11,13 @@ from pipeline.runtime.paths import validate_relative
 
 PACK_FAMILIES = ("core", "postal", "airports", "locode", "phone", "ip", "plates")
 # Supported but not in the default list; a release names them explicitly.
-OPTIONAL_FAMILIES = ("nearest",)
+OPTIONAL_FAMILIES = ("nearest", "timezone")
 # Families written without the release's core pack.
-STANDALONE_FAMILIES = ("core", "nearest")
+STANDALONE_FAMILIES = ("core", "nearest", "timezone")
 MULTIPART_MIN_BYTES = 5 * 1024 * 1024
 # The nearest family's checks; only its pack unit's recipe carries them.
 NEAREST_CHECKS = ("nearest_airport", "nearest_city", "nearest_postal")
+TIMEZONE_CHECKS = ("timezone",)
 # Sampled pack checks, each a share of applicable samples that must agree.
 ACCEPTANCE_CHECKS = (
     "reverse",
@@ -33,6 +34,7 @@ ACCEPTANCE_CHECKS = (
     "plates",
     "vectors",
     *NEAREST_CHECKS,
+    *TIMEZONE_CHECKS,
 )
 
 
@@ -78,6 +80,8 @@ class AcceptanceSettings:
     forward_rows: int = 500
     # Seeded origins per nearest layer, each checked against a brute-force scan.
     nearest_origins: int = 1000
+    # Seeded points for the timezone pack, each checked against its source cells.
+    timezone_points: int = 20000
     failures_kept: int = 20
     timeout_seconds: int = 7200
     minimum: dict[str, float] = field(
@@ -231,6 +235,7 @@ def validate_acceptance(settings: AcceptanceSettings) -> None:
             settings.names,
             settings.forward_rows,
             settings.nearest_origins,
+            settings.timezone_points,
             settings.failures_kept,
         )
     ):

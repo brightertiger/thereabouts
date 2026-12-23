@@ -1,7 +1,7 @@
 """Build core before forward packs, accept each with the real reader, then index.
 
-Standalone families (core, nearest) read only the dataset; forward families pin
-the release's core pack and are built after it.
+Standalone families (core, nearest, timezone) read only the dataset; forward
+families pin the release's core pack and are built after it.
 """
 
 from dataclasses import asdict
@@ -11,6 +11,7 @@ from typing import cast
 from pipeline.config.release import (
     NEAREST_CHECKS,
     STANDALONE_FAMILIES,
+    TIMEZONE_CHECKS,
     AcceptanceSettings,
 )
 from pipeline.release import acceptance, bundle, client, samples
@@ -23,17 +24,21 @@ from .release import ReleaseStage
 
 
 def acceptance_parameters(settings: AcceptanceSettings, family: str) -> Object:
-    """Acceptance settings in a family's recipe; nearest-only ones stay in nearest's.
+    """Acceptance settings in a family's recipe; an optional family's stay in its own.
 
-    So adding the optional family leaves every other family's recipe unchanged.
+    So adding an optional family leaves every other family's recipe unchanged.
     """
     value = cast(Object, asdict(settings))
-    if family != "nearest":
-        del value["nearest_origins"]
-        minimum = cast(dict[str, float], value["minimum"])
-        value["minimum"] = {
-            name: share for name, share in minimum.items() if name not in NEAREST_CHECKS
-        }
+    for owner, setting, checks in (
+        ("nearest", "nearest_origins", NEAREST_CHECKS),
+        ("timezone", "timezone_points", TIMEZONE_CHECKS),
+    ):
+        if family != owner:
+            del value[setting]
+            minimum = cast(dict[str, float], value["minimum"])
+            value["minimum"] = {
+                name: share for name, share in minimum.items() if name not in checks
+            }
     return value
 
 

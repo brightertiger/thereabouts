@@ -610,4 +610,8 @@ def queries(
         from . import nearest
 
         result += nearest.queries(data, settings)
+    if "timezone" in wanted:
+        from . import timezone
+
+        result += timezone.queries(data, settings)
     return result + vectors(wanted)

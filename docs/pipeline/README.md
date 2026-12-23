@@ -707,7 +707,7 @@ workflow (`.github/workflows/data-nearest.yml`, run by hand with `data_version`,
 default `2026.10`, and `release_tag`, default `v2026.10`). With a read-only
 token it downloads `index.json`, `dataset-manifest.json`, `manifest.json`,
 `DATA_LICENSES.md` and the three table zips from the release, then runs
-`tests/tools/build_nearest_world.py`. That script checks every download by size and
+`tests/tools/build_standalone_world.py`. That script checks every download by size and
 SHA-256 against `dataset-manifest.json` (itself against `index.json`), lists each
 zip with the clients' reader, re-checks each extracted file, writes the pack with
 the packs stage's own writer options, accepts it as above and archives it as
