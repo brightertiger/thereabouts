@@ -173,7 +173,8 @@ fn freed(items: &[Unused]) -> u64 {
 /// Move every active family to the newest release that holds them all.
 fn update(
     root: &Path,
-    (check, and_prune, yes): (bool, bool, bool),
+    (check, exit_code): (bool, bool),
+    (and_prune, yes): (bool, bool),
     global: &Global,
     io: &mut dyn Io,
 ) -> Result<(Value, i32)> {
@@ -195,38 +196,69 @@ fn update(
     let source = source(None, io)?;
     let mut progress = Progress::new(io, global.quiet);
     let index = install::load(source.as_ref(), &mut progress)?;
-    let (newest, dataset) = index.select(&families, None)?;
-    let newer = current
-        .as_deref()
-        .is_none_or(|v| crate::index::compare_versions(newest, v).is_gt());
-    if check {
-        let cost = if newer {
-            install::cost(root, newest, dataset, &families)?
-        } else {
-            Cost::default()
-        };
-        let value = json!({"active_version":current,"available_version":newest,
-            "update_available":newer,"download_bytes":cost.download,
-            "disk_bytes":cost.unpacked});
-        return Ok((value, if newer { UPDATE_AVAILABLE_EXIT } else { 0 }));
+    let above = |a: &str, b: &str| crate::index::compare_versions(a, b).is_gt();
+    let chosen = index.select(&families, None);
+    let release = chosen
+        .as_ref()
+        .ok()
+        .filter(|(version, _)| current.as_deref().is_none_or(|v| above(version, v)));
+    let newer = release.is_some();
+    // What the store holds after an update.
+    let target = release.map(|(version, _)| *version).or(current.as_deref());
+    let skipped = target.and_then(|target| {
+        index
+            .newest_lacking(&families)
+            .filter(|(version, _)| above(version, target))
+    });
+    if let (Some((version, missing)), Some(target)) = (&skipped, target) {
+        progress.warn(&Event::Skipped {
+            version: (*version).into(),
+            missing: missing.clone(),
+            target: target.into(),
+            moves: newer,
+        });
     }
-    if newer {
+    let skipped = skipped.map(|(version, missing)| json!({"version":version,"missing":missing}));
+    let available = match &chosen {
+        Ok((version, _)) => Some(*version),
+        // Only the newer, incomplete release is offered: the store is as new as it can be.
+        Err(_) if skipped.is_some() => current.as_deref(),
+        Err(_) => None,
+    };
+    let Some(available) = available else {
+        return Err(chosen
+            .err()
+            .unwrap_or_else(|| Error::Integrity("No compatible dataset release".into())));
+    };
+    if check {
+        let cost = match release {
+            Some((version, dataset)) => install::cost(root, version, dataset, &families)?,
+            None => Cost::default(),
+        };
+        let value = json!({"active_version":current,"available_version":available,
+            "update_available":newer,"download_bytes":cost.download,
+            "disk_bytes":cost.unpacked,"skipped":skipped});
+        return Ok((
+            value,
+            if newer && exit_code {
+                UPDATE_AVAILABLE_EXIT
+            } else {
+                0
+            },
+        ));
+    }
+    if let Some((version, dataset)) = release {
         install::transaction(
             root,
             source.as_ref(),
             &families,
-            (newest, dataset),
+            (*version, *dataset),
             current.as_deref(),
             &mut progress,
         )?;
     }
-    let active = if newer {
-        Some(newest)
-    } else {
-        current.as_deref()
-    };
     let mut value = json!({"updated":newer,"previous_version":current,
-        "active_version":active,"families":families});
+        "active_version":target,"families":families,"skipped":skipped});
     if and_prune {
         // The update stands even when the prompt is declined.
         let items = prune(root, "data update --prune", yes, global, io)?.unwrap_or_default();
@@ -243,8 +275,14 @@ pub(crate) fn run(
     global: &Global,
     io: &mut dyn Io,
 ) -> Result<(Value, i32)> {
-    if let Data::Update { check, prune, yes } = command {
-        return update(root, (*check, *prune, *yes), global, io);
+    if let Data::Update {
+        check,
+        exit_code,
+        prune,
+        yes,
+    } = command
+    {
+        return update(root, (*check, *exit_code), (*prune, *yes), global, io);
     }
     let value = match command {
         Data::Path => Ok(json!({"path":root})),

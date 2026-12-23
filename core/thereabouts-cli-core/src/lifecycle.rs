@@ -8,7 +8,7 @@ pub const RETRY_DELAYS_MS: [u64; 4] = [1_000, 2_000, 4_000, 8_000];
 pub const RETRY_RESET_BYTES: u64 = 1024 * 1024;
 /// Shortest interval between redraws of the progress line on a terminal.
 pub const REDRAW_MS: u64 = 100;
-/// `data update --check` exits with this when a newer release is available.
+/// `data update --check --exit-code` exits with this when a newer release is available.
 pub const UPDATE_AVAILABLE_EXIT: i32 = 10;
 
 /// One removable item of a store, by its store-relative path.
@@ -91,6 +91,17 @@ pub enum Event {
         /// HTTP status of the refusal.
         status: u16,
     },
+    /// A newer release exists but cannot replace every installed family.
+    Skipped {
+        /// The newer version.
+        version: String,
+        /// Installed families it has no usable pack for.
+        missing: Vec<String>,
+        /// The version kept, or moved to when `moves` is set.
+        target: String,
+        /// Whether an intermediate release is used instead.
+        moves: bool,
+    },
     /// Everything a prune would delete.
     Unused {
         /// Removable items.
@@ -113,6 +124,7 @@ pub fn size(bytes: u64) -> String {
     format!("{bytes} bytes")
 }
 impl fmt::Display for Event {
+    #[allow(clippy::too_many_lines)] // One arm per event.
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::Plan {
@@ -189,6 +201,21 @@ impl fmt::Display for Event {
             Self::Rejected { variable, status } => write!(
                 f,
                 "The token in {variable} was refused (HTTP {status}); trying the public download without it. Replace or unset {variable}."
+            ),
+            Self::Skipped {
+                version,
+                missing,
+                target,
+                moves,
+            } => write!(
+                f,
+                "Release {version} is newer but has no pack this client can use for: {}. {} {target}.",
+                missing.join(", "),
+                if *moves {
+                    "The newest release with every installed family is"
+                } else {
+                    "Staying on"
+                }
             ),
             Self::Unused { items } => {
                 f.write_str("Not in use:")?;

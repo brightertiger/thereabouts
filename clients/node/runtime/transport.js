@@ -389,6 +389,17 @@ export function select(value, requested, version) {
     throw integrity("Requested dataset is unavailable or incompatible");
   return candidates[0];
 }
+// The newest release with packs, as {version, missing}, when it lacks a usable pack
+// for some of the families.
+export function newestLacking(value, families) {
+  const [newest] = Object.entries(value.datasets)
+    .filter(([, d]) => Object.keys(d.packs).length)
+    .sort(([a], [b]) => compareVersions(b, a));
+  const missing = newest
+    ? families.filter((f) => newest[1].packs[f]?.format_minor !== 2)
+    : [];
+  return missing.length ? { version: newest[0], missing } : null;
+}
 // Newest release (or the requested one) that ships the Parquet dataset.
 export function selectDataset(value, version) {
   const candidates = Object.entries(value.datasets).filter(

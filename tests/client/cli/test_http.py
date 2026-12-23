@@ -146,8 +146,10 @@ def test_remote_inventory_update_and_missing_artifact(
     index["datasets"]["2027.1"] = index["datasets"]["2026.10"]
     state.files["/index.json"] = json.dumps(index).encode()
     checked = console(store, "data", "update", "--check", source=url)
-    assert checked.returncode == 10
+    assert checked.returncode == 0
     assert json.loads(checked.stdout)["update_available"] is True
+    flagged = console(store, "data", "update", "--check", "--exit-code", source=url)
+    assert flagged.returncode == 10
     del state.files["/phone.tar.zst"]
     missing = console(tmp_path / "empty", "data", "install", "phone", "--from", url)
     assert missing.returncode == 4

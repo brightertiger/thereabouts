@@ -32,13 +32,16 @@ fn update_moves_every_family_and_prune_frees_the_old_version() {
             "postal-synthetic",
         ],
     );
-    assert_eq!(host.run(&["data", "update", "--check"]), 10);
+    assert_eq!(host.run(&["data", "update", "--exit-code"]), 2);
+    assert_eq!(host.run(&["data", "update", "--check"]), 0);
+    assert_eq!(host.run(&["data", "update", "--check", "--exit-code"]), 10);
     let check: Value = serde_json::from_str(&host.out).unwrap();
     assert_eq!(check["available_version"], "synthetic");
     let sizes =
         ["phone", "postal"].map(|f| fs::metadata(release.join(format!("{f}-synthetic.tar.zst"))));
     let total: u64 = sizes.into_iter().map(|m| m.unwrap().len()).sum();
     assert_eq!(check["download_bytes"], total);
+    assert_eq!(check["skipped"], Value::Null);
     // Without a terminal, a prune that cannot be confirmed stops before the update.
     assert_eq!(host.run(&["data", "update", "--prune"]), 2);
     assert!(root.join("packs/phone/2026.10").exists());
@@ -80,4 +83,40 @@ fn update_moves_every_family_and_prune_frees_the_old_version() {
     host.tty = false;
     assert_eq!(host.run(&["data", "prune"]), 0);
     assert!(host.out.contains("\"freed_bytes\":0"), "{}", host.out);
+}
+
+#[test]
+fn a_newer_release_without_an_installed_family_is_named_and_skipped() {
+    let temp = tempfile::tempdir().unwrap();
+    let (release, root) = (temp.path().join("release"), temp.path().join("store"));
+    let mut host = Host::new(&root);
+    host.env.insert(
+        "THEREABOUTS_RELEASE_URL".into(),
+        release.to_str().unwrap().into(),
+    );
+    releases(&release, &["phone-sample", "postal-sample"]);
+    assert_eq!(host.run(&["data", "install", "phone", "postal"]), 0);
+    // The old release may still be listed, or the index may hold only the new one.
+    for packs in [
+        &["phone-sample", "postal-sample", "phone-synthetic"][..],
+        &["phone-synthetic"],
+    ] {
+        releases(&release, packs);
+        for args in [
+            &["data", "update", "--check", "--exit-code"][..],
+            &["data", "update"],
+        ] {
+            assert_eq!(host.run(args), 0, "{}", host.err);
+            assert!(host.err.contains("Release synthetic is newer"));
+            assert!(host.err.contains("for: postal. Staying on 2026.10."));
+            let value: Value = serde_json::from_str(&host.out).unwrap();
+            assert_eq!(
+                value["skipped"],
+                serde_json::json!({"version":"synthetic","missing":["postal"]})
+            );
+            assert_eq!(value["active_version"], "2026.10");
+        }
+    }
+    host.tty = true;
+    assert_eq!(host.run(&["data", "update", "--check"]), 0, "{}", host.err);
 }

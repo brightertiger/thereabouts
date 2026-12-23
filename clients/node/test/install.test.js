@@ -448,13 +448,28 @@ test("update moves every family and prune frees the old version", async (t) => {
     "phone-synthetic",
     "postal-synthetic",
   ]);
-  const check = await call(["data", "update", "--check"]);
+  assert.equal((await call(["data", "update", "--check"])).code, 0);
+  const check = await call(["data", "update", "--check", "--exit-code"]);
   assert.equal(check.code, 10);
+  assert.equal(check.value.skipped, null);
   const { phone, postal } = index.datasets.synthetic.packs;
   assert.equal(check.value.download_bytes, phone.size + postal.size);
   // Without a terminal, a prune that cannot be confirmed stops before the update.
   assert.equal((await call(["data", "update", "--prune"])).code, 2);
   assert.equal(active(store).data_version, "2026.10");
+  // A newer release without an installed family is named, and nothing moves.
+  releases(origin, ["phone-synthetic"]);
+  for (const args of [["--check", "--exit-code"], []]) {
+    const kept = await call(["data", "update", ...args]);
+    assert.equal(kept.code, 0, kept.err);
+    assert.match(kept.err, /synthetic is newer.*postal\. Staying on 2026\.10/);
+    assert.deepEqual(kept.value.skipped, {
+      version: "synthetic",
+      missing: ["postal"],
+    });
+    assert.equal(kept.value.active_version, "2026.10");
+  }
+  releases(origin, ["phone-synthetic", "postal-synthetic"]);
   const updated = await call(["data", "update"], { tty: true });
   assert.equal(updated.code, 0, updated.err);
   assert.match(updated.err, /from 2026\.10 to synthetic/);

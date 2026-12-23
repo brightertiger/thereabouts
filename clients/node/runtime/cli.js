@@ -111,6 +111,8 @@ async function execute(parsed, io) {
       else withIo(io, () => module.renderRows(JSON.stringify(rows), format));
       return 0;
     }
+    // Standard error already says it, and the column would not fit 80 columns.
+    if (format === "table") delete value.skipped;
     withIo(io, () =>
       module.render(JSON.stringify(value), format, undefined, false),
     );

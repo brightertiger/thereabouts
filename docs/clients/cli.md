@@ -37,7 +37,7 @@ global options may appear before or after a command.
 | data verify | --full | Sizes; hashes with --full |
 | data remove | PACK; --yes | Remove the named family |
 | data path | none | Resolved data directory |
-| data update | --check, or --prune --yes | Upgrade every installed family; --check only reports |
+| data update | --check --exit-code, or --prune --yes | Upgrade every installed family; --check only reports |
 | data prune | --yes | Delete inactive versions, partial downloads and unfinished unpacking |
 | info | none | Installed data identities and capabilities |
 | mcp | none | Optional read-only Python MCP server on stdio |
@@ -137,7 +137,11 @@ returns {"verified": "inventory" or "full", "packs": count}; remove returns
 available_version, update_available, download_bytes and disk_bytes (the unpacked
 size of the new copy; both are 0 when there is nothing newer). update_available
 is true only for a newer supported version or an empty store. data update
-returns updated, previous_version, active_version and families. data prune
+returns updated, previous_version, active_version and families. Both also return
+skipped: null, or {"version", "missing"} when a newer release has no usable pack
+for some installed family. The store then stays on its version (or moves to the
+newest release that has them all), and a warning on standard error says so; tables
+leave the field out. data prune
 returns {"pruned": [{"kind", "path", "bytes"}], "freed_bytes": n}, where kind is
 version, download or staging; data update --prune returns both sets of fields.
 Info includes client_version and active pack manifests, each with age_months:
@@ -299,7 +303,7 @@ area, and several codes can share one point). It is not travel distance. See
 | 4 | Incompatible/corrupt data or transfer/store integrity failure |
 | 5 | One or more batch rows failed; remaining rows were processed |
 | 6 | Resource limit: the process ran out of file descriptors (EMFILE/ENFILE) |
-| 10 | `data update --check` only: a newer release is available (0 when up to date) |
+| 10 | `data update --check --exit-code` only: a newer release is available. Without --exit-code the check exits 0 either way |
 | 70 | Internal error: a library invariant failed (for example a poisoned lock); a bug to report, never pack damage |
 
 Missing-data diagnostics are the exact command

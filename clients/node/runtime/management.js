@@ -4,6 +4,7 @@ import {
   source,
   select,
   compareVersions,
+  newestLacking,
   UPDATE_AVAILABLE_EXIT,
 } from "./transport.js";
 import {
@@ -57,8 +58,22 @@ async function update(options, root, io) {
       active(root)?.data_version ?? entries[0]?.info.data_version ?? null,
     progress = new Progress(io, !!options.quiet),
     origin = source(undefined, io.env),
-    [newest, dataset] = select(await load(origin, progress), families),
-    newer = current === null || compareVersions(newest, current) > 0;
+    offered = await load(origin, progress),
+    lacking = newestLacking(offered, families);
+  let newest, dataset;
+  try {
+    [newest, dataset] = select(offered, families);
+  } catch (e) {
+    // Only a newer, incomplete release is offered: the store is as new as it can be.
+    if (!current || !lacking || compareVersions(lacking.version, current) <= 0)
+      throw e;
+    newest = current;
+  }
+  const newer = current === null || compareVersions(newest, current) > 0,
+    target = newer ? newest : current,
+    skipped =
+      lacking && compareVersions(lacking.version, target) > 0 ? lacking : null;
+  if (skipped) progress.warn("skipped", { ...skipped, target, moves: newer });
   if (options.check) {
     const needed = newer
       ? cost(root, newest, dataset, families)
@@ -70,8 +85,9 @@ async function update(options, root, io) {
         update_available: newer,
         download_bytes: needed.download,
         disk_bytes: needed.unpacked,
+        skipped,
       },
-      exit: newer ? UPDATE_AVAILABLE_EXIT : 0,
+      exit: newer && options["exit-code"] ? UPDATE_AVAILABLE_EXIT : 0,
     };
   }
   if (newer)
@@ -86,8 +102,9 @@ async function update(options, root, io) {
   const value = {
     updated: newer,
     previous_version: current,
-    active_version: newer ? newest : current,
+    active_version: target,
     families,
+    skipped,
   };
   // The update stands even when the prompt is declined.
   if (options.prune)

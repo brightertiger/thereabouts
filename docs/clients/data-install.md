@@ -96,7 +96,7 @@ an older version is still on disk. Treat installed pack files as immutable.
 | `data install dataset [--version V] [--from SRC]` | restore the Parquet dataset |
 | `data list [--remote]` | local inventory, or the releases available |
 | `data update` | upgrade every installed family to the newest release |
-| `data update --check` | report a newer release and its download size; exit code 10 when there is one, 0 when up to date |
+| `data update --check` | report a newer release and its download size; add `--exit-code` to exit 10 when there is one |
 | `data prune [--yes]` | list, then delete, inactive versions and leftover downloads |
 | `data update --prune [--yes]` | update, then prune |
 | `data verify [--full]` | check sizes, or every hash with `--full` |
@@ -120,10 +120,13 @@ thereabouts data prune            # list what is unused, then ask before deletin
 ~~~
 
 An update prints the download and disk cost first. It needs room for the new
-version beside the old one, which stays on disk until you prune it. For a script:
+version beside the old one, which stays on disk until you prune it. If a newer
+release lacks a family you have installed, the command names the release and the
+family, and the store stays on its current version. For a script, `--exit-code`
+turns the check into an exit status:
 
 ~~~sh
-thereabouts data update --check --quiet > update.json
+thereabouts data update --check --exit-code --quiet > update.json
 case $? in
   0)  echo "up to date" ;;
   10) thereabouts data update --prune --yes ;;

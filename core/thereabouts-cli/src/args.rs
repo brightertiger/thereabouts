@@ -191,6 +191,8 @@ pub(crate) enum Data {
     Update {
         #[arg(long, conflicts_with = "prune")]
         check: bool,
+        #[arg(long, requires = "check")]
+        exit_code: bool,
         #[arg(long)]
         prune: bool,
         #[arg(long)]

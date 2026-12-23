@@ -119,6 +119,20 @@ impl Index {
             .max_by(|(a, _), (b, _)| compare_versions(a, b))
             .ok_or_else(|| Error::Integrity("No release ships the dataset".into()))
     }
+    /// The newest release with packs, when it lacks a usable pack for some of `families`.
+    pub(crate) fn newest_lacking(&self, families: &[String]) -> Option<(&str, Vec<String>)> {
+        let (version, dataset) = self
+            .datasets
+            .iter()
+            .filter(|(_, d)| !d.packs.is_empty())
+            .max_by(|(a, _), (b, _)| compare_versions(a, b))?;
+        let missing: Vec<String> = families
+            .iter()
+            .filter(|f| dataset.packs.get(*f).is_none_or(|p| p.format_minor != 2))
+            .cloned()
+            .collect();
+        (!missing.is_empty()).then_some((version.as_str(), missing))
+    }
     /// Newest release for which all requested families are supported.
     pub fn select(&self, requested: &[String], version: Option<&str>) -> Result<(&str, &Dataset)> {
         self.validate()?;

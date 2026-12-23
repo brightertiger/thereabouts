@@ -426,12 +426,17 @@
     {
       "name": "data update",
       "about": "Upgrade every installed family to the newest release.",
-      "args": "[--check | --prune]",
+      "args": "[--check [--exit-code] | --prune]",
       "options": [
         {
           "name": "check",
           "value": "",
-          "description": "Report a newer release without installing; exit 10 when there is one."
+          "description": "Report a newer release without installing."
+        },
+        {
+          "name": "exit-code",
+          "value": "",
+          "description": "With --check, exit 10 when a newer release is available."
         },
         {
           "name": "prune",
@@ -476,7 +481,7 @@
     "install": "Name at least one pack to install",
     "positionals": "{command} requires {count} positional argument(s)",
     "postal": "postal requires --country CC",
-    "update": "Use data update --check, or data update --prune, not both",
+    "update": "Use data update --check [--exit-code], or data update --prune",
     "scheme": "Unknown airport scheme",
     "prefer": "Use --prefer population",
     "limit": "geocode --limit must be 1..100",

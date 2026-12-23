@@ -79,6 +79,16 @@ pub fn run(argv: &[String], io: &mut dyn Io) -> i32 {
         }
     }
 }
+/// Tables leave out an update's `skipped` field: standard error already says it, and
+/// the column would not fit 80 columns.
+fn tabled(mut value: serde_json::Value, format: Format) -> serde_json::Value {
+    if format == Format::Table
+        && let Some(fields) = value.as_object_mut()
+    {
+        fields.remove("skipped");
+    }
+    value
+}
 fn execute(cli: &Cli, io: &mut dyn Io) -> Result<i32> {
     if cli.global.fields.as_deref() == Some("") {
         io.stdout(&format!("{}\n", render::FIELDS.join("\n")))?;
@@ -174,7 +184,7 @@ fn execute(cli: &Cli, io: &mut dyn Io) -> Result<i32> {
             io.stdout("No installed packs\n")?;
         }
     } else {
-        renderer.row(&value, io)?;
+        renderer.row(&tabled(value, format), io)?;
     }
     renderer.finish(io)?;
     Ok(exit)

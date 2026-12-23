@@ -58,8 +58,8 @@ pub(super) fn run(grammar: &Description, parsed: &Parsed) -> Result<()> {
         return Err(grammar.error("data", &[]));
     }
     if command.name == "data update"
-        && options.contains_key("check")
-        && options.contains_key("prune")
+        && (options.contains_key("check") && options.contains_key("prune")
+            || options.contains_key("exit-code") && !options.contains_key("check"))
     {
         return Err(grammar.error("update", &[]));
     }
