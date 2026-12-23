@@ -139,6 +139,9 @@ def test_server_starts_without_data_and_serves_data_installed_later(
                 assert missing.is_error
                 assert "data_not_installed" in str(missing.content)
                 assert "thereabouts data install core" in str(missing.content)
+                missing = await client.call_tool("timezone", {"lat": 0.0, "lon": 0.0})
+                assert "thereabouts data install core " in str(missing.content)
+                assert "thereabouts data install timezone " in str(missing.content)
 
                 install_fixture(tmp_path, PACKS / "core-sample")
                 found = await client.call_tool(

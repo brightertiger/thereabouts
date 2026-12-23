@@ -39,7 +39,7 @@ global options may appear before or after a command.
 | data remove | PACK; --yes | Remove the named family |
 | data path | none | Resolved data directory |
 | data update | --check --exit-code, or --prune --yes | Upgrade every installed family; --check only reports |
-| data prune | --yes | Delete inactive versions, partial downloads and unfinished unpacking |
+| data prune | --yes | Delete inactive and incomplete versions, partial downloads and unfinished unpacking |
 | info | none | Installed data identities and capabilities |
 | mcp | none | Optional read-only Python MCP server on stdio |
 
@@ -145,7 +145,7 @@ for some installed family. The store then stays on its version (or moves to the
 newest release that has them all), and a warning on standard error says so; tables
 leave the field out. data prune
 returns {"pruned": [{"kind", "path", "bytes"}], "freed_bytes": n}, where kind is
-version, download or staging; data update --prune returns both sets of fields.
+version, incomplete, download or staging; data update --prune returns both sets of fields.
 Info includes client_version and active pack manifests, each with age_months:
 whole calendar months since the YYYY.MM data version, null when the version is
 not a date. It is worked out locally; nothing is contacted. Local
@@ -299,8 +299,9 @@ area, and several codes can share one point). It is not travel distance. See
 `timezone` returns the IANA timezone at a coordinate, on land or at sea. It reads
 the `timezone` pack (`thereabouts data install timezone`), which needs no other
 pack. Without it but with `core` installed, `timezone` answers on land from `core`;
-at sea it returns `not_found` with a `hint` that names the pack. The pack is not in
-data release 2026.10; until a release has it, `timezone` answers from `core`.
+at sea it returns `not_found` with a `hint` that names the pack. The pack is 2.6 MB
+to download and 18.9 MB unpacked. It is not in a data release yet; until then,
+`timezone` answers from `core`.
 
 ~~~sh
 thereabouts timezone --lat 0 --lon -30
@@ -546,8 +547,9 @@ host uses ureq with rustls and certificate verification enabled. Node uses
 fetch with undici environment-proxy support and normal TLS verification. Initial
 transfers require HTTP 200; resumes send Range: bytes=N- and require HTTP 206
 with Content-Range: bytes N-(total-1)/total. If supplied, Content-Length must
-equal the remaining advertised length. Ignored/mismatched ranges fail and
-retain the partial file for retry. No bytes are appended before these checks.
+equal the remaining advertised length. A server that ignores the range
+and sends the whole file (HTTP 200) makes that file start again from zero. A mismatched
+range fails and keeps the partial file. No bytes are appended before these checks.
 Requests use Accept-Encoding: identity; encoded responses are rejected.
 Redirects are followed by the client, at most five: HTTPS anywhere, plain HTTP
 only from loopback to loopback (tests), never HTTPS to HTTP. Every hop repeats
@@ -562,7 +564,8 @@ have 30-second deadlines; each transport read has a fresh 60-second stall limit.
 There is no total download timeout. A dropped transfer (reset, short body, stall,
 or HTTP 408, 429 or 5xx) resumes within the same command after 1, 2, 4 and 8
 seconds; an attempt that gained at least 1 MiB starts that count again. After the
-last failure the partial bytes stay for the next explicit command to resume.
+last failure the partial bytes stay for the next explicit command to resume, and
+the error names data prune, which deletes them.
 The release index is fetched once, without retries. Tests use only loopback HTTP and local directories.
 
 The full archive length and SHA-256 are checked before extraction; a partial
@@ -583,7 +586,9 @@ data update selects the newest release that holds every active family, then runs
 the same transaction for all of them, so the old version stays active until the
 new one has fully verified. data prune takes the store lock and deletes only the
 listed items that are still unused. A version first moves to .staging in one
-rename, so an interrupted prune never leaves a damaged pack in place.
+rename, so an interrupted prune never leaves a damaged pack in place. A version
+directory without manifest.json, as an interrupted data remove leaves behind, is
+listed as incomplete and deleted the same way.
 
 ### Private GitHub releases and tokens
 

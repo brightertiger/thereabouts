@@ -84,26 +84,24 @@ def server(tmp_path: Path) -> Iterator[tuple[str, State]]:
         thread.join(timeout=5)
 
 
-def test_interrupted_transfer_resumes_exact_range(
+def test_interrupted_transfer_resumes_or_starts_again(
     tmp_path: Path, server: tuple[str, State]
 ) -> None:
     url, state = server
     store = tmp_path / "store"
-    # The dropped transfer resumes by itself, but only from the exact offset.
-    state.interrupt, state.ignore_range = 1, True
-    refused = console(store, "data", "install", "phone", "--from", url, "--yes")
-    assert refused.returncode == 4 and "resume range" in refused.stderr
-    assert "resuming in 1 s" in refused.stderr
-    assert not (store / "active.json").exists()
-    # A partial archive is never expanded.
-    assert not (store / "packs").exists() and not (store / ".staging").exists()
-    partial = next((store / ".downloads").glob("*.part"))
-    assert partial.stat().st_size == 1024
-    state.ignore_range = False
+    # The dropped transfer resumes by itself from the exact offset.
+    state.interrupt = 1
     completed = console(store, "data", "install", "phone", "--from", url)
     assert completed.returncode == 0, completed.stderr
-    assert state.ranges == [None, "bytes=1024-", "bytes=1024-"]
-    assert not partial.exists()
+    assert "resuming in 1 s" in completed.stderr
+    assert state.ranges == [None, "bytes=1024-"]
+    # A server that ignores the range sends the whole file: start again from zero.
+    state.interrupt, state.ignore_range = 1, True
+    state.ranges.clear()
+    again = console(tmp_path / "again", "data", "install", "phone", "--from", url)
+    assert again.returncode == 0, again.stderr
+    assert state.ranges == [None, "bytes=1024-", None]
+    assert not list((store / ".downloads").glob("*.part"))
     assert console(store, "data", "verify", "--full").returncode == 0
     assert console(store, "phone", "+32", "--country", "BE").returncode == 0
 

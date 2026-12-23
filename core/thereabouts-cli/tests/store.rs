@@ -227,6 +227,7 @@ fn a_dropped_download_resumes_by_itself_then_gives_up_without_activating() {
     let error = run(&source, &mut host).unwrap_err();
     assert_eq!(error.exit_code(), 2);
     assert!(error.to_string().contains("resume"), "{error}");
+    assert!(error.to_string().contains("thereabouts data prune"));
     assert_eq!(host.pauses, [1000, 2000, 4000, 8000]);
     // Nothing is expanded from a partial archive: no staging, no pack, no pin.
     assert!(!root.join("active.json").exists() && !root.join("packs").exists());

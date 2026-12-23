@@ -24,6 +24,7 @@ pub struct TimezoneResult {
     /// Every zone in force here, sorted; one entry when `timezone` is set.
     pub timezones: Vec<String>,
     /// The query coordinate as given.
+    #[serde(deserialize_with = "crate::result::given")]
     pub origin: Point,
     /// What to fix, or which pack would cover more.
     #[serde(default, skip_serializing_if = "Option::is_none")]

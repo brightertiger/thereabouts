@@ -13,7 +13,7 @@ from mcp.types import ToolAnnotations
 from pydantic import Field, StrictFloat
 
 from .. import standardize as std
-from ..errors import DataNotInstalledError, GeocoderError
+from ..errors import TIMEZONE_MISSING, DataNotInstalledError, GeocoderError
 from ..geocoder import Geocoder
 from ..store import active_pack
 from . import dictionary
@@ -61,10 +61,16 @@ INSTALL = "thereabouts data install "
 
 
 @contextmanager
-def tool_errors() -> Iterator[None]:
+def tool_errors(missing: str | None = None) -> Iterator[None]:
+    """Tool errors; `missing` replaces the text for data that is not installed."""
     try:
         yield
     except DataNotInstalledError as exc:
+        if missing:
+            raise ToolError(
+                f"{exc.code}: {missing}\n"
+                "Then call the tool again; no restart is needed."
+            ) from exc
         command = str(exc) if str(exc).startswith(INSTALL) else INSTALL + "core"
         family = command.removeprefix(INSTALL)
         raise ToolError(
@@ -164,9 +170,9 @@ def create_server(geo: Geocoder | LazyGeocoder) -> MCPServer[None]:
         return server.tool(annotations=READ_ONLY, description=description)(fn)
 
     @contextmanager
-    def lookup() -> Iterator[Geocoder]:
+    def lookup(missing: str | None = None) -> Iterator[Geocoder]:
         """Tool errors around the geocoder, opening a LazyGeocoder on first use."""
-        with tool_errors():
+        with tool_errors(missing):
             yield geo.get() if isinstance(geo, LazyGeocoder) else geo
 
     def current() -> dictionary.Dictionary:
@@ -546,7 +552,7 @@ def create_server(geo: Geocoder | LazyGeocoder) -> MCPServer[None]:
         convention. The answer is for the H3 cell of about 1 km that holds the
         point. Use reverse when you also need the place.
         """
-        with lookup() as geo:
+        with lookup(TIMEZONE_MISSING) as geo:
             return geo.timezone(lat, lon).to_dict()
 
     @verb

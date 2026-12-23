@@ -5,9 +5,18 @@ export class ThereaboutsError extends Error {
     this.code = code;
   }
 }
+// `timezone` has two ways forward; the native command prints the same text.
+const TIMEZONE_MISSING = `timezone data is not installed. Install one of:
+thereabouts data install core      # answers on land, in every release
+thereabouts data install timezone  # small, also covers open water`;
 export class DataNotInstalledError extends ThereaboutsError {
   constructor(family = "core") {
-    super(`thereabouts data install ${family}`, "data_not_installed");
+    super(
+      family === "timezone"
+        ? TIMEZONE_MISSING
+        : `thereabouts data install ${family}`,
+      "data_not_installed",
+    );
     this.family = family;
     this.exitCode = 3;
   }

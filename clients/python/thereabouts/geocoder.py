@@ -10,6 +10,7 @@ import numpy as np
 from numpy.typing import NDArray
 
 from . import standardize as std
+from .errors import TIMEZONE_MISSING, DataNotInstalledError
 from .forward_queries import ForwardQueries
 from .handles import Handles
 from .results import Nearest, Result, TimezoneResult
@@ -204,7 +205,10 @@ class Geocoder(ForwardQueries):
             for v in (lat, lon)
         ):
             lat, lon = float("nan"), 0.0
-        reader = self._handles.first("timezone", "core")
+        try:
+            reader = self._handles.first("timezone", "core")
+        except DataNotInstalledError as exc:
+            raise DataNotInstalledError(TIMEZONE_MISSING) from exc
         return TimezoneResult.from_dict(reader.timezone(float(lat), float(lon)))
 
     def close(self) -> None:

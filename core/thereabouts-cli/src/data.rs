@@ -78,6 +78,38 @@ pub(crate) fn paths(root: &Path) -> Result<Vec<PathBuf>> {
     paths.sort();
     Ok(paths)
 }
+/// Version directories of known families that hold no manifest, as an interrupted removal
+/// leaves behind. Nothing reads them. `paths` must accept the store first.
+pub(crate) fn incomplete(root: &Path) -> Result<Vec<PathBuf>> {
+    let directories = |base: &Path| -> Result<Vec<PathBuf>> {
+        let mut found = Vec::new();
+        for item in fs::read_dir(base)? {
+            let item = item?;
+            if item.file_type()?.is_dir() {
+                found.push(item.path());
+            }
+        }
+        Ok(found)
+    };
+    let whole = |path: &PathBuf| path.join("manifest.json").exists();
+    let mut paths = Vec::new();
+    for family in store::FAMILIES {
+        let base = manifest::artifact_path(root, &format!("packs/{family}"))?;
+        if !base.exists() {
+            continue;
+        }
+        for path in directories(&base)?.into_iter().filter(|path| !whole(path)) {
+            let nested = directories(&path)?;
+            if nested.iter().any(whole) {
+                paths.extend(nested.into_iter().filter(|path| !whole(path)));
+            } else {
+                paths.push(path);
+            }
+        }
+    }
+    paths.sort();
+    Ok(paths)
+}
 pub(crate) fn list(root: &Path) -> Result<Value> {
     let mut packs = Vec::new();
     for path in paths(root)? {

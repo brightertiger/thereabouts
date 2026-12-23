@@ -25,7 +25,7 @@ Use `npx thereabouts ...` for the Node package. The full command grammar is in
 | `ip` | IPv4 and IPv6 addresses |
 | `plates` | vehicle plate formats |
 | `nearest` | nearest airports, cities and postal codes to a coordinate |
-| `timezone` | the IANA timezone at a coordinate, on land or at sea (not in release 2026.10) |
+| `timezone` | the IANA timezone at a coordinate, on land or at sea (2.6 MB to download, 18.9 MB unpacked; not in a data release yet) |
 
 All installed families share one dataset version. Installing more families at
 the active version keeps the others; `data update` moves all of them to a newer
@@ -136,8 +136,8 @@ case $? in
 esac
 ~~~
 
-`data prune` deletes versions that are not active, partial downloads and
-unfinished unpacking. It never touches the active version or `dataset/`. A
+`data prune` deletes versions that are not active, incomplete versions left by an
+interrupted removal, partial downloads and unfinished unpacking. It never touches the active version or `dataset/`. A
 program that opened an old version before the update may still be reading it, so
 restart long-running programs before you prune.
 

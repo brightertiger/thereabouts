@@ -109,12 +109,23 @@ async function download(root, origin, pack, name, progress) {
       await transfer(filename, origin, pack, name, progress);
       break;
     } catch (e) {
+      // Start this file again. The next request sends no range, so this cannot loop.
+      if (e.rangeIgnored) {
+        fs.truncateSync(filename, 0);
+        continue;
+      }
       if (e.interrupted === undefined) throw e;
       const now = partial(root, pack);
       if (now - held >= RETRY_RESET_BYTES) failures = 0;
-      held = now;
+      // The furthest point reached: a server without ranges must not earn endless retries.
+      held = Math.max(held, now);
       const delay_ms = RETRY_DELAYS_MS[failures++];
-      if (delay_ms === undefined) throw e;
+      if (delay_ms === undefined)
+        throw now
+          ? dropped(
+              `${e.interrupted}\nTo delete the partial download instead: thereabouts data prune`,
+            )
+          : e;
       progress.say("retry", {
         name: name ?? "release file",
         detail: e.interrupted,

@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { safePath } from "./host.js";
 import { lock } from "./lease.js";
-import { FAMILIES, installed, versions } from "./store.js";
+import { FAMILIES, incomplete, installed, versions } from "./store.js";
 import { DataNotInstalledError } from "./errors.js";
 // Bytes below a path, never following a link.
 function held(filename) {
@@ -14,7 +14,7 @@ function held(filename) {
     .readdirSync(filename)
     .reduce((sum, name) => sum + held(path.join(filename, name)), 0);
 }
-// Inactive versions of known families, partial downloads and staging, in path order.
+// Inactive and incomplete versions of known families, partial downloads and staging.
 // An unreadable pointer is an error: nothing counts as unused without one.
 export async function unused(root) {
   const active = new Set();
@@ -33,6 +33,8 @@ export async function unused(root) {
     .filter((filename) => !active.has(filename))
     .sort()
     .map((filename) => item("version", filename));
+  for (const filename of incomplete(root))
+    found.push(item("incomplete", filename));
   for (const [kind, name] of [
     ["download", ".downloads"],
     ["staging", ".staging"],
@@ -55,7 +57,7 @@ export async function prune(root, listed) {
       if (!listed.some((l) => l.path === item.path)) continue;
       const filename = path.join(root, item.path);
       if (!fs.lstatSync(filename, { throwIfNoEntry: false })) continue;
-      if (item.kind === "version") {
+      if (item.kind === "version" || item.kind === "incomplete") {
         // Leave the pack tree in one step: an interrupted delete must not leave a
         // damaged version that a later install would find.
         const doomed = safePath(

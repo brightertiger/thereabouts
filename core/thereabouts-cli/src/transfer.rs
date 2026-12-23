@@ -30,7 +30,8 @@ pub trait Source {
 
     /// Read a bounded release index.
     fn index(&self) -> Result<Vec<u8>>;
-    /// Resume one immutable archive; implementations must validate Content-Range.
+    /// Resume one immutable archive; implementations must validate Content-Range, and
+    /// answer `RangeIgnored` when only the whole file is on offer.
     fn open(&self, name: &str, offset: u64, total: u64) -> Result<Box<dyn Read>>;
     /// Resume one release file; a source holding a token may prefer its API URL.
     fn open_file(&self, file: Locator<'_>, offset: u64, total: u64) -> Result<Box<dyn Read>> {

@@ -163,8 +163,13 @@ impl Index {
                 Error::Integrity(self.newest_lacking(requested).map_or_else(
                     || "No compatible dataset release".into(),
                     |(version, missing)| {
+                        let land = if missing.iter().any(|name| name == "timezone") {
+                            ". The timezone lookup works on land with core: thereabouts data install core"
+                        } else {
+                            ""
+                        };
                         format!(
-                            "Release {version} has no pack this client can use for: {}",
+                            "Release {version} has no pack this client can use for: {}{land}",
                             missing.join(", ")
                         )
                     },

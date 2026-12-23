@@ -67,11 +67,11 @@ and are activated atomically. No account or token is needed.
 | `phone` | phone calling-code prefixes | 1.2 MB | 4.4 MB |
 | `plates` | vehicle plate formats | 1.2 MB | 3.8 MB |
 | `nearest` | nearest airports, cities and postal codes | 38 MB | 46 MB |
-| `timezone` | the timezone at a coordinate, on land or at sea | not released yet | not released yet |
+| `timezone` | the timezone at a coordinate, on land or at sea | 2.6 MB | 18.9 MB |
 
 Sizes are from the world build of release 2026.10. The `nearest` pack is new in
 client 0.3.0 and needs no other pack. The `timezone` pack also needs no other
-pack; it is not in release 2026.10, and until a release has it the
+pack; its size is from a test build, it is not in a data release yet, and until then the
 [`timezone` lookup](docs/clients/python.md#timezone) answers on land from `core`. Forward packs work alone;
 with `core` installed they also return the canonical city and timezone.
 

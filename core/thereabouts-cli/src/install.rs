@@ -339,17 +339,30 @@ pub(crate) fn download(
         if let Some(notice) = source.notice() {
             progress.warn(&notice);
         }
-        let Err(Error::Interrupted(detail)) = result else {
-            result?;
-            break;
+        let detail = match result {
+            Err(Error::Interrupted(detail)) => detail,
+            // Start this file again. The next request sends no range, so this cannot loop.
+            Err(Error::RangeIgnored) => {
+                fs::File::create(&path)?;
+                continue;
+            }
+            other => {
+                other?;
+                break;
+            }
         };
         let now = partial(root, pack.sha256)?;
         if now.saturating_sub(held) >= RETRY_RESET_BYTES {
             delays = RETRY_DELAYS_MS.iter();
         }
-        held = now;
+        // The furthest point reached: a server without ranges must not earn endless retries.
+        held = held.max(now);
         let Some(delay_ms) = delays.next().copied() else {
-            return Err(Error::Interrupted(detail));
+            return Err(Error::Interrupted(if now > 0 {
+                format!("{detail}\nTo delete the partial download instead: thereabouts data prune")
+            } else {
+                detail
+            }));
         };
         progress.say(&Event::Retry {
             name: name.unwrap_or("release file").into(),

@@ -11,10 +11,19 @@ pub const REDRAW_MS: u64 = 100;
 /// `data update --check --exit-code` exits with this when a newer release is available.
 pub const UPDATE_AVAILABLE_EXIT: i32 = 10;
 
+/// What a lookup says when its data is absent. `timezone` has two ways forward; every
+/// other family has one.
+#[must_use]
+pub fn missing(family: &str) -> String {
+    if family == "timezone" {
+        return "timezone data is not installed. Install one of:\nthereabouts data install core      # answers on land, in every release\nthereabouts data install timezone  # small, also covers open water".into();
+    }
+    format!("{family} data is not installed. Install it with:\nthereabouts data install {family}")
+}
 /// One removable item of a store, by its store-relative path.
 #[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
 pub struct Unused {
-    /// `version`, `download` or `staging`.
+    /// `version`, `incomplete`, `download` or `staging`.
     pub kind: String,
     /// Store-relative path with `/` separators.
     pub path: String,
@@ -222,6 +231,7 @@ impl fmt::Display for Event {
                 for item in items {
                     let what = match item.kind.as_str() {
                         "version" => "inactive version",
+                        "incomplete" => "incomplete version",
                         "download" => "partial download",
                         _ => "unfinished unpacking",
                     };

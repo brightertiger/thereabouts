@@ -130,6 +130,7 @@ pub struct NearestResult {
     /// The searched layer.
     pub kind: NearestKind,
     /// The query coordinate as given.
+    #[serde(deserialize_with = "crate::result::given")]
     pub origin: Point,
     /// Always `distance`.
     pub rank_basis: String,

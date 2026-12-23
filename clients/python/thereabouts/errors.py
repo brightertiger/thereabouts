@@ -1,5 +1,12 @@
 """Public failures for pack discovery, integrity and lifecycle."""
 
+# `timezone` has two ways forward; the command line prints the same text.
+TIMEZONE_MISSING = (
+    "timezone data is not installed. Install one of:\n"
+    "thereabouts data install core      # answers on land, in every release\n"
+    "thereabouts data install timezone  # small, also covers open water"
+)
+
 
 class GeocoderError(Exception):
     """Base class for offline geocoder failures."""

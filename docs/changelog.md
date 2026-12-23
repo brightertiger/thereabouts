@@ -6,13 +6,19 @@
   `timezone` pack that also covers open water. Without the pack the lookup answers on
   land from `core`. The pack is not in a data release yet.
 - `reverse` and `from_h3` return `timezones`, every zone at the point, without
-  `evidence`; batch CSV gains `thereabouts_timezones`.
+  `evidence`. CSV output of a single `reverse` or `h3` lookup gains a `timezones` column
+  at the end of the row, or before `evidence` with `--evidence`, so `evidence` moves one
+  place right. Batch CSV gains `thereabouts_timezones` in the same place.
 - Installs show progress, resume dropped downloads, and fall back to the public URL when
   a token is refused.
 - `data update` upgrades every installed family; `data prune` frees old versions and
   partial downloads; `info` shows the data's age. `data update --check` reports download
   and disk size, says when a newer release lacks an installed family, and exits 10 with
   `--exit-code` when a newer release can be installed.
+- Fix: `nearest` with a coordinate that is not finite returns `invalid_input` (exit 2),
+  not a data error (exit 4).
+- Fix: when a server ignores a resume request and sends the whole file, the download
+  starts again from zero instead of failing.
 - Changed: after the last retry, HTTP 5xx, 408 and 429 during an install exit 2, not 4.
 - Docs: an accuracy and speed page for `geocode` and `plate`, generated from frozen test
   sets by a repeatable workflow.

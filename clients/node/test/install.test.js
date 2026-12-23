@@ -95,7 +95,8 @@ test("loopback interrupted download resumes with exact Range and integrity verif
     install(store, origin, ["phone"], undefined, new Progress(host())),
     {
       exitCode: 2,
-      message: /Download interrupted; run the same command again to resume/,
+      message:
+        /Download interrupted; run the same command again to resume[^]*data prune/,
     },
   );
   assert.deepEqual(pauses, [1000, 2000, 4000, 8000]);
@@ -174,11 +175,10 @@ test("checksum, ignored ranges and atomic version guard preserve existing pins",
         : fixture.bytes,
     ),
   );
-  await assert.rejects(
-    install(rangeStore, httpOrigin, ["phone"]),
-    /resume range/,
-  );
-  assert.equal(fs.statSync(partial).size, 100);
+  // The whole file for a resume request: the download starts again from zero.
+  await install(rangeStore, httpOrigin, ["phone"]);
+  assert.ok(await installed(rangeStore, "phone"));
+  assert.ok(!fs.existsSync(partial));
 });
 test("exclusive file lease serializes Node and native installs and releases on close", async (t) => {
   const root = temporary(t),
@@ -493,8 +493,17 @@ test("update moves every family and prune frees the old version", async (t) => {
   const absent = await call(["data", "install", "timezone"]);
   assert.equal(absent.code, 4);
   assert.match(absent.err, /no pack this client can use for: timezone/);
+  assert.match(absent.err, /on land with core: thereabouts data install core/);
   releases(origin, ["phone-synthetic", "postal-synthetic", "timezone-sample"]);
   assert.equal((await call(["data", "install", "timezone"])).code, 0);
+  // An interrupted removal took the manifest first; prune still finds the rest.
+  const left = path.join(store, "packs/core/2026.9");
+  fs.mkdirSync(left, { recursive: true });
+  fs.writeFileSync(path.join(left, "cells-00000.bin"), "12345");
+  assert.deepEqual((await call(["data", "prune", "--yes"])).value.pruned, [
+    { kind: "incomplete", path: "packs/core/2026.9", bytes: 5 },
+  ]);
+  assert.ok(!fs.existsSync(left));
   const inventory = (await call(["info"])).value.packs;
   assert.ok(inventory.some((pack) => pack.family === "timezone"));
   assert.equal((await call(["data", "verify", "--full"])).code, 0);

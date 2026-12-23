@@ -34,7 +34,7 @@ fn unused(root: &Path, kind: &str, path: &Path) -> Result<Unused> {
         bytes: held(path)?,
     })
 }
-/// Inactive versions of known families, partial downloads and staging, in path order.
+/// Inactive and incomplete versions of known families, partial downloads and staging.
 /// An unreadable pointer is an error: nothing counts as unused without one.
 pub(crate) fn list(root: &Path) -> Result<Vec<Unused>> {
     let mut active = BTreeSet::new();
@@ -52,6 +52,9 @@ pub(crate) fn list(root: &Path) -> Result<Vec<Unused>> {
         if !active.contains(&path) {
             found.push(unused(root, "version", &path)?);
         }
+    }
+    for path in data::incomplete(root)? {
+        found.push(unused(root, "incomplete", &path)?);
     }
     for (kind, name) in [("download", ".downloads"), ("staging", ".staging")] {
         let base = manifest::artifact_path(root, name)?;
@@ -80,7 +83,7 @@ pub(crate) fn delete(root: &Path, listed: &[Unused]) -> Result<Vec<Unused>> {
         if fs::symlink_metadata(&path).is_err() {
             continue;
         }
-        if item.kind == "version" {
+        if matches!(item.kind.as_str(), "version" | "incomplete") {
             // Leave the pack tree in one step: an interrupted delete must not leave
             // a damaged version that a later install would find.
             let name = format!(".staging/pruned-{}", item.path.replace('/', "-"));

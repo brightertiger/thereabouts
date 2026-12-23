@@ -10,6 +10,9 @@ pub enum Error {
     /// A transfer dropped; the partial file is kept and the command can resume it.
     #[error("Download interrupted; run the same command again to resume: {0}")]
     Interrupted(String),
+    /// The server sent the whole file for a resume; the transfer starts again from zero.
+    #[error("Server ignored the resume range")]
+    RangeIgnored,
     /// Discovery never installs implicitly.
     #[error("thereabouts data install {0}")]
     Missing(String),

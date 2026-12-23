@@ -390,7 +390,10 @@ export function select(value, requested, version) {
       version === undefined ? newestLacking(value, requested) : null;
     throw integrity(
       lacking
-        ? `Release ${lacking.version} has no pack this client can use for: ${lacking.missing.join(", ")}`
+        ? `Release ${lacking.version} has no pack this client can use for: ${lacking.missing.join(", ")}` +
+            (lacking.missing.includes("timezone")
+              ? ". The timezone lookup works on land with core: thereabouts data install core"
+              : "")
         : "Requested dataset is unavailable or incompatible",
     );
   }
@@ -472,6 +475,14 @@ export async function* archive(
   }
   const response = opened.response;
   const length = response.headers.get("content-length");
+  // The server sent the whole file for a resume; the caller starts again from zero.
+  if (offset && response.status === 200) {
+    opened.controller.abort();
+    await opened.dispatcher.close();
+    throw Object.assign(integrity("Server ignored the resume range"), {
+      rangeIgnored: true,
+    });
+  }
   if (
     response.status !== (offset ? 206 : 200) ||
     (offset &&
@@ -481,7 +492,12 @@ export async function* archive(
   ) {
     opened.controller.abort();
     await opened.dispatcher.close();
-    throw integrity("Invalid download status, length or resume range");
+    throw integrity(
+      "Invalid download status, length or resume range" +
+        (offset
+          ? "; the partial download is kept. To delete it: thereabouts data prune"
+          : ""),
+    );
   }
   yield* body(opened, pack.size - offset, readTimeout);
 }

@@ -97,6 +97,24 @@ impl Match {
         }
     }
 }
+/// JSON writes a non-finite degree as null; read it back as NaN, not as an error.
+fn degree<'de, D: serde::Deserializer<'de>>(input: D) -> Result<f64, D::Error> {
+    Ok(Option::<f64>::deserialize(input)?.unwrap_or(f64::NAN))
+}
+/// A query coordinate as given, which may be out of range or not finite.
+///
+/// # Errors
+/// The input is not a point.
+pub(crate) fn given<'de, D: serde::Deserializer<'de>>(input: D) -> Result<Point, D::Error> {
+    #[derive(Deserialize)]
+    struct Given {
+        #[serde(deserialize_with = "degree")]
+        lat: f64,
+        #[serde(deserialize_with = "degree")]
+        lon: f64,
+    }
+    Given::deserialize(input).map(|Given { lat, lon }| Point { lat, lon })
+}
 /// Geographic degrees, rounded only when stored as a catalogue microdegree point.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Point {

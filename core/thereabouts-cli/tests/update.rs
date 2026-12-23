@@ -136,6 +136,10 @@ fn timezone_follows_the_life_of_every_other_family() {
     assert_eq!(host.run(&["data", "install", "phone"]), 0, "{}", host.err);
     assert_eq!(host.run(&["data", "install", "timezone"]), 4);
     assert!(host.err.contains(LACKING), "{}", host.err);
+    assert!(
+        host.err
+            .contains("on land with core: thereabouts data install core")
+    );
 
     // The timezone fixture is "synthetic"; an older copy stands for the first release.
     let older = temp.path().join("timezone-older");
@@ -190,4 +194,35 @@ fn timezone_follows_the_life_of_every_other_family() {
     assert_eq!(host.run(&["data", "verify", "--full"]), 0, "{}", host.err);
     assert_eq!(host.run(&["timezone", "--lat", "0", "--lon", "-30"]), 0);
     assert!(host.out.contains("Etc/GMT+2"), "{}", host.out);
+}
+
+#[test]
+fn prune_removes_a_version_whose_manifest_is_gone() {
+    let temp = tempfile::tempdir().unwrap();
+    let (release, root) = (temp.path().join("release"), temp.path().join("store"));
+    let mut host = Host::new(&root);
+    host.env.insert(
+        "THEREABOUTS_RELEASE_URL".into(),
+        release.to_str().unwrap().into(),
+    );
+    releases(&release, &["phone-sample"]);
+    assert_eq!(host.run(&["data", "install", "phone"]), 0, "{}", host.err);
+    // An interrupted removal took the manifest first; also the older nested layout.
+    for left in ["packs/core/2026.9", "packs/phone/v-2026.8/abc"] {
+        fs::create_dir_all(root.join(left)).unwrap();
+        fs::write(root.join(left).join("cells-00000.bin"), b"12345").unwrap();
+    }
+    assert_eq!(host.run(&["data", "prune", "--yes"]), 0, "{}", host.err);
+    assert!(host.err.contains("incomplete version  packs/core/2026.9"));
+    let pruned: Value = serde_json::from_str(&host.out).unwrap();
+    assert_eq!(pruned["freed_bytes"], 10);
+    assert_eq!(pruned["pruned"][0]["kind"], "incomplete");
+    assert!(!root.join("packs/core/2026.9").exists());
+    assert!(!root.join("packs/phone/v-2026.8").exists());
+    // The active version stays; with its own manifest gone, nothing is deleted.
+    assert_eq!(host.run(&["data", "verify", "--full"]), 0, "{}", host.err);
+    let active = root.join("packs/phone/2026.10");
+    fs::remove_file(active.join("manifest.json")).unwrap();
+    assert_eq!(host.run(&["data", "prune", "--yes"]), 4);
+    assert!(active.exists());
 }

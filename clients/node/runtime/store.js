@@ -170,6 +170,27 @@ export function versions(root) {
   }
   return paths;
 }
+// Version directories of known families that hold no manifest, as an interrupted removal
+// leaves behind. Nothing reads them. versions() must accept the store first.
+export function incomplete(root) {
+  const directories = (folder) =>
+      fs
+        .readdirSync(folder, { withFileTypes: true })
+        .filter((entry) => entry.isDirectory())
+        .map((entry) => path.join(folder, entry.name)),
+    whole = (folder) => fs.existsSync(path.join(folder, "manifest.json")),
+    paths = [];
+  for (const name of FAMILIES) {
+    const base = safePath(root, `packs/${name}`);
+    if (!fs.existsSync(base)) continue;
+    for (const folder of directories(base).filter((f) => !whole(f))) {
+      const nested = directories(folder);
+      if (nested.some(whole)) paths.push(...nested.filter((f) => !whole(f)));
+      else paths.push(folder);
+    }
+  }
+  return paths.sort();
+}
 export async function inventory(root, all = false) {
   const result = [],
     selected = new Set();

@@ -41,7 +41,7 @@ test("timezone: the sample vectors, the core fallback, and the CLI matches nativ
   const stores = {
     pack: { timezone: PACK },
     core: { core: CORE },
-    other: { nearest: OTHER },
+    other: { nearest: OTHER }, // Neither timezone nor core: both ways are named.
   };
   for (const [name, packs] of Object.entries(stores)) {
     const root = temporary(t);
@@ -52,6 +52,8 @@ test("timezone: the sample vectors, the core fallback, and the CLI matches nativ
       ["timezone", "--lat", "43.8256", "--lon", "87.6168", "--csv"],
       ["timezone", "--lat", "48.8566", "--lon", "2.3522", "--format", "table"],
       ["timezone", "--lat", "91", "--lon", "0"],
+      ["timezone", "--lat", "nan", "--lon", "0", "--json"],
+      ["nearest", "--lat", "0", "--lon", "inf", "--kind", "city", "--json"],
       ["timezone", "points.csv"],
       ["timezone", "--lat", "1"],
     ]) {

@@ -50,9 +50,26 @@ def test_console_prefers_the_timezone_pack_and_falls_back_to_core(
 
     empty = console(tmp_path / "empty", *sea)
     assert empty.returncode == 3
-    assert "thereabouts data install timezone" in empty.stderr
+    # Both ways forward are named: core works today, the timezone pack also at sea.
+    assert "thereabouts data install core " in empty.stderr
+    assert "thereabouts data install timezone " in empty.stderr
     with (
         Geocoder(FIXTURES / "packs/nearest-sample") as other,
-        pytest.raises(DataNotInstalledError, match="data install timezone"),
+        pytest.raises(
+            DataNotInstalledError,
+            match=r"data install core .*\n.*data install timezone ",
+        ),
     ):
         other.timezone(0.0, 0.0)
+
+
+def test_a_coordinate_that_is_not_finite_is_invalid_input(tmp_path: Path) -> None:
+    for family, extra in (("timezone", []), ("nearest", ["--kind", "city"])):
+        store = tmp_path / family
+        install_fixture(store, FIXTURES / f"packs/{family}-sample")
+        for value in ("nan", "inf"):
+            query = [family, "--lat", value, "--lon", "0", *extra]
+            for output in ("--json", "--csv"):
+                refused = console(store, *query, output)
+                assert refused.returncode == 2, refused.stderr
+                assert "invalid_input" in refused.stdout and not refused.stderr

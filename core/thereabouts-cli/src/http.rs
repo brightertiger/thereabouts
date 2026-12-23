@@ -254,6 +254,9 @@ impl Http {
         }
         let response = self.get(url, (offset > 0).then_some(offset), accept)?;
         let status = response.status().as_u16();
+        if offset > 0 && status == 200 {
+            return Err(Error::RangeIgnored);
+        }
         if offset > 0 {
             let expected = format!("bytes {offset}-{}/{total}", total - 1);
             if status != 206
@@ -264,7 +267,7 @@ impl Http {
                     != Some(expected.as_str())
             {
                 return Err(Error::Integrity(
-                    "Server did not honor the exact resume range; partial download retained".into(),
+                    "Server did not honor the exact resume range; the partial download is kept. To delete it: thereabouts data prune".into(),
                 ));
             }
         } else if status != 200 {

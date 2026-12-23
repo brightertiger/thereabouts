@@ -70,7 +70,10 @@ pub fn run(argv: &[String], io: &mut dyn Io) -> i32 {
         Ok(code) => code,
         Err(Error::Io(error)) if error.kind() == std::io::ErrorKind::BrokenPipe => 0,
         Err(Error::Missing(family)) => {
-            let _ = io.stderr(&format!("{family} data is not installed. Install it with:\nthereabouts data install {family}\n"));
+            let _ = io.stderr(&format!(
+                "{}\n",
+                thereabouts_cli_core::lifecycle::missing(&family)
+            ));
             3
         }
         Err(error) => {
