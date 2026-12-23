@@ -82,6 +82,7 @@ manifests, inventory and sizes. Keep pack files immutable.
 npx thereabouts --data-dir ./store data install core postal
 npx thereabouts --data-dir ./store reverse --lat 48.8566 --lon 2.3522 --json
 npx thereabouts --data-dir ./store reverse points.csv --csv
+npx thereabouts --data-dir ./store postal --input codes.csv --country-col country --csv
 npx thereabouts --data-dir ./store nearest --lat 48.8566 --lon 2.3522 --kind city -k 1
 npx thereabouts --data-dir ./store data verify --full
 ~~~
