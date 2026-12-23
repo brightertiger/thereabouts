@@ -19,7 +19,7 @@ keywords = [
     "postal-codes", "ip-geolocation", "airports", "rust", "mcp",
     "offline-geocoding", "geocoder", "reverse-geocoder", "timezone-lookup", "mcp-server",
 ]
-dependencies = ["numpy>=2.0,<2.4"]
+dependencies = ["numpy>=2.0,<3"]
 
 [project.optional-dependencies]
 mcp = ["mcp==2.2.0"]
