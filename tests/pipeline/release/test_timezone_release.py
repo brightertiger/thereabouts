@@ -20,7 +20,7 @@ def test_acceptance_agrees_with_the_source_cells_and_rejects_a_wrong_pack(
     tmp_path: Path,
 ) -> None:
     release = load().release
-    assert "timezone" not in release.packs.families
+    assert "timezone" in release.packs.families
     alone = load(overrides=["release.packs.families=[timezone]"]).release.packs
     assert alone.families == ["timezone"]
     settings = release.acceptance

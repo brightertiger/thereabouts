@@ -206,8 +206,8 @@ area, and several codes can share one point). It is not travel distance. See
 the `timezone` pack (`thereabouts data install timezone`), which needs no other
 pack. Without it but with `core` installed, `timezone` answers on land from `core`;
 at sea it returns `not_found` with a `hint` that names the pack. The pack is 2.6 MB
-to download and 18.9 MB unpacked. It is not in a data release yet; until then,
-`timezone` answers from `core`.
+to download and 18.9 MB unpacked. It is in data release 2026.10
+(added 2026-12-23) and needs a client newer than 0.3.3.
 
 ~~~python
 geo.timezone(lat=0.0, lon=-30.0)

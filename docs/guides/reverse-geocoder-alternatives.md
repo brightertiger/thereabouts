@@ -180,7 +180,8 @@ benchmark. The table above states only what their own documentation says.
 - **You only need the timezone.** timezonefinder does that one job and is much
   smaller than the `core` pack. Thereabouts returns a timezone too, as part of a
   larger answer; a standalone `timezone` pack (2.6 MB to download,
-  18.9 MB unpacked) is built but not in a data release yet.
+  18.9 MB unpacked) is in data release 2026.10 (added 2026-12-23) and needs a
+  client newer than 0.3.3.
 - **You want the nearest populated place as a district-level name.** For a point
   inside a big city, reverse_geocoder returns a nearby district or town, which
   may be what you want. Thereabouts names the containing city.

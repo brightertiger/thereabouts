@@ -76,9 +76,10 @@ and are activated atomically. No account or token is needed.
 
 Sizes are from the world build of release 2026.10. The `nearest` pack is new in
 client 0.3.0 and needs no other pack. The `timezone` pack also needs no other
-pack; its size is from a test build, it is not in a data release yet, and until then the
-[`timezone` lookup](clients/python.md#timezone) answers on land from `core`. Forward packs work alone;
-with `core` installed they also return the canonical city and timezone.
+pack. It is in release 2026.10 (added 2026-12-23) and needs a client newer than 0.3.3.
+Without the pack, the [`timezone` lookup](clients/python.md#timezone) answers on land from `core`.
+Forward packs work alone; with `core` installed they also return the canonical city and
+timezone.
 
 ## Quick start
 

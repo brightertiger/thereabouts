@@ -4,7 +4,8 @@
 
 - New `timezone` lookup in Python, Node, the CLI and MCP, and an optional standalone
   `timezone` pack that also covers open water. Without the pack the lookup answers on
-  land from `core`. The pack is not in a data release yet.
+  land from `core`. The pack is in data release 2026.10
+  (added 2026-12-23) and needs a client newer than 0.3.3.
 - `reverse` and `from_h3` return `timezones`, every zone at the point, without
   `evidence`. CSV output of a single `reverse` or `h3` lookup gains a `timezones` column
   at the end of the row, or before `evidence` with `--evidence`, so `evidence` moves one

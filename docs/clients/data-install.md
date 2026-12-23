@@ -25,7 +25,7 @@ Use `npx thereabouts ...` for the Node package. The full command grammar is in
 | `ip` | IPv4 and IPv6 addresses |
 | `plates` | vehicle plate formats |
 | `nearest` | nearest airports, cities and postal codes to a coordinate |
-| `timezone` | the IANA timezone at a coordinate, on land or at sea (2.6 MB to download, 18.9 MB unpacked; not in a data release yet) |
+| `timezone` | the IANA timezone at a coordinate, on land or at sea (2.6 MB to download, 18.9 MB unpacked; in release 2026.10, added 2026-12-23; needs a client newer than 0.3.3) |
 
 All installed families share one dataset version. Installing more families at
 the active version keeps the others; `data update` moves all of them to a newer

@@ -58,9 +58,9 @@ dataset:
     excluded_places: {}
 packs:
   # Clients update to the newest version that has every installed family, so a
-  # release that omits one strands its users. nearest is standalone (no core pin).
-  # Optional: timezone (standalone too); add it to this list to build it.
-  families: [core, postal, airports, locode, phone, ip, plates, nearest]
+  # release that omits one strands its users. nearest and timezone are standalone
+  # (no core pin).
+  families: [core, postal, airports, locode, phone, ip, plates, nearest, timezone]
 # Every pack is opened by the real reader in a child process at this open-file
 # limit and checked against seeded samples of the dataset before it is archived.
 acceptance:
