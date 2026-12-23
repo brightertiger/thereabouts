@@ -149,6 +149,37 @@ point, or a GeoNames place point for a postal code (not the centre of the postal
 area, and several codes can share one point). It is not travel distance. See
 [the guide](../guides/nearest-airport-city-postal-code.md#what-the-distance-means).
 
+## Timezone
+
+`timezone` returns the IANA timezone at a coordinate, on land or at sea. It reads
+the `timezone` pack (`npx thereabouts data install timezone`), which needs no other
+pack. Without it but with `core` installed, `timezone` answers on land from `core`
+and `hint` says that the `timezone` pack also covers open water. The pack is not in
+data release 2026.10; until a release has it, `timezone` answers from `core`.
+
+~~~js
+await geo.timezone({ lat: 0.0, lon: -30.0 });
+~~~
+
+~~~json
+{"status": "matched", "timezone": "Etc/GMT+2", "timezones": ["Etc/GMT+2"],
+ "origin": {"lat": 0.0, "lon": -30.0}}
+~~~
+
+| `status` | Meaning |
+| --- | --- |
+| `matched` | one zone: `timezone` names it and `timezones` holds the same name |
+| `ambiguous` | zones overlap here: `timezone` is null and `timezones` lists them all |
+| `not_found` | no zone is stored for the point; from `core`, this includes open water |
+| `invalid_input` | a coordinate out of range or not finite; read `hint` |
+
+Open water has nautical zones such as `Etc/GMT+2`. Their sign is inverted by
+convention: `Etc/GMT+2` is two hours *behind* UTC. The zone is that of the H3
+resolution-8 cell that holds the point (about 0.7 km² each), so within about 1 km
+of a zone border the answer can be the neighbouring zone.
+
+With neither pack installed, `timezone` rejects with `DataNotInstalledError`.
+
 ## Results
 
 Results are deeply frozen snake_case JSON objects, identical in shape to Python

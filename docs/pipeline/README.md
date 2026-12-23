@@ -718,6 +718,23 @@ release-index record) and `nearest-stats.json` (rows per layer, postal points
 and postal codes separately, packed and unpacked bytes, acceptance counts). It publishes nothing; adding the pack to a
 release is a separate, owner-approved step.
 
+### The optional timezone family
+
+`timezone` (the IANA timezone at a coordinate, on land or at sea) works the same
+way: standalone, not in the default list, built with
+`'release.packs.families=[timezone]'`. It reads only the `timezone_cells` table.
+Its acceptance (`pipeline/release/timezone.py`) draws
+`release.acceptance.timezone_points` (20,000) seeded points, in turn uniform on the
+sphere, near a stored cell and in a cell that two zones store. It compares the
+reader's zones with those of every source cell that contains the point. The check
+is `timezone`.
+
+The **Data timezone** workflow (`.github/workflows/data-timezone.yml`) builds the
+world pack on GitHub from `dataset-timezone_cells.zip` with the same script
+(`--family timezone`), answers one point at sea and one on land, and writes the
+download and unpacked size to the job summary. Its artifact is
+`timezone-<version>`. It publishes nothing.
+
 Publication reads a verified dataset and uploads `dataset/<version>/`, then
 `packs/<version>/` with the archives, the version index and the acceptance
 reports; loose pack artifacts are not uploaded. Each object is uploaded through

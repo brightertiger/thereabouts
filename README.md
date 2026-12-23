@@ -24,6 +24,7 @@ as an open Parquet dataset.
 | an IPv4 or IPv6 address | `ip` | ip |
 | a vehicle registration plate | `plate` | plates |
 | a coordinate, for the nearest airports, cities or postal codes | `nearest` | nearest |
+| a coordinate, for its timezone only, on land or at sea | `timezone` | timezone, or core on land |
 
 Geocoding finds towns and cities, not street addresses. `standardize` reads messy text (a full address works too) into ISO-coded country,
 subdivision and city; see [standardize](docs/clients/standardize.md). A phone result is a
@@ -66,9 +67,12 @@ and are activated atomically. No account or token is needed.
 | `phone` | phone calling-code prefixes | 1.2 MB | 4.4 MB |
 | `plates` | vehicle plate formats | 1.2 MB | 3.8 MB |
 | `nearest` | nearest airports, cities and postal codes | 38 MB | 46 MB |
+| `timezone` | the timezone at a coordinate, on land or at sea | not released yet | not released yet |
 
 Sizes are from the world build of release 2026.10. The `nearest` pack is new in
-client 0.3.0 and needs no other pack. Forward packs work alone;
+client 0.3.0 and needs no other pack. The `timezone` pack also needs no other
+pack; it is not in release 2026.10, and until a release has it the
+[`timezone` lookup](docs/clients/python.md#timezone) answers on land from `core`. Forward packs work alone;
 with `core` installed they also return the canonical city and timezone.
 
 ## Quick start

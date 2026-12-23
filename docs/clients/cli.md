@@ -31,6 +31,7 @@ global options may appear before or after a command.
 | phone | NUMBER; --country CC | Telephone prefix context |
 | plate | TEXT; --country CC --series NAME | Registration format context |
 | nearest | --lat LAT --lon LON --kind airport\|city\|postal; -k N --max-km N --country CC --airport-type T --min-population N | The k nearest airports, cities or postal codes; see [nearest](#nearest) |
+| timezone | --lat LAT --lon LON | The IANA timezone on land or at sea; see [timezone](#timezone) |
 | data install | PACK…; --version V --from URL\|DIR --yes | Explicit install transaction |
 | data install dataset | --version V --from URL\|DIR | Restore the Parquet dataset to dataset/<version>/ |
 | data list | --remote | Local inventory or available releases |
@@ -41,8 +42,8 @@ global options may appear before or after a command.
 | info | none | Installed data identities and capabilities |
 | mcp | none | Optional read-only Python MCP server on stdio |
 
-PACK is core, postal, airports, locode, phone, ip, plates or nearest. Names are part of
-core. Reverse coordinates and batch input are mutually exclusive; both
+PACK is core, postal, airports, locode, phone, ip, plates, nearest or timezone.
+Names are part of core. Reverse coordinates and batch input are mutually exclusive; both
 coordinate flags are required. Negative coordinates are values.
 
 The first line of geocode help is:
@@ -274,6 +275,40 @@ point, rounded to 0.001 km: the airport's reference point, the canonical city
 point, or a GeoNames place point for a postal code (not the centre of the postal
 area, and several codes can share one point). It is not travel distance. See
 [the guide](../guides/nearest-airport-city-postal-code.md#what-the-distance-means).
+
+## Timezone
+
+`timezone` returns the IANA timezone at a coordinate, on land or at sea. It reads
+the `timezone` pack (`thereabouts data install timezone`), which needs no other
+pack. Without it but with `core` installed, `timezone` answers on land from `core`
+and `hint` says that the `timezone` pack also covers open water. The pack is not in
+data release 2026.10; until a release has it, `timezone` answers from `core`.
+
+~~~sh
+thereabouts timezone --lat 0 --lon -30
+thereabouts timezone --lat 0 --lon -30 --json
+~~~
+
+~~~json
+{"status": "matched", "timezone": "Etc/GMT+2", "timezones": ["Etc/GMT+2"],
+ "origin": {"lat": 0.0, "lon": -30.0}}
+~~~
+
+| `status` | Meaning |
+| --- | --- |
+| `matched` | one zone: `timezone` names it and `timezones` holds the same name |
+| `ambiguous` | zones overlap here: `timezone` is null and `timezones` lists them all |
+| `not_found` | no zone is stored for the point; from `core`, this includes open water |
+| `invalid_input` | a coordinate out of range or not finite; read `hint` |
+
+Open water has nautical zones such as `Etc/GMT+2`. Their sign is inverted by
+convention: `Etc/GMT+2` is two hours *behind* UTC. The zone is that of the H3
+resolution-8 cell that holds the point (about 0.7 km² each), so within about 1 km
+of a zone border the answer can be the neighbouring zone.
+
+`timezone` takes one coordinate and no file. `ambiguous` exits 0, `not_found` exits
+0, or 1 with `--strict`, and `invalid_input` exits 2. With neither pack installed
+the command exits 3.
 
 ## Exit codes
 
