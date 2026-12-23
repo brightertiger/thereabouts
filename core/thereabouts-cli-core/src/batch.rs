@@ -1,4 +1,5 @@
-//! Reverse batches consume one row at a time and preserve named input columns.
+//! Batches consume one row at a time and preserve named input columns. The host answers
+//! each row; this module owns which columns a verb reads and how its answers are laid out.
 use crate::{
     Format,
     error::{Error, Result},
@@ -8,22 +9,41 @@ use crate::{
 use serde_json::{Map, Value};
 use std::{
     cell::{Cell, RefCell},
+    collections::BTreeMap,
     io::{self, BufRead, BufReader, Cursor, Read},
 };
 use thereabouts_core::{
-    format::Pack,
+    nearest::NearestResult,
     result::{LookupResult, Status},
 };
+
+/// What one row asks for.
+#[derive(Debug)]
+pub enum Query {
+    /// A coordinate, for `reverse` and `nearest`.
+    Point(f64, f64),
+    /// The main input and the context cells that have a value, by role (`country`, ...).
+    Text(String, BTreeMap<String, String>),
+}
+/// One row's answer, in the shape of its verb.
+pub enum Answer {
+    /// A lookup verb's result.
+    Place(Box<LookupResult>),
+    /// A `nearest` result, which has several items.
+    Nearest(NearestResult),
+}
+/// The host's lookup: the verb with its scalar options already applied.
+pub type Lookup<'a> = dyn FnMut(&Query) -> Result<Answer> + 'a;
 
 /// Input and output policy; paths are labels only and never opened here.
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub struct Options {
     /// Filename used for explicit NDJSON extension detection; "-" denotes stdin.
     pub filename: String,
-    /// Explicit latitude header; automatic names are otherwise exact.
-    pub lat_col: Option<String>,
-    /// Explicit longitude header.
-    pub lon_col: Option<String>,
+    /// The verb each row is answered with.
+    pub verb: String,
+    /// Explicit CSV headers or NDJSON keys by role, one per `--ROLE-col` flag.
+    pub columns: BTreeMap<String, String>,
     /// Include source details in structured output.
     pub evidence: bool,
     /// Exit one on any miss when no row failed.
@@ -40,6 +60,11 @@ struct Input<'a, 'host> {
     pending: Cursor<Vec<u8>>,
     /// Lines read so far; shared because the CSV reader owns the input.
     lines: &'a Cell<u64>,
+    /// Set once the header has one column: an empty line is then a row whose cell is
+    /// empty, although the CSV reader would skip it.
+    single: &'a Cell<bool>,
+    /// In a one-column file, whether the next line continues a quoted cell.
+    quoted: bool,
 }
 impl Input<'_, '_> {
     /// Append one raw line. A failed read names its line and ends the batch.
@@ -69,14 +94,75 @@ impl Read for Input<'_, '_> {
         if self.pending.position() == self.pending.get_ref().len() as u64 {
             let mut line = Vec::new();
             self.line(&mut line)?;
+            if self.single.get() {
+                if !self.quoted && matches!(line.as_slice(), b"\n" | b"\r\n") {
+                    line = b"\"\"\n".to_vec();
+                }
+                // A cell is quoted only if it starts with a quote; doubled quotes cancel.
+                if self.quoted || line.starts_with(b"\"") {
+                    self.quoted = line.iter().fold(self.quoted, |open, b| open ^ (*b == b'"'));
+                }
+            }
             self.pending = Cursor::new(line);
         }
         self.pending.read(buffer)
     }
 }
+/// The columns a verb reads: main inputs are required, context is only read when named.
+struct Roles {
+    main: Vec<(&'static str, Vec<&'static str>)>,
+    context: Vec<(String, String)>,
+    /// Whether the verb's matches carry the source record their code names.
+    record: bool,
+}
+impl Roles {
+    fn new(options: &Options) -> Result<Self> {
+        // Each main role has the names accepted without a flag.
+        let main = match options.verb.as_str() {
+            "reverse" | "nearest" => vec![
+                ("lat", vec!["lat", "latitude"]),
+                ("lon", vec!["lon", "longitude", "lng"]),
+            ],
+            "h3" => vec![("cell", vec!["cell", "h3"])],
+            "geocode" => vec![("text", vec!["text"])],
+            "postal" => vec![("code", vec!["code", "postal"])],
+            "airport" => vec![("code", vec!["code", "airport"])],
+            "locode" => vec![("code", vec!["code", "locode"])],
+            "ip" => vec![("address", vec!["address", "ip"])],
+            "phone" => vec![("number", vec!["number", "phone"])],
+            "plate" => vec![("text", vec!["text", "plate"])],
+            verb => return Err(Error::Usage(format!("{verb} has no batch form"))),
+        };
+        let context = options
+            .columns
+            .iter()
+            .filter(|(role, _)| main.iter().all(|(name, _)| name != role))
+            .map(|(role, column)| (role.clone(), column.clone()))
+            .collect();
+        let record =
+            ["postal", "airport", "locode", "phone", "ip"].contains(&options.verb.as_str());
+        Ok(Self {
+            main,
+            context,
+            record,
+        })
+    }
+    fn is_point(&self) -> bool {
+        self.main.len() == 2
+    }
+    /// The query that every verb answers with its own `invalid_input`.
+    fn invalid(&self) -> Query {
+        if self.is_point() {
+            Query::Point(f64::NAN, f64::NAN)
+        } else {
+            Query::Text(String::new(), BTreeMap::new())
+        }
+    }
+}
 struct Output<'a> {
-    pack: &'a Pack,
+    lookup: &'a mut Lookup<'a>,
     options: &'a Options,
+    roles: Roles,
     fields: Option<Vec<String>>,
     renderer: Renderer,
     format: Format,
@@ -88,8 +174,7 @@ impl Output<'_> {
     fn row(
         &mut self,
         mut input: Map<String, Value>,
-        coords: Option<(f64, f64)>,
-        why: Option<String>,
+        query: std::result::Result<Query, String>,
         io: &mut dyn Io,
     ) -> Result<()> {
         if input.keys().any(|k| k.starts_with("thereabouts_")) {
@@ -100,85 +185,174 @@ impl Output<'_> {
         for name in &self.input_fields {
             input.entry(name.clone()).or_insert(Value::Null);
         }
-        let answer = if let Some((lat, lon)) = coords {
-            self.pack.reverse(lat, lon, self.options.evidence)?
-        } else {
-            let mut invalid = LookupResult::empty(Status::InvalidInput);
-            invalid.hint =
-                Some(why.unwrap_or_else(|| "Each row requires numeric lat and lon".into()));
-            invalid
+        let (query, why) = match query {
+            Ok(query) => (query, None),
+            Err(why) => (self.roles.invalid(), Some(why)),
         };
-        self.failed |= crate::exit(answer.status, false) == 2;
-        self.missed |= answer.status == Status::NotFound;
-        let mut result = serde_json::to_value(answer)?;
-        if let Some(object) = result.as_object_mut() {
-            object.entry("hint").or_insert(Value::Null);
-            if self.options.evidence {
-                object.entry("evidence").or_insert(Value::Null);
+        let (status, columns, rows) = match (self.lookup)(&query)? {
+            Answer::Place(mut answer) => {
+                if why.is_some() {
+                    answer.status = Status::InvalidInput;
+                    answer.hint = why;
+                }
+                self.place(&answer)?
             }
-        }
-        let mut columns = if self.input_fields.is_empty() {
+            Answer::Nearest(answer) => render::nearest_rows(&answer, why, self.format)?,
+        };
+        self.failed |= crate::exit(status, false) == 2;
+        self.missed |= status == Status::NotFound;
+        let mut names = if self.input_fields.is_empty() {
             input.keys().cloned().collect()
         } else {
             self.input_fields.clone()
         };
-        let selected = self.fields.clone().unwrap_or_else(|| {
+        names.extend(columns.into_iter().map(|k| format!("thereabouts_{k}")));
+        self.renderer.columns(names);
+        for row in rows {
+            let mut output = input.clone();
+            output.extend(
+                row.into_iter()
+                    .map(|(k, v)| (format!("thereabouts_{k}"), v)),
+            );
+            self.renderer.row(&Value::Object(output), io)?;
+        }
+        Ok(())
+    }
+    /// A lookup result is one row. Fields the core omits when empty stay as nulls, so a
+    /// later row cannot add a column that the CSV header lacks.
+    fn place(&self, answer: &LookupResult) -> Result<render::Rows> {
+        let mut result = serde_json::to_value(answer)?;
+        if let Some(object) = result.as_object_mut() {
+            for field in render::FIELDS.iter().filter(|f| !f.contains('.')) {
+                let filled = match *field {
+                    "evidence" => self.options.evidence,
+                    "record" => self.roles.record,
+                    _ => true,
+                };
+                if filled {
+                    object.entry(*field).or_insert(Value::Null);
+                }
+            }
+        }
+        let columns = self.fields.clone().unwrap_or_else(|| {
             if self.format == Format::Table {
                 crate::table::columns(&result, true)
             } else {
                 render::ordered(&result)
             }
         });
-        columns.extend(selected.into_iter().map(|k| format!("thereabouts_{k}")));
-        self.renderer.columns(columns);
-        if let Value::Object(fields) = render::select(&result, self.fields.as_deref()) {
-            input.extend(
-                fields
-                    .into_iter()
-                    .map(|(k, v)| (format!("thereabouts_{k}"), v)),
-            );
-        }
-        self.renderer.row(&Value::Object(input), io)
+        let row = match render::select(&result, self.fields.as_deref()) {
+            Value::Object(row) => row,
+            _ => Map::new(),
+        };
+        Ok((answer.status, columns, vec![row]))
     }
 }
-fn numeric(value: Option<&Value>) -> Option<f64> {
-    value.and_then(Value::as_f64)
+const NO_POINT: &str = "Each row requires numeric lat and lon";
+/// One NDJSON object's query. JSON types are not converted: a postal code written as a
+/// number has already lost its leading zeros.
+fn keyed(
+    roles: &Roles,
+    options: &Options,
+    input: &Map<String, Value>,
+) -> std::result::Result<Query, String> {
+    if roles.is_point() {
+        // Without a flag the keys are exactly lat and lon.
+        let number = |role: &str| {
+            input
+                .get(options.columns.get(role).map_or(role, String::as_str))
+                .and_then(Value::as_f64)
+        };
+        return number("lat")
+            .zip(number("lon"))
+            .map(|(lat, lon)| Query::Point(lat, lon))
+            .ok_or_else(|| NO_POINT.into());
+    }
+    let string = |key: &str| match input.get(key) {
+        None | Some(Value::Null) => Ok(None),
+        Some(Value::String(value)) => Ok(Some(value.clone())),
+        Some(_) => Err(format!("Key {key} must be a JSON string")),
+    };
+    let mut text = None;
+    for (role, accepted) in &roles.main {
+        let keys = options
+            .columns
+            .get(*role)
+            .map_or_else(|| accepted.clone(), |key| vec![key.as_str()]);
+        for key in &keys {
+            if let Some(value) = string(key)?
+                && text.replace(value).is_some()
+            {
+                return Err(format!(
+                    "The object has both {}; specify --{role}-col",
+                    keys.join(" and ")
+                ));
+            }
+        }
+        if text.is_none() {
+            return Err(format!(
+                "Each object requires a {} string",
+                keys.join(" or ")
+            ));
+        }
+    }
+    let mut context = BTreeMap::new();
+    for (role, key) in &roles.context {
+        if let Some(value) = string(key)?.filter(|v| !v.trim().is_empty()) {
+            context.insert(role.clone(), value);
+        }
+    }
+    Ok(Query::Text(text.unwrap_or_default(), context))
 }
-fn column(headers: &csv::StringRecord, explicit: Option<&str>, accepted: &[&str]) -> Result<usize> {
-    let matches: Vec<_> = headers
+fn column(
+    headers: &csv::StringRecord,
+    role: &str,
+    explicit: Option<&String>,
+    accepted: &[&str],
+) -> Result<usize> {
+    let mut matches = headers
         .iter()
         .enumerate()
-        .filter(|(_, v)| explicit.map_or_else(|| accepted.contains(v), |wanted| *v == wanted))
-        .collect();
-    if matches.len() != 1 {
-        return Err(Error::Usage(
+        .filter(|(_, v)| explicit.map_or_else(|| accepted.contains(v), |wanted| v == wanted))
+        .map(|(i, _)| i);
+    match (matches.next(), matches.next(), explicit) {
+        (Some(index), None, _) => Ok(index),
+        (_, _, Some(wanted)) => Err(Error::Usage(format!(
+            "The CSV header has no column {wanted}, named by --{role}-col"
+        ))),
+        _ if role == "lat" || role == "lon" => Err(Error::Usage(
             "CSV coordinate headers are absent or ambiguous; specify --lat-col and --lon-col"
                 .into(),
-        ));
+        )),
+        _ => Err(Error::Usage(format!(
+            "The CSV header needs exactly one column named {}; otherwise specify --{role}-col",
+            accepted.join(" or ")
+        ))),
     }
-    matches
-        .first()
-        .map(|(i, _)| *i)
-        .ok_or_else(|| Error::Usage("Missing coordinate column".into()))
 }
 /// Consume a batch without owning the host's filesystem or process streams.
-pub fn run(
-    pack: &Pack,
-    options: &Options,
+pub fn run<'a>(
+    lookup: &'a mut Lookup<'a>,
+    options: &'a Options,
     input: Option<Box<dyn BufRead>>,
     io: &mut dyn Io,
 ) -> Result<i32> {
     let file = &options.filename;
     let format = options.format;
-    let lat_col = options.lat_col.as_deref();
-    let lon_col = options.lon_col.as_deref();
+    if options.verb == "nearest" && options.fields.is_some() {
+        return Err(Error::Usage(render::NEAREST_FIELDS.into()));
+    }
+    let roles = Roles::new(options)?;
     let host = RefCell::new(io);
     let lines = Cell::new(0);
+    let single = Cell::new(false);
     let mut source = Input {
         host: &host,
         file: input,
         pending: Cursor::new(Vec::new()),
         lines: &lines,
+        single: &single,
+        quoted: false,
     };
     let mut first = Vec::new();
     while source.line(&mut first)? > 0
@@ -191,8 +365,9 @@ pub fn run(
         return Ok(0);
     }
     let mut output = Output {
-        pack,
+        lookup,
         options,
+        roles,
         fields: render::fields(options.fields.as_deref())?,
         renderer: Renderer::new(format, true),
         format,
@@ -205,9 +380,6 @@ pub fn run(
         .is_some_and(|e| e.eq_ignore_ascii_case("ndjson") || e.eq_ignore_ascii_case("jsonl"))
         || matches!(first.trim_ascii_start().first(), Some(b'{' | b'['))
     {
-        if lat_col.is_some() || lon_col.is_some() {
-            return Err(Error::Usage("Column flags apply only to CSV input".into()));
-        }
         if matches!(format, Format::Csv | Format::Table) {
             let start = lines.get() - 1;
             let temporary = host.borrow_mut().temporary()?;
@@ -222,7 +394,7 @@ pub fn run(
         ndjson(&mut source, first, &mut output, &host)?;
     } else if !first.is_empty() {
         source.pending = Cursor::new(first);
-        csv(source, &mut output, lat_col, lon_col, &host)?;
+        csv(source, &mut output, &host)?;
     }
     output.renderer.finish(*host.borrow_mut())?;
     Ok(if output.failed {
@@ -245,8 +417,8 @@ fn ndjson(
                     output.input_fields = object.keys;
                 }
                 let input = object.values;
-                let coords = numeric(input.get("lat")).zip(numeric(input.get("lon")));
-                output.row(input, coords, None, *host.borrow_mut())?;
+                let query = keyed(&output.roles, output.options, &input);
+                output.row(input, query, *host.borrow_mut())?;
             }
             Err(error) => {
                 if matches!(output.format, Format::Json | Format::Ndjson) {
@@ -264,8 +436,7 @@ fn ndjson(
                 };
                 output.row(
                     Map::from_iter([("input".into(), raw)]),
-                    None,
-                    Some(format!("Invalid NDJSON object on line {line}: {why}")),
+                    Err(format!("Invalid NDJSON object on line {line}: {why}")),
                     *host.borrow_mut(),
                 )?;
             }
@@ -278,21 +449,15 @@ fn ndjson(
     Ok(())
 }
 
-fn csv(
-    source: Input<'_, '_>,
-    output: &mut Output<'_>,
-    lat_col: Option<&str>,
-    lon_col: Option<&str>,
-    host: &RefCell<&mut dyn Io>,
-) -> Result<()> {
-    let lines = source.lines;
+fn csv(source: Input<'_, '_>, output: &mut Output<'_>, host: &RefCell<&mut dyn Io>) -> Result<()> {
+    let (lines, single) = (source.lines, source.single);
     let mut csv = csv::ReaderBuilder::new().flexible(true).from_reader(source);
     let headers = csv
         .headers()
         .map_err(|e| Error::Usage(e.to_string()))?
         .clone();
     let unique: std::collections::BTreeSet<_> = headers.iter().collect();
-    if headers.len() < 2 {
+    if output.roles.is_point() && headers.len() < 2 {
         return Err(Error::Usage("Expected comma-separated CSV with lat/lon columns, or NDJSON objects with lat/lon keys".into()));
     }
     if unique.len() != headers.len()
@@ -304,9 +469,21 @@ fn csv(
             "CSV headers must be unique, nonempty and outside thereabouts_".into(),
         ));
     }
+    single.set(headers.len() == 1);
     output.input_fields = headers.iter().map(str::to_owned).collect();
-    let lat = column(&headers, lat_col, &["lat", "latitude"])?;
-    let lon = column(&headers, lon_col, &["lon", "longitude", "lng"])?;
+    let named = &output.options.columns;
+    let main = output
+        .roles
+        .main
+        .iter()
+        .map(|(role, accepted)| column(&headers, role, named.get(*role), accepted))
+        .collect::<Result<Vec<_>>>()?;
+    let context = output
+        .roles
+        .context
+        .iter()
+        .map(|(role, name)| Ok((role.clone(), column(&headers, role, Some(name), &[])?)))
+        .collect::<Result<Vec<_>>>()?;
     for record in csv.byte_records() {
         // Only a failed read can end up here: rows may have any width and encoding.
         // The CSV reader reports end of input after it, so the batch must stop.
@@ -332,16 +509,45 @@ fn csv(
                 (header.to_owned(), value)
             })
             .collect();
-        let number = |i| {
-            std::str::from_utf8(record.get(i)?)
-                .ok()?
-                .parse::<f64>()
-                .ok()
+        let cell = |i| {
+            record
+                .get(i)
+                .and_then(|v| std::str::from_utf8(v).ok())
+                .unwrap_or_default()
         };
-        let coords = (why.is_none() && record.len() == headers.len())
-            .then(|| number(lat).zip(number(lon)))
-            .flatten();
-        output.row(input, coords, why, *host.borrow_mut())?;
+        if record.len() != headers.len() {
+            why.get_or_insert_with(|| {
+                format!(
+                    "Expected {} cells but found {} in the row ending on line {}",
+                    headers.len(),
+                    record.len(),
+                    lines.get()
+                )
+            });
+        }
+        let query = match (why, main.as_slice()) {
+            (Some(why), _) => Err(why),
+            (None, [lat, lon]) => cell(*lat)
+                .parse()
+                .ok()
+                .zip(cell(*lon).parse().ok())
+                .map(|(lat, lon)| Query::Point(lat, lon))
+                .ok_or_else(|| NO_POINT.into()),
+            (None, [text]) if cell(*text).is_empty() => Err(format!(
+                "Column {} is empty in the row ending on line {}",
+                headers.get(*text).unwrap_or_default(),
+                lines.get()
+            )),
+            (None, main) => Ok(Query::Text(
+                main.first().map_or("", |i| cell(*i)).to_owned(),
+                context
+                    .iter()
+                    .filter(|(_, i)| !cell(*i).trim().is_empty())
+                    .map(|(role, i)| (role.clone(), cell(*i).to_owned()))
+                    .collect(),
+            )),
+        };
+        output.row(input, query, *host.borrow_mut())?;
     }
     Ok(())
 }

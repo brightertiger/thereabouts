@@ -113,18 +113,32 @@ impl Geocoder {
     ) -> Result<String, JsValue> {
         nearest::run(self.get()?, lat, lon, max_km, request)
     }
-    /// Stream CSV or NDJSON through the portable parser and renderer.
-    pub fn batch(&self, options: &str, path: Option<String>) -> Result<i32, JsValue> {
-        let options = serde_json::from_str(options).map_err(|e| cli_error(e.into()))?;
-        let input: Option<Box<dyn std::io::BufRead>> = path
-            .map(|p| {
-                host::File::open(&host::root(&p).map_err(|e| std::io::Error::other(e.to_string()))?)
-                    .map(|f| Box::new(std::io::BufReader::new(f)) as Box<dyn std::io::BufRead>)
-            })
-            .transpose()
-            .map_err(|e| cli_error(e.into()))?;
-        thereabouts_cli_core::batch::run(self.get()?, &options, input, &mut host::Host)
-            .map_err(cli_error)
+    /// Stream CSV or NDJSON from the host's line reader through the portable parser and
+    /// renderer. `request` holds the verb's scalar options, as `query` or `nearest` take
+    /// them; `max_km` stays numeric for the core's checks.
+    pub fn batch(&self, options: &str, request: &str, max_km: Option<f64>) -> Result<i32, JsValue> {
+        use thereabouts_cli_core::batch::{Answer, Options, Query, run};
+        let options: Options = serde_json::from_str(options).map_err(|e| cli_error(e.into()))?;
+        let pack = self.get()?;
+        if options.verb == "nearest" {
+            let mut query = nearest::query(max_km, request)?;
+            let mut lookup = |row: &Query| {
+                if let Query::Point(lat, lon) = row {
+                    (query.lat, query.lon) = (*lat, *lon);
+                }
+                Ok(Answer::Nearest(pack.nearest(&query)?))
+            };
+            return run(&mut lookup, &options, None, &mut host::Host).map_err(cli_error);
+        }
+        let query: query::Query = serde_json::from_str(request)
+            .map_err(|e| core_error(Error::Input(format!("Invalid query request: {e}"))))?;
+        let mut lookup = |row: &Query| {
+            Ok(Answer::Place(Box::new(match row {
+                Query::Point(lat, lon) => pack.reverse(*lat, *lon, options.evidence)?,
+                Query::Text(text, context) => query.at(text, context).run(pack)?,
+            })))
+        };
+        run(&mut lookup, &options, None, &mut host::Host).map_err(cli_error)
     }
 }
 /// Shared field registry; Node does not carry a second list.

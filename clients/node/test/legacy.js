@@ -2,11 +2,14 @@
 import assert from "node:assert/strict";
 export function assertLegacy(result, original, cases) {
   let c = original;
-  if (c.id === 52)
+  // Cases 50 and 52 no longer require a country or a scheme: each now gives the
+  // answer of the same query with its context spelled out.
+  const spelled = { 50: 26, 52: 32 }[c.id];
+  if (spelled)
     c = {
       id: c.id,
       request: c.request,
-      result: cases.find((v) => v.id === 32).result,
+      result: cases.find((v) => v.id === spelled).result,
     };
   const reverse = ["h3", "coordinates"].includes(c.request.kind);
   if (c.id === 47) {

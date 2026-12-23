@@ -17,7 +17,7 @@ as an open Parquet dataset.
 | an H3 cell (resolution 0 to 8) | `h3` / `from_h3` / `fromH3` | core |
 | a town or city name | `geocode` | core |
 | messy place text, to one standard record | `standardize` | core |
-| a postal code and its country | `postal` | postal |
+| a postal code, with or without its country | `postal` | postal |
 | an airport code (IATA, ICAO, GPS, local) | `airport` | airports |
 | a UN/LOCODE | `locode` | locode |
 | an international phone number | `phone` | phone |
@@ -117,6 +117,7 @@ thereabouts airport CDG
 thereabouts nearest --lat 48.8566 --lon 2.3522 --kind postal -k 4
 thereabouts standardize "12 MG Road, Indiranagar, Bengaluru, Karnataka 560038" --json
 thereabouts reverse points.csv --csv      # batch: input columns kept, results appended
+thereabouts postal --input codes.csv --code-col zip --country-col cc --csv
 ~~~
 
 Results use the same fields in every client. Check `status` first: `matched`,
@@ -127,8 +128,9 @@ Guides: [Python](docs/clients/python.md), [Node](docs/clients/node.md),
 
 ## MCP server and agent skill
 
-`thereabouts mcp` runs a read-only MCP server on stdio with one tool per lookup
-plus `describe` for the dataset tables; setup for Claude Desktop, Claude Code and
+`thereabouts mcp` runs a read-only MCP server on stdio with one tool per lookup,
+`lookup_many` for lists of up to 100 items, `info` for the installed packs and
+`describe` for the dataset tables; setup for Claude Desktop, Claude Code and
 other clients is in [the MCP guide](docs/clients/mcp.md). The skill in
 [`skills/thereabouts`](skills/thereabouts/SKILL.md) teaches an agent to pick the
 right tool, read statuses correctly and answer questions about many places with

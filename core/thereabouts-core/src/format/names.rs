@@ -2,10 +2,15 @@
 use super::{
     container::{FileShard, encode, index, put, uint},
     observation::{self, Strings},
+    reader::ReadAt,
 };
 use crate::{Error, Result, error::ensure, name_normalization::trigrams};
 use fst::{IntoStreamer, Streamer};
-use std::{collections::BTreeMap, path::Path};
+use std::{
+    collections::BTreeMap,
+    path::Path,
+    sync::{Arc, Mutex, OnceLock},
+};
 /// One published canonical-city spelling; keys are normalized separately.
 #[derive(Clone, Debug)]
 pub struct Entry {
@@ -112,17 +117,59 @@ fn decode_offsets(bytes: &[u8], count: usize, end: usize) -> Result<Vec<usize>> 
     )?;
     Ok(values)
 }
+/// Admitted name shards whose resident index is built once, on the first name lookup.
+/// Reverse and code lookups never pay for it. A failed build is retried by the next call.
+#[derive(Debug)]
+pub(crate) struct LazyNames {
+    files: Vec<Arc<dyn ReadAt>>,
+    building: Mutex<()>,
+    built: OnceLock<Vec<Names>>,
+}
+impl LazyNames {
+    pub(crate) fn new(files: Vec<Arc<dyn ReadAt>>) -> Self {
+        Self {
+            files,
+            building: Mutex::new(()),
+            built: OnceLock::new(),
+        }
+    }
+    pub(crate) fn get(&self) -> Result<&[Names]> {
+        if let Some(names) = self.built.get() {
+            return Ok(names);
+        }
+        // One builder at a time: the index is too large to build twice concurrently.
+        let _building = self
+            .building
+            .lock()
+            .map_err(crate::error::poisoned("name index"))?;
+        if self.built.get().is_none() {
+            let names = self
+                .files
+                .iter()
+                .map(|file| Names::from_file(Arc::clone(file)))
+                .collect::<Result<Vec<_>>>()?;
+            let _ = self.built.set(names);
+        }
+        self.built
+            .get()
+            .map(Vec::as_slice)
+            .ok_or_else(|| Error::Corrupt("Missing name index".into()))
+    }
+}
 impl Names {
     pub(crate) fn open(path: &Path, reader: &super::reader::Reader) -> Result<Self> {
+        Self::from_file(reader.open(path)?)
+    }
+    fn from_file(file: Arc<dyn ReadAt>) -> Result<Self> {
         // The fst crate documents panic on malformed serialized nodes. Validate
         // the full DAG at admission and convert that boundary to a coded error.
         // Reader borrows finish before FST traversal; unwinding drops the whole
         // admission result, so no partially initialized state can escape.
-        std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| Self::read(path, reader)))
+        std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| Self::read(file)))
             .map_err(|_| Error::Corrupt("Malformed serialized name FST".into()))?
     }
-    fn read(path: &Path, reader: &super::reader::Reader) -> Result<Self> {
-        let file = FileShard::from_file(reader.open(path)?, 8, &[1, 8, 20, 8, 1, 1, 8, 4])?;
+    fn read(file: Arc<dyn ReadAt>) -> Result<Self> {
+        let file = FileShard::from_file(file, 8, &[1, 8, 20, 8, 1, 1, 8, 4])?;
         let map = super::fst::read(file.section(0)?, true)?;
         let grams = super::fst::read(file.section(5)?, true)?;
         ensure(

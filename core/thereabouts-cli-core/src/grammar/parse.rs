@@ -114,7 +114,12 @@ pub fn parse(argv: &[String]) -> Result<Parsed> {
             } else {
                 let value = given
                     .or_else(|| tokens.next().map(String::as_str))
-                    .filter(|v| !v.starts_with('-') || spec.numeric == "float")
+                    .filter(|v| {
+                        !v.starts_with('-')
+                            || spec.numeric == "float"
+                            // A lone dash is stdin where the flag's value says so.
+                            || *v == "-" && spec.value.ends_with("|-")
+                    })
                     .ok_or_else(|| grammar.error("needs_value", &[("name", name)]))?;
                 Value::String(value.into())
             };

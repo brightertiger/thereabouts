@@ -1,6 +1,6 @@
 //! Filesystem adapter for the shared streaming batch policy.
 use crate::{
-    args::{Format, Global},
+    args::{Columns, Format, Global},
     error::{Error, Result},
     io::Io,
 };
@@ -8,13 +8,11 @@ use std::{
     fs::File,
     io::{BufRead, BufReader},
 };
-use thereabouts_core::format::Pack;
+pub(crate) use thereabouts_cli_core::batch::{Answer, Lookup, Query};
 
-pub(crate) fn run(
-    file: &str,
-    lat_col: Option<&str>,
-    lon_col: Option<&str>,
-    pack: &Pack,
+pub(crate) fn run<'a>(
+    (verb, file, columns): (&str, &str, Columns),
+    lookup: &'a mut Lookup<'a>,
     options: &Global,
     format: Format,
     io: &mut dyn Io,
@@ -26,18 +24,14 @@ pub(crate) fn run(
             Error::Usage(format!("Cannot read input file {file}: {e}"))
         })?)))
     };
-    thereabouts_cli_core::batch::run(
-        pack,
-        &thereabouts_cli_core::batch::Options {
-            filename: file.into(),
-            lat_col: lat_col.map(str::to_owned),
-            lon_col: lon_col.map(str::to_owned),
-            evidence: options.evidence,
-            strict: options.strict,
-            fields: options.fields.clone(),
-            format,
-        },
-        input,
-        io,
-    )
+    let options = thereabouts_cli_core::batch::Options {
+        filename: file.into(),
+        verb: verb.into(),
+        columns,
+        evidence: options.evidence,
+        strict: options.strict,
+        fields: options.fields.clone(),
+        format,
+    };
+    thereabouts_cli_core::batch::run(lookup, &options, input, io)
 }

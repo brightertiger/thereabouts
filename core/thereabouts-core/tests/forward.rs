@@ -18,6 +18,7 @@ fn postal_vectors() {
                 .postal(
                     request["values"][0].as_str().unwrap_or(""),
                     request["country"].as_str(),
+                    None,
                     false,
                 )
                 .unwrap();
@@ -48,9 +49,21 @@ fn original_postal_expectations() {
             .postal(
                 request["values"][0].as_str().unwrap_or(""),
                 request["country"].as_str(),
+                None,
                 true,
             )
             .unwrap();
+        // Case 50 used to require a country; one country has the code, so it is case 26.
+        let case = if case["id"] == 50 {
+            bundle["cases"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|c| c["id"] == 26)
+                .unwrap()
+        } else {
+            case
+        };
         if case.get("error").is_some() {
             assert_eq!(result.status.as_str(), "invalid_input");
             counts[3] += 1;
@@ -116,5 +129,5 @@ fn original_postal_expectations() {
             }
         }
     }
-    assert_eq!(counts, [4, 1, 1, 2]);
+    assert_eq!(counts, [5, 1, 1, 1]);
 }

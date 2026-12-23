@@ -21,6 +21,10 @@ async function examples(): Promise<void> {
   ];
   for await (const answer of geo.reverseMany([{ lat: 1, lon: 2 }]))
     answers.push(answer);
+  const anywhere = await geo.postal("75001", { limit: 10 });
+  const record = anywhere.candidates[0]?.record;
+  if (record && "place_name" in record)
+    console.log(record.place_name, record.source_rows, record.chosen_by);
   const result: Result = await reverse({ lat: 1, lon: 2 });
   // @ts-expect-error detached results are immutable
   result.status = "matched";

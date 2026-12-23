@@ -17,6 +17,7 @@ use std::{
 use thereabouts_core::{
     Error,
     format::{Pack, reader::DEFAULT_OPEN_FILES},
+    result::Detail,
 };
 #[cfg(feature = "writer")]
 use thereabouts_writer as writer;
@@ -110,31 +111,35 @@ impl Geocoder {
                 .map_err(|e| error(py, &e))?,
         )
     }
-    #[pyo3(signature=(code, *, country=None, evidence=false))]
+    #[pyo3(signature=(code, *, country=None, limit=None, evidence=false))]
     fn postal(
         &self,
         py: Python<'_>,
         code: &str,
         country: Option<&str>,
+        limit: Option<usize>,
         evidence: bool,
     ) -> PyResult<Py<PyAny>> {
         result::encode(
             py,
             &self
                 .pack(py)?
-                .postal(code, country, evidence)
+                .postal(code, country, limit, evidence)
                 .map_err(|e| error(py, &e))?,
         )
     }
-    #[pyo3(signature=(codes, *, country=None))]
+    #[pyo3(signature=(codes, *, country=None, limit=None))]
     fn postal_columns<'py>(
         &self,
         py: Python<'py>,
         codes: Vec<String>,
         country: Option<&str>,
+        limit: Option<usize>,
     ) -> PyResult<Bound<'py, PyDict>> {
         let pack = self.pack(py)?;
-        columns::forward(py, codes, |code| pack.postal(code, country, false))
+        columns::forward(py, codes, |code| {
+            pack.postal(code, country, limit, Detail::Place)
+        })
     }
     #[pyo3(signature=(code, *, scheme=None, country=None, evidence=false))]
     fn airport(
@@ -162,7 +167,9 @@ impl Geocoder {
         country: Option<&str>,
     ) -> PyResult<Bound<'py, PyDict>> {
         let pack = self.pack(py)?;
-        columns::forward(py, codes, |code| pack.airport(code, scheme, country, false))
+        columns::forward(py, codes, |code| {
+            pack.airport(code, scheme, country, Detail::Place)
+        })
     }
     #[pyo3(signature=(code, *, country=None, evidence=false))]
     fn locode(
@@ -188,7 +195,7 @@ impl Geocoder {
         country: Option<&str>,
     ) -> PyResult<Bound<'py, PyDict>> {
         let pack = self.pack(py)?;
-        columns::forward(py, codes, |code| pack.locode(code, country, false))
+        columns::forward(py, codes, |code| pack.locode(code, country, Detail::Place))
     }
     #[pyo3(signature=(number, *, country=None, evidence=false))]
     fn phone(
@@ -212,7 +219,7 @@ impl Geocoder {
         numbers: Vec<String>,
     ) -> PyResult<Bound<'py, PyDict>> {
         let pack = self.pack(py)?;
-        columns::forward(py, numbers, |number| pack.phone(number, false))
+        columns::forward(py, numbers, |number| pack.phone(number, Detail::Place))
     }
     #[pyo3(signature=(address, *, evidence=false))]
     fn ip(&self, py: Python<'_>, address: &str, evidence: bool) -> PyResult<Py<PyAny>> {
@@ -230,7 +237,7 @@ impl Geocoder {
         addresses: Vec<String>,
     ) -> PyResult<Bound<'py, PyDict>> {
         let pack = self.pack(py)?;
-        columns::forward(py, addresses, |address| pack.ip(address, false))
+        columns::forward(py, addresses, |address| pack.ip(address, Detail::Place))
     }
     #[pyo3(signature=(value, *, country=None, series=None, evidence=false))]
     fn plate(
@@ -283,13 +290,10 @@ impl Geocoder {
             scope,
             evidence,
         };
-        result::encode(
-            py,
-            &self
-                .pack(py)?
-                .geocode(name, options)
-                .map_err(|e| error(py, &e))?,
-        )
+        let pack = self.pack(py)?;
+        // The first name lookup builds the city-name index: other threads must run.
+        let answer = py.detach(|| pack.geocode(name, options));
+        result::encode(py, &answer.map_err(|e| error(py, &e))?)
     }
     #[pyo3(signature=(names, *, country=None, subdivision=None, limit=5, prefer=None, scope="cities"))]
     #[allow(clippy::too_many_arguments)] // Same options as scalar geocoding; GIL released in the batch loop.
@@ -528,6 +532,10 @@ fn _core(m: &Bound<'_, PyModule>) -> PyResult<()> {
             .iter()
             .map(|k| (k.code, k.exit, k.class))
             .collect::<Vec<_>>(),
+    )?;
+    m.add(
+        "RESULT_FIELDS",
+        thereabouts_cli_core::render::FIELDS.to_vec(),
     )?;
     {
         use thereabouts_cli_core::transport;

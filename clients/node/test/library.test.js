@@ -218,3 +218,27 @@ test("every core failure kind converts to its own exported class", async () => {
     );
   pack.free();
 });
+test("records name the thing looked up and postal works without a country", async (t) => {
+  const open = (family) =>
+    Geocoder.open({
+      packs: {
+        core: path.join(FIXTURES, "packs/core-sample"),
+        [family]: path.join(FIXTURES, `packs/${family}-sample`),
+      },
+    });
+  const airports = await open("airports"),
+    postal = await open("postal");
+  t.after(() => Promise.all([airports.close(), postal.close()]));
+  const { record } = await airports.airport("CDG");
+  assert.equal(record.name, "Charles de Gaulle International Airport");
+  assert.equal(record.scheme, "iata");
+  assert.deepEqual(
+    await postal.postal("75001"),
+    await postal.postal("75001", { country: "FR" }),
+  );
+  for (const options of [{ country: "France" }, { limit: 0 }, { limit: 1.5 }])
+    assert.equal(
+      (await postal.postal("75001", options)).status,
+      "invalid_input",
+    );
+});

@@ -10,6 +10,13 @@ from .handles import Handles
 from .results import Result
 
 
+def candidate_limit(limit: int | None) -> int | None:
+    """None keeps the core's default; zero makes an unusable limit invalid_input."""
+    if limit is None:
+        return None
+    return limit if isinstance(limit, int) and 1 <= limit <= 100 else 0
+
+
 class ForwardQueries:
     def __init__(self, handles: Handles) -> None:
         self._handles = handles
@@ -19,25 +26,41 @@ class ForwardQueries:
             raise ClosedGeocoderError("Geocoder is closed")
 
     def postal(
-        self, code: str, *, country: str | None = None, evidence: bool = False
+        self,
+        code: str,
+        *,
+        country: str | None = None,
+        limit: int | None = None,
+        evidence: bool = False,
     ) -> Result:
-        """Find a postal code within an explicitly named country."""
+        """Find a postal code in one country, or in every country that uses it.
+
+        Without a country, a code used in several is ambiguous: candidates are
+        ranked by population and capped at limit (default 5; no cap with a country).
+        """
         self._ensure_open()
         return Result.from_dict(
             self._handles.get("postal").postal(
                 code if isinstance(code, str) else "",
                 country=country,
+                limit=candidate_limit(limit),
                 evidence=evidence,
             )
         )
 
     def postal_columns(
-        self, codes: Iterable[str], *, country: str | None = None
+        self,
+        codes: Iterable[str],
+        *,
+        country: str | None = None,
+        limit: int | None = None,
     ) -> dict[str, NDArray[Any]]:
         """Return columns, plus offsets and columns for ambiguous candidates."""
         self._ensure_open()
         return self._handles.get("postal").postal_columns(
-            [code if isinstance(code, str) else "" for code in codes], country=country
+            [code if isinstance(code, str) else "" for code in codes],
+            country=country,
+            limit=candidate_limit(limit),
         )
 
     def airport(

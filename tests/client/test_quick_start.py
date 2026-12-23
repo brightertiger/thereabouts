@@ -54,6 +54,7 @@ def test_python_quick_start(store: str, capsys: pytest.CaptureFixture[str]) -> N
 @pytest.mark.parametrize("store", ["README.md", "docs/index.md"], indirect=True)
 def test_command_line_quick_start(store: str) -> None:
     Path("points.csv").write_text("lat,lon\n48.8566,2.3522\n")
+    Path("codes.csv").write_text("zip,cc\n75001,FR\n")
     example = next(b for b in blocks(store, "sh") if "thereabouts reverse" in b)
     commands = example.strip().splitlines()
     assert len(commands) > 3

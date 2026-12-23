@@ -1,6 +1,6 @@
 import { VERSION } from "./version.js";
 import fs from "node:fs";
-import { lineReader } from "./input.js";
+import { byteReader } from "./input.js";
 import { writeAll } from "./output.js";
 import { spawn } from "node:child_process";
 import { parse, help } from "./grammar.js";
@@ -48,6 +48,28 @@ export async function run(argv, io = systemIo()) {
     io.stderr(error.message + "\n");
     return error.exitCode ?? 4;
   }
+}
+/** The verb's scalar options for every row of a batch, as the core reads them. */
+function batchRequest(command, o) {
+  const number = (key) => (o[key] === undefined ? undefined : Number(o[key]));
+  if (command === "nearest")
+    return {
+      kind: o.kind,
+      k: number("k"),
+      country: o.country,
+      airport_types: o["airport-type"],
+      min_population: number("min-population"),
+    };
+  return {
+    verb: command,
+    country: o.country,
+    scheme: o.scheme,
+    subdivision: o.subdivision,
+    series: o.series,
+    prefer: o.prefer,
+    limit: number("limit"),
+    evidence: !!o.evidence,
+  };
 }
 async function execute(parsed, io) {
   const { command, values, options: o } = parsed;
@@ -133,8 +155,11 @@ async function execute(parsed, io) {
       }
   const geo = await Geocoder.open({ packs });
   try {
-    if (command === "reverse" && values.length) {
-      const filename = values[0];
+    // The point verbs take a file as their value; the others name it with --input.
+    const filename = ["reverse", "nearest"].includes(command)
+      ? values[0]
+      : o.input;
+    if (filename !== undefined) {
       let fd;
       try {
         if (filename !== "-") {
@@ -147,19 +172,24 @@ async function execute(parsed, io) {
           }
         }
         const batchIo =
-          fd === undefined ? io : { ...io, readLine: lineReader(fd) };
+          fd === undefined ? io : { ...io, readBytes: byteReader(fd) };
         return withIo(batchIo, () =>
-          geo.handle("core").batch(
+          geo.handle(selected).batch(
             JSON.stringify({
               filename,
-              lat_col: o["lat-col"] ?? null,
-              lon_col: o["lon-col"] ?? null,
+              verb: command,
+              columns: Object.fromEntries(
+                Object.entries(o)
+                  .filter(([k]) => k.endsWith("-col"))
+                  .map(([k, v]) => [k.slice(0, -"-col".length), v]),
+              ),
               evidence: !!o.evidence,
               strict: !!o.strict,
               fields: o.fields ?? null,
               format,
             }),
-            undefined,
+            JSON.stringify(batchRequest(command, o)),
+            o["max-km"] === undefined ? undefined : Number(o["max-km"]),
           ),
         );
       } finally {

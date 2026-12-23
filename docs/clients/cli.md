@@ -20,11 +20,12 @@ global options may appear before or after a command.
 | Command | Arguments and options | Result |
 | --- | --- | --- |
 | reverse | --lat LAT --lon LON | Geographic context at a coordinate |
-| reverse | FILE or -; --lat-col COLUMN --lon-col COLUMN | CSV/NDJSON stream |
+| reverse, nearest | FILE or -; --lat-col COLUMN --lon-col COLUMN | One answer per row of a CSV/NDJSON file; see [batch files](#batch-files) |
+| h3, geocode, postal, airport, locode, ip, phone, plate | --input FILE or -; column flags | One answer per row of a CSV/NDJSON file; see [batch files](#batch-files) |
 | h3 | CELL | Stored ancestor at resolutions zero through eight |
 | standardize | TEXT; --level country\|state\|city --resolution N --country CC --prefer population --parser auto\|none\|PATH | One standard record from messy text, a coordinate pair or an H3 cell; see [standardize](standardize.md) |
 | geocode | TEXT; --country CC --subdivision CODE --limit N --prefer population | Towns and cities |
-| postal | CODE --country CC | Postal-code context; country is required |
+| postal | CODE; --country CC --limit N | Postal-code context; without --country every country is tried |
 | airport | CODE; --scheme iata\|icao\|gps\|local\|ident --country CC | Airport context |
 | locode | CODE; --country CC | Five-character code or country plus three-character location |
 | ip | ADDRESS | IPv4 or IPv6 literal |
@@ -42,7 +43,7 @@ global options may appear before or after a command.
 | mcp | none | Optional read-only Python MCP server on stdio |
 
 PACK is core, postal, airports, locode, phone, ip, plates or nearest. Names are part of
-core. Reverse coordinates and batch input are mutually exclusive; both
+core. One value and batch input are mutually exclusive; without a file, both
 coordinate flags are required. Negative coordinates are values.
 
 The first line of geocode help is:
@@ -55,7 +56,17 @@ LOCODE country context is validated even for a full five-character code.
 Plate --series selects a published series, such as historic-geographic.
 Phone requires international E.164 input; --country narrows matching countries
 and does not infer a national dialing plan. Geocode limit defaults to 5 and
-must be between 1 and 100. These context flags mirror library semantics.
+must be between 1 and 100. Postal without --country tries the code in every
+country of the pack: one hit is matched, several are ambiguous. Its --limit
+defaults to 5 without --country and to all candidates with it. These context
+flags mirror library semantics.
+
+Postal, airport, locode, phone and ip matches carry `record`, the thing the code
+names as its source publishes it: an airport's name and type, a LOCODE's
+functions, a postal place, a phone prefix's description, an IP interval. JSON
+has the whole object, tables show its name, and --fields reaches its keys, such
+as `record.name` or `record.functions`. The keys of each kind are listed under
+[the source record](python.md#the-source-record).
 
 Standardize takes one TEXT and no file; batches are in the libraries. Its
 `--parser` is `auto` (repostal when it is installed, otherwise no parser),
@@ -112,7 +123,8 @@ candidates are measured using a temporary row spool before output. Natural
 column widths have no fixed cap; the widest columns shrink first to fit the
 terminal. Invalid-row hints follow their row and wrap to the terminal width. Default scalar columns are
 status, country, state, city, timezone, point, match, omitting fields absent from
-the result and its candidates. Batches keep all seven summary fields to support
+the result and its candidates. Batches keep all of these fields, plus
+record after status for postal, airport, locode, phone and ip, to support
 rows with differing coverage. --fields uses exactly the requested column order.
 Evidence is never printed in tables; use --json --evidence.
 
@@ -135,15 +147,45 @@ inventory and verify include retained inactive versions. Table/CSV inventory
 has one row per pack; table info gives identity and attribution columns.
 Remote listing emits the release index schema below.
 
-reverse FILE reads a file; reverse - reads stdin. CSV has a header. Automatic
-coordinate header names are exactly lat/latitude and lon/longitude/lng,
-case-sensitive. Any other names require --lat-col and --lon-col. Multiple
-eligible coordinate columns require explicit selection. NDJSON objects use
-lat and lon. Input columns pass through, and result columns are appended with
+### Batch files
+
+Every lookup verb except standardize reads a CSV or NDJSON file and answers each
+row as it answers one value. FILE is a path, or - for stdin. reverse and nearest
+take FILE as their value. The other verbs take --input FILE, because a bare name
+could be a code or a place name.
+
+| Verb | Main column flag | Names found without the flag | Context column flags |
+| --- | --- | --- | --- |
+| reverse, nearest | --lat-col, --lon-col | lat/latitude, lon/longitude/lng | none |
+| h3 | --cell-col | cell, h3 | none |
+| geocode | --text-col | text | --country-col, --subdivision-col |
+| postal | --code-col | code, postal | --country-col |
+| airport | --code-col | code, airport | --scheme-col, --country-col |
+| locode | --code-col | code, locode | --country-col |
+| ip | --address-col | address, ip | none |
+| phone | --number-col | number, phone | --country-col |
+| plate | --text-col | text, plate | --country-col, --series-col |
+
+A column flag names a CSV header or an NDJSON key. Names are case-sensitive. If
+no accepted name is present, or more than one is, the flag is required.
+Context columns are read only when their flag names them. The matching plain flag
+(--country, --scheme, --subdivision, --series) then fills rows whose cell is
+empty; without --country-col, --country applies to every row. The remaining
+options, such as --limit, apply to every row. A postal row without a country is
+tried in every country. A context value that a verb does not accept, such as an
+unknown scheme, fails only its row.
+
+CSV has a header. NDJSON objects use lat and lon for coordinates unless a flag
+names other keys. NDJSON codes, numbers and addresses must be strings: a postal
+code or phone number stored as a number may have lost its leading zeros, so it
+is refused with a hint. Input columns pass through, and result columns are appended with
 the prefix thereabouts_. Bad rows emit invalid_input and processing continues
 in input order. CSV quoting preserves commas, quotes and embedded newlines.
-CSV header errors (duplicates, empty names, ambiguous coordinates) are usage
-errors. Input names beginning thereabouts_ are reserved and rejected. JSON
+CSV header errors (duplicates, empty names, absent or ambiguous columns) are usage
+errors. A CSV row with more or fewer cells than the header is a bad row.
+In a one-column file an empty line is a row with an empty cell, so it fails with
+a hint and the output still lines up with the input. In a wider file an empty
+line is not a row and is skipped. Input names beginning thereabouts_ are reserved and rejected. JSON
 numeric lat/lon must be numbers, not strings or booleans; CSV fields parse as
 floating-point numbers. Out-of-range coordinates produce invalid_input.
 Malformed NDJSON records retain their raw text in an input field.
@@ -153,7 +195,7 @@ batch stops with an error naming the line and exits 2, never 5.
 
 Input encoding is independent of --format, which selects output. Files ending
 in .ndjson or .jsonl (case-insensitive) use NDJSON; otherwise the first nonblank
-line beginning with { or [ selects NDJSON. Other input uses comma-separated CSV. Single-column and semicolon-separated
+line beginning with { or [ selects NDJSON. Other input uses comma-separated CSV. For reverse and nearest, single-column and semicolon-separated
 input produces a usage error explaining CSV headers and NDJSON objects. Empty input emits no rows (or
 {"results": []} with --json).
 
@@ -162,8 +204,8 @@ writing a header.
 It spools input to an automatically removed temporary file, retaining at most
 4,096 keys and 1 MiB of key names. Disk exhaustion during spooling reports “not enough disk” (exit 2). JSON/NDJSON and CSV output stream directly; table output also spools the result
 page to measure every row. Missing input fields
-become null tabular cells. Batch hint is always present (nullable), and evidence
-is nullable when requested, so failed rows cannot change the CSV result schema.
+become null tabular cells. Batch hint is always present (nullable), as is
+record for the verbs that can return one, and evidence is nullable when requested, so failed rows cannot change the CSV result schema.
 
 Single-query examples:
 
@@ -171,7 +213,9 @@ Single-query examples:
     thereabouts h3 881fb46625fffff
     thereabouts geocode "Springfield" --country US --prefer population
     thereabouts postal 75001 --country FR --fields city.name,country.code,status
+    thereabouts postal 75001 --limit 10
     thereabouts airport CDG --scheme iata
+    thereabouts airport CDG --fields record.name,record.type,city.name
     thereabouts locode BEANR
     thereabouts ip 8.8.8.8
     thereabouts phone "+32 2 555 1234"
@@ -183,6 +227,9 @@ Batch and management examples:
     thereabouts reverse points.csv --csv
     thereabouts reverse - --format ndjson
     thereabouts reverse points.csv --lat-col north --lon-col east
+    thereabouts postal --input codes.csv --code-col zip --country-col cc --csv
+    thereabouts ip --input hosts.ndjson --fields status,country.code
+    thereabouts nearest points.csv --kind airport -k 1 --csv
     thereabouts --data-dir ./store data install core postal --from ./release --yes
     thereabouts data list
     thereabouts data verify --full
@@ -194,6 +241,7 @@ Batch and management examples:
 
 ~~~sh
 thereabouts nearest --lat LAT --lon LON --kind airport|city|postal [-k 3] [--max-km N] [--country CC] [--airport-type T ...] [--min-population N] [--json]
+thereabouts nearest FILE|- --kind airport|city|postal [--lat-col COLUMN --lon-col COLUMN] [the same options]
 ~~~
 
 Returns the k closest airports, cities or postal codes to a coordinate, each
@@ -201,7 +249,7 @@ with its straight-line distance. It needs only the `nearest` pack.
 
 | Option | Meaning | Default |
 | --- | --- | --- |
-| `--lat`, `--lon` | origin, WGS84 degrees | required |
+| `--lat`, `--lon` | origin, WGS84 degrees | required without a file |
 | `--kind` | `airport`, `city` or `postal` | required |
 | `-k` | how many, 1 to 50 | 3 |
 | `--max-km N` | drop anything farther | none |
@@ -263,8 +311,15 @@ column is `codes_at_point`.
 | `not_found` | nothing passes the filters within `max_km`; an ordinary miss |
 | `invalid_input` | a coordinate out of range or not finite, `k` outside 1 to 50, `max_km` not above 0, a filter that does not belong to the kind, or an unknown airport type; an unknown `--kind` is a usage error (exit 2) |
 
-`nearest` takes one coordinate and no file; there is no CSV batch form. Exit
-codes follow the table below: `not_found` exits 0, or 1 with `--strict`;
+A [batch file](#batch-files) of coordinates gives each row its own result, with
+the options applied to every row. JSON and NDJSON keep one row per input row,
+with the items in `thereabouts_items`. CSV and tables have one row per item with
+the input columns repeated, so `-k 1` keeps one row per input row; a row without
+items has only `thereabouts_status` and, when invalid, a hint. Batch tables omit
+`codes`, `lat` and `lon`. A row far from anything with a strict filter can scan
+a whole layer, so set `--max-km` for large files.
+
+Exit codes follow the table below: `not_found` exits 0, or 1 with `--strict`;
 `invalid_input` exits 2. Without the pack the command exits 3 and names
 `thereabouts data install nearest`.
 
@@ -570,8 +625,9 @@ The current optional server is available with:
     # Equivalent direct Python host:
     THEREABOUTS_DATA=./store python -m thereabouts.mcp_service.server
 
-It provides reverse, h3, geocode, standardize, postal, airport, locode, phone, ip
-and plate, returning the same result JSON as Python, including evidence when requested.
+It provides reverse, h3, geocode, standardize, postal, airport, locode, phone, ip,
+plate and nearest, returning the same result JSON as Python, including evidence when
+requested, plus lookup_many, info and describe (see [mcp.md](mcp.md)).
 There are no install or arbitrary-path tools. The optional thereabouts[mcp]
 extra is imported only for mcp; startup without it exits 2 with an explicit
 installation hint. No banner is printed on the MCP protocol stream.
@@ -629,7 +685,7 @@ thereabouts data install nearest" (`npx thereabouts` in Node), and carry the
 family in their `family` attribute.
 
 Bare invocation writes help to stderr and exits 2. Explicit --help writes to
-stdout and exits 0. Reverse help shows coordinate and FILE|- forms separately.
+stdout and exits 0. Help shows the one-value and file forms separately.
 Python and Node discovery delegate directory selection to the same portable
 store policy (native and WASM respectively);
 macOS, Linux and Windows rules are compared with platformdirs in tests.

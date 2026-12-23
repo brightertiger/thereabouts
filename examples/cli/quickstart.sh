@@ -41,7 +41,7 @@ run geocode "Paris" --country FR --json
 run geocode "Springfield" --country US --limit 5 --fields status,rank_basis,candidates
 run geocode "Springfield" --country US --prefer population --fields status,city.name,state.name
 
-# postal: the country is required.
+# postal: without --country, every country is tried.
 # Expect: status "matched", kind "postal", city.name "Paris", country.code "FR".
 run postal 75001 --country FR --fields status,kind,city.name,country.code
 

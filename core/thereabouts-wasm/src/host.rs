@@ -28,6 +28,8 @@ extern "C" {
     fn sync_handle(id: u32) -> Result<(), JsValue>;
     #[wasm_bindgen(catch, js_name = readLine)]
     fn read_line() -> Result<String, JsValue>;
+    #[wasm_bindgen(catch, js_name = readLineBytes)]
+    fn read_line_bytes() -> Result<Uint8Array, JsValue>;
     #[wasm_bindgen(js_name = terminalColumns)]
     fn terminal_columns() -> u32;
     #[wasm_bindgen(catch, js_name = stdout)]
@@ -178,6 +180,11 @@ impl thereabouts_cli_core::io::Io for Host {
         let size = value.len();
         line.push_str(&value);
         Ok(size)
+    }
+    fn read_line_bytes(&mut self, line: &mut Vec<u8>) -> io::Result<usize> {
+        let value = read_line_bytes().map_err(failure)?.to_vec();
+        line.extend_from_slice(&value);
+        Ok(value.len())
     }
     fn stdout(&mut self, value: &str) -> io::Result<()> {
         stdout(value).map_err(failure)

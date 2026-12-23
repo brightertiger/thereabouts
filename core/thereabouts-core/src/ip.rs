@@ -2,7 +2,7 @@
 use crate::{
     Result,
     format::{Pack, intervals::Address},
-    result::{Kind, LookupResult, Status},
+    result::{Detail, Kind, LookupResult, Status},
 };
 use std::net::IpAddr;
 /// Parse an address literal; ports, zones and CIDRs are not addresses.
@@ -19,8 +19,9 @@ pub fn parse(value: &str) -> Option<Address> {
 }
 impl Pack {
     /// Resolve one inclusive interval, preserving source point and contextual geography.
-    pub fn ip(&self, value: &str, evidence: bool) -> Result<LookupResult> {
+    pub fn ip(&self, value: &str, detail: impl Into<Detail>) -> Result<LookupResult> {
         self.require_family("ip")?;
+        let detail = detail.into();
         let Some(address) = parse(value) else {
             let mut result = LookupResult::empty(Status::InvalidInput);
             result.kind = Kind::IpRange;
@@ -30,9 +31,9 @@ impl Pack {
             return Ok(result);
         };
         self.forward_result(
-            self.interval_observations(address, evidence)?,
+            self.interval_observations(address, detail)?,
             Kind::IpRange,
-            evidence,
+            detail,
         )
     }
 }

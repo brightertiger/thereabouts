@@ -97,6 +97,8 @@ def test_real_console_mcp_returns_current_result_json(tmp_path: Path) -> None:
                 "ip",
                 "plate",
                 "describe",
+                "info",
+                "lookup_many",
                 "standardize",
                 "nearest",
             }

@@ -2821,6 +2821,9 @@ dependencies = [
 ]
 
 [package.optional-dependencies]
+arrow = [
+    { name = "pyarrow" },
+]
 mcp = [
     { name = "mcp" },
 ]
@@ -2882,9 +2885,10 @@ pipeline = [
 requires-dist = [
     { name = "mcp", marker = "extra == 'mcp'", specifier = ">=2.2,<3" },
     { name = "numpy", specifier = ">=2.0,<3" },
+    { name = "pyarrow", marker = "extra == 'arrow'", specifier = ">=19" },
     { name = "repostal", marker = "extra == 'repostal'", specifier = ">=0.2.0" },
 ]
-provides-extras = ["mcp", "repostal"]
+provides-extras = ["arrow", "mcp", "repostal"]
 
 [package.metadata.requires-dev]
 acquire = [

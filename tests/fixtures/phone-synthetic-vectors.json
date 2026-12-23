@@ -38,7 +38,16 @@
             "cell": null,
             "distance_band": null,
             "candidates": [],
-            "rank_basis": null
+            "rank_basis": null,
+            "record": {
+              "prefix": "1",
+              "scheme": "calling_code",
+              "description": "Published linked prefix",
+              "language": null,
+              "calling_code": "1",
+              "source_rows": 1,
+              "chosen_by": null
+            }
           },
           {
             "status": "matched",
@@ -56,10 +65,28 @@
             "cell": null,
             "distance_band": null,
             "candidates": [],
-            "rank_basis": null
+            "rank_basis": null,
+            "record": {
+              "prefix": "1",
+              "scheme": "calling_code",
+              "description": "Published linked prefix",
+              "language": null,
+              "calling_code": "1",
+              "source_rows": 1,
+              "chosen_by": null
+            }
           }
         ],
-        "rank_basis": "population"
+        "rank_basis": "population",
+        "record": {
+          "prefix": "1",
+          "scheme": "calling_code",
+          "description": "Published linked prefix",
+          "language": null,
+          "calling_code": "1",
+          "source_rows": 1,
+          "chosen_by": null
+        }
       }
     },
     {
@@ -99,7 +126,16 @@
         "cell": null,
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "prefix": "1202",
+          "scheme": "prefix",
+          "description": "Published linked prefix",
+          "language": null,
+          "calling_code": "1",
+          "source_rows": 1,
+          "chosen_by": null
+        }
       }
     },
     {
@@ -126,7 +162,16 @@
         "cell": null,
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "prefix": "120",
+          "scheme": "prefix",
+          "description": "Published linked prefix",
+          "language": null,
+          "calling_code": "1",
+          "source_rows": 1,
+          "chosen_by": null
+        }
       }
     },
     {
@@ -165,7 +210,16 @@
             "cell": null,
             "distance_band": null,
             "candidates": [],
-            "rank_basis": null
+            "rank_basis": null,
+            "record": {
+              "prefix": "1",
+              "scheme": "calling_code",
+              "description": "Published linked prefix",
+              "language": null,
+              "calling_code": "1",
+              "source_rows": 1,
+              "chosen_by": null
+            }
           },
           {
             "status": "matched",
@@ -183,10 +237,28 @@
             "cell": null,
             "distance_band": null,
             "candidates": [],
-            "rank_basis": null
+            "rank_basis": null,
+            "record": {
+              "prefix": "1",
+              "scheme": "calling_code",
+              "description": "Published linked prefix",
+              "language": null,
+              "calling_code": "1",
+              "source_rows": 1,
+              "chosen_by": null
+            }
           }
         ],
-        "rank_basis": "population"
+        "rank_basis": "population",
+        "record": {
+          "prefix": "1",
+          "scheme": "calling_code",
+          "description": "Published linked prefix",
+          "language": null,
+          "calling_code": "1",
+          "source_rows": 1,
+          "chosen_by": null
+        }
       }
     },
     {

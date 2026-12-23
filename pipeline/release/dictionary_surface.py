@@ -161,7 +161,9 @@ def result_shape(repository: Path) -> Row:
     from thereabouts import results
 
     source = repository / "core/thereabouts-core/src/result.rs"
-    names = ["Country", "State", "City", "Point", "DistanceBand", "Evidence"]
+    names = ["Country", "State", "City", "Point", "DistanceBand"]
+    names += [record.__name__ for record in results.RECORDS.values()]
+    names.append("Evidence")
     return {
         "fields": field_docs(results.Result, rust_struct(source, "LookupResult")),
         "objects": {

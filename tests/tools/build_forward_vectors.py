@@ -66,6 +66,7 @@ def main() -> None:
         {"kind": family, "values": [1000], "country": "BE"},
         {"kind": family, "values": ["not-a-code"], "country": "FR"},
         {"kind": family, "values": ["1000"], "country": "BEL"},
+        {"kind": family, "values": ["1000"]},
     ]
     if family == "airports":
         requests = requests[:22] + [

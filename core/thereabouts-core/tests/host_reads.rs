@@ -113,6 +113,26 @@ fn virtual_pack_has_native_results_and_one_open_per_artifact() {
     assert!(source.opens.lock().unwrap().values().all(|n| *n == 1));
 }
 #[test]
+fn only_a_name_lookup_reads_the_city_name_index() {
+    let root = Path::new("/virtual/names");
+    let (native, source) = memory("core-names-sample", root);
+    let core = Pack::open_with(&Reader::new(root, source.clone()), false).unwrap();
+    let reads = || source.live.reads.load(Ordering::SeqCst);
+    let opened = reads();
+    let names = native.manifest.files.iter().filter(|f| f.kind == "names");
+    assert!(names.count() > 0);
+    // Opening reads the headers of the other artifacts, and far less than the index.
+    core.reverse(48.8566, 2.3522, false).unwrap();
+    let reversed = reads();
+    let first = core.geocode("Paris", Options::default()).unwrap();
+    assert_eq!(first, native.geocode("Paris", Options::default()).unwrap());
+    let indexed = reads();
+    assert!(indexed > reversed && reversed >= opened);
+    // Built once: a second lookup of a known miss reads nothing.
+    core.geocode("no such city", Options::default()).unwrap();
+    assert_eq!(reads(), indexed);
+}
+#[test]
 fn standardize_reads_no_places_for_words_that_only_begin_city_names() {
     let root = Path::new("/virtual/names");
     let (native, source) = memory("core-names-sample", root);
@@ -131,6 +151,8 @@ fn standardize_reads_no_places_for_words_that_only_begin_city_names() {
         parts: &[],
     };
     let options = standardize::Options::new("city", 8, None, None).unwrap();
+    // The city-name index is read once, by the first name lookup; only later reads count.
+    core.geocode("no such city", Options::default()).unwrap();
     let before = source.live.reads.load(Ordering::SeqCst);
     let answer = standardize::standardize(&packs, &request, None, &options).unwrap();
     assert!(answer.standard.city.is_none());

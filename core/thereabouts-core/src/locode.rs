@@ -3,12 +3,18 @@ use crate::{
     Result,
     format::Pack,
     forward::{country, normalize_code},
-    result::{Kind, LookupResult, Status},
+    result::{Detail, Kind, LookupResult, Status},
 };
 impl Pack {
     /// Resolve a full LOCODE or a three-character location with an explicit country.
-    pub fn locode(&self, value: &str, hint: Option<&str>, evidence: bool) -> Result<LookupResult> {
+    pub fn locode(
+        &self,
+        value: &str,
+        hint: Option<&str>,
+        detail: impl Into<Detail>,
+    ) -> Result<LookupResult> {
         self.require_family("locode")?;
+        let detail = detail.into();
         let invalid = || {
             let mut result = LookupResult::empty(Status::InvalidInput);
             result.kind = Kind::TradeLocation;
@@ -32,9 +38,9 @@ impl Pack {
             return Ok(invalid());
         }
         self.forward_result(
-            self.observations(&code, evidence)?,
+            self.observations(&code, detail)?,
             Kind::TradeLocation,
-            evidence,
+            detail,
         )
     }
 }

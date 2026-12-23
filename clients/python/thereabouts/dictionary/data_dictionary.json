@@ -37,8 +37,8 @@
         "countries",
         "subdivisions"
       ],
-      "inputs": "A code and the country it belongs to. Codes repeat across countries, so the country is required. Spaces are ignored; hyphens and leading zeros are kept.",
-      "notes": "One code can name several places; the result is then ambiguous with ranked candidates."
+      "inputs": "A code and, when known, the country it belongs to. Codes repeat across countries; without a country every country in the pack is tried. Spaces are ignored; hyphens and leading zeros are kept.",
+      "notes": "One code can name several places, or belong to several countries; the result is then ambiguous with ranked candidates."
     },
     "airports": {
       "answers": "Airport code to airport.",
@@ -280,7 +280,7 @@
     },
     {
       "name": "postal",
-      "description": "Find a postal code in the required source country.\n\nNeeds the postal pack. Spaces are ignored; hyphens and leading zeros are\nkept. A code that names several places is ambiguous: candidates are\nranked by population. A malformed country, such as a country name\ninstead of its two-letter code, is invalid_input.",
+      "description": "Find a postal code in one country, or in every country that uses it.\n\nNeeds the postal pack. Spaces are ignored; hyphens and leading zeros are\nkept. A code that names several places, or that several countries use, is\nambiguous: candidates are ranked by population, which is not a likelihood.\nPass the country when it is known. record holds the source's place name,\naccuracy category and administrative names; when several source rows merge\ninto one answer it is the first by source order (source_rows, chosen_by).\nA malformed country, such as a country name instead of its two-letter\ncode, is invalid_input.",
       "read_only": true,
       "parameters": [
         {
@@ -291,9 +291,17 @@
         },
         {
           "name": "country",
-          "type": "string",
-          "required": true,
-          "description": "Two-letter country code of the postal system"
+          "type": "string or null",
+          "required": false,
+          "description": "Two-letter country code of the postal system; omit to try every country",
+          "default": null
+        },
+        {
+          "name": "limit",
+          "type": "integer or null",
+          "required": false,
+          "description": "Most candidates to return, 1 to 100; default 5 without a country, all with one",
+          "default": null
         },
         {
           "name": "evidence",
@@ -307,7 +315,7 @@
     },
     {
       "name": "airport",
-      "description": "Find an airport by IATA/ICAO or a specified code scheme.\n\nNeeds the airports pack. The point is the airport's own point and the\ncity is the canonical city around it, which can differ from the name in\nthe airport's title. The local scheme needs a country; an unknown scheme\nis invalid_input. A code shared by several airports is ambiguous.",
+      "description": "Find an airport by IATA/ICAO or a specified code scheme.\n\nNeeds the airports pack. The point is the airport's own point and the\ncity is the canonical city around it, which can differ from the name in\nthe airport's title. record holds the airport itself: name, type,\nmunicipality, region, and the code and scheme that matched. The local\nscheme needs a country. A code shared by several airports is ambiguous.",
       "read_only": true,
       "parameters": [
         {
@@ -342,7 +350,7 @@
     },
     {
       "name": "locode",
-      "description": "Find a trade location by its five-character LOCODE.\n\nNeeds the locode pack. Evidence carries the function flags, status and\nremarks. A malformed code or a conflicting country is invalid_input; an\nunknown code is not_found.",
+      "description": "Find a trade location by its five-character LOCODE.\n\nNeeds the locode pack. record holds the location's name and its functions,\nsuch as port, rail_terminal or airport. Evidence adds remarks and dates. A\nmalformed code or a conflicting country is invalid_input; an\nunknown code is not_found.",
       "read_only": true,
       "parameters": [
         {
@@ -370,7 +378,7 @@
     },
     {
       "name": "phone",
-      "description": "Find the longest published prefix of an international E.164 number.\n\nNeeds the phone pack. This is prefix lookup, not subscriber validation.\nA calling code shared by several countries, such as +1, can be\nambiguous with one candidate per country unless country narrows it. A\nnumber without the leading plus is invalid_input.",
+      "description": "Find the longest published prefix of an international E.164 number.\n\nNeeds the phone pack. This is prefix lookup, not subscriber validation.\nA calling code shared by several countries, such as +1, can be\nambiguous with one candidate per country unless country narrows it.\nrecord holds the matched prefix and its published description, usually a\nplace name, in English when there is one. A number without the leading\nplus is invalid_input.",
       "read_only": true,
       "parameters": [
         {
@@ -398,7 +406,7 @@
     },
     {
       "name": "ip",
-      "description": "Find published context for an IPv4 or IPv6 literal.\n\nNeeds the ip pack. The answer is the geolocation provider's location for\nthe interval that contains the address, usually a city centre; it is not\nthe location of the device. An address outside the published intervals, for\nexample a loopback address, is not_found.",
+      "description": "Find published context for an IPv4 or IPv6 literal.\n\nNeeds the ip pack. The answer is the geolocation provider's location for\nthe interval that contains the address, usually a city centre; it is not\nthe location of the device. record holds the interval (ip_start, ip_end)\nand the provider's own city and region text. An address outside the\npublished intervals, for example a loopback address, is not_found.",
       "read_only": true,
       "parameters": [
         {
@@ -454,7 +462,7 @@
     },
     {
       "name": "nearest",
-      "description": "Find the k nearest airports, cities or postal codes to a coordinate.\n\nNeeds the nearest pack. Returns status, kind, origin, rank_basis\n(distance) and items, nearest first; each item has distance_km, point and\none of airport (ident, iata, icao, name, type, municipality, country,\nregion), city (city_id, the same id reverse returns, name, name_en,\ncountry, kind, population) or postal (country, code, place_name, accuracy:\nthe source category, not metres, codes_at_point, other_codes). Postal\ncodes that share one point are one item: code is the primary,\ncodes_at_point counts them all and other_codes lists up to 9 more; k\ncounts points. distance_km is the straight-line\n(great-circle) distance to the source's point, rounded to 0.001 km, not\ntravel distance; a postal point is a GeoNames place point, which several\ncodes can share, not the centre of the area. status is matched with at\nleast one item, not_found when nothing passes the filters within max_km,\nand invalid_input for an out-of-range coordinate, k outside 1 to 50 or\nmax_km not above 0. To start from a postal or airport code, look it up\nfirst and pass its point. reverse never picks a nearest city; this tool\ndoes.",
+      "description": "Find the k nearest airports, cities or postal codes to a coordinate.\n\nNeeds the nearest pack. Returns status, kind, origin, rank_basis\n(distance) and items, nearest first; each item has distance_km, point and\none of airport (ident, iata, icao, name, type, municipality, country,\nregion), city (city_id, the same id reverse returns, name, name_en,\ncountry, kind, population) or postal (country, code, place_name, accuracy:\nthe source category, not metres, codes_at_point, other_codes). Postal\ncodes that share one point are one item: code is the primary,\ncodes_at_point counts them all and other_codes lists up to 9 more; k\ncounts points. distance_km is the straight-line\n(great-circle) distance to the source's point, rounded to 0.001 km, not\ntravel distance; a postal point is a GeoNames place point, which several\ncodes can share, not the centre of the area. status is matched with at\nleast one item, not_found when nothing passes the filters within max_km,\nand invalid_input for an out-of-range coordinate, k outside 1 to 50 or\nmax_km not above 0. To start from a postal or airport code, look it up\nfirst and pass its point. For the one place a coordinate belongs to, use\nreverse; use this for distances or several results.",
       "read_only": true,
       "parameters": [
         {
@@ -523,6 +531,40 @@
           "type": "string or null",
           "required": false,
           "description": "Dataset table name; omit to list every table",
+          "default": null
+        }
+      ],
+      "pack": null
+    },
+    {
+      "name": "info",
+      "description": "Report the installed data packs, their version and the client version.\n\nTakes no arguments and needs no pack. installed lists each pack family\nwith the tools it serves. missing lists the others with the command the\nuser must run to install each. data_version is the release the answers\ncome from; quote it when an answer needs a source. waiting is null, or\nnames another release that is installed but served only after this\nserver restarts.",
+      "read_only": true,
+      "parameters": [],
+      "pack": null
+    },
+    {
+      "name": "lookup_many",
+      "description": "Run one lookup tool over a list of up to 100 items.\n\nNeeds the pack of the chosen verb. Returns rows, one per item in the same\norder, each keyed by the field paths; status is always there, and hint\nwhenever there is one. An ambiguous row adds candidates,\nthe number of candidates that the single tool returns, so limit caps it;\ncall that tool to see them. record paths, such as record.name for an\nairport, name the thing a code stands for. An item with\nmissing, unknown or malformed arguments is an invalid_input row whose\nhint says what to fix, and the other items still run. nearest is not a\nbatch verb, because each of its answers is a list. For more than a few\nhundred places, use SQL over the dataset or the libraries.",
+      "read_only": true,
+      "parameters": [
+        {
+          "name": "verb",
+          "type": "string",
+          "required": true,
+          "description": "The lookup tool to run"
+        },
+        {
+          "name": "items",
+          "type": "array",
+          "required": true,
+          "description": "Up to 100 objects, each holding that tool's own arguments, such as {\"code\": \"75001\", \"country\": \"FR\"}"
+        },
+        {
+          "name": "fields",
+          "type": "array or null",
+          "required": false,
+          "description": "Result paths to return, such as city.name, match, point.lat or record.name; not for standardize. Null means status, country.code, state.name, city.name, timezone and hint",
           "default": null
         }
       ],
@@ -614,6 +656,11 @@
         "name": "hint",
         "type": "string or null",
         "meaning": "Actionable input guidance, emitted only when a query needs correction"
+      },
+      {
+        "name": "record",
+        "type": "AirportRecord or LocodeRecord or PostalRecord or PhoneRecord or IpRecord or null",
+        "meaning": "What was looked up, as its source publishes it: the airport, LOCODE entry, postal place, phone prefix or IP interval. Omitted from JSON when there is none, as for reverse, geocode and plate"
       }
     ],
     "objects": {
@@ -700,6 +747,206 @@
           "name": "at_most_km",
           "type": "number",
           "meaning": "Inclusive upper policy bound in kilometres"
+        }
+      ],
+      "AirportRecord": [
+        {
+          "name": "code",
+          "type": "string",
+          "meaning": "The matched code, normalized"
+        },
+        {
+          "name": "scheme",
+          "type": "string",
+          "meaning": "The code scheme that matched: iata, icao, gps, local or ident"
+        },
+        {
+          "name": "name",
+          "type": "string or null",
+          "meaning": "Airport name"
+        },
+        {
+          "name": "type",
+          "type": "string or null",
+          "meaning": "`OurAirports` type, such as `large_airport` or heliport"
+        },
+        {
+          "name": "municipality",
+          "type": "string or null",
+          "meaning": "Municipality text; it can differ from the canonical city"
+        },
+        {
+          "name": "region",
+          "type": "string or null",
+          "meaning": "Source region code, such as FR-IDF"
+        }
+      ],
+      "LocodeRecord": [
+        {
+          "name": "code",
+          "type": "string",
+          "meaning": "The full five-character code"
+        },
+        {
+          "name": "name",
+          "type": "string or null",
+          "meaning": "Location name"
+        },
+        {
+          "name": "name_ascii",
+          "type": "string or null",
+          "meaning": "Location name without diacritics"
+        },
+        {
+          "name": "function",
+          "type": "string or null",
+          "meaning": "Function flags as published"
+        },
+        {
+          "name": "functions",
+          "type": "array of string",
+          "meaning": "The flags in words: port, `rail_terminal`, `road_terminal`, airport, `postal_exchange_office`, `inland_clearance_depot`, `fixed_transport` or `border_crossing`; empty when unknown"
+        },
+        {
+          "name": "region",
+          "type": "string or null",
+          "meaning": "Source subdivision code, without the country"
+        },
+        {
+          "name": "iata",
+          "type": "string or null",
+          "meaning": "IATA code, published only when it differs from the location part"
+        },
+        {
+          "name": "status",
+          "type": "string or null",
+          "meaning": "UN/LOCODE entry status code"
+        }
+      ],
+      "PostalRecord": [
+        {
+          "name": "country",
+          "type": "string",
+          "meaning": "Two-letter country whose postal system holds the code"
+        },
+        {
+          "name": "code",
+          "type": "string",
+          "meaning": "The matched code, normalized: upper case, without spaces"
+        },
+        {
+          "name": "place_name",
+          "type": "string or null",
+          "meaning": "Source place name"
+        },
+        {
+          "name": "accuracy",
+          "type": "string or null",
+          "meaning": "The source's accuracy category, not metres"
+        },
+        {
+          "name": "admin1_name",
+          "type": "string or null",
+          "meaning": "First-level administrative name in the source"
+        },
+        {
+          "name": "admin1_code",
+          "type": "string or null",
+          "meaning": "First-level administrative code in the source"
+        },
+        {
+          "name": "admin2_name",
+          "type": "string or null",
+          "meaning": "Second-level administrative name in the source"
+        },
+        {
+          "name": "admin2_code",
+          "type": "string or null",
+          "meaning": "Second-level administrative code in the source"
+        },
+        {
+          "name": "admin3_name",
+          "type": "string or null",
+          "meaning": "Third-level administrative name in the source"
+        },
+        {
+          "name": "admin3_code",
+          "type": "string or null",
+          "meaning": "Third-level administrative code in the source"
+        },
+        {
+          "name": "source_rows",
+          "type": "integer",
+          "meaning": "Source rows merged into this answer; this record is the primary one"
+        },
+        {
+          "name": "chosen_by",
+          "type": "string or null",
+          "meaning": "How the primary was chosen when several rows merged: `source_order`, the first row by source and `source_id`, which also gives the point; null for one row"
+        }
+      ],
+      "PhoneRecord": [
+        {
+          "name": "prefix",
+          "type": "string",
+          "meaning": "The matched digits, without the plus"
+        },
+        {
+          "name": "scheme",
+          "type": "string or null",
+          "meaning": "prefix for a geographic prefix, `calling_code` for a country's calling code"
+        },
+        {
+          "name": "description",
+          "type": "string or null",
+          "meaning": "Published description of the prefix, usually a place name"
+        },
+        {
+          "name": "language",
+          "type": "string or null",
+          "meaning": "Language of the description"
+        },
+        {
+          "name": "calling_code",
+          "type": "string or null",
+          "meaning": "Country calling code"
+        },
+        {
+          "name": "source_rows",
+          "type": "integer",
+          "meaning": "Source rows merged into this answer; this record is the primary one"
+        },
+        {
+          "name": "chosen_by",
+          "type": "string or null",
+          "meaning": "How the primary was chosen when several rows merged: english, the first English description, or `source_order`, the first described row by source and `source_id`; null for one row"
+        }
+      ],
+      "IpRecord": [
+        {
+          "name": "ip_start",
+          "type": "string",
+          "meaning": "First address of the interval"
+        },
+        {
+          "name": "ip_end",
+          "type": "string",
+          "meaning": "Last address of the interval, inclusive"
+        },
+        {
+          "name": "country",
+          "type": "string or null",
+          "meaning": "Two-letter country code from the provider"
+        },
+        {
+          "name": "region",
+          "type": "string or null",
+          "meaning": "Region text from the provider"
+        },
+        {
+          "name": "city",
+          "type": "string or null",
+          "meaning": "City text from the provider"
         }
       ],
       "Evidence": [

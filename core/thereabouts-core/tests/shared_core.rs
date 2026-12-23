@@ -7,11 +7,11 @@ fn forward_without_core_and_with_pinned_core() {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../tests/fixtures/packs");
     let pack = Pack::open(&root.join("postal-synthetic"), true).unwrap();
     assert!(!pack.manifest.files.iter().any(|f| f.kind == "catalogue"));
-    let bare = pack.postal("00100", Some("AA"), false).unwrap();
+    let bare = pack.postal("00100", Some("AA"), None, false).unwrap();
     assert!(bare.city.is_none() && bare.timezone.is_none());
     let core = Arc::new(Pack::open(&root.join("core-synthetic"), true).unwrap());
     let pack = pack.with_core(core).unwrap();
-    let rich = pack.postal("00100", Some("AA"), false).unwrap();
+    let rich = pack.postal("00100", Some("AA"), None, false).unwrap();
     assert_eq!(bare.country, rich.country);
     assert_eq!(
         bare.state.as_ref().map(|s| &s.name),

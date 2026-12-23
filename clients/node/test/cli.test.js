@@ -59,7 +59,7 @@ test("every verb has help; bare help, version, fields and invalid flags need no 
     [],
     ["--bogus"],
     ["reverse", "--lat", "1"],
-    ["postal", "75001"],
+    ["postal", "75001", "--limit", "0"],
     ["data", "update"],
     ["ip", "1", "--json", "--csv"],
   ]) {
