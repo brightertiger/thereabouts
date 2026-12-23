@@ -1,5 +1,22 @@
 # Changelog
 
+## Unreleased
+
+- New `timezone` lookup in Python, Node, the CLI and MCP, and an optional standalone
+  `timezone` pack that also covers open water. Without the pack the lookup answers on
+  land from `core`. The pack is not in a data release yet.
+- `reverse` and `from_h3` return `timezones`, every zone at the point, without
+  `evidence`; batch CSV gains `thereabouts_timezones`.
+- Installs show progress, resume dropped downloads, and fall back to the public URL when
+  a token is refused.
+- `data update` upgrades every installed family; `data prune` frees old versions and
+  partial downloads; `info` shows the data's age. `data update --check` reports download
+  and disk size, says when a newer release lacks an installed family, and exits 10 with
+  `--exit-code` when a newer release can be installed.
+- Changed: after the last retry, HTTP 5xx, 408 and 429 during an install exit 2, not 4.
+- Docs: an accuracy and speed page for `geocode` and `plate`, generated from frozen test
+  sets by a repeatable workflow.
+
 ## 0.3.3 — 2026-12-16
 
 - Fix: the npm package now declares `engines.node` as `>=22` (it was `^22 || ^24`). On any
