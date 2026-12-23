@@ -1,6 +1,7 @@
 """Thin boundary tests: lifecycle, discovery, immutable results and columns."""
 
 import json
+import pickle
 import shutil
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
@@ -178,11 +179,16 @@ def test_discovery_exact_command_and_integrity(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setenv("THEREABOUTS_DATA", str(tmp_path))
-    with pytest.raises(
-        DataNotInstalledError, match=r"^thereabouts data install core$"
-    ) as caught:
+    with pytest.raises(DataNotInstalledError) as caught:
         Geocoder()
     assert caught.value.code == "data_not_installed"
+    copy = pickle.loads(pickle.dumps(caught.value))  # As a worker process sends it.
+    for error in (caught.value, copy):
+        assert error.family == "core"
+        assert str(error) == (
+            "core data is not installed. "
+            "Install it once with: thereabouts data install core"
+        )
     digest = sha256(SAMPLE / "manifest.json")
     destination = tmp_path / "packs/core/v-2026.10" / digest
     shutil.copytree(SAMPLE, destination)

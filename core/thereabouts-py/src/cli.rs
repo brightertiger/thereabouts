@@ -87,17 +87,11 @@ fn host_error(py: Python<'_>, error: &PyErr) -> Error {
         .and_then(|v| v.extract::<String>())
         .is_ok_and(|code| code == "data_not_installed")
     {
-        let message = error
+        let family = error
             .value(py)
-            .str()
-            .map(|v| v.to_string())
-            .unwrap_or_default();
-        return Error::Missing(
-            message
-                .strip_prefix("thereabouts data install ")
-                .unwrap_or("core")
-                .into(),
-        );
+            .getattr("family")
+            .and_then(|v| v.extract::<String>());
+        return Error::Missing(family.unwrap_or_else(|_| "core".into()));
     }
     Error::Integrity(error.to_string())
 }

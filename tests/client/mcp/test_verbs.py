@@ -172,7 +172,9 @@ def test_lookup_many_returns_compact_rows_and_a_bad_item_fails_alone() -> None:
             [row] = blank.structured_content["rows"]
             assert row["status"] == "invalid_input" and "place name" in row["hint"]
             upper = await client.call_tool("airport", {"code": "CDG", "scheme": "IATA"})
-            assert upper.structured_content == geo.airport("CDG", scheme="iata").to_dict()
+            assert (
+                upper.structured_content == geo.airport("CDG", scheme="iata").to_dict()
+            )
             unknown = await many("reverse", [{}], fields=["town"])
             assert unknown.is_error and "city.name" in str(unknown.content)
             standard = await many("standardize", [{"text": "48.8566, 2.3522"}])

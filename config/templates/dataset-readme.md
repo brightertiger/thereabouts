@@ -4,6 +4,10 @@ Thereabouts is an offline geocoding database: it relates locations on land and t
 
 This release is an immutable, measured export of completed normalization outputs. Geographic decisions and original observations are retained. {{coverage}} It is intended for search, exploration and offline applications; source coverage and city conventions vary, and these labels do not determine legal boundaries. Binary client packs are distributed separately and are not part of this directory.
 
+## Get the data
+
+{{downloads}}
+
 ## Directory layout
 
 ```text
@@ -23,7 +27,7 @@ Each coalesced cells file contains **one Parquet row group per retained resoluti
 
 Cell `country_id`, `state_id` and `city_id` link to `places.place_id`. The `canonical_cities` table contains eligible city/town anchors that can absorb other settlements; it is not a catalogue of every rural result. Standalone villages and other rural settlements can retain their own place IDs in `city_id`. `places.normalized_city_id` and `place_to_city.city_id` expose the reviewed mapping, including self-mappings and nulls for non-settlements. Source city/municipality strings are retained independently. The selected settlement can differ from the nearest named place or an administrative district. Legacy `city:` ID prefixes do not prove an entity is a city; inspect its `role` and `settlement_kind`.
 
-IDs carry an entity namespace and its source identity: `country:MY` uses the country code, `state:overture:<uuid>` identifies a subdivision derived from Overture, and `city:geonames:<decimal id>` identifies a GeoNames-derived settlement. Other source namespaces and policy-defined IDs also occur; treat the complete string as opaque. IDs are deterministic for unchanged source identities and policy, but are **not guaranteed stable across monthly versions**. Source merges, removals, role changes and reviewed canonicalization can retire or redirect IDs. Store the release version with an ID, and compare `places` and `place_to_city` across versions before joining historical records; a matching name is not an identity guarantee.
+IDs carry an entity namespace and its source identity: `country:MY` uses the country code, `state:overture:<uuid>` identifies a subdivision derived from Overture, and `city:geonames:<decimal id>` identifies a GeoNames-derived settlement. Other source namespaces and policy-defined IDs also occur; treat the complete string as opaque. IDs are deterministic for unchanged source identities and policy, but are **not guaranteed stable across versions**. Source merges, removals, role changes and reviewed canonicalization can retire or redirect IDs. Store the release version with an ID, and compare `places` and `place_to_city` across versions before joining historical records; a matching name is not an identity guarantee.
 
 Method columns explain the evidence or fallback used. `city_method = 'rural_nearest_distant'` is the distant-nearest flag: the policy's distant threshold is {{distant_m}} metres, and its nearest-city cutoff is {{nearest_m}} metres. The full method set is `city_polygon`, `policy_polygon`, `urban_allocation`, `town_radius`, `rural_polygon`, `rural_nearest`, `rural_nearest_distant`, or null. Town radius is disabled in this snapshot; consult the exact policy in `manifest.json`. Null city means no qualifying assignment. An identifier lookup with `link_status = 'ambiguous'` preserves candidates in `place_ids`; `place_id` is populated only for a unique match. Spatial observations keep `cell_status` and nullable `country_disagrees`, so source disagreement is visible rather than silently corrected. Every place reference resolves to a `places` row: assembly refuses a dangling reference, as the client pack writer does.
 
@@ -136,7 +140,7 @@ print(frame.iloc[0][["country_id", "state_id", "city_id", "city_method"]].to_dic
 
 ## Versions and integrity
 
-Versions use `YYYY.MM[.patch]`: the monthly release and, when required, a positive patch number. A published version is immutable. `CHANGES.md` compares each table's logical digest and row count with the previous version. `content.json` hashes logical values and duplicate counts independently of partitioning, row order, Parquet metadata and compression. It covers every table except `blocks`, which indexes the packaging of `cells`. A packaging change can change file SHA256 without changing the logical digest.
+Versions use `YYYY.MM[.patch]`: the year and month of the release and, when required, a positive patch number. A published version is immutable, and there is no fixed release schedule. `CHANGES.md` compares each table's logical digest and row count with the previous version. `content.json` hashes logical values and duplicate counts independently of partitioning, row order, Parquet metadata and compression. It covers every table except `blocks`, which indexes the packaging of `cells`. A packaging change can change file SHA256 without changing the logical digest.
 
 Before using a downloaded release, verify every `manifest.json.files` entry by its byte size and SHA256; every Parquet entry also has its row count. The manifest itself is committed by the publication's `dataset/{{version}}/_SUCCESS` receipt (the same receipt is written to `packs/{{version}}/_SUCCESS`), written only after every dataset and requested pack object verifies. A directory without that remote receipt may be an incomplete upload. Locally assembled datasets are complete when their verified `manifest.json` is present. SHA256 detects corruption; it is not an authenticity signature.
 

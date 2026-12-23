@@ -32,6 +32,8 @@ a plate result is format evidence, not a vehicle register. A `nearest` distance
 is straight-line, not travel distance; see
 [find the nearest airport, city or postal code](docs/guides/nearest-airport-city-postal-code.md).
 
+Comparing libraries? See [Thereabouts compared with reverse_geocoder, geopy and timezonefinder](docs/guides/reverse-geocoder-alternatives.md).
+
 ## Install
 
 ~~~sh
@@ -46,7 +48,7 @@ is bundled: you install data explicitly, and no lookup ever downloads anything.
 ## Install data
 
 ~~~sh
-thereabouts data install core postal airports
+thereabouts data install core postal airports nearest
 thereabouts data list
 ~~~
 
@@ -145,8 +147,8 @@ browse its tools and quality score, and in the official MCP registry as
 
 The same data is available as versioned Parquet tables (places, cells, names,
 postal codes, airports, IP ranges and more) with provenance and licence notices,
-restored by `thereabouts data install dataset` or read straight from the
-release. See the [dataset guide](docs/dataset/README.md) and the
+restored by `thereabouts data install dataset` or downloaded as one zip per table
+from the release. See the [dataset guide](docs/dataset/README.md) and the
 [data dictionary](docs/dataset/DATA_DICTIONARY.md).
 
 ## Tutorials
@@ -172,7 +174,8 @@ The clients are on [PyPI](https://pypi.org/project/thereabouts/)
 (`npm install thereabouts`). Dataset and packs release
 2026.10 is published on this repository's
 [GitHub Releases](https://github.com/brightertiger/thereabouts/releases), where
-`thereabouts data install` finds it. Releases are monthly. To build from source,
+`thereabouts data install` finds it. It was published on
+11 October 2026; there is no fixed schedule for the next one. To build from source,
 see [the contributing guide](.github/CONTRIBUTING.md).
 
 ## Roadmap

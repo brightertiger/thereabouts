@@ -342,8 +342,8 @@ area, and several codes can share one point). It is not travel distance. See
 | 6 | Resource limit: the process ran out of file descriptors (EMFILE/ENFILE) |
 | 70 | Internal error: a library invariant failed (for example a poisoned lock); a bug to report, never pack damage |
 
-Missing-data diagnostics are the exact command
-thereabouts data install core, or the required forward family name. Human
+Missing-data diagnostics name the required family and end with the exact
+command, such as thereabouts data install core (npx thereabouts in Node). Human
 prompts and diagnostics go to stderr. Result output goes to stdout. An
 interactive removal asks for confirmation; non-interactive removal requires
 --yes. --no-input never implies consent. A declined prompt exits 2. Remove
@@ -679,8 +679,10 @@ it never performs DNS or HTTP. Missing input files are usage/environment errors
 thereabouts data verify --full, and remove/reinstall commands (exit 4).
 
 Missing data exits 3 with a short sentence on stderr followed by the exact
-install command alone on the last line. Library exception messages remain the
-exact command.
+install command alone on the last line. Library exceptions say the same in one
+sentence, such as "nearest data is not installed. Install it once with:
+thereabouts data install nearest" (`npx thereabouts` in Node), and carry the
+family in their `family` attribute.
 
 Bare invocation writes help to stderr and exits 2. Explicit --help writes to
 stdout and exits 0. Help shows the one-value and file forms separately.

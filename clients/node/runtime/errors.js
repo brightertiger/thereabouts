@@ -7,7 +7,10 @@ export class ThereaboutsError extends Error {
 }
 export class DataNotInstalledError extends ThereaboutsError {
   constructor(family = "core") {
-    super(`thereabouts data install ${family}`, "data_not_installed");
+    super(
+      `${family} data is not installed. Install it once with: npx thereabouts data install ${family}`,
+      "data_not_installed",
+    );
     this.family = family;
     this.exitCode = 3;
   }

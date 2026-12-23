@@ -73,7 +73,8 @@ with Geocoder() as geo:
 ~~~
 
 It returns dictionary-encoded string columns, fixed-width numeric arrays and
-validity masks, with candidates omitted. Open the `Geocoder` once and reuse it
+validity masks, with candidates omitted. A missing string has the code `-1`; see
+[batches](../clients/python.md#batches) for how to decode it. Open the `Geocoder` once and reuse it
 across a batch rather than opening it per point.
 
 ## What it covers and what it does not

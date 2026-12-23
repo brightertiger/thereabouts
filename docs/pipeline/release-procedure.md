@@ -2,7 +2,7 @@
 
 This procedure is for the owner after reviewing the pipeline changes and merging
 the client writer. It preserves the completed workspace, builds a new immutable
-monthly version, validates it in staging, and then publishes that exact version.
+version, validates it in staging, and then publishes that exact version.
 The commands below were written for future execution. No VM was provisioned, no
 real migration was applied, and no cloud upload was made during this task.
 
@@ -10,8 +10,8 @@ The measured development sample is an Apple M2 with 8 GiB RAM. The release proof
 contains Malaysia/Singapore catalogues and three spatial blocks, not a world
 release: 181,548 rows, 14 tables and 8,802,046 bytes. Its three reader examples and
 local/memory publication tests passed. See
-[PIPELINE_RELEASE_MEASUREMENTS.json](https://github.com/brightertiger/thereabouts/blob/main/tests/benchmarks/measurements/PIPELINE_RELEASE_MEASUREMENTS.json) and the
-[dataset README](../dataset/README.md). VM capacity and cloud throughput have not been
+[PIPELINE_RELEASE_MEASUREMENTS.json](https://github.com/brightertiger/thereabouts/blob/main/tests/benchmarks/measurements/PIPELINE_RELEASE_MEASUREMENTS.json).
+The [dataset README](../dataset/README.md) shows the world release's figures. VM capacity and cloud throughput have not been
 measured.
 
 ## Finish the merge prerequisites
@@ -164,7 +164,9 @@ export PIPELINE_WORKSPACE_LIMIT
 The runtime still checks actual free space and pauses under pressure. The scalar
 allowance does not reserve the entire disk or override the 5 GB floor.
 
-## Monthly procedure
+## Release steps
+
+There is no fixed release schedule.
 
 Keep the previous release locally for `CHANGES.md` and its verification. Choose a
 new `YYYY.MM` version, or a positive `.patch` suffix for a corrected release; never
@@ -188,7 +190,7 @@ plan_status=0
   release.enabled=true "release.version='$PIPELINE_VERSION'" \
   "release.previous_version='$PIPELINE_PREVIOUS'" \
   "resources.max_workspace=$PIPELINE_WORKSPACE_LIMIT" \
-  "storage.s3_release=$PIPELINE_STAGING" --report .cache/pipeline/monthly-plan.json \
+  "storage.s3_release=$PIPELINE_STAGING" --report .cache/pipeline/release-plan.json \
   || plan_status=$?
 [ "$plan_status" -le 1 ] || exit "$plan_status"
 # Exit 1 means the plan contains expected work; inspect its explanations.

@@ -27,8 +27,7 @@ IP addresses and vehicle plates. Everything runs offline against installed packs
    ```
 
    Use `--data-dir ./store` (or set `THEREABOUTS_DATA`) to keep the packs in a directory of
-   your choice, and `--from DIR_OR_URL` for a local release. While the repository is private,
-   set `THEREABOUTS_RELEASE_TOKEN` or `GITHUB_TOKEN`.
+   your choice, and `--from DIR_OR_URL` for a local release. No token is needed.
 3. Check with `thereabouts data list`. A script whose pack is missing prints the exact
    install command and skips that family.
 

@@ -8,19 +8,19 @@ mandatory dependency. The code is MIT licensed; the embedded ISO 3166 table is L
 
 ~~~sh
 pip install thereabouts            # add the MCP server with: pip install "thereabouts[mcp]"
-thereabouts data install core postal airports
+thereabouts data install core postal airports locode phone ip plates
 ~~~
 
 No data is bundled. `data install` reads the project's GitHub releases by
 default (public, no token needed), or an explicit local release directory or URL with `--from`;
 `data install dataset` restores the Parquet dataset. Opening and querying never
-download data. The families are core, postal, airports, locode, phone, ip and
-plates; core is the largest (about 460 MB to download).
+download data. The families are core, postal, airports, locode, phone, ip,
+plates and nearest; install only the ones you use. core is the largest (about 460 MB to download).
 
 ~~~python
 from thereabouts import Geocoder
 
-with Geocoder(data_dir="./store") as geo:
+with Geocoder() as geo:
     result = geo.reverse(lat=48.8566, lon=2.3522)
     print(result.to_dict())
     print(geo.from_h3("881fb46625fffff"))
@@ -43,8 +43,9 @@ prefer="population" explicitly selects the population ranking.
 reverse_many accepts mappings with lat/lon or objects with those attributes,
 yielding results in order. It rejects bare coordinate pairs.
 reverse_columns(lat, lon) accepts NumPy arrays and returns dictionary-encoded
-string columns, fixed-width numeric arrays and validity masks. Candidates are
-omitted from columnar output; reverse never has candidates.
+string columns, fixed-width numeric arrays and validity masks. A missing string
+has the code -1, never a category. Candidates are omitted
+from columnar output; reverse never has candidates.
 
 Geocoder("/path/to/pack") opens one pack. Geocoder(packs={"core": "...",
 "postal": "..."}) selects explicit packs; verify=True requests full verification.

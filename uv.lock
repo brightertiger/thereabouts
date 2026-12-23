@@ -2883,8 +2883,8 @@ pipeline = [
 
 [package.metadata]
 requires-dist = [
-    { name = "mcp", marker = "extra == 'mcp'", specifier = "==2.2.0" },
-    { name = "numpy", specifier = ">=2.0,<2.4" },
+    { name = "mcp", marker = "extra == 'mcp'", specifier = ">=2.2,<3" },
+    { name = "numpy", specifier = ">=2.0,<3" },
     { name = "pyarrow", marker = "extra == 'arrow'", specifier = ">=19" },
     { name = "repostal", marker = "extra == 'repostal'", specifier = ">=0.2.0" },
 ]
@@ -2906,7 +2906,7 @@ dev = [
     { name = "gcsfs", specifier = ">=2026.10.0" },
     { name = "h3", specifier = ">=4.3,<5" },
     { name = "maturin", specifier = ">=1.9,<2" },
-    { name = "mcp", specifier = "==2.2.0" },
+    { name = "mcp", specifier = ">=2.2,<3" },
     { name = "mypy", specifier = ">=1.15,<2" },
     { name = "omegaconf", specifier = "==2.3.0" },
     { name = "platformdirs", specifier = ">=4,<5" },

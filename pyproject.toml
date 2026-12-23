@@ -19,11 +19,11 @@ keywords = [
     "postal-codes", "ip-geolocation", "airports", "rust", "mcp",
     "offline-geocoding", "geocoder", "reverse-geocoder", "timezone-lookup", "mcp-server",
 ]
-dependencies = ["numpy>=2.0,<2.4"]
+dependencies = ["numpy>=2.0,<3"]
 
 [project.optional-dependencies]
 arrow = ["pyarrow>=19"]
-mcp = ["mcp==2.2.0"]
+mcp = ["mcp>=2.2,<3"]
 repostal = ["repostal>=0.2.0"]
 
 [project.urls]
@@ -50,7 +50,7 @@ dev = [
     { include-group = "pipeline" },
     "types-PyYAML",
     "types-psutil>=7,<8",
-    "mcp==2.2.0",
+    "mcp>=2.2,<3",
     "maturin>=1.9,<2",
     "platformdirs>=4,<5",
     "pytest>=8,<10",

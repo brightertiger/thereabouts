@@ -41,7 +41,7 @@ export async function run(argv, io = systemIo()) {
     }
     if (error instanceof DataNotInstalledError) {
       io.stderr(
-        `${error.family} data is not installed. Install it with:\nthereabouts data install ${error.family}\n`,
+        `${error.family} data is not installed. Install it with:\nnpx thereabouts data install ${error.family}\n`,
       );
       return 3;
     }

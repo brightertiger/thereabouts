@@ -23,7 +23,14 @@ use thereabouts_core::{
 use thereabouts_writer as writer;
 
 fn error(py: Python<'_>, error: &Error) -> PyErr {
-    coded_error(py, error.code(), &error.to_string())
+    match error {
+        Error::Missing => missing_data(py, "core"),
+        error => coded_error(py, error.code(), &error.to_string()),
+    }
+}
+/// `DataNotInstalledError` takes the family and writes its own message.
+fn missing_data(py: Python<'_>, family: &str) -> PyErr {
+    coded_error(py, "data_not_installed", family)
 }
 /// Raise the `thereabouts.errors` class the core's kind table names for this code.
 fn coded_error(py: Python<'_>, code: &str, message: &str) -> PyErr {

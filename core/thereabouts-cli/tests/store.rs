@@ -159,7 +159,7 @@ fn install_verify_discover_remove_and_lock() {
     store::remove(&root, "phone").unwrap();
     assert_eq!(
         store::installed(&root, "phone").unwrap_err().to_string(),
-        "thereabouts data install phone"
+        "phone data is not installed. Install it once with: thereabouts data install phone"
     );
 }
 struct Interrupted {

@@ -186,8 +186,9 @@ benchmark. The table above states only what their own documentation says.
   geocoders, and its answers follow the data of the one you pick.
 - **You are on Python older than 3.11.** Thereabouts needs 3.11 or later.
   geopy supports 3.8 and later, and the reverse_geocoder README says Python 2 and 3.
-- **You need the newest map data on every call.** Thereabouts data changes with
-  each monthly release, and you install it yourself.
+- **You need the newest map data on every call.** Thereabouts data changes only
+  with a new data release, and you install it yourself. The current one, 2026.10,
+  was published on 11 October 2026; there is no fixed schedule.
 
 ## The same lookup in each tool
 

@@ -6,7 +6,9 @@ description: Canonical places, H3 reverse lookup and source code observations.
 contact: 'Ujjwal Rao (brightertiger), https://github.com/brightertiger/thereabouts/issues'
 citation: 'Rao, U. (2026). Thereabouts offline geocoding dataset. https://github.com/brightertiger/thereabouts'
 documentation: 'https://github.com/brightertiger/thereabouts/blob/main/docs/dataset/README.md'
-update_frequency: Monthly
+# The page each dataset-<table>.zip hangs from; {version} is the release version.
+downloads: 'https://github.com/brightertiger/thereabouts/releases/download/v{version}'
+update_frequency: No fixed schedule
 region: "OWNER DECISION: release bucket region"
 # AWS Open Data Registry: an organisation, not an individual.
 managed_by: '[Thereabouts project](https://github.com/brightertiger/thereabouts)'
@@ -55,8 +57,9 @@ dataset:
         'IC': 'ES'
     excluded_places: {}
 packs:
-  # Optional: nearest (standalone, no core pin); add it to this list to build it.
-  families: [core, postal, airports, locode, phone, ip, plates]
+  # Clients update to the newest version that has every installed family, so a
+  # release that omits one strands its users. nearest is standalone (no core pin).
+  families: [core, postal, airports, locode, phone, ip, plates, nearest]
 # Every pack is opened by the real reader in a child process at this open-file
 # limit and checked against seeded samples of the dataset before it is archived.
 acceptance:

@@ -369,7 +369,7 @@ SHA-256 and whole-pack structural verification are opt-in at open
 `verify_pack` always checks every hash, every record and catalogue ordering
 across shard boundaries. Default opening does not promise detection of damage
 in unused payloads. Neither lookup nor verification performs network I/O. Missing store installations raise `data_not_installed` with message
-`thereabouts data install core`. A missing explicit directory raises
+`core data is not installed. Install it once with: thereabouts data install core`. A missing explicit directory raises
 `pack_not_found` and includes the path. Writer inputs raise
 `writer_input_error` (Python `WriterInputError`, a `ValueError` subclass); staging
 IO failures use `writer_error`. A stale stage names the directory to remove

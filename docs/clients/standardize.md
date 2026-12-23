@@ -287,7 +287,9 @@ against the name's other readings as above.
 - Text within the length limit can still be slow. Many one-letter words (a
   string like "C C C ..." of 256 characters) can take seconds in the parser-free
   rules, 5 to 23 s in our worst cases, and 64 one-letter parts take 1 to 2 s with
-  a parser. Ordinary text takes under 0.3 s.
+  a parser. Ordinary text takes under 0.3 s. These figures predate the change that
+  skips prefix and fuzzy scans whose matches are discarded (#22), and are being
+  re-measured.
 - The command line takes one text per call; use a library for batches.
 - The Node parser needs a platform that ONNX Runtime supports (Linux x64 and
   arm64 with glibc, macOS arm64, Windows x64 and arm64) and about 650 MB of

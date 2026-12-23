@@ -100,8 +100,7 @@ impl Read for Input<'_, '_> {
                 }
                 // A cell is quoted only if it starts with a quote; doubled quotes cancel.
                 if self.quoted || line.starts_with(b"\"") {
-                    let quotes = line.iter().filter(|b| **b == b'"').count();
-                    self.quoted ^= quotes % 2 == 1;
+                    self.quoted = line.iter().fold(self.quoted, |open, b| open ^ (*b == b'"'));
                 }
             }
             self.pending = Cursor::new(line);

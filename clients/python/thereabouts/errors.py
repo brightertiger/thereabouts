@@ -8,9 +8,20 @@ class GeocoderError(Exception):
 
 
 class DataNotInstalledError(GeocoderError):
-    """No core pack is installed in the selected store."""
+    """The pack a lookup needs is not installed; `family` names it."""
 
     code = "data_not_installed"
+
+    def __init__(self, family: str = "core") -> None:
+        super().__init__(
+            f"{family} data is not installed. "
+            f"Install it once with: thereabouts data install {family}"
+        )
+        self.family = family
+
+    def __reduce__(self) -> tuple[type["DataNotInstalledError"], tuple[str]]:
+        # The default would rebuild the error from its message, not its family.
+        return type(self), (self.family,)
 
 
 class ClosedGeocoderError(GeocoderError):

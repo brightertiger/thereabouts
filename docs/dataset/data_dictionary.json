@@ -1262,7 +1262,7 @@
       },
       {
         "code": "data_not_installed",
-        "meaning": "No core pack is installed in the selected store"
+        "meaning": "The pack a lookup needs is not installed; `family` names it"
       },
       {
         "code": "geocoder_error",
