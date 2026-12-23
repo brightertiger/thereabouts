@@ -1,5 +1,22 @@
 # Changelog
 
+## Unreleased
+
+- Postal, airport, LOCODE, phone and IP matches and candidates carry `record`, the thing
+  the code names (for an airport: its name, type, municipality and codes). `evidence` is
+  unchanged.
+- `postal` works without a country and takes `limit`. A missing country is no longer
+  `invalid_input`: one hit is `matched`, several are `ambiguous` with candidates.
+- Opening `core` no longer loads the city-name index; the first `geocode` or
+  `standardize` does.
+- CLI: every lookup verb and `nearest` read CSV or NDJSON files (`--input FILE`), with
+  column flags for the main input and its context. `--lat-col` and `--lon-col` also name
+  NDJSON keys. In Node, a batch row that is not valid UTF-8 now fails alone.
+- MCP: `info` reports installed packs and the data version; `lookup_many` looks up to
+  100 items in one call. `scheme` and `prefer` list their allowed values; other values
+  now fail the argument check instead of returning `invalid_input`.
+- Python: `reverse_table` returns a PyArrow table with real nulls (`thereabouts[arrow]`).
+
 ## 0.3.3 — 2026-12-16
 
 - Fix: the npm package now declares `engines.node` as `>=22` (it was `^22 || ^24`). On any
