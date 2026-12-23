@@ -9,6 +9,7 @@ thereabouts data install core postal airports     # see data-install.md
 ~~~
 
 Add the MCP server with `pip install "thereabouts[mcp]"`; see [mcp.md](mcp.md).
+Add [Arrow tables](#arrow-tables) with `pip install "thereabouts[arrow]"`.
 
 ## Open a geocoder
 
@@ -191,6 +192,35 @@ attributes, and rejects bare coordinate pairs. `reverse_columns` returns
 dictionary-encoded string columns, fixed-width numeric arrays and validity masks;
 candidates are omitted. Forward verbs have `*_columns` forms, such as
 `postal_columns` and `ip_columns`.
+
+### Arrow tables
+
+`reverse_table` returns the same columns as a `pyarrow.Table` with real nulls,
+which pandas, Polars and DuckDB all read. It needs PyArrow:
+`pip install "thereabouts[arrow]"`.
+
+~~~python
+table = geo.reverse_table(
+    [48.8566, 19.0, None],
+    [2.3522, 72.6, None],
+    columns=["status", "country_code", "city_name", "timezone"],
+)
+~~~
+
+`lat` and `lon` can be lists, or NumPy, pandas, Polars or Arrow columns of
+numbers. There is one output row per input row, in order. A row whose `lat` or
+`lon` is null or NaN is null in every column, `status` included; an
+out-of-range coordinate has status `invalid_input`. `columns` picks and orders
+the output, by default all of:
+
+- text: `status`, `kind`, `match`, `country_code`, `country_code3`,
+  `country_name`, `state_code`, `state_name`, `city_id`, `city_name`,
+  `city_name_en`, `city_kind`, `timezone`, `cell`, `rank_basis`, `hint`
+- numbers: `point_lat`, `point_lon`, `city_point_lat`, `city_point_lon`,
+  `distance_band_greater_than_km`, `distance_band_at_most_km`, `city_population`
+
+An unknown name raises `ValueError` before any lookup. See the
+[pandas, Polars and DuckDB examples](../guides/reverse-geocode-pandas-dataframe.md#one-table-for-pandas-polars-and-duckdb).
 
 ## Errors
 
