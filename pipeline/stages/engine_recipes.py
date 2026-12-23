@@ -79,6 +79,7 @@ def geographic_recipes(ctx: Context, geography: Geography) -> list[Recipe]:
     reconciled = {("reconcile", "country/" + cc) for cc in codes}
     qualities = {("reconcile", "quality/" + cc) for cc in codes}
     land = ("reconcile", "land/world")
+    urban = ("normalize", settings.urban_source)
     normalize = {
         ("normalize", name)
         for name in ctx.config.engines.reconcile_sources
@@ -112,12 +113,12 @@ def geographic_recipes(ctx: Context, geography: Geography) -> list[Recipe]:
         add(
             "cities",
             "country/" + cc,
-            {("reconcile", "country/" + cc), ("normalize", settings.urban_source)},
+            {("reconcile", "country/" + cc), urban},
         )
         add(
             "cities",
             "mapping/" + cc,
-            {("cities", "country/" + cc), ("reconcile", "country/" + cc)},
+            {("cities", "country/" + cc), ("reconcile", "country/" + cc), urban},
         )
     add(
         "cells",
@@ -138,7 +139,8 @@ def geographic_recipes(ctx: Context, geography: Geography) -> list[Recipe]:
     add(
         "evaluate",
         "pilot",
-        {("cities", "manifest/current"), ("cells", "snapshot/current")},
+        reconciled
+        | {land, urban, ("cities", "manifest/current"), ("cells", "snapshot/current")},
     )
     gate = ("evaluate", "pilot")
     for block, countries in blocks.items():
@@ -148,7 +150,7 @@ def geographic_recipes(ctx: Context, geography: Geography) -> list[Recipe]:
             {
                 ("cells", "block/" + block),
                 land,
-                ("normalize", settings.urban_source),
+                urban,
                 gate,
             }
             | {
@@ -177,7 +179,12 @@ def geographic_recipes(ctx: Context, geography: Geography) -> list[Recipe]:
                 if cc in countries
                 for stage in ("cells", "normalize_cells")
             }
-            | {("cities", "country/" + cc), ("reconcile", "country/" + cc), gate},
+            | {
+                ("cities", "country/" + cc),
+                ("reconcile", "country/" + cc),
+                urban,
+                gate,
+            },
         )
     return recipes
 
