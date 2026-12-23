@@ -1,0 +1,128 @@
+id,split,kind,plate,country
+plate-198472962-c2b1f43c,holdout,caption,N-NN203,DE
+plate-40378059-7d8e0557,development,caption,LR630,FJ
+plate-40378060-deac5fe2,holdout,caption,Naviti,FJ
+plate-40378058-49beca81,development,caption,S,FJ
+plate-172603195-bc2a9f2e,holdout,caption,HC-313,FJ
+plate-171631247-ff9c9be5,holdout,caption,MA-001A,FJ
+plate-171632116-21a335bf,holdout,caption,001-A,FJ
+plate-40920628-b3626ed9,development,caption,VU52 BWO,GB
+plate-70945783-312eac42,development,caption,AK4,GB
+plate-174624649-2eaff8c7,development,caption,KCT160T,KE
+plate-2719713-ca1ac13c,development,caption,AE•170 HJ,IT
+plate-17634306-f8c41361,holdout,caption,AR•185 DW,IT
+plate-26311482-09af41c5,development,caption,BA•319 HT,IT
+plate-7115895-0a28caac,development,caption,BE•705 WT,IT
+plate-19875170-5c85a001,development,caption,BF•146 ZM,IT
+plate-2719742-4f31eb54,development,caption,BG•122 SN,IT
+plate-15332053-15045609,holdout,caption,BZ•360624,IT
+plate-202503-87170dc9,development,caption,CM•844CA,IT
+plate-2393556-b5c18290,development,caption,CZ•898 NF,IT
+plate-18209564-7e39746c,development,caption,DB•597 DK,IT
+plate-39302671-956b8521,development,caption,FI G81353,IT
+plate-5045119-951ee40e,development,caption,05-GJV-1,NL
+plate-67751823-a3cf21ed,holdout,caption,08-54-UB,NL
+plate-67751824-80d41c9d,holdout,caption,1-VDD-78,NL
+plate-35146111-9b41eb57,development,caption,ZZ-59-77,NL
+plate-68357201-ee475853,holdout,caption,17-MG-JJ,NL
+plate-49308089-a17c1ddc,development,caption,92-RKH-3,NL
+plate-37748932-17172580,development,caption,KN-56-PY,NL
+plate-174619865-3f79c34f,development,caption,21-TA-51,NL
+plate-26617984-adc3e5a5,development,caption,31-CD-06,NL
+plate-26388886-e15e2f49,development,caption,37RGT-9,NL
+plate-44934346-2e7c5b61,development,caption,4 - VDP - 70,NL
+plate-68357200-57d54797,development,caption,4-KSK-02,NL
+plate-22543291-38e237c7,development,caption,46-GZB-8,NL
+plate-68357199-bbe775bf,development,caption,51-NRV-3,NL
+plate-68299574-98f1e6b2,development,caption,88-XD-VV,NL
+plate-128688802-ff7d0ddf,development,caption,HKA 002,SE
+plate-5188284-83ed16d4,development,caption,twa803,SE
+plate-40920544-5a987c43,development,caption,PXO755,SE
+plate-71217807-2f4cd5d1,holdout,caption,SJG5465D,SG
+plate-70511508-afb46625,development,caption,SFB169R,SG
+plate-52697803-379f77d8,development,caption,SDX7H,SG
+plate-8534987-fdbb13f1,holdout,caption,EF 5841R,SG
+plate-8535035-38d8c5b4,development,caption,SCN 5069K,SG
+plate-17633714-9cb93b1c,development,caption,SCF 6045P,SG
+plate-19919839-3e15ec51,holdout,caption,27549 أ 34,MA
+plate-31782908-6a1b4616,holdout,caption,34207 أ 34,MA
+plate-86201728-0e128927,development,caption,52418 أ 34,MA
+plate-113295682-d0e5b747,development,caption,62407-A-34,MA
+plate-113295681-6bbeed63,development,caption,8084-B-59,MA
+plate-17800104-6e307026,development,caption,22A95110,IR
+plate-161418933-5ace5f77,holdout,caption,CC-002,PG
+plate-161419379-41792351,development,caption,123-ABC,PG
+plate-161340102-c48611d6,development,caption,AA-582,PG
+plate-161340161-bacd49e6,development,caption,AR-000,PG
+plate-161341123-6c9e9357,holdout,caption,TR-4674,PG
+plate-161417117-15268a86,development,caption,ZPD-304,PG
+plate-161419432-86d345a4,development,caption,IPI-237,PG
+plate-161417933-ed6d11f8,development,caption,PAG-874,PG
+plate-161341189-60a05f46,development,caption,TR-5601,PG
+plate-161418977-e3253fcb,holdout,caption,DC-2000,PG
+plate-177332684-ae6d134b,development,caption,HO 0101 OH,UA
+plate-83592604-13683010,development,caption,B8ASG,NZ
+plate-17651310-28a9e087,development,caption,ZHN♦070,AU
+plate-2866733-4ea3b7fc,development,caption,LK0917,CO
+plate-67482637-706a7054,development,caption,AGH 430,CO
+plate-17641721-c1ee2fd3,development,caption,D-29740,CO
+plate-67712492-41c813e0,development,caption,35-RA-3Z,MX
+plate-67712475-dae3c2f3,development,caption,876-JV-2,MX
+plate-187930347-38d3eb40,development,caption,29-80-CC,MY
+plate-17548353-80c98667,development,caption,R019A,MY
+plate-17505987-11b4e0fa,development,caption,P123S,MY
+plate-33010486-3a834ec9,development,photo,WKP 2865,MY
+plate-9512280-741f505c,development,photo,WQT 4120,MY
+plate-9490963-fdbc9ce3,development,photo,MAR 5052,MY
+plate-9490659-8cf02ede,development,photo,PC 3938,MY
+plate-9490989-7e0c3f14,development,photo,AFL 163,MY
+plate-72236307-47b73c7e,holdout,photo,KPH 123,KE
+plate-99334443-51dab171,development,photo,BJ185-KUJ,NG
+plate-99334325-b2cf5af5,holdout,photo,LSD-441EH,NG
+plate-99334263-6a6ff885,development,photo,GGU-141SM,NG
+plate-88493475-5d31bd49,development,photo,M 17-GR 3821,GH
+plate-34608501-8bd2d0f6,development,photo,GV 215 X,GH
+plate-38911278-1c02c8c7,development,photo,GT 161 A,GH
+plate-61391657-f90379ed,holdout,photo,ND 7081,ZA
+plate-25847406-f204ea81,development,photo,BW 95 BV GP,ZA
+plate-48300969-635c545a,holdout,photo,CH-03-9359,IN
+plate-15287369-3599afd4,development,photo,GA02 T 4691,IN
+plate-15287388-b040e118,development,photo,MH-09 S-2112,IN
+plate-84080599-94834f99,development,photo,DL 1V B 1008,IN
+plate-43428151-3c7bace6,holdout,photo,N 6796 NM,ID
+plate-120276480-5435b82c,holdout,photo,KT 1840 LI,ID
+plate-38218295-1ed40f2d,development,photo,AB 1895 KA,ID
+plate-129604814-eead2be5,development,photo,粤S·Q4G25,CN
+plate-37392677-d3b789da,development,photo,品川399 さ46-49,JP
+plate-46268695-30662375,development,photo,宮城199 さ46-49,JP
+plate-74565857-6268b611,development,photo,練馬480 れ51-14,JP
+plate-74565863-89da9309,development,photo,台東区 さ42-51,JP
+plate-164798080-39112bf8,holdout,photo,61K-424.94,VN
+plate-167846529-01f376b4,development,photo,82-B1 671.76,VN
+plate-167849296-7ffe50f4,holdout,photo,66-F1 876.56,VN
+plate-162240998-ac6b4572,development,photo,1กฎ 855,TH
+plate-162241214-72642d27,development,photo,1กฐ 2933,TH
+plate-49068518-248a1da1,development,photo,30-1647,TH
+plate-95458092-94f20bf2,development,photo,34 EP 4000,TR
+plate-1588054-126b8258,development,photo,34 VZ 7387,TR
+plate-50388187-f1e00cef,development,photo,48 TM 3013,TR
+plate-141123606-bca68553,holdout,photo,۲۷ ج ۸۹۳ ۹۹,IR
+plate-18909993-3c00e631,development,photo,AA 19916,IR
+plate-12655196-e2a3bf6d,development,photo,۳۳ ب ۸۶۵,IR
+plate-147682886-4679127b,development,photo,م ق ج ٤٢٣,EG
+plate-147682887-f72ec049,development,photo,و ل ق ٢٩٦٣,EG
+plate-147682890-8850e232,development,photo,ص ق د ٦٣٢٦,EG
+plate-175761989-039ac783,development,photo,123가 4568,KR
+plate-29465588-91f55f4b,holdout,photo,02허 9757,KR
+plate-126771000-7782c721,development,photo,ঢাকা মেট্রো-চ ১১-২৯৯৯,BD
+plate-19682538-e9a0356b,development,photo,XX-111,PK
+plate-171652556-0daf77f6,development,photo,SCN-8903,AR
+plate-171652553-bd8fb094,development,photo,101 IKR638,AR
+plate-171652555-856b4800,development,photo,827 IVN,AR
+plate-171652248-782958fe,development,photo,AJQ9G18,BR
+plate-171652246-a85bed25,development,photo,AFZ-7722,BR
+plate-171652247-93c8d719,development,photo,BAF-9688,BR
+plate-37521912-2b906776,development,photo,8UNDY,AU
+plate-17641914-2793e100,development,photo,NO4647,NZ
+plate-55760144-05703c9e,holdout,photo,DPU731,NZ
+plate-32718654-8298f31c,development,photo,LR 911,FJ
