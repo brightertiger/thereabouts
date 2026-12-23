@@ -1,6 +1,6 @@
 // Host IO only. Pack parsing, indexing and rendering live in WASM.
 import fs from "node:fs";
-import { lineReader } from "./input.js";
+import { byteReader } from "./input.js";
 import { writeAll } from "./output.js";
 import os from "node:os";
 import path from "node:path";
@@ -10,7 +10,7 @@ let output = {
   stdout: (s) => writeAll(1, s),
   stderr: (s) => writeAll(2, s),
 };
-const stdinLine = lineReader(0);
+const stdinBytes = byteReader(0);
 export function safePath(root, relative) {
   if (
     !relative ||
@@ -127,7 +127,13 @@ export function temporary() {
 }
 export function readLine() {
   if (output.readLine && output.readLine !== readLine) return output.readLine();
-  return stdinLine();
+  return stdinBytes().toString("utf8");
+}
+export function readLineBytes() {
+  if (output.readBytes) return output.readBytes();
+  if (output.readLine && output.readLine !== readLine)
+    return Buffer.from(output.readLine(), "utf8");
+  return stdinBytes();
 }
 
 export function stdout(value) {

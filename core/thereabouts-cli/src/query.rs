@@ -49,22 +49,24 @@ pub(crate) fn run(pack: &Pack, command: &Command, evidence: bool) -> Result<Look
             lon: Some(lon),
             ..
         } => pack.reverse(*lat, *lon, evidence)?,
-        Command::H3 { cell } => pack.from_h3(cell, evidence)?,
-        Command::Postal { code, country } => pack.postal(code, Some(country), evidence)?,
+        Command::H3 { cell, .. } => pack.from_h3(cell, evidence)?,
+        Command::Postal { code, country, .. } => pack.postal(code, country.as_deref(), evidence)?,
         Command::Airport {
             code,
             scheme,
             country,
+            ..
         } => pack.airport(code, scheme.as_deref(), country.as_deref(), evidence)?,
-        Command::Locode { code, country } => pack.locode(code, country.as_deref(), evidence)?,
-        Command::Phone { number, country } => {
-            pack.phone_in_country(number, country.as_deref(), evidence)?
-        }
-        Command::Ip { address } => pack.ip(address, evidence)?,
+        Command::Locode { code, country, .. } => pack.locode(code, country.as_deref(), evidence)?,
+        Command::Phone {
+            number, country, ..
+        } => pack.phone_in_country(number, country.as_deref(), evidence)?,
+        Command::Ip { address, .. } => pack.ip(address, evidence)?,
         Command::Plate {
             text,
             country,
             series,
+            ..
         } => pack.plate(text, country.as_deref(), series.as_deref(), evidence)?,
         Command::Geocode {
             text,
@@ -72,6 +74,7 @@ pub(crate) fn run(pack: &Pack, command: &Command, evidence: bool) -> Result<Look
             subdivision,
             limit,
             prefer,
+            ..
         } => pack.geocode(
             text,
             thereabouts_core::geocode::Options {

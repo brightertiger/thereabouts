@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { Geocoder } from "../runtime/index.js";
@@ -43,6 +44,8 @@ test("nearest: the sample vectors through the library, and the CLI matches nativ
 
   const root = temporary(t);
   fixtureStore(root, { nearest: PACK });
+  const points = path.join(root, "points.csv");
+  fs.writeFileSync(points, "id,lat,lon\na,48.8566,2.3522\nb,0,-160\nc,95,0\n");
   for (const args of [
     [
       "nearest",
@@ -94,7 +97,9 @@ test("nearest: the sample vectors through the library, and the CLI matches nativ
       "--format",
       "ndjson",
     ],
-    ["nearest", "points.csv"],
+    ["nearest", points, "--kind", "airport", "-k", "2", "--csv"],
+    ["nearest", points, "--kind", "city", "--max-km", "50", "--json"],
+    ["nearest", points],
   ]) {
     const js = console(root, args),
       rust = spawnSync(

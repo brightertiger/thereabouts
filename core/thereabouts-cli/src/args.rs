@@ -1,6 +1,6 @@
 //! One explicit command for each input domain.
 use clap::{Args, Parser, Subcommand};
-use std::path::PathBuf;
+use std::{collections::BTreeMap, path::PathBuf};
 
 pub(crate) use thereabouts_cli_core::Format;
 
@@ -35,6 +35,39 @@ pub(crate) struct Global {
     #[arg(long, global = true)]
     pub strict: bool,
 }
+/// Batch input of the one-value verbs. The shared grammar has already refused a column
+/// flag that does not belong to the verb, and a missing or a doubled main input.
+#[derive(Clone, Debug, Args)]
+pub(crate) struct Rows {
+    #[arg(long)]
+    pub input: Option<String>,
+    #[arg(long)]
+    cell_col: Option<String>,
+    #[arg(long)]
+    text_col: Option<String>,
+    #[arg(long)]
+    code_col: Option<String>,
+    #[arg(long)]
+    address_col: Option<String>,
+    #[arg(long)]
+    number_col: Option<String>,
+    #[arg(long)]
+    country_col: Option<String>,
+    #[arg(long)]
+    scheme_col: Option<String>,
+    #[arg(long)]
+    subdivision_col: Option<String>,
+    #[arg(long)]
+    series_col: Option<String>,
+}
+/// Column names by role, as the shared batch policy reads them.
+pub(crate) type Columns = BTreeMap<String, String>;
+fn columns(named: &[(&str, &Option<String>)]) -> Columns {
+    named
+        .iter()
+        .filter_map(|(role, name)| Some(((*role).to_owned(), (*name).clone()?)))
+        .collect()
+}
 #[derive(Debug, Parser)]
 #[command(name="thereabouts", version, propagate_version=true, color=clap::ColorChoice::Never,
     disable_help_subcommand=true, about="Offline geographic context from explicitly installed data.")]
@@ -44,7 +77,7 @@ pub(crate) struct Cli {
     #[command(subcommand)]
     pub command: Option<Command>,
 }
-#[derive(Debug, Subcommand)]
+#[derive(Clone, Debug, Subcommand)]
 pub(crate) enum Command {
     /// Find geographic context or read CSV/NDJSON points.
     #[command(
@@ -68,10 +101,16 @@ pub(crate) enum Command {
         lon_col: Option<String>,
     },
     /// Find the stored ancestor of an H3 cell.
-    H3 { cell: String },
+    H3 {
+        #[arg(default_value = "")]
+        cell: String,
+        #[command(flatten)]
+        rows: Rows,
+    },
     /// Finds towns and cities by name. Street addresses are not supported.
     #[command(about = "Finds towns and cities by name. Street addresses are not supported.")]
     Geocode {
+        #[arg(default_value = "")]
         text: String,
         #[arg(long)]
         country: Option<String>,
@@ -81,6 +120,8 @@ pub(crate) enum Command {
         limit: u16,
         #[arg(long, value_parser=["population"])]
         prefer: Option<String>,
+        #[command(flatten)]
+        rows: Rows,
     },
     /// Standardize a place to country, subdivision and city with ISO codes.
     Standardize {
@@ -98,46 +139,71 @@ pub(crate) enum Command {
     },
     /// Find a postal code in its source country.
     Postal {
+        #[arg(default_value = "")]
         code: String,
         #[arg(long)]
-        country: String,
+        country: Option<String>,
+        #[command(flatten)]
+        rows: Rows,
     },
     /// Find an airport by IATA/ICAO or an explicit scheme.
     Airport {
+        #[arg(default_value = "")]
         code: String,
         #[arg(long, value_parser=["iata","icao","gps","local","ident"], ignore_case=true)]
         scheme: Option<String>,
         #[arg(long)]
         country: Option<String>,
+        #[command(flatten)]
+        rows: Rows,
     },
     /// Find a five-character country/location code.
     Locode {
+        #[arg(default_value = "")]
         code: String,
         #[arg(long)]
         country: Option<String>,
+        #[command(flatten)]
+        rows: Rows,
     },
     /// Find published context for an IPv4 or IPv6 literal.
-    Ip { address: String },
+    Ip {
+        #[arg(default_value = "")]
+        address: String,
+        #[command(flatten)]
+        rows: Rows,
+    },
     /// Find an E.164 prefix; country narrows shared calling codes.
     Phone {
+        #[arg(default_value = "")]
         number: String,
         #[arg(long)]
         country: Option<String>,
+        #[command(flatten)]
+        rows: Rows,
     },
     /// Find registration country and series context.
     Plate {
+        #[arg(default_value = "")]
         text: String,
         #[arg(long)]
         country: Option<String>,
         #[arg(long)]
         series: Option<String>,
+        #[command(flatten)]
+        rows: Rows,
     },
     /// Find the k nearest airports, cities or postal codes to a coordinate.
     Nearest {
+        file: Option<String>,
         #[arg(long, allow_hyphen_values = true)]
-        lat: f64,
+        lat: Option<f64>,
         #[arg(long, allow_hyphen_values = true)]
-        lon: f64,
+        lon: Option<f64>,
+        #[arg(long)]
+        lat_col: Option<String>,
+        #[arg(long)]
+        lon_col: Option<String>,
         #[arg(long, value_parser=["airport", "city", "postal"])]
         kind: String,
         #[arg(short = 'k', default_value_t = 3)]
@@ -161,7 +227,7 @@ pub(crate) enum Command {
     /// Serve current lookup verbs through the optional Python MCP host.
     Mcp,
 }
-#[derive(Debug, Subcommand)]
+#[derive(Clone, Debug, Subcommand)]
 pub(crate) enum Data {
     #[command(disable_version_flag = true)]
     Install {
@@ -192,4 +258,94 @@ pub(crate) enum Data {
         #[arg(long, required = true)]
         check: bool,
     },
+}
+impl Command {
+    /// The verb, file and named columns of a batch, or None for one lookup.
+    pub fn batch(&self) -> Option<(&'static str, &str, Columns)> {
+        let (verb, rows) = match self {
+            Self::Reverse {
+                file,
+                lat_col,
+                lon_col,
+                ..
+            } => {
+                let named = columns(&[("lat", lat_col), ("lon", lon_col)]);
+                return Some(("reverse", file.as_deref()?, named));
+            }
+            Self::Nearest {
+                file,
+                lat_col,
+                lon_col,
+                ..
+            } => {
+                let named = columns(&[("lat", lat_col), ("lon", lon_col)]);
+                return Some(("nearest", file.as_deref()?, named));
+            }
+            Self::H3 { rows, .. } => ("h3", rows),
+            Self::Geocode { rows, .. } => ("geocode", rows),
+            Self::Postal { rows, .. } => ("postal", rows),
+            Self::Airport { rows, .. } => ("airport", rows),
+            Self::Locode { rows, .. } => ("locode", rows),
+            Self::Ip { rows, .. } => ("ip", rows),
+            Self::Phone { rows, .. } => ("phone", rows),
+            Self::Plate { rows, .. } => ("plate", rows),
+            _ => return None,
+        };
+        let named = columns(&[
+            ("cell", &rows.cell_col),
+            ("text", &rows.text_col),
+            ("code", &rows.code_col),
+            ("address", &rows.address_col),
+            ("number", &rows.number_col),
+            ("country", &rows.country_col),
+            ("scheme", &rows.scheme_col),
+            ("subdivision", &rows.subdivision_col),
+            ("series", &rows.series_col),
+        ]);
+        Some((verb, rows.input.as_deref()?, named))
+    }
+    /// This command for one batch row: its main input, and its context where the row has
+    /// any. The command's own flags stay as the default for empty cells.
+    pub fn at(&self, value: &str, context: &Columns) -> Self {
+        let mut row = self.clone();
+        let (main, options) = match &mut row {
+            Self::H3 { cell, .. } => (cell, vec![]),
+            Self::Ip { address, .. } => (address, vec![]),
+            Self::Geocode {
+                text,
+                country,
+                subdivision,
+                ..
+            } => (
+                text,
+                vec![("country", country), ("subdivision", subdivision)],
+            ),
+            Self::Postal { code, country, .. } | Self::Locode { code, country, .. } => {
+                (code, vec![("country", country)])
+            }
+            Self::Airport {
+                code,
+                scheme,
+                country,
+                ..
+            } => (code, vec![("scheme", scheme), ("country", country)]),
+            Self::Phone {
+                number, country, ..
+            } => (number, vec![("country", country)]),
+            Self::Plate {
+                text,
+                country,
+                series,
+                ..
+            } => (text, vec![("country", country), ("series", series)]),
+            _ => return row,
+        };
+        value.clone_into(main);
+        for (role, option) in options {
+            if let Some(cell) = context.get(role) {
+                *option = Some(cell.clone());
+            }
+        }
+        row
+    }
 }
