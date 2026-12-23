@@ -90,7 +90,9 @@ test("coded discovery/corruption failures do not leak handles", async (t) => {
     Geocoder.open({ dataDir: root }),
     (e) =>
       e instanceof DataNotInstalledError &&
-      e.message === "thereabouts data install core",
+      e.family === "core" &&
+      e.message ===
+        "core data is not installed. Install it once with: npx thereabouts data install core",
   );
   await assert.rejects(
     Geocoder.open({ pack: path.join(root, "missing") }),

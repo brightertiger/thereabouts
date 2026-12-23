@@ -2,7 +2,7 @@
 
 Postal and airport packs support offline code lookups. Their format and result
 semantics are specified in [pack-format.md](pack-format.md), and current sizes
-and measurements are in [../clients/status.md](../clients/status.md).
+are in the [pack table](../index.md#install-data).
 
 ```python
 from thereabouts import Geocoder

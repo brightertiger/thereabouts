@@ -5,7 +5,7 @@ use thereabouts_cli::{error::Error, io::SystemIo, store};
 
 fn error(py: Python<'_>, error: &Error) -> PyErr {
     let code = match error {
-        Error::Missing(_) => "data_not_installed",
+        Error::Missing(family) => return super::missing_data(py, family),
         Error::Pack(error) => error.code(),
         _ => "corrupt_pack",
     };

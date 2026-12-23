@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- Missing-data errors in the libraries now say what is missing and how to install it.
+  Python's `DataNotInstalledError` has a `family` attribute, and the Node command line
+  suggests `npx thereabouts data install <pack>`.
+- NumPy 2.4 and later are supported (`numpy>=2.0,<3`), and the `mcp` extra accepts MCP
+  2.2 and later 2.x. CI tests the clients against the newest of both.
+- Quick starts install every pack they call.
+- Docs: the dataset guide covers the world release, with download links; the column
+  API's `-1` code for a missing string is documented.
+
 ## 0.3.3 — 2026-12-16
 
 - Fix: the npm package now declares `engines.node` as `>=22` (it was `^22 || ^24`). On any

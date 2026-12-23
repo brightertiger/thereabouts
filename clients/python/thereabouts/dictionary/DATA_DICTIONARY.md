@@ -438,7 +438,7 @@ Every lookup tool returns one result object. `evidence` appears only when reques
 
 - `closed_geocoder`: An operation was attempted after closing a geocoder
 - `corrupt_pack`: A pack's checksum, record, or inventory failed validation
-- `data_not_installed`: No core pack is installed in the selected store
+- `data_not_installed`: The pack a lookup needs is not installed; `family` names it
 - `geocoder_error`: Base class for offline geocoder failures
 - `incompatible_data`: The selected pack requires a different reader or family
 - `internal_error`: A library invariant failed, such as a poisoned lock; please report it

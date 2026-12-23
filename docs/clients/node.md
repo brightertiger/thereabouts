@@ -140,8 +140,8 @@ different places.
 | `not_found` | nothing passes the filters within `max_km`; an ordinary miss |
 | `invalid_input` | a coordinate out of range or not finite, `k` outside 1 to 50, `maxKm` not above 0, a filter that does not belong to the kind, or an unknown airport type; an unknown `kind` rejects with `RangeError` |
 
-Without the pack, `nearest` rejects with `DataNotInstalledError` whose message
-names `thereabouts data install nearest`.
+Without the pack, `nearest` rejects with `DataNotInstalledError`: "nearest
+data is not installed. Install it once with: npx thereabouts data install nearest".
 
 `distance_km` is the straight-line (great-circle) distance to the source's
 point, rounded to 0.001 km: the airport's reference point, the canonical city
@@ -178,7 +178,7 @@ holds one result at a time. Bare coordinate pairs are rejected.
 
 Invalid query values return `invalid_input`. Missing or damaged data raises a
 `ThereaboutsError` subclass with a stable `code`: `DataNotInstalledError`
-(the message names the install command), `IncompatibleDataError`,
+(the message names the install command and `family` the pack), `IncompatibleDataError`,
 `CorruptPackError`, `ClosedGeocoderError`, `PackNotFoundError`,
 `ResourceLimitError`, `InvalidInputError` and `InternalError`.
 

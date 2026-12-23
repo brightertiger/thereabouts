@@ -81,7 +81,7 @@ test("every verb has help; bare help, version, fields and invalid flags need no 
     ),
     3,
   );
-  assert.equal(h.err().split("\n").at(-2), "thereabouts data install core");
+  assert.equal(h.err().split("\n").at(-2), "npx thereabouts data install core");
 });
 test("shared table/JSON/NDJSON/CSV rendering and candidate indentation", async (t) => {
   const root = temporary(t);

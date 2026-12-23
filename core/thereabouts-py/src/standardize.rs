@@ -1,6 +1,6 @@
 //! `standardize` over a core handle and an optional postal handle; the parser is
 //! a Python callable, called only for text the rules read through it.
-use crate::{Geocoder, coded_error, error, value_to_python};
+use crate::{Geocoder, error, missing_data, value_to_python};
 use pyo3::{
     exceptions::{PyTypeError, PyValueError},
     prelude::*,
@@ -114,7 +114,7 @@ fn standardize(
     }
     let (record, flat) = result.map_err(|e| match e {
         Error::Input(message) if !core::is_limit(&message) => PyTypeError::new_err(message),
-        Error::Missing => coded_error(py, "data_not_installed", "thereabouts data install postal"),
+        Error::Missing => missing_data(py, "postal"),
         e => error(py, &e),
     })?;
     let record = serde_json::to_value(record).map_err(|e| PyValueError::new_err(e.to_string()))?;

@@ -148,8 +148,8 @@ A `city` item and a `postal` item, each inside `items`:
 | `not_found` | nothing passes the filters within `max_km`; an ordinary miss |
 | `invalid_input` | a coordinate out of range or not finite, `k` outside 1 to 50, `max_km` not above 0, a filter that does not belong to the kind, or an unknown airport type; an unknown `kind` raises `ValueError` |
 
-Without the pack, `nearest` raises `DataNotInstalledError` whose message names
-`thereabouts data install nearest`.
+Without the pack, `nearest` raises `DataNotInstalledError`: "nearest data is not
+installed. Install it once with: thereabouts data install nearest".
 
 `distance_km` is the straight-line (great-circle) distance to the source's
 point, rounded to 0.001 km: the airport's reference point, the canonical city
@@ -192,6 +192,19 @@ dictionary-encoded string columns, fixed-width numeric arrays and validity masks
 candidates are omitted. Forward verbs have `*_columns` forms, such as
 `postal_columns` and `ip_columns`.
 
+Each string field is an int32 code array with a `<field>_categories` array of the
+strings. **Code `-1` means the string is missing**; test for it before indexing,
+because `categories[-1]` is the last category, not a missing value:
+
+~~~python
+codes, names = cols["country_code"], cols["country_code_categories"]
+countries = [names[code] if code >= 0 else None for code in codes]
+~~~
+
+pandas decodes it directly, with `-1` as missing:
+`pd.Categorical.from_codes(codes, names)`. Numeric fields have a boolean
+`<field>_valid` mask; a slot it marks false holds no value.
+
 ## Errors
 
 Invalid query values return `status="invalid_input"`. Data, discovery and
@@ -199,7 +212,7 @@ lifecycle failures raise subclasses of `GeocoderError`, each with a stable `code
 
 | Exception | Code |
 | --- | --- |
-| `DataNotInstalledError` | `data_not_installed`; the message names the install command |
+| `DataNotInstalledError` | `data_not_installed`; the message names the install command and `family` the pack |
 | `IncompatibleDataError` | `incompatible_data` |
 | `CorruptPackError` | corrupt checksum, record or inventory |
 | `ClosedGeocoderError` | `closed_geocoder` |

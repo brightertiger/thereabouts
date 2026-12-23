@@ -3,7 +3,7 @@ Description: Canonical places, H3 reverse lookup and source code observations.
 Documentation: https://github.com/brightertiger/thereabouts/blob/main/docs/dataset/README.md
 Contact: Ujjwal Rao (brightertiger), https://github.com/brightertiger/thereabouts/issues
 ManagedBy: '[Thereabouts project](https://github.com/brightertiger/thereabouts)'
-UpdateFrequency: Monthly
+UpdateFrequency: No fixed schedule
 ADXCategories:
 - Geospatial Data
 Tags:

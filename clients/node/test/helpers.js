@@ -37,16 +37,23 @@ function linkTree(source, target) {
     else fs.linkSync(from, to);
   }
 }
-export function fixtureStore(root, packs) {
+// A version relabels every pack, for stores that mix real and synthetic samples.
+export function fixtureStore(root, packs, version) {
   let pin;
   for (const [family, source] of Object.entries(packs)) {
     const info = json(path.join(source, "manifest.json"));
+    if (version) info.data_version = version;
     pin ??= { data_version: info.data_version, packs: {} };
     if (pin.data_version !== info.data_version)
       throw new Error("Fixture versions differ");
     const relative = `packs/${family}/${info.data_version}`,
       destination = path.join(root, relative);
     linkTree(source, destination);
+    if (version) {
+      const manifest = path.join(destination, "manifest.json");
+      fs.unlinkSync(manifest); // Detach the hard link before writing.
+      fs.writeFileSync(manifest, JSON.stringify(info));
+    }
     pin.packs[family] = {
       path: relative,
       manifest_sha256: sha256(path.join(destination, "manifest.json")),
