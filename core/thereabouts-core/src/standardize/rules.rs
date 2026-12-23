@@ -51,6 +51,23 @@ impl Packs<'_> {
             },
         )
     }
+    /// As `geocode` with exact and alternate spellings only: the same `good_cands`,
+    /// without the prefix and fuzzy scans.
+    fn geocode_exact(
+        &self,
+        name: &str,
+        country: Option<&str>,
+        limit: usize,
+    ) -> Result<LookupResult> {
+        self.core.geocode_exact(
+            name,
+            crate::geocode::Options {
+                country,
+                limit,
+                ..crate::geocode::Options::default()
+            },
+        )
+    }
     fn postal_lookup(&self, code: &str, country: &str) -> Result<LookupResult> {
         self.postal
             .ok_or(crate::Error::Missing)?
@@ -158,7 +175,7 @@ fn settle(a: Answer, text: &str, country: Option<&str>, g: &Packs<'_>) -> Result
         .filter(|k| head(k, 2) != key2 && (!truthy(country) || Some(head(k, 2)) == country))
         .collect();
     let only_key = Codes::from([key.clone()]);
-    let cities: Vec<LookupResult> = good_cands(g.geocode(text, country, 20)?)
+    let cities: Vec<LookupResult> = good_cands(g.geocode_exact(text, country, 20)?)
         .into_iter()
         .filter(|c| exact(c) && c.city.is_some() && population(c) >= BIG && !agrees(c, &only_key))
         .collect();
@@ -438,7 +455,7 @@ fn is_admin_name(text: &str, g: &Packs<'_>, cc: Option<&str>, codes: &Codes) -> 
         return Ok(false);
     }
     keys.extend(codes.iter().cloned());
-    Ok(!good_cands(g.geocode(text, cc, 20)?)
+    Ok(!good_cands(g.geocode_exact(text, cc, 20)?)
         .iter()
         .any(|c| exact(c) && agrees(c, &keys)))
 }
@@ -599,7 +616,7 @@ fn no_name(a: Answer, missed: &[&str], country: Option<&str>, g: &Packs<'_>) -> 
         let mut named_cities = vec![];
         for name in missed {
             named_cities.extend(
-                good_cands(g.geocode(name, None, 20)?)
+                good_cands(g.geocode_exact(name, None, 20)?)
                     .into_iter()
                     .filter(exact),
             );
@@ -624,7 +641,7 @@ fn no_name(a: Answer, missed: &[&str], country: Option<&str>, g: &Packs<'_>) -> 
         let mut held = false;
         for name in missed {
             held = held
-                || good_cands(g.geocode(name, None, 20)?)
+                || good_cands(g.geocode_exact(name, None, 20)?)
                     .iter()
                     .any(|c| c.r#match != Some(Match::Fuzzy));
         }
@@ -1011,7 +1028,7 @@ pub(crate) fn segments(
     let mut found: Vec<(Span, LookupResult, bool)> = vec![];
     for sp in &spans {
         let key = n(&sp.text);
-        let mut cands = good_cands(g.geocode(&sp.text, cc.as_deref(), 20)?);
+        let mut cands = good_cands(g.geocode_exact(&sp.text, cc.as_deref(), 20)?);
         if strong.iter().any(|(s, _)| s == sp) {
             // a country name is a city only inside it (Singapore)
             let code = ISO.country_names.get(&key).copied();
