@@ -27,6 +27,7 @@ CI runs on every push and pull request:
 - Python: lint, types, the full suite on Linux with Python 3.12, then a wheel
   build and an install-and-import check with Python 3.11 on Linux (x86_64 and
   aarch64), macOS (Intel and Apple silicon) and Windows (x86_64).
+- The Python client, MCP and skill tests again, on the newest NumPy and MCP library.
 - Rust: format, clippy, tests and a WebAssembly check of the shared crates.
 - Node: build, tests and type checks on Linux with Node 22, 24 and 26.
 - Pipeline: its own suite on synthetic inputs.
