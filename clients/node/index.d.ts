@@ -77,6 +77,8 @@ export interface Result {
   readonly state: State | null;
   readonly city: City | null;
   readonly timezone: string | null;
+  /** Reverse only: every zone in force here; several where zones overlap. */
+  readonly timezones?: readonly string[];
   readonly point: Point | null;
   readonly cell: string | null;
   readonly distance_band: {

@@ -212,7 +212,8 @@ def create_server(geo: Geocoder | LazyGeocoder) -> MCPServer[None]:
         or unassigned land. match says how the city was chosen: contained (inside
         a boundary), nearest (nearest settlement within the distant threshold) or
         nearest_distant (farther; treat the city as approximate), and
-        distance_band bounds that distance in kilometres. point and cell describe
+        distance_band bounds that distance in kilometres. timezone is null where
+        zones overlap, and timezones lists every zone there. point and cell describe
         the resolution 8 H3 cell that holds the input, not the input itself. With
         evidence, a miss explains itself (no_land, outside_coverage, unassigned)
         and a match shows the city_method that chose the city.

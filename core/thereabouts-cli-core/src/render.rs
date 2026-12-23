@@ -38,6 +38,7 @@ pub const FIELDS: &[&str] = &[
     "candidates",
     "rank_basis",
     "hint",
+    "timezones",
     "evidence",
 ];
 /// Validate an explicit ordered result-field selection.

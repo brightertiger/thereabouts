@@ -141,7 +141,7 @@
   "tools": [
     {
       "name": "reverse",
-      "description": "Find the country, subdivision, city and timezone at a latitude and longitude.\n\nNeeds the core pack. status is matched when stored land covers the point\nand not_found otherwise: open water, land outside the installed coverage,\nor unassigned land. match says how the city was chosen: contained (inside\na boundary), nearest (nearest settlement within the distant threshold) or\nnearest_distant (farther; treat the city as approximate), and\ndistance_band bounds that distance in kilometres. point and cell describe\nthe resolution 8 H3 cell that holds the input, not the input itself. With\nevidence, a miss explains itself (no_land, outside_coverage, unassigned)\nand a match shows the city_method that chose the city.",
+      "description": "Find the country, subdivision, city and timezone at a latitude and longitude.\n\nNeeds the core pack. status is matched when stored land covers the point\nand not_found otherwise: open water, land outside the installed coverage,\nor unassigned land. match says how the city was chosen: contained (inside\na boundary), nearest (nearest settlement within the distant threshold) or\nnearest_distant (farther; treat the city as approximate), and\ndistance_band bounds that distance in kilometres. timezone is null where\nzones overlap, and timezones lists every zone there. point and cell describe\nthe resolution 8 H3 cell that holds the input, not the input itself. With\nevidence, a miss explains itself (no_land, outside_coverage, unassigned)\nand a match shows the city_method that chose the city.",
       "read_only": true,
       "parameters": [
         {
@@ -578,7 +578,7 @@
       {
         "name": "timezone",
         "type": "string or null",
-        "meaning": "Single country-valid zone; unresolved overlap stays in evidence"
+        "meaning": "Single country-valid zone; null when several zones overlap here"
       },
       {
         "name": "point",
@@ -614,6 +614,11 @@
         "name": "hint",
         "type": "string or null",
         "meaning": "Actionable input guidance, emitted only when a query needs correction"
+      },
+      {
+        "name": "timezones",
+        "type": "array of string",
+        "meaning": "Reverse only: every zone in force here after country narrowing, sorted. One entry when `timezone` is set, several where zones overlap; omitted when empty"
       }
     ],
     "objects": {

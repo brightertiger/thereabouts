@@ -90,7 +90,7 @@ Asia/Kolkata 01/07/2026, 17:30:00 GMT+5:30
 ## How exact is it
 
 - Read `result.match` and `result.distance_band`. `contained` is inside a boundary; `nearest` and `nearest_distant` are approximate. See [results](../clients/node.md#results).
-- With `evidence: true`, `result.evidence.timezones` lists the timezones behind the answer.
+- Where timezones overlap, as in a disputed area, `result.timezone` is `null` and `result.timezones` lists the options.
 
 ## Limits
 

@@ -111,8 +111,9 @@ impl Pack {
             if zones.len() != 1
                 && let Some(audit) = &mut answer.evidence
             {
-                audit.timezones = zones;
+                audit.timezones.clone_from(&zones);
             }
+            answer.timezones = zones;
         } else if evidence {
             answer.evidence = Some(Evidence {
                 stored_cell: None,

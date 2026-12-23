@@ -161,8 +161,13 @@ area, and several codes can share one point). It is not travel distance. See
 
 A `Result` is a frozen dataclass with `status`, `kind`, `match`, `point`, `cell`,
 `city`, `state`, `country`, `timezone`, `distance_band`, `rank_basis`,
-`candidates` and optional `evidence` and `hint`. `to_dict()` gives the JSON form
-shared with Node and the command line.
+`candidates` and optional `evidence`, `hint` and `timezones`. `to_dict()` gives
+the JSON form shared with Node and the command line.
+
+`timezones` belongs to `reverse` and `from_h3`: every timezone in force at the
+point. It holds one name when `timezone` is set. Where zones overlap, as in a
+disputed area, `timezone` is `None` and `timezones` lists the options. Other
+lookups leave it empty, and `to_dict()` then omits it.
 
 | `status` | Meaning |
 | --- | --- |

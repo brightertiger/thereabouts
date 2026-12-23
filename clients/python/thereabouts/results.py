@@ -70,6 +70,7 @@ class Result:
     rank_basis: str | None
     evidence: Evidence | None = None
     hint: str | None = None
+    timezones: tuple[str, ...] = ()
 
     @classmethod
     def from_dict(cls, value: dict[str, Any]) -> "Result":
@@ -89,6 +90,7 @@ class Result:
                 city["point"] = Point(**city["point"])
             data["city"] = City(**city)
         data["candidates"] = tuple(map(cls.from_dict, data["candidates"]))
+        data["timezones"] = tuple(data.get("timezones", ()))
         if data.get("evidence") is not None:
             evidence = data["evidence"].copy()
             evidence["timezones"] = tuple(evidence["timezones"])
@@ -104,6 +106,10 @@ class Result:
         data = asdict(self)
         if self.hint is None:
             del data["hint"]
+        if self.timezones:
+            data["timezones"] = list(self.timezones)
+        else:
+            del data["timezones"]
         data["candidates"] = [result.to_dict() for result in self.candidates]
         if self.evidence is None:
             del data["evidence"]

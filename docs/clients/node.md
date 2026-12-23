@@ -154,8 +154,13 @@ area, and several codes can share one point). It is not travel distance. See
 Results are deeply frozen snake_case JSON objects, identical in shape to Python
 and the command line: `status`, `kind`, `match`, `point`, `cell`, `city`, `state`,
 `country`, `timezone`, `distance_band`, `candidates`, `rank_basis` and optional
-`evidence` and `hint`. Use `structuredClone(result)` for a mutable copy. Results
-survive `close()`; queries after it fail.
+`evidence`, `hint` and `timezones`. Use `structuredClone(result)` for a mutable
+copy. Results survive `close()`; queries after it fail.
+
+`timezones` belongs to `reverse` and `fromH3`: every timezone in force at the
+point. It holds one name when `timezone` is set. Where zones overlap, as in a
+disputed area, `timezone` is `null` and `timezones` lists the options. Other
+lookups omit it.
 
 `status` is one of `matched`, `ambiguous` (ranked candidates), `not_found`,
 `invalid_input` (read `hint`) or `unsupported_granularity`. Cell-centre

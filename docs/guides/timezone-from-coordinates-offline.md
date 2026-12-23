@@ -101,8 +101,8 @@ a real timestamp instead of storing a fixed offset for a place.
 - Read `r.match` and `r.distance_band`. `contained` is inside a boundary;
   `nearest` and `nearest_distant` are approximate. See
   [results](../clients/python.md#results).
-- With `evidence=True`, `r.evidence.timezones` lists the timezones behind the
-  answer.
+- Where timezones overlap, as in a disputed area, `r.timezone` is `None` and
+  `r.timezones` lists the options.
 
 ## When this is the wrong tool
 

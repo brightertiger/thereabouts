@@ -87,7 +87,8 @@ Use thereabouts --fields to list result paths without query arguments. Available
 paths are status, kind, match, country (code, code3, name), state (code, name),
 city (id, name, name_en, kind, population, point.lat, point.lon), timezone,
 point (lat, lon), cell, distance_band (greater_than_km, at_most_km), candidates,
-rank_basis, hint and evidence. Container paths, including city.point, are also
+rank_basis, hint, timezones (reverse only: every zone at the point, several
+where zones overlap and timezone is null) and evidence. Container paths, including city.point, are also
 selectable. Selections use literal dotted keys in output, for example
 "city.name". Named field selection and evidence apply to lookup results.
 Data/info output retains its documented structure. --version works at every

@@ -113,6 +113,7 @@ impl Output<'_> {
         let mut result = serde_json::to_value(answer)?;
         if let Some(object) = result.as_object_mut() {
             object.entry("hint").or_insert(Value::Null);
+            object.entry("timezones").or_insert(Value::Null);
             if self.options.evidence {
                 object.entry("evidence").or_insert(Value::Null);
             }

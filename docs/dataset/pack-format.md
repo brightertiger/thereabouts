@@ -194,8 +194,10 @@ If country narrowing leaves no survivors, retain the original zone set (includin
 (unassigned) label. When a country is assigned, retain only zone names whose
 `zone_tables.country_codes` comma-separated list contains that country code
 (across any row for the zone). With no country, retain the whole set.
-Exactly one survivor is returned as `timezone`; otherwise it is null and the
-sorted surviving list is in `evidence.timezones` when evidence is requested.
+Exactly one survivor is returned as `timezone`; otherwise it is null. The sorted
+survivors are always in `timezones`, including a single one; the field is omitted
+when there are none. `evidence.timezones` repeats the list unless it has exactly
+one zone.
 Reverse never returns ambiguous or candidates. Forward ambiguity returns ranked candidates and no `selected` field.
 Every flat field (match, country, state, city, timezone, point, cell and
 distance_band) equals the common value across **all** candidates when identical,

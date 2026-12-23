@@ -91,7 +91,8 @@ and not_found otherwise: open water, land outside the installed coverage,
 or unassigned land. match says how the city was chosen: contained (inside
 a boundary), nearest (nearest settlement within the distant threshold) or
 nearest_distant (farther; treat the city as approximate), and
-distance_band bounds that distance in kilometres. point and cell describe
+distance_band bounds that distance in kilometres. timezone is null where
+zones overlap, and timezones lists every zone there. point and cell describe
 the resolution 8 H3 cell that holds the input, not the input itself. With
 evidence, a miss explains itself (no_land, outside_coverage, unassigned)
 and a match shows the city_method that chose the city.
@@ -313,7 +314,7 @@ Every lookup tool returns one result object. `evidence` appears only when reques
 | `country` | Country or null | Matched country or the country shared by every ambiguous candidate |
 | `state` | State or null | Flat subdivision context, using indexed metadata |
 | `city` | City or null | Final published canonical city or rural settlement |
-| `timezone` | string or null | Single country-valid zone; unresolved overlap stays in evidence |
+| `timezone` | string or null | Single country-valid zone; null when several zones overlap here |
 | `point` | Point or null | Representative query-cell centre for reverse lookups |
 | `cell` | string or null | Canonical query H3 cell; coarse inputs retain their own resolution |
 | `distance_band` | DistanceBand or null | Published nearest-policy interval, absent for contained results |
@@ -321,6 +322,7 @@ Every lookup tool returns one result object. `evidence` appears only when reques
 | `rank_basis` | string or null (values: `rank_basis`) | Forward ranking rule, absent for reverse lookups |
 | `evidence` | Evidence or null | Opt-in audit fields, omitted from JSON when not requested |
 | `hint` | string or null | Actionable input guidance, emitted only when a query needs correction |
+| `timezones` | array of string | Reverse only: every zone in force here after country narrowing, sorted. One entry when `timezone` is set, several where zones overlap; omitted when empty |
 
 ### `Country`
 
