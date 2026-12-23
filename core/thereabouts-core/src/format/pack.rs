@@ -34,6 +34,7 @@ struct CatalogueSource {
     shard: FileShard,
 }
 /// Concurrent pack handle. Open checks inventories; lookups validate accessed payloads.
+/// The city-name index is read and built by the first lookup that needs it.
 #[derive(Debug)]
 pub struct Pack {
     pub(crate) core: Option<Arc<Pack>>,
@@ -48,7 +49,7 @@ pub struct Pack {
     pub(crate) place_count: usize,
     pub(crate) exacts: Vec<super::exact::Exact>,
     pub(crate) tries: Vec<super::trie::Trie>,
-    pub(crate) names: Vec<super::names::Names>,
+    pub(crate) names: super::names::LazyNames,
     pub(crate) plates: Option<crate::plates_index::PlateIndex>,
     pub(crate) nearest: Option<super::nearest::Index>,
     intervals: Vec<super::intervals::Intervals>,
@@ -127,7 +128,7 @@ impl Pack {
                 "exact" => exacts.push(super::exact::Exact::open(&path, root)?),
                 "trie" => tries.push(super::trie::Trie::open(&path, root)?),
                 "intervals" => intervals.push(super::intervals::Intervals::open(&path, root)?),
-                "names" => names.push(super::names::Names::open(&path, root)?),
+                "names" => names.push(root.open(&path)?),
                 "notice" | "keys" => {}
                 role if super::compact::ROLES.contains(&role)
                     || super::plate_columns::ROLES.contains(&role)
@@ -187,7 +188,7 @@ impl Pack {
             intervals,
             plates,
             nearest,
-            names,
+            names: super::names::LazyNames::new(names),
             address_cache: Mutex::new(Cache::new(1024 * 1024)),
             block_cache: Mutex::new(Cache::new(BLOCK_CACHE_BYTES)),
             place_cache: Mutex::new(Cache::new(PLACE_CACHE_BYTES)),
