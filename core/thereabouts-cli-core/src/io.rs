@@ -9,6 +9,14 @@ pub type Parser = Box<dyn FnMut(&str) -> crate::error::Result<Vec<(String, Strin
 pub trait Io {
     /// Consume one input line; zero means EOF.
     fn read_line(&mut self, line: &mut String) -> io::Result<usize>;
+    /// Append one input line as raw bytes, so batches can reject a badly encoded row
+    /// alone. Hosts that only read text fail the batch on such a line instead.
+    fn read_line_bytes(&mut self, line: &mut Vec<u8>) -> io::Result<usize> {
+        let mut text = String::new();
+        let size = self.read_line(&mut text)?;
+        line.extend_from_slice(text.as_bytes());
+        Ok(size)
+    }
     /// Write result bytes.
     fn stdout(&mut self, value: &str) -> io::Result<()>;
     /// Write diagnostics or confirmation prompts.

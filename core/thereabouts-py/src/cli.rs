@@ -14,6 +14,9 @@ impl Io for Host {
     fn read_line(&mut self, line: &mut String) -> io::Result<usize> {
         self.0.read_line(line)
     }
+    fn read_line_bytes(&mut self, line: &mut Vec<u8>) -> io::Result<usize> {
+        self.0.read_line_bytes(line)
+    }
     fn stdout(&mut self, value: &str) -> io::Result<()> {
         self.0.stdout(value)
     }
