@@ -3,9 +3,13 @@
 from pathlib import Path
 
 from pipeline.config import Config
+from pipeline.config.release import ReleaseSettings
 
 from .licensing import table
 from .source import Row
+
+# GitHub refuses assets of 2 GiB; the publisher splits a larger table's zip.
+ZIP_LIMIT = 2 * 1024**3
 
 
 def render(
@@ -88,6 +92,7 @@ def render(
         "version": settings.version,
         "coverage": coverage,
         "scope": "export" if world else "subset",
+        "downloads": downloads(settings, stats, public_base(config)),
         "remote": remote(public_base(config), settings.version),
         "tree": "\n".join(tree),
         "tables": "\n".join(sections),
@@ -199,6 +204,66 @@ def closure(record: Row | None) -> str:
     )
 
 
+def downloads(settings: ReleaseSettings, stats: Row, base: str) -> str:
+    """How to fetch this release: table zips, or a public object-store prefix."""
+    version = settings.version
+    if base:
+        return (
+            f"The release is published as plain files at `{base}/dataset/{version}/`."
+        )
+    url = settings.downloads.replace("{version}", version)
+    rows = []
+    for kind, counts in stats.items():
+        # The publisher stores Parquet uncompressed, one zip per table.
+        name = f"dataset-{kind}.zip"
+        if counts["bytes"] < ZIP_LIMIT:
+            name = f"[{name}]({url}/{name})"
+        else:
+            name = f"`dataset-{kind}-001.zip`, `-002`, ..."
+        rows.append(f"| `{kind}` | {name} | {size(counts['bytes'])} |")
+    total = size(sum(counts["bytes"] for counts in stats.values()))
+    return f"""\
+Release {version} is on GitHub as one zip per table, with no account or token \
+needed. Take only the tables you want; the worked examples below use `cells` and \
+`places`.
+
+| Table | Download | Size |
+| --- | --- | ---: |
+{chr(10).join(rows)}
+
+Sizes are the same before and after unzipping, because Parquet is already \
+compressed; all tables together are {total}. Each zip holds its table's own \
+directory, so unzip them all into one directory to get the layout below:
+
+```sh
+curl -L --remote-name-all {url}/dataset-{{cells,places}}.zip
+unzip 'dataset-*.zip' -d {version}      # {version}/cells/..., {version}/places/...
+export DATASET="$PWD/{version}"
+```
+
+`manifest.json` and the other documents in that layout are separate files \
+[beside the zips]({url.replace("/download/", "/tag/")}); add `manifest.json` to the \
+directory to verify checksums as shown at the end of this page.
+
+Or let the client fetch every table, check each file against the manifest and \
+restore the tree to `<data directory>/dataset/{version}/`:
+
+```sh
+pip install thereabouts
+thereabouts data install dataset --version {version}
+thereabouts data path                   # the data directory
+```"""
+
+
+def size(count: int) -> str:
+    """Decimal units, as the pack tables in the user docs."""
+    for unit, scale in (("GB", 10**9), ("MB", 10**6)):
+        if count >= scale:
+            value = count / scale
+            return f"{value:.1f} {unit}" if value < 10 else f"{value:.0f} {unit}"
+    return f"{count / 1000:.1f} KB"
+
+
 def public_base(config: Config) -> str:
     """The publication destination, when it is a public object-store URL."""
     destination = config.storage.get("s3_release", "").rstrip("/")
@@ -208,10 +273,8 @@ def public_base(config: Config) -> str:
 def remote(base: str, version: str) -> str:
     if not base:
         return (
-            "A published copy is read the same way: replace the local directory in "
-            "the first and fourth SQL parameters with the published "
-            f"`dataset/{version}/` location. DuckDB needs its `httpfs` extension "
-            "for remote paths."
+            "These queries need the unzipped tables on disk: the release publishes "
+            "zip files, which cannot be queried by URL."
         )
     return (
         f"For S3, use `{base}/dataset/{version}/cells/**/*.parquet` and "

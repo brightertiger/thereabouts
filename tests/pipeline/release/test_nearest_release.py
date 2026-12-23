@@ -1,4 +1,4 @@
-"""The optional nearest family builds without core and passes its brute-force check."""
+"""The nearest family builds without core and passes its brute-force check."""
 
 import json
 import random
@@ -14,7 +14,7 @@ from .synthetic import dataset as synthetic_dataset
 
 
 def test_nearest_builds_alone_and_matches_brute_force(tmp_path: Path) -> None:
-    assert "nearest" not in load().release.packs.families
+    assert "nearest" in load().release.packs.families
     synthetic_dataset(tmp_path)
     config = load(
         overrides=[

@@ -1,0 +1,2826 @@
+{
+ "source": "manifest.json of GitHub release v2026.10, published 2026-10-11",
+ "version": "2026.10",
+ "statistics": {
+  "airports": {
+   "bytes": 11038712,
+   "files": 1,
+   "rows": 86154
+  },
+  "blocks": {
+   "bytes": 166445,
+   "files": 1,
+   "rows": 41162
+  },
+  "canonical_cities": {
+   "bytes": 6081118,
+   "files": 277,
+   "rows": 68923
+  },
+  "cells": {
+   "bytes": 496708448,
+   "files": 842,
+   "rows": 66226650
+  },
+  "countries": {
+   "bytes": 115916,
+   "files": 1,
+   "rows": 252
+  },
+  "ip_ranges": {
+   "bytes": 363407071,
+   "files": 1,
+   "rows": 7786864
+  },
+  "names": {
+   "bytes": 32417804,
+   "files": 1,
+   "rows": 548988
+  },
+  "phone_metadata": {
+   "bytes": 175634,
+   "files": 1,
+   "rows": 254
+  },
+  "phone_prefixes": {
+   "bytes": 7035558,
+   "files": 1,
+   "rows": 427963
+  },
+  "place_to_city": {
+   "bytes": 105475362,
+   "files": 277,
+   "rows": 6875329
+  },
+  "places": {
+   "bytes": 1393498759,
+   "files": 277,
+   "rows": 6875329
+  },
+  "plate_codes": {
+   "bytes": 1634084,
+   "files": 1,
+   "rows": 143971
+  },
+  "plate_formats": {
+   "bytes": 35455,
+   "files": 1,
+   "rows": 704
+  },
+  "plate_policy": {
+   "bytes": 11363,
+   "files": 1,
+   "rows": 1
+  },
+  "plate_priors": {
+   "bytes": 8614,
+   "files": 1,
+   "rows": 178
+  },
+  "postal_codes": {
+   "bytes": 150910907,
+   "files": 1,
+   "rows": 5036067
+  },
+  "subdivisions": {
+   "bytes": 369064,
+   "files": 1,
+   "rows": 3865
+  },
+  "timezone_cells": {
+   "bytes": 57717899,
+   "files": 1,
+   "rows": 4567490
+  },
+  "trade_locations": {
+   "bytes": 9708162,
+   "files": 1,
+   "rows": 116213
+  },
+  "zone_tables": {
+   "bytes": 66022,
+   "files": 1,
+   "rows": 821
+  }
+ },
+ "sources": {
+  "airports": {
+   "pin": {
+    "files": [
+     {
+      "name": "airports.csv",
+      "metadata": {
+       "license": "Public-Domain",
+       "attribution": "OurAirports contributors"
+      }
+     }
+    ]
+   },
+   "id": "Public-Domain",
+   "attribution": "OurAirports contributors"
+  },
+  "codes": {
+   "pin": {
+    "files": [
+     {
+      "name": "admin1CodesASCII.txt",
+      "metadata": {
+       "license": "CC-BY-4.0",
+       "attribution": "GeoNames"
+      }
+     },
+     {
+      "name": "README.md",
+      "metadata": {
+       "license": "PDDL-1.0",
+       "attribution": "DataHub maintainers"
+      }
+     },
+     {
+      "name": "country-codes.csv",
+      "metadata": {
+       "license": "PDDL-1.0",
+       "attribution": "DataHub; UN Statistics Division; GeoNames; CLDR"
+      }
+     }
+    ]
+   },
+   "id": "per-file",
+   "attribution": "Per-file source attribution and licence identifiers are retained in pins.lock and every normalized row."
+  },
+  "dbip": {
+   "pin": {
+    "files": [
+     {
+      "name": "dbip-city-lite-2026-10.csv.gz",
+      "metadata": {
+       "license": "CC-BY-4.0",
+       "attribution": "IP Geolocation by DB-IP https://db-ip.com"
+      }
+     }
+    ]
+   },
+   "id": "CC-BY-4.0",
+   "attribution": "IP Geolocation by DB-IP https://db-ip.com"
+  },
+  "geoboundaries": {
+   "pin": {
+    "files": [
+     {
+      "name": "9469f09592ced973a3448cf66b6100b741b64c0d/COL-ADM0.zip",
+      "metadata": {
+       "license": "CC0 1.0 Universal (CC0 1.0) Public Domain Dedication",
+       "attribution": "geoBoundaries; Geoboundaries, Wikimedia"
+      }
+     },
+     {
+      "name": "9469f09592ced973a3448cf66b6100b741b64c0d/NLD-ADM0.zip",
+      "metadata": {
+       "license": "CC0 1.0 Universal (CC0 1.0) Public Domain Dedication",
+       "attribution": "geoBoundaries; National Georegister"
+      }
+     },
+     {
+      "name": "9469f09592ced973a3448cf66b6100b741b64c0d/BGD-ADM0.zip",
+      "metadata": {
+       "license": "CC0 1.0 Universal (CC0 1.0) Public Domain Dedication",
+       "attribution": "geoBoundaries; geoBoundaries, Wikimedia Commons"
+      }
+     },
+     {
+      "name": "9469f09592ced973a3448cf66b6100b741b64c0d/FRA-ADM0.zip",
+      "metadata": {
+       "license": "CC0 1.0 Universal (CC0 1.0) Public Domain Dedication",
+       "attribution": "geoBoundaries; geoBoundaries, Wikipedia"
+      }
+     },
+     {
+      "name": "9469f09592ced973a3448cf66b6100b741b64c0d/BEL-ADM0.zip",
+      "metadata": {
+       "license": "Creative Commons Attribution 4.0 (CC BY 4.0)",
+       "attribution": "geoBoundaries; Eurostat- European Commission"
+      }
+     },
+     {
+      "name": "9469f09592ced973a3448cf66b6100b741b64c0d/BFA-ADM0.zip",
+      "metadata": {
+       "license": "Creative Commons Attribution 4.0 (CC BY 4.0)",
+       "attribution": "geoBoundaries; GeoBoundaries, World Bank"
+      }
+     },
+     {
+      "name": "9469f09592ced973a3448cf66b6100b741b64c0d/ASM-ADM0.zip",
+      "metadata": {
+       "license": "Creative Commons Attribution 4.0 (CC BY 4.0)",
+       "attribution": "geoBoundaries; Sentinel-2 10-Meter Land Use/LandCover"
+      }
+     },
+     {
+      "name": "9469f09592ced973a3448cf66b6100b741b64c0d/ABW-ADM0.zip",
+      "metadata": {
+       "license": "Creative Commons Attribution 4.0 (CC BY 4.0)",
+       "attribution": "geoBoundaries; Sentinel-2 10m LandCover"
+      }
+     },
+     {
+      "name": "9469f09592ced973a3448cf66b6100b741b64c0d/GMB-ADM0.zip",
+      "metadata": {
+       "license": "Creative Commons Attribution 4.0 (CC BY 4.0)",
+       "attribution": "geoBoundaries; geoBoundaries, Knippenberg, Erwin, & Moritz, Meyer. “The Hidden Potential of Mobile Phone Data Insights on COVID-19 in the Gambia.” The World Bank Data Catalog"
+      }
+     },
+     {
+      "name": "9469f09592ced973a3448cf66b6100b741b64c0d/PSE-ADM1.zip",
+      "metadata": {
+       "license": "Creative Commons Attribution 4.0 (CC BY 4.0)",
+       "attribution": "geoBoundaries; geoBoundaries, Open Data Watch"
+      }
+     },
+     {
+      "name": "9469f09592ced973a3448cf66b6100b741b64c0d/MEX-ADM0.zip",
+      "metadata": {
+       "license": "Creative Commons Attribution 4.0 (CC BY 4.0)",
+       "attribution": "geoBoundaries; geoBoundaries, World Bank"
+      }
+     },
+     {
+      "name": "9469f09592ced973a3448cf66b6100b741b64c0d/SLE-ADM0.zip",
+      "metadata": {
+       "license": "Creative Commons Attribution 4.0 (CC BY 4.0)",
+       "attribution": "geoBoundaries; openAfrica, geoBoundaries"
+      }
+     },
+     {
+      "name": "bdfb316b1fdcac1473051979152cac0943c549fa/AUS-ADM0.zip",
+      "metadata": {
+       "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+       "attribution": "geoBoundaries; Australian Bureau of Statistics"
+      }
+     },
+     {
+      "name": "9469f09592ced973a3448cf66b6100b741b64c0d/DOM-ADM0.zip",
+      "metadata": {
+       "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+       "attribution": "geoBoundaries; Caribbean GeoPortal, N/A"
+      }
+     },
+     {
+      "name": "9469f09592ced973a3448cf66b6100b741b64c0d/CZE-ADM0.zip",
+      "metadata": {
+       "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+       "attribution": "geoBoundaries; Czech Office for Surveying"
+      }
+     },
+     {
+      "name": "9469f09592ced973a3448cf66b6100b741b64c0d/MLI-ADM0.zip",
+      "metadata": {
+       "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+       "attribution": "geoBoundaries; DNCT - Direction Nationale des Colelctivités Territorielles, DNP - Direction Nationale de la Population, United Nations Office for the Coordination of Humanitarian Affairs, Mali"
+      }
+     },
+     {
+      "name": "9469f09592ced973a3448cf66b6100b741b64c0d/PRY-ADM0.zip",
+      "metadata": {
+       "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+       "attribution": "geoBoundaries; Direcion General de Estadica, Encuestas y Censos"
+      }
+     },
+     {
+      "name": "9469f09592ced973a3448cf66b6100b741b64c0d/GRC-ADM0.zip",
+      "metadata": {
+       "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+       "attribution": "geoBoundaries; EuroGeoGraphics, Regional IM Working Group - Europe"
+      }
+     },
+     {
+      "name": "9469f09592ced973a3448cf66b6100b741b64c0d/MKD-ADM0.zip",
+      "metadata": {
+       "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+       "attribution": "geoBoundaries; EuroGeographics, Regional IM Working Group - Europe"
+      }
+     },
+     {
+      "name": "9469f09592ced973a3448cf66b6100b741b64c0d/GBR-ADM1.zip",
+      "metadata": {
+       "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+       "attribution": "geoBoundaries; Eurostat- European Commission"
+      }
+     },
+     {
+      "name": "9469f09592ced973a3448cf66b6100b741b64c0d/NGA-ADM0.zip",
+      "metadata": {
+       "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+       "attribution": "geoBoundaries; GRID3"
+      }
+     },
+     {
+      "name": "9469f09592ced973a3448cf66b6100b741b64c0d/NPL-ADM0.zip",
+      "metadata": {
+       "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+       "attribution": "geoBoundaries; Geoboundaries, Open Data Nepal"
+      }
+     },
+     {
+      "name": "9469f09592ced973a3448cf66b6100b741b64c0d/LVA-ADM0.zip",
+      "metadata": {
+       "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+       "attribution": "geoBoundaries; Geoportal of Latvia"
+      }
+     },
+     {
+      "name": "9469f09592ced973a3448cf66b6100b741b64c0d/ESP-ADM0.zip",
+      "metadata": {
+       "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+       "attribution": "geoBoundaries; Instituto de Geografico Nacional"
+      }
+     },
+     {
+      "name": "9469f09592ced973a3448cf66b6100b741b64c0d/ISL-ADM0.zip",
+      "metadata": {
+       "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+       "attribution": "geoBoundaries; Lýsigagnagátt"
+      }
+     },
+     {
+      "name": "9469f09592ced973a3448cf66b6100b741b64c0d/JPN-ADM0.zip",
+      "metadata": {
+       "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+       "attribution": "geoBoundaries; Ministry of Land, Infrastructure, Transport and Tourism National Land Numerical Information Download Site"
+      }
+     },
+     {
+      "name": "41af8f1e141eb6826ab9877e306df6f848b9ff0b/NZL-ADM0.zip",
+      "metadata": {
+       "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+       "attribution": "geoBoundaries; NZ Stats"
+      }
+     },
+     {
+      "name": "9469f09592ced973a3448cf66b6100b741b64c0d/NIU-ADM1.zip",
+      "metadata": {
+       "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+       "attribution": "geoBoundaries; Pacific Data Hub"
+      }
+     },
+     {
+      "name": "9469f09592ced973a3448cf66b6100b741b64c0d/MYT-ADM0.zip",
+      "metadata": {
+       "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+       "attribution": "geoBoundaries; Sentinel-2 10-Meter Land Use/LandCover"
+      }
+     },
+     {
+      "name": "9469f09592ced973a3448cf66b6100b741b64c0d/DNK-ADM0.zip",
+      "metadata": {
+       "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+       "attribution": "geoBoundaries; geoBoundaries, Web Vectors Map"
+      }
+     },
+     {
+      "name": "9469f09592ced973a3448cf66b6100b741b64c0d/NAM-ADM0.zip",
+      "metadata": {
+       "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+       "attribution": "geoBoundaries; geoBoundaries, Wikimedia"
+      }
+     },
+     {
+      "name": "9469f09592ced973a3448cf66b6100b741b64c0d/GUY-ADM0.zip",
+      "metadata": {
+       "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+       "attribution": "geoBoundaries; geoBoundaries, Wikimedia Commons"
+      }
+     },
+     {
+      "name": "9469f09592ced973a3448cf66b6100b741b64c0d/JOR-ADM0.zip",
+      "metadata": {
+       "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+       "attribution": "geoBoundaries; geoBoundaries, Wikipedia"
+      }
+     },
+     {
+      "name": "9469f09592ced973a3448cf66b6100b741b64c0d/TKL-ADM0.zip",
+      "metadata": {
+       "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+       "attribution": "geoBoundaries; raster 2 polygon from Sentinel-2 10m Land Cover where Image Year = 2022 / exclude gridcode = 1 (water) / dissolve"
+      }
+     },
+     {
+      "name": "9469f09592ced973a3448cf66b6100b741b64c0d/GIB-ADM0.zip",
+      "metadata": {
+       "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+       "attribution": "geoBoundaries; raster2polygon from Sentinel-2 10m Land Cover where Image Year = 2021 / exclude gridcode = 1 (water) / dissolve / erase adm0 overlap / processed by IMB"
+      }
+     },
+     {
+      "name": "9469f09592ced973a3448cf66b6100b741b64c0d/AIA-ADM0.zip",
+      "metadata": {
+       "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+       "attribution": "geoBoundaries; raster2polygon from Sentinel-2 10m Land Cover where Image Year = 2021 / exclude gridcode = 1 (water) / dissolve / processed by IMB"
+      }
+     },
+     {
+      "name": "9469f09592ced973a3448cf66b6100b741b64c0d/PRT-ADM0.zip",
+      "metadata": {
+       "license": "Open Data Commons Open Database License 1.0",
+       "attribution": "geoBoundaries; DG Territory"
+      }
+     },
+     {
+      "name": "9469f09592ced973a3448cf66b6100b741b64c0d/ETH-ADM0.zip",
+      "metadata": {
+       "license": "Open Data Commons Open Database License 1.0",
+       "attribution": "geoBoundaries; Open Africa, Code for Ethiopia"
+      }
+     },
+     {
+      "name": "9469f09592ced973a3448cf66b6100b741b64c0d/QAT-ADM0.zip",
+      "metadata": {
+       "license": "Open Data Commons Open Database License 1.0",
+       "attribution": "geoBoundaries; Open Street Map, Wambacher (https//wambachers-osm.website/boundaries/)"
+      }
+     },
+     {
+      "name": "41af8f1e141eb6826ab9877e306df6f848b9ff0b/NOR-ADM0.zip",
+      "metadata": {
+       "license": "Open Data Commons Open Database License 1.0",
+       "attribution": "geoBoundaries; OpenStreetMap, Wambacher"
+      }
+     },
+     {
+      "name": "9469f09592ced973a3448cf66b6100b741b64c0d/MUS-ADM0.zip",
+      "metadata": {
+       "license": "Open Data Commons Open Database License 1.0",
+       "attribution": "geoBoundaries; OpenStreetMap, Wambachers"
+      }
+     },
+     {
+      "name": "9469f09592ced973a3448cf66b6100b741b64c0d/SGP-ADM0.zip",
+      "metadata": {
+       "license": "Open Data Commons Open Database License 1.0",
+       "attribution": "geoBoundaries; Urban Redevelopment Authority, derived from ADM 3"
+      }
+     },
+     {
+      "name": "9469f09592ced973a3448cf66b6100b741b64c0d/FJI-ADM0.zip",
+      "metadata": {
+       "license": "Open Data Commons Open Database License 1.0",
+       "attribution": "geoBoundaries; geoBoundaries, OpenStreetMap"
+      }
+     },
+     {
+      "name": "9469f09592ced973a3448cf66b6100b741b64c0d/BOL-ADM0.zip",
+      "metadata": {
+       "license": "Public Domain",
+       "attribution": "geoBoundaries; GeoBolivia, Derived from ADM3 layer"
+      }
+     },
+     {
+      "name": "9469f09592ced973a3448cf66b6100b741b64c0d/ATA-ADM0.zip",
+      "metadata": {
+       "license": "Public Domain",
+       "attribution": "geoBoundaries; Natural Earth"
+      }
+     },
+     {
+      "name": "9469f09592ced973a3448cf66b6100b741b64c0d/KOR-ADM0.zip",
+      "metadata": {
+       "license": "Public Domain",
+       "attribution": "geoBoundaries; Natural Earth, geoBoundaries"
+      }
+     },
+     {
+      "name": "9469f09592ced973a3448cf66b6100b741b64c0d/KEN-ADM0.zip",
+      "metadata": {
+       "license": "Public Domain",
+       "attribution": "geoBoundaries; RCMRD GeoPortal, geoBoundaries"
+      }
+     },
+     {
+      "name": "9469f09592ced973a3448cf66b6100b741b64c0d/GHA-ADM0.zip",
+      "metadata": {
+       "license": "Public Domain",
+       "attribution": "geoBoundaries; Stanford Digital Repository"
+      }
+     },
+     {
+      "name": "9469f09592ced973a3448cf66b6100b741b64c0d/PAN-ADM0.zip",
+      "metadata": {
+       "license": "Public Domain",
+       "attribution": "geoBoundaries; The World Factbook - CIA"
+      }
+     },
+     {
+      "name": "9469f09592ced973a3448cf66b6100b741b64c0d/USA-ADM0.zip",
+      "metadata": {
+       "license": "Public Domain",
+       "attribution": "geoBoundaries; United States Census Bureau, MAF/TIGER Database"
+      }
+     },
+     {
+      "name": "90a1d5290ede3adc147c5a2351472fd000412e72/PER-ADM0.zip",
+      "metadata": {
+       "license": "Public Domain",
+       "attribution": "geoBoundaries; Wikimedia Commons"
+      }
+     },
+     {
+      "name": "9469f09592ced973a3448cf66b6100b741b64c0d/AFG-ADM0.zip",
+      "metadata": {
+       "license": "Public Domain",
+       "attribution": "geoBoundaries; geoBoundaries, ArcGIS Hub"
+      }
+     },
+     {
+      "name": "9469f09592ced973a3448cf66b6100b741b64c0d/BWA-ADM0.zip",
+      "metadata": {
+       "license": "Public Domain",
+       "attribution": "geoBoundaries; geoBoundaries, RCMRD"
+      }
+     },
+     {
+      "name": "9469f09592ced973a3448cf66b6100b741b64c0d/ATG-ADM0.zip",
+      "metadata": {
+       "license": "Public Domain",
+       "attribution": "geoBoundaries; geoBoundaries, Wikimedia"
+      }
+     },
+     {
+      "name": "90a1d5290ede3adc147c5a2351472fd000412e72/LBN-ADM0.zip",
+      "metadata": {
+       "license": "Public Domain",
+       "attribution": "geoBoundaries; geoBoundaries, Wikimedia Commons"
+      }
+     },
+     {
+      "name": "9469f09592ced973a3448cf66b6100b741b64c0d/ALB-ADM0.zip",
+      "metadata": {
+       "license": "Public Domain",
+       "attribution": "geoBoundaries; geoBoundaries, Wikipedia"
+      }
+     }
+    ]
+   },
+   "id": "per-layer",
+   "attribution": "geoBoundaries and each layer publisher; see pinned boundaryLicense and licenseSource"
+  },
+  "geonames": {
+   "pin": {
+    "files": [
+     {
+      "name": "admin1CodesASCII.txt",
+      "metadata": {
+       "license": "CC-BY-4.0",
+       "attribution": "GeoNames"
+      }
+     }
+    ]
+   },
+   "id": "CC-BY-4.0",
+   "attribution": "GeoNames"
+  },
+  "ghsl": {
+   "pin": {
+    "files": [
+     {
+      "name": "GHS_UCDB_THEME_GENERAL_CHARACTERISTICS_GLOBE_R2024A_V1_2.zip",
+      "metadata": {
+       "license": "CC-BY-4.0",
+       "attribution": "European Commission, Joint Research Centre (JRC), GHS-UCDB R2024A; Pesaresi et al. (2024), Advances on the Global Human Settlement Layer by joint assessment of Earth Observation and population survey data, International Journal of Digital Earth 17(1). https://doi.org/10.1080/17538947.2024.2390454"
+      }
+     }
+    ]
+   },
+   "id": "CC-BY-4.0",
+   "attribution": "European Commission, Joint Research Centre (JRC), GHS-UCDB R2024A; Pesaresi et al. (2024), Advances on the Global Human Settlement Layer by joint assessment of Earth Observation and population survey data, International Journal of Digital Earth 17(1). https://doi.org/10.1080/17538947.2024.2390454"
+  },
+  "osm_land": {
+   "pin": {
+    "files": [
+     {
+      "name": "land-polygons-split-4326.zip",
+      "metadata": {
+       "license": "ODbL-1.0",
+       "attribution": "© OpenStreetMap contributors; coastline service osmdata.openstreetmap.de"
+      }
+     }
+    ]
+   },
+   "id": "ODbL-1.0",
+   "attribution": "© OpenStreetMap contributors; coastline service osmdata.openstreetmap.de"
+  },
+  "overture": {
+   "pin": {
+    "files": [
+     {
+      "name": "2026-09-23.1/division/part-00000-8b67a992-99db-52a1-aeb0-1b049a9a125c-c000.zstd.parquet",
+      "metadata": {
+       "license": "ODbL-1.0",
+       "attribution": "© OpenStreetMap contributors, Overture Maps Foundation"
+      }
+     }
+    ]
+   },
+   "id": "ODbL-1.0",
+   "attribution": "© OpenStreetMap contributors, Overture Maps Foundation"
+  },
+  "phone": {
+   "pin": {
+    "files": [
+     {
+      "name": "LICENSE",
+      "metadata": {
+       "license": "Apache-2.0",
+       "attribution": "The Libphonenumber Authors; Google"
+      }
+     }
+    ]
+   },
+   "id": "Apache-2.0",
+   "attribution": "The Libphonenumber Authors; Google"
+  },
+  "plate_country": {
+   "pin": {
+    "files": [
+     {
+      "name": "wiki-MU-de.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "de.wikipedia.org contributors, revision 223364766"
+      }
+     },
+     {
+      "name": "wiki-ZM-de.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "de.wikipedia.org contributors, revision 242232989"
+      }
+     },
+     {
+      "name": "wiki-EH-de.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "de.wikipedia.org contributors, revision 260305379"
+      }
+     },
+     {
+      "name": "wiki-SL-de.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "de.wikipedia.org contributors, revision 260758379"
+      }
+     },
+     {
+      "name": "wiki-AG.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors, revision 1338001799"
+      }
+     },
+     {
+      "name": "wiki-EH-en.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors, revision 1338003287"
+      }
+     },
+     {
+      "name": "wiki-FO.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors, revision 1338668056"
+      }
+     },
+     {
+      "name": "wiki-KN.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors, revision 1338753711"
+      }
+     },
+     {
+      "name": "wiki-MP.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors, revision 1344455877"
+      }
+     },
+     {
+      "name": "wiki-BQ.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors, revision 1345337205"
+      }
+     },
+     {
+      "name": "wiki-MV.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors, revision 1345469488"
+      }
+     },
+     {
+      "name": "wiki-BS.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors, revision 1358279279"
+      }
+     },
+     {
+      "name": "wiki-GB-ni.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors, revision 1370151084"
+      }
+     },
+     {
+      "name": "wiki-CA-design.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors, revision 1373784295"
+      }
+     },
+     {
+      "name": "wiki-LC.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors, revision 1376852335"
+      }
+     },
+     {
+      "name": "vehicle-stock.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors, revision 1377579042"
+      }
+     },
+     {
+      "name": "wiki-US-serials.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors, revision 1377655506"
+      }
+     },
+     {
+      "name": "wiki-NL-current.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors, revision 1377707144"
+      }
+     },
+     {
+      "name": "wiki-world-es.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "es.wikipedia.org contributors, revision 175169987"
+      }
+     },
+     {
+      "name": "wiki-ER-fr.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "fr.wikipedia.org contributors, revision 222874638"
+      }
+     },
+     {
+      "name": "wiki-SS-it.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "it.wikipedia.org contributors, revision 148177462"
+      }
+     },
+     {
+      "name": "wiki-IO-it.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "it.wikipedia.org contributors, revision 151111064"
+      }
+     },
+     {
+      "name": "wiki-SJ-no.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "no.wikipedia.org contributors, revision 25912083"
+      }
+     },
+     {
+      "name": "wiki-DJ-uk.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "uk.wikipedia.org contributors, revision 36058050"
+      }
+     },
+     {
+      "name": "wiki-DM-uk.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "uk.wikipedia.org contributors, revision 38199368"
+      }
+     }
+    ]
+   },
+   "id": "per-source",
+   "attribution": "Wikipedia and Wikimedia Commons contributors; every pinned file keeps its revision, licence and attribution"
+  },
+  "plates": {
+   "pin": {
+    "files": [
+     {
+      "name": "wd-license.html",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "Wikimedia Foundation; Wikimedia contributors"
+      }
+     },
+     {
+      "name": "wiki-NG-local.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "de.wikipedia.org contributors; revision 223364803"
+      }
+     },
+     {
+      "name": "wiki-ZM-local.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "de.wikipedia.org contributors; revision 242232989"
+      }
+     },
+     {
+      "name": "wiki-AX-local.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "de.wikipedia.org contributors; revision 248707514"
+      }
+     },
+     {
+      "name": "wiki-TH-local.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "de.wikipedia.org contributors; revision 253048778"
+      }
+     },
+     {
+      "name": "wiki-SL-local.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "de.wikipedia.org contributors; revision 260758379"
+      }
+     },
+     {
+      "name": "wiki-GW-local.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "de.wikipedia.org contributors; revision 264340455"
+      }
+     },
+     {
+      "name": "wiki-DE-local.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "de.wikipedia.org contributors; revision 270958564"
+      }
+     },
+     {
+      "name": "wiki-BF.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1234450751"
+      }
+     },
+     {
+      "name": "wiki-JE.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1242049100"
+      }
+     },
+     {
+      "name": "wiki-NF.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1302829805"
+      }
+     },
+     {
+      "name": "wiki-CC-resolved.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1302896855"
+      }
+     },
+     {
+      "name": "wiki-CF.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1303069313"
+      }
+     },
+     {
+      "name": "wiki-CX.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1310411286"
+      }
+     },
+     {
+      "name": "wiki-CI.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1318022341"
+      }
+     },
+     {
+      "name": "wiki-VI.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1321235066"
+      }
+     },
+     {
+      "name": "wiki-AO.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1338001791"
+      }
+     },
+     {
+      "name": "wiki-AI.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1338001793"
+      }
+     },
+     {
+      "name": "wiki-AG-resolved.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1338001799"
+      }
+     },
+     {
+      "name": "wiki-AW.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1338001805"
+      }
+     },
+     {
+      "name": "wiki-BZ.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1338001838"
+      }
+     },
+     {
+      "name": "wiki-BJ.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1338001852"
+      }
+     },
+     {
+      "name": "wiki-BW.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1338001869"
+      }
+     },
+     {
+      "name": "wiki-BA.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1338001871"
+      }
+     },
+     {
+      "name": "wiki-VG.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1338001878"
+      }
+     },
+     {
+      "name": "wiki-BN-fixed.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1338001881"
+      }
+     },
+     {
+      "name": "wiki-BI.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1338001885"
+      }
+     },
+     {
+      "name": "wiki-CM.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1338001926"
+      }
+     },
+     {
+      "name": "wiki-KY-resolved.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1338001949"
+      }
+     },
+     {
+      "name": "wiki-CG.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1338001978"
+      }
+     },
+     {
+      "name": "wiki-CK-resolved.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1338002003"
+      }
+     },
+     {
+      "name": "wiki-CR.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1338002006"
+      }
+     },
+     {
+      "name": "wiki-CW.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1338002012"
+      }
+     },
+     {
+      "name": "wiki-CD.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1338002018"
+      }
+     },
+     {
+      "name": "wiki-DJ.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1338002021"
+      }
+     },
+     {
+      "name": "wiki-DM.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1338002022"
+      }
+     },
+     {
+      "name": "wiki-DO.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1338002026"
+      }
+     },
+     {
+      "name": "wiki-EC.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1338002030"
+      }
+     },
+     {
+      "name": "wiki-EG.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1338002725"
+      }
+     },
+     {
+      "name": "wiki-SV.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1338002731"
+      }
+     },
+     {
+      "name": "wiki-GQ.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1338002738"
+      }
+     },
+     {
+      "name": "wiki-ER.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1338002743"
+      }
+     },
+     {
+      "name": "wiki-EE.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1338002750"
+      }
+     },
+     {
+      "name": "wiki-SZ.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1338002752"
+      }
+     },
+     {
+      "name": "wiki-PF.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1338002770"
+      }
+     },
+     {
+      "name": "wiki-NC.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1338002775"
+      }
+     },
+     {
+      "name": "wiki-BL-resolved.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1338002779"
+      }
+     },
+     {
+      "name": "wiki-MF-resolved.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1338002783"
+      }
+     },
+     {
+      "name": "wiki-GF.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1338002793"
+      }
+     },
+     {
+      "name": "wiki-GA.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1338002796"
+      }
+     },
+     {
+      "name": "wiki-GM-resolved.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1338002798"
+      }
+     },
+     {
+      "name": "wiki-GH.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1338002819"
+      }
+     },
+     {
+      "name": "wiki-GD.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1338002829"
+      }
+     },
+     {
+      "name": "wiki-HT.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1338002849"
+      }
+     },
+     {
+      "name": "wiki-HN.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1338002850"
+      }
+     },
+     {
+      "name": "wiki-IQ.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1338002866"
+      }
+     },
+     {
+      "name": "wiki-JM.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1338002878"
+      }
+     },
+     {
+      "name": "wiki-JO.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1338002897"
+      }
+     },
+     {
+      "name": "wiki-KI.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1338002909"
+      }
+     },
+     {
+      "name": "wiki-LA.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1338002945"
+      }
+     },
+     {
+      "name": "wiki-LS.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1338002955"
+      }
+     },
+     {
+      "name": "wiki-LR.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1338002957"
+      }
+     },
+     {
+      "name": "wiki-MW.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1338002989"
+      }
+     },
+     {
+      "name": "wiki-ML.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1338002998"
+      }
+     },
+     {
+      "name": "wiki-MH-resolved.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1338003012"
+      }
+     },
+     {
+      "name": "wiki-MR.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1338003015"
+      }
+     },
+     {
+      "name": "wiki-MU.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1338003021"
+      }
+     },
+     {
+      "name": "wiki-YT.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1338003027"
+      }
+     },
+     {
+      "name": "wiki-FM.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1338003034"
+      }
+     },
+     {
+      "name": "wiki-MZ.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1338003047"
+      }
+     },
+     {
+      "name": "wiki-NR.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1338003058"
+      }
+     },
+     {
+      "name": "wiki-NP.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1338003064"
+      }
+     },
+     {
+      "name": "wiki-NI.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1338003071"
+      }
+     },
+     {
+      "name": "wiki-NU.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1338003086"
+      }
+     },
+     {
+      "name": "wiki-PW.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1338003244"
+      }
+     },
+     {
+      "name": "wiki-RE.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1338003277"
+      }
+     },
+     {
+      "name": "wiki-RW.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1338003284"
+      }
+     },
+     {
+      "name": "wiki-VC-resolved.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1338003294"
+      }
+     },
+     {
+      "name": "wiki-WS.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1338003299"
+      }
+     },
+     {
+      "name": "wiki-ST-resolved.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1338003303"
+      }
+     },
+     {
+      "name": "wiki-SN.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1338003309"
+      }
+     },
+     {
+      "name": "wiki-SC.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1338003315"
+      }
+     },
+     {
+      "name": "wiki-SX-fixed.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1338003322"
+      }
+     },
+     {
+      "name": "wiki-SB.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1338003337"
+      }
+     },
+     {
+      "name": "wiki-SO.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1338003340"
+      }
+     },
+     {
+      "name": "wiki-SS.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1338003354"
+      }
+     },
+     {
+      "name": "wiki-SD.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1338003367"
+      }
+     },
+     {
+      "name": "wiki-SR.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1338003369"
+      }
+     },
+     {
+      "name": "wiki-TZ.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1338003384"
+      }
+     },
+     {
+      "name": "wiki-TG.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1338003392"
+      }
+     },
+     {
+      "name": "wiki-TO.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1338003394"
+      }
+     },
+     {
+      "name": "wiki-TC-resolved.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1338003430"
+      }
+     },
+     {
+      "name": "wiki-TV.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1338003435"
+      }
+     },
+     {
+      "name": "wiki-UG.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1338003439"
+      }
+     },
+     {
+      "name": "wiki-VU.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1338003464"
+      }
+     },
+     {
+      "name": "wiki-VA.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1338003465"
+      }
+     },
+     {
+      "name": "wiki-VE.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1338003469"
+      }
+     },
+     {
+      "name": "wiki-ZM.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1338003483"
+      }
+     },
+     {
+      "name": "wiki-BH.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1338129219"
+      }
+     },
+     {
+      "name": "wiki-DK.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1338668056"
+      }
+     },
+     {
+      "name": "wiki-KN-resolved.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1338753711"
+      }
+     },
+     {
+      "name": "wiki-ZW.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1340353174"
+      }
+     },
+     {
+      "name": "wiki-TL.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1340753182"
+      }
+     },
+     {
+      "name": "wiki-BO.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1341292282"
+      }
+     },
+     {
+      "name": "wiki-UY.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1341501926"
+      }
+     },
+     {
+      "name": "wiki-FJ.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1341979193"
+      }
+     },
+     {
+      "name": "wiki-YE.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1343643680"
+      }
+     },
+     {
+      "name": "wiki-AS.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1343912298"
+      }
+     },
+     {
+      "name": "wiki-MP-resolved.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1344455877"
+      }
+     },
+     {
+      "name": "wiki-MK.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1344572551"
+      }
+     },
+     {
+      "name": "wiki-BQ-fixed.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1345337205"
+      }
+     },
+     {
+      "name": "wiki-US-ID.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1345368469"
+      }
+     },
+     {
+      "name": "wiki-MV-resolved.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1345469488"
+      }
+     },
+     {
+      "name": "wiki-FK-resolved.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1345582883"
+      }
+     },
+     {
+      "name": "wiki-GT.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1347696568"
+      }
+     },
+     {
+      "name": "wiki-SI.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1349122519"
+      }
+     },
+     {
+      "name": "wiki-CU.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1349341809"
+      }
+     },
+     {
+      "name": "wiki-GI.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1349341906"
+      }
+     },
+     {
+      "name": "wiki-LY.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1349342004"
+      }
+     },
+     {
+      "name": "wiki-PE.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1349342190"
+      }
+     },
+     {
+      "name": "wiki-GG.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1350805077"
+      }
+     },
+     {
+      "name": "wiki-TJ.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1350953028"
+      }
+     },
+     {
+      "name": "wiki-IM.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1352659370"
+      }
+     },
+     {
+      "name": "wiki-SA.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1352834674"
+      }
+     },
+     {
+      "name": "wiki-NA.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1353001290"
+      }
+     },
+     {
+      "name": "wiki-LB.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1353201548"
+      }
+     },
+     {
+      "name": "wiki-KM-resolved.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1353226271"
+      }
+     },
+     {
+      "name": "wiki-IR.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1353798607"
+      }
+     },
+     {
+      "name": "wiki-CA.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1355657060"
+      }
+     },
+     {
+      "name": "wiki-UZ.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1356025945"
+      }
+     },
+     {
+      "name": "wiki-BM.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1356256004"
+      }
+     },
+     {
+      "name": "wiki-KG.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1356365785"
+      }
+     },
+     {
+      "name": "wiki-AF.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1356853566"
+      }
+     },
+     {
+      "name": "wiki-KH.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1357532292"
+      }
+     },
+     {
+      "name": "wiki-NG.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1358193040"
+      }
+     },
+     {
+      "name": "wiki-BS-resolved.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1358279279"
+      }
+     },
+     {
+      "name": "wiki-TR-fixed.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1359024284"
+      }
+     },
+     {
+      "name": "wiki-PY.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1359377651"
+      }
+     },
+     {
+      "name": "wiki-WF-resolved.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1359837463"
+      }
+     },
+     {
+      "name": "wiki-FR-history.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1360313366"
+      }
+     },
+     {
+      "name": "wiki-BR.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1361898556"
+      }
+     },
+     {
+      "name": "wiki-RU.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1362238492"
+      }
+     },
+     {
+      "name": "wiki-AD.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1363303908"
+      }
+     },
+     {
+      "name": "wiki-RU-history.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1363716562"
+      }
+     },
+     {
+      "name": "wiki-ES-history.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1363970679"
+      }
+     },
+     {
+      "name": "wiki-AE.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1365209773"
+      }
+     },
+     {
+      "name": "wiki-SM.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1365288456"
+      }
+     },
+     {
+      "name": "wiki-QA.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1365424249"
+      }
+     },
+     {
+      "name": "wiki-OM.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1365425002"
+      }
+     },
+     {
+      "name": "wiki-BD.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1365474120"
+      }
+     },
+     {
+      "name": "wiki-TH.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1365790767"
+      }
+     },
+     {
+      "name": "wiki-GU.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1366265234"
+      }
+     },
+     {
+      "name": "wiki-SE.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1366420734"
+      }
+     },
+     {
+      "name": "wiki-CL.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1366530061"
+      }
+     },
+     {
+      "name": "wiki-KW.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1366902172"
+      }
+     },
+     {
+      "name": "wiki-RO.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1367060445"
+      }
+     },
+     {
+      "name": "wiki-AT.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1367179317"
+      }
+     },
+     {
+      "name": "wiki-FI.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1367179902"
+      }
+     },
+     {
+      "name": "wiki-GR.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1367180219"
+      }
+     },
+     {
+      "name": "wiki-TW.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1367199647"
+      }
+     },
+     {
+      "name": "wiki-LV.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1367304934"
+      }
+     },
+     {
+      "name": "wiki-AR.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1367699844"
+      }
+     },
+     {
+      "name": "wiki-LT.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1367983335"
+      }
+     },
+     {
+      "name": "wiki-LU.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1367984246"
+      }
+     },
+     {
+      "name": "wiki-MT.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1367984289"
+      }
+     },
+     {
+      "name": "wiki-ME.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1367985939"
+      }
+     },
+     {
+      "name": "wiki-BB.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1367992026"
+      }
+     },
+     {
+      "name": "wiki-CH.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1368288237"
+      }
+     },
+     {
+      "name": "wiki-BY.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1368347962"
+      }
+     },
+     {
+      "name": "wiki-MX.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1368484692"
+      }
+     },
+     {
+      "name": "wiki-PT.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1368649490"
+      }
+     },
+     {
+      "name": "wiki-XK.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1368693154"
+      }
+     },
+     {
+      "name": "wiki-MA.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1368833711"
+      }
+     },
+     {
+      "name": "wiki-MG.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1368901238"
+      }
+     },
+     {
+      "name": "wiki-BE.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1369135514"
+      }
+     },
+     {
+      "name": "wiki-MD.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1369300318"
+      }
+     },
+     {
+      "name": "wiki-VN.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1369462169"
+      }
+     },
+     {
+      "name": "wiki-SY.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1369673122"
+      }
+     },
+     {
+      "name": "wiki-GB-NI.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1370151084"
+      }
+     },
+     {
+      "name": "wiki-UA.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1370202866"
+      }
+     },
+     {
+      "name": "wiki-AL.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1371058793"
+      }
+     },
+     {
+      "name": "wiki-AZ.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1371307150"
+      }
+     },
+     {
+      "name": "wiki-AM.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1371471817"
+      }
+     },
+     {
+      "name": "wiki-RS.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1371473039"
+      }
+     },
+     {
+      "name": "wiki-SK.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1371504047"
+      }
+     },
+     {
+      "name": "wiki-IS.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1371704297"
+      }
+     },
+     {
+      "name": "wiki-MC.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1371826222"
+      }
+     },
+     {
+      "name": "wiki-GE-country.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1372335903"
+      }
+     },
+     {
+      "name": "wiki-BG.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1372353235"
+      }
+     },
+     {
+      "name": "wiki-CZ-fixed.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1372467542"
+      }
+     },
+     {
+      "name": "wiki-HU.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1372826697"
+      }
+     },
+     {
+      "name": "wiki-IN.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1372866191"
+      }
+     },
+     {
+      "name": "wiki-TN.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1372898331"
+      }
+     },
+     {
+      "name": "wiki-NZ.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1372963488"
+      }
+     },
+     {
+      "name": "wiki-CO.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1373706002"
+      }
+     },
+     {
+      "name": "wiki-AU-WA.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1374112729"
+      }
+     },
+     {
+      "name": "wiki-NE.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1374194988"
+      }
+     },
+     {
+      "name": "wiki-CN.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1374494974"
+      }
+     },
+     {
+      "name": "wiki-ZA.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1374562098"
+      }
+     },
+     {
+      "name": "wiki-TH-provinces.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1374649062"
+      }
+     },
+     {
+      "name": "wiki-HK.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1374661832"
+      }
+     },
+     {
+      "name": "wiki-PS.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1374923642"
+      }
+     },
+     {
+      "name": "wiki-IL.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1374923846"
+      }
+     },
+     {
+      "name": "wiki-SG.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1374924505"
+      }
+     },
+     {
+      "name": "wiki-LI.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1375193249"
+      }
+     },
+     {
+      "name": "wiki-ID.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1375240023"
+      }
+     },
+     {
+      "name": "wiki-PG.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1375335304"
+      }
+     },
+     {
+      "name": "wiki-PA.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1375336244"
+      }
+     },
+     {
+      "name": "wiki-IE.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1375357170"
+      }
+     },
+     {
+      "name": "wiki-NO.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1375361487"
+      }
+     },
+     {
+      "name": "wiki-US-HI.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1375437117"
+      }
+     },
+     {
+      "name": "wiki-PK.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1375579015"
+      }
+     },
+     {
+      "name": "wiki-GB-history.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1375613060"
+      }
+     },
+     {
+      "name": "wiki-HR.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1375714451"
+      }
+     },
+     {
+      "name": "wiki-KZ.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1375818980"
+      }
+     },
+     {
+      "name": "wiki-PM-resolved.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1375947292"
+      }
+     },
+     {
+      "name": "wiki-PH.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1375973749"
+      }
+     },
+     {
+      "name": "wiki-JP.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1375974707"
+      }
+     },
+     {
+      "name": "wiki-TT-resolved.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1376191684"
+      }
+     },
+     {
+      "name": "wiki-CY.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1376218876"
+      }
+     },
+     {
+      "name": "wiki-IT.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1376348433"
+      }
+     },
+     {
+      "name": "wiki-KE.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1376439213"
+      }
+     },
+     {
+      "name": "wiki-PL.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1376479133"
+      }
+     },
+     {
+      "name": "wiki-ET.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1376535567"
+      }
+     },
+     {
+      "name": "wiki-KP.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1376565406"
+      }
+     },
+     {
+      "name": "wiki-GY.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1376645220"
+      }
+     },
+     {
+      "name": "wiki-KR.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1376656300"
+      }
+     },
+     {
+      "name": "wiki-DZ.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1376724844"
+      }
+     },
+     {
+      "name": "wiki-MN.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1376727365"
+      }
+     },
+     {
+      "name": "wiki-TM.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1376735676"
+      }
+     },
+     {
+      "name": "wiki-CV.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1376832347"
+      }
+     },
+     {
+      "name": "wiki-TD.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1376836896"
+      }
+     },
+     {
+      "name": "wiki-LC-resolved.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1376852335"
+      }
+     },
+     {
+      "name": "wiki-BT.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1376978101"
+      }
+     },
+     {
+      "name": "wiki-MM-fixed.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1377004889"
+      }
+     },
+     {
+      "name": "wiki-MO.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1377063034"
+      }
+     },
+     {
+      "name": "wiki-world.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1377255920"
+      }
+     },
+     {
+      "name": "wiki-MY.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1377349409"
+      }
+     },
+     {
+      "name": "wiki-IN-rto.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1377425763"
+      }
+     },
+     {
+      "name": "wiki-PR.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1377653126"
+      }
+     },
+     {
+      "name": "wiki-US.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1377655306"
+      }
+     },
+     {
+      "name": "wiki-DE.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1377669488"
+      }
+     },
+     {
+      "name": "wiki-NL.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1377707144"
+      }
+     },
+     {
+      "name": "wiki-GN.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1377835056"
+      }
+     },
+     {
+      "name": "wiki-LK.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1377836403"
+      }
+     },
+     {
+      "name": "wiki-AU.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 1377988841"
+      }
+     },
+     {
+      "name": "wiki-GE.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "en.wikipedia.org contributors; revision 994374203"
+      }
+     },
+     {
+      "name": "wiki-IR-local.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "fa.wikipedia.org contributors; revision 44449414"
+      }
+     },
+     {
+      "name": "wiki-ET-fr.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "fr.wikipedia.org contributors; revision 205195458"
+      }
+     },
+     {
+      "name": "wiki-MA-fr.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "fr.wikipedia.org contributors; revision 234735267"
+      }
+     },
+     {
+      "name": "wiki-ML-fr.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "fr.wikipedia.org contributors; revision 235672767"
+      }
+     },
+     {
+      "name": "wiki-FR-fr.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "fr.wikipedia.org contributors; revision 238942028"
+      }
+     },
+     {
+      "name": "wiki-ID-local.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "id.wikipedia.org contributors; revision 29764258"
+      }
+     },
+     {
+      "name": "wiki-CN-jalist.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "ja.wikipedia.org contributors; revision 108717343"
+      }
+     },
+     {
+      "name": "wiki-JP-regions.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "ja.wikipedia.org contributors; revision 110401345"
+      }
+     },
+     {
+      "name": "wiki-JP-local.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "ja.wikipedia.org contributors; revision 110743139"
+      }
+     },
+     {
+      "name": "wiki-LS-pl.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "pl.wikipedia.org contributors; revision 77488766"
+      }
+     },
+     {
+      "name": "wiki-PL-history.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "pl.wikipedia.org contributors; revision 80628912"
+      }
+     },
+     {
+      "name": "wiki-CN-local.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "zh.wikipedia.org contributors; revision 94042395"
+      }
+     },
+     {
+      "name": "wiki-CN-civil.json",
+      "metadata": {
+       "license": "CC-BY-SA-4.0",
+       "attribution": "zh.wikipedia.org contributors; revision 94634381"
+      }
+     },
+     {
+      "name": "wd-AE.json",
+      "metadata": {
+       "license": "CC0-1.0",
+       "attribution": "Wikidata contributors"
+      }
+     },
+     {
+      "name": "pl-copyright-isap.pdf",
+      "metadata": {
+       "license": "LicenseRef-PD-Poland-Article4",
+       "attribution": "Republic of Poland, Journal of Laws; official normative texts excluded from copyright under Article 4(1)"
+      }
+     },
+     {
+      "name": "th-gazette.pdf",
+      "metadata": {
+       "license": "LicenseRef-PD-Thailand-Section7",
+       "attribution": "Thailand Department of Land Transport; Government Gazette 140 special 151 D, 27 June 2023; official notification excluded from copyright under section 7(3)"
+      }
+     },
+     {
+      "name": "jp-codes.pdf",
+      "metadata": {
+       "license": "LicenseRef-PDL-1.0",
+       "attribution": "Created by editing Ministry of Land, Infrastructure, Transport and Tourism material; PDL 1.0; not an official MLIT product"
+      }
+     },
+     {
+      "name": "gb-format.html",
+      "metadata": {
+       "license": "OGL-UK-3.0",
+       "attribution": "Crown copyright; Driver and Vehicle Licensing Agency"
+      }
+     },
+     {
+      "name": "countries-README.md",
+      "metadata": {
+       "license": "PDDL-1.0",
+       "attribution": "DataHub country-codes; UN Statistics Division; GeoNames; CLDR"
+      }
+     }
+    ]
+   },
+   "id": "per-file",
+   "attribution": "Per-file source attribution and licence identifiers are retained in pins.lock and every normalized row."
+  },
+  "postal": {
+   "pin": {
+    "files": [
+     {
+      "name": "CA_full.csv.zip",
+      "metadata": {
+       "license": "CC-BY-4.0",
+       "attribution": "GeoNames; GB contains Royal Mail copyright and database right 2022"
+      }
+     }
+    ]
+   },
+   "id": "CC-BY-4.0",
+   "attribution": "GeoNames; GB contains Royal Mail copyright and database right 2022"
+  },
+  "timezones": {
+   "pin": {
+    "files": [
+     {
+      "name": "timezone-names-with-oceans.json",
+      "metadata": {
+       "license": "ODbL-1.0",
+       "attribution": "timezone-boundary-builder; OpenStreetMap contributors"
+      }
+     },
+     {
+      "name": "tzdata2026e.tar.gz",
+      "metadata": {
+       "license": "Public-Domain",
+       "attribution": "IANA Time Zone Database contributors"
+      }
+     }
+    ]
+   },
+   "id": "per-file",
+   "attribution": "Per-file source attribution and licence identifiers are retained in pins.lock and every normalized row."
+  },
+  "unlocode": {
+   "pin": {
+    "files": [
+     {
+      "name": "README.md",
+      "metadata": {
+       "license": "PDDL-1.0",
+       "attribution": "UNECE; DataHub maintainers"
+      }
+     }
+    ]
+   },
+   "id": "PDDL-1.0",
+   "attribution": "UNECE; DataHub maintainers"
+  }
+ },
+ "policy": {
+  "distant_m": 25000,
+  "nearest_m": 50000
+ },
+ "quality_gates": {
+  "advisory": {
+   "boundary_losses": 0,
+   "countries": 0,
+   "footprint_failures": 0,
+   "lost_cells": 0
+  },
+  "blocking_scope": "reviewed",
+  "report": {
+   "path": "cells/lookups/a0c48253bf2d3700fac7569af64b29c36ed50aba0d3a9badafa3e9ff1cfd4244/quality.json",
+   "sha256": "88dc215e6714581ba67075ec0bae63bf9e0a249943eec3701c054d9a55b42770",
+   "size": 23451
+  },
+  "reviewed_countries": [
+   "BD",
+   "BE",
+   "CN",
+   "FR",
+   "GB",
+   "GF",
+   "GP",
+   "HK",
+   "ID",
+   "IN",
+   "JP",
+   "MC",
+   "MQ",
+   "MY",
+   "NG",
+   "NL",
+   "PH",
+   "RE",
+   "SG",
+   "TR",
+   "US",
+   "XK",
+   "YT"
+  ]
+ },
+ "closure": {
+  "aliased": [
+   {
+    "column": "territory",
+    "place": "country:AC",
+    "rows": 1,
+    "table": "phone_metadata",
+    "to": "country:SH"
+   },
+   {
+    "column": "territory",
+    "place": "country:TA",
+    "rows": 1,
+    "table": "phone_metadata",
+    "to": "country:SH"
+   },
+   {
+    "column": "country_codes",
+    "place": "country:AC",
+    "rows": 5,
+    "table": "phone_prefixes",
+    "to": "country:SH"
+   },
+   {
+    "column": "country_codes",
+    "place": "country:TA",
+    "rows": 22,
+    "table": "phone_prefixes",
+    "to": "country:SH"
+   }
+  ],
+  "excluded": [],
+  "places": 6875329,
+  "reached": 5884228,
+  "unknown_places": "fail"
+ }
+}

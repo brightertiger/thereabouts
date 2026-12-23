@@ -13,7 +13,7 @@ def test_registry_contains_required_fields_and_owner_placeholders() -> None:
     assert result["Resources"][0]["ARN"] == "arn:aws:s3:::owner-bucket/releases"
     assert result["License"].endswith("/odbl/1-0/")
     assert "OWNER DECISION" in result["Contact"]
-    assert result["UpdateFrequency"] == "Monthly"
+    assert result["UpdateFrequency"] == "No fixed schedule"
     assert result["DataAtWork"]["Tutorials"]
 
 

@@ -1,5 +1,5 @@
 name: Data nearest
-# Builds the optional nearest pack for the whole world from a published dataset
+# Builds the nearest pack for the whole world from a published dataset
 # release's three tables, accepts it against a brute-force scan and uploads it as
 # a workflow artifact. Read-only: it publishes nothing and changes no release.
 # It also runs on pull requests that change the pack writer or this build, so a

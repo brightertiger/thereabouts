@@ -9,9 +9,16 @@ from omegaconf import II
 
 from pipeline.runtime.paths import validate_relative
 
-PACK_FAMILIES = ("core", "postal", "airports", "locode", "phone", "ip", "plates")
-# Supported but not in the default list; a release names them explicitly.
-OPTIONAL_FAMILIES = ("nearest",)
+PACK_FAMILIES = (
+    "core",
+    "postal",
+    "airports",
+    "locode",
+    "phone",
+    "ip",
+    "plates",
+    "nearest",
+)
 # Families written without the release's core pack.
 STANDALONE_FAMILIES = ("core", "nearest")
 MULTIPART_MIN_BYTES = 5 * 1024 * 1024
@@ -104,7 +111,9 @@ class ReleaseSettings:
     contact: str = "OWNER DECISION: public maintenance contact"
     citation: str = "OWNER DECISION: preferred dataset citation"
     documentation: str = "OWNER DECISION: public documentation URL"
-    update_frequency: str = "Monthly"
+    # Where the table zips are downloaded from; {version} is filled in.
+    downloads: str = "OWNER DECISION: public download URL"
+    update_frequency: str = "No fixed schedule"
     region: str = "OWNER DECISION: release bucket region"
     managed_by: str = "OWNER DECISION: managing organisation"
     adx_categories: list[str] = field(default_factory=lambda: ["Geospatial Data"])
@@ -170,7 +179,7 @@ def validate(settings: ReleaseSettings, block_resolution: int) -> None:
         # The pack writer reads cells only from group=<r1> partitions.
         raise ValueError("Cell groups must use H3 resolution 1")
     validate_closure(limits.closure)
-    if not set(settings.packs.families) <= {*PACK_FAMILIES, *OPTIONAL_FAMILIES} or len(
+    if not set(settings.packs.families) <= set(PACK_FAMILIES) or len(
         set(settings.packs.families)
     ) != len(settings.packs.families):
         raise ValueError("Pack families must be unique supported client families")

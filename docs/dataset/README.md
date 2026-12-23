@@ -2,32 +2,77 @@
 
 Thereabouts is an offline geocoding database: it relates locations on land and the retained near-shore band to a country, subdivision and canonical city, and preserves place names and observations such as postal codes, airports, telephone prefixes, IP ranges and timezones. The files are ordinary Parquet tables; they can be queried directly without installing the Thereabouts client.
 
-This release is an immutable, measured export of completed normalization outputs. Geographic decisions and original observations are retained. This subset contains country catalogues for MY, SG and spatial coverage in H3 blocks 836505fffffffff, 836500fffffffff, 836526fffffffff. Located observations are filtered to these blocks; unlocated observations for selected countries are retained. It is intended for search, exploration and offline applications; source coverage and city conventions vary, and these labels do not determine legal boundaries. Binary client packs are distributed separately and are not part of this directory.
+This release is an immutable, measured export of completed normalization outputs. Geographic decisions and original observations are retained. This is the complete configured world export. It is intended for search, exploration and offline applications; source coverage and city conventions vary, and these labels do not determine legal boundaries. Binary client packs are distributed separately and are not part of this directory.
+
+## Get the data
+
+Release 2026.10 is on GitHub as one zip per table, with no account or token needed. Take only the tables you want; the worked examples below use `cells` and `places`.
+
+| Table | Download | Size |
+| --- | --- | ---: |
+| `airports` | [dataset-airports.zip](https://github.com/brightertiger/thereabouts/releases/download/v2026.10/dataset-airports.zip) | 11 MB |
+| `blocks` | [dataset-blocks.zip](https://github.com/brightertiger/thereabouts/releases/download/v2026.10/dataset-blocks.zip) | 166.4 KB |
+| `canonical_cities` | [dataset-canonical_cities.zip](https://github.com/brightertiger/thereabouts/releases/download/v2026.10/dataset-canonical_cities.zip) | 6.1 MB |
+| `cells` | [dataset-cells.zip](https://github.com/brightertiger/thereabouts/releases/download/v2026.10/dataset-cells.zip) | 497 MB |
+| `countries` | [dataset-countries.zip](https://github.com/brightertiger/thereabouts/releases/download/v2026.10/dataset-countries.zip) | 115.9 KB |
+| `ip_ranges` | [dataset-ip_ranges.zip](https://github.com/brightertiger/thereabouts/releases/download/v2026.10/dataset-ip_ranges.zip) | 363 MB |
+| `names` | [dataset-names.zip](https://github.com/brightertiger/thereabouts/releases/download/v2026.10/dataset-names.zip) | 32 MB |
+| `phone_metadata` | [dataset-phone_metadata.zip](https://github.com/brightertiger/thereabouts/releases/download/v2026.10/dataset-phone_metadata.zip) | 175.6 KB |
+| `phone_prefixes` | [dataset-phone_prefixes.zip](https://github.com/brightertiger/thereabouts/releases/download/v2026.10/dataset-phone_prefixes.zip) | 7.0 MB |
+| `place_to_city` | [dataset-place_to_city.zip](https://github.com/brightertiger/thereabouts/releases/download/v2026.10/dataset-place_to_city.zip) | 105 MB |
+| `places` | [dataset-places.zip](https://github.com/brightertiger/thereabouts/releases/download/v2026.10/dataset-places.zip) | 1.4 GB |
+| `plate_codes` | [dataset-plate_codes.zip](https://github.com/brightertiger/thereabouts/releases/download/v2026.10/dataset-plate_codes.zip) | 1.6 MB |
+| `plate_formats` | [dataset-plate_formats.zip](https://github.com/brightertiger/thereabouts/releases/download/v2026.10/dataset-plate_formats.zip) | 35.5 KB |
+| `plate_policy` | [dataset-plate_policy.zip](https://github.com/brightertiger/thereabouts/releases/download/v2026.10/dataset-plate_policy.zip) | 11.4 KB |
+| `plate_priors` | [dataset-plate_priors.zip](https://github.com/brightertiger/thereabouts/releases/download/v2026.10/dataset-plate_priors.zip) | 8.6 KB |
+| `postal_codes` | [dataset-postal_codes.zip](https://github.com/brightertiger/thereabouts/releases/download/v2026.10/dataset-postal_codes.zip) | 151 MB |
+| `subdivisions` | [dataset-subdivisions.zip](https://github.com/brightertiger/thereabouts/releases/download/v2026.10/dataset-subdivisions.zip) | 369.1 KB |
+| `timezone_cells` | [dataset-timezone_cells.zip](https://github.com/brightertiger/thereabouts/releases/download/v2026.10/dataset-timezone_cells.zip) | 58 MB |
+| `trade_locations` | [dataset-trade_locations.zip](https://github.com/brightertiger/thereabouts/releases/download/v2026.10/dataset-trade_locations.zip) | 9.7 MB |
+| `zone_tables` | [dataset-zone_tables.zip](https://github.com/brightertiger/thereabouts/releases/download/v2026.10/dataset-zone_tables.zip) | 66.0 KB |
+
+Sizes are the same before and after unzipping, because Parquet is already compressed; all tables together are 2.6 GB. Each zip holds its table's own directory, so unzip them all into one directory to get the layout below:
+
+```sh
+curl -L --remote-name-all https://github.com/brightertiger/thereabouts/releases/download/v2026.10/dataset-{cells,places}.zip
+unzip 'dataset-*.zip' -d 2026.10      # 2026.10/cells/..., 2026.10/places/...
+export DATASET="$PWD/2026.10"
+```
+
+`manifest.json` and the other documents in that layout are separate files [beside the zips](https://github.com/brightertiger/thereabouts/releases/tag/v2026.10); add `manifest.json` to the directory to verify checksums as shown at the end of this page.
+
+Or let the client fetch every table, check each file against the manifest and restore the tree to `<data directory>/dataset/2026.10/`:
+
+```sh
+pip install thereabouts
+thereabouts data install dataset --version 2026.10
+thereabouts data path                   # the data directory
+```
 
 ## Directory layout
 
 ```text
 dataset/2026.10/
-├── airports/part.parquet  # 25 rows; 14,291 bytes
-├── blocks/part.parquet  # not measured in this export
-├── canonical_cities/country=*/part.parquet  # 408 rows; 34,789 bytes
-├── cells/group=*/part.parquet  # 22,404 rows; 173,850 bytes
-├── countries/part.parquet  # 2 rows; 18,584 bytes
-├── ip_ranges/part.parquet  # 36,547 rows; 1,493,691 bytes
-├── names/part.parquet  # not measured in this export
-├── phone_metadata/part.parquet  # 2 rows; 26,146 bytes
-├── phone_prefixes/part.parquet  # 0 rows; 2,063 bytes
-├── place_to_city/country=*/part.parquet  # 28,063 rows; 417,842 bytes
-├── places/country=*/part.parquet  # 28,063 rows; 3,919,626 bytes
-├── plate_codes/part.parquet  # not measured in this export
-├── plate_formats/part.parquet  # not measured in this export
-├── plate_policy/part.parquet  # not measured in this export
-├── plate_priors/part.parquet  # not measured in this export
-├── postal_codes/part.parquet  # 64,317 rows; 1,161,474 bytes
-├── subdivisions/part.parquet  # 37 rows; 10,370 bytes
-├── timezone_cells/part.parquet  # 1,473 rows; 21,689 bytes
-├── trade_locations/part.parquet  # 202 rows; 24,994 bytes
-├── zone_tables/part.parquet  # 5 rows; 7,964 bytes
+├── airports/part.parquet  # 86,154 rows; 11,038,712 bytes
+├── blocks/part.parquet  # 41,162 rows; 166,445 bytes
+├── canonical_cities/country=*/part.parquet  # 68,923 rows; 6,081,118 bytes
+├── cells/group=*/part.parquet  # 66,226,650 rows; 496,708,448 bytes
+├── countries/part.parquet  # 252 rows; 115,916 bytes
+├── ip_ranges/part.parquet  # 7,786,864 rows; 363,407,071 bytes
+├── names/part.parquet  # 548,988 rows; 32,417,804 bytes
+├── phone_metadata/part.parquet  # 254 rows; 175,634 bytes
+├── phone_prefixes/part.parquet  # 427,963 rows; 7,035,558 bytes
+├── place_to_city/country=*/part.parquet  # 6,875,329 rows; 105,475,362 bytes
+├── places/country=*/part.parquet  # 6,875,329 rows; 1,393,498,759 bytes
+├── plate_codes/part.parquet  # 143,971 rows; 1,634,084 bytes
+├── plate_formats/part.parquet  # 704 rows; 35,455 bytes
+├── plate_policy/part.parquet  # 1 rows; 11,363 bytes
+├── plate_priors/part.parquet  # 178 rows; 8,614 bytes
+├── postal_codes/part.parquet  # 5,036,067 rows; 150,910,907 bytes
+├── subdivisions/part.parquet  # 3,865 rows; 369,064 bytes
+├── timezone_cells/part.parquet  # 4,567,490 rows; 57,717,899 bytes
+├── trade_locations/part.parquet  # 116,213 rows; 9,708,162 bytes
+├── zone_tables/part.parquet  # 821 rows; 66,022 bytes
 ├── manifest.json  # file checksums, rows, schema, pins and policy
 ├── content.json  # partition-independent logical table digests
 ├── DATA_DICTIONARY.md  # tables, keys, relationships and coded values
@@ -42,15 +87,15 @@ The tree lists every logical entry; `*` denotes partitions. Paths in `manifest.j
 
 ## Cell keys and result semantics
 
-Convert a WGS84 latitude/longitude to an H3 resolution-8 index. Its resolution-3 **parent** is the block; its resolution-1 parent selects the coalesced file. The directory `group=<r1 hex>` contains that parent's lowercase hexadecimal H3 index, without `0x` (for example, `group=81653ffffffffff`). Do not independently quantize the coordinate at a coarser resolution: H3 grids at different resolutions do not exactly nest geometrically. Stored cells are losslessly compacted: look for the resolution-8 index and then its ancestors down to resolution 3, choosing the finest match. No match means this subset has no result there, including outside its land coverage.
+Convert a WGS84 latitude/longitude to an H3 resolution-8 index. Its resolution-3 **parent** is the block; its resolution-1 parent selects the coalesced file. The directory `group=<r1 hex>` contains that parent's lowercase hexadecimal H3 index, without `0x` (for example, `group=81653ffffffffff`). Do not independently quantize the coordinate at a coarser resolution: H3 grids at different resolutions do not exactly nest geometrically. Stored cells are losslessly compacted: look for the resolution-8 index and then its ancestors down to resolution 3, choosing the finest match. No match means this export has no result there, including outside its land coverage.
 
 `h3` is lowercase hexadecimal text without `0x`; `h3_uint64` is the same unsigned 64-bit H3 index, with resolution in bits 52–55 and base-cell/child digits in the standard H3 representation. These are global H3 indexes, not a client pack's local integer offsets. `h3_resolution` says how many levels that stored row represents. Resolution 8 is the reference precision; coarser rows encode identical assignments for their descendant centres.
 
-Each coalesced cells file contains **one Parquet row group per retained resolution-3 block**, ordered by ascending block ID. All rows of a block occupy that single row group, even when the input spans several files or batches. Blocks with no selected rows have no row group; an empty cells file has no row groups. Every cells row stores its block ID in the `block` column, which is therefore constant within a row group: a `block = '<r3 hex>'` filter lets DuckDB, PyArrow and other Parquet readers skip every other row group by its statistics. A filter on `h3_uint64` alone cannot, because H3 integers order by resolution before location and a row group holding several resolutions spans most of the key range. The `blocks` table lists every covered block with the cells file that holds it (`path`), its `row_group`, its `row_count` and the resolution-8 `reference_cells` its rows stand for. A covered block with `row_count` 0 stores no cells, and lookups there find no land; a block missing from `blocks` is outside this subset's coverage. `manifest.json` carries the same index: every cells entry in both `manifest.json.tables` and `manifest.json.files` includes `blocks: [{"block": "<r3 hex>", "row_group": 0, "rows": n}, ...]` and `empty_blocks: ["<r3 hex>", ...]`. Block IDs are lowercase hexadecimal without `0x`, `row_group` is the zero-based Parquet row-group index, and `rows` is that group's row count. Readers and the client pack writer locate the coordinate's resolution-3 parent in this index, read that row group, then match the stored ancestors described above. The file's `rows` equals the sum of its block counts; no row group contains multiple blocks.
+Each coalesced cells file contains **one Parquet row group per retained resolution-3 block**, ordered by ascending block ID. All rows of a block occupy that single row group, even when the input spans several files or batches. Blocks with no selected rows have no row group; an empty cells file has no row groups. Every cells row stores its block ID in the `block` column, which is therefore constant within a row group: a `block = '<r3 hex>'` filter lets DuckDB, PyArrow and other Parquet readers skip every other row group by its statistics. A filter on `h3_uint64` alone cannot, because H3 integers order by resolution before location and a row group holding several resolutions spans most of the key range. The `blocks` table lists every covered block with the cells file that holds it (`path`), its `row_group`, its `row_count` and the resolution-8 `reference_cells` its rows stand for. A covered block with `row_count` 0 stores no cells, and lookups there find no land; a block missing from `blocks` is outside this export's coverage. `manifest.json` carries the same index: every cells entry in both `manifest.json.tables` and `manifest.json.files` includes `blocks: [{"block": "<r3 hex>", "row_group": 0, "rows": n}, ...]` and `empty_blocks: ["<r3 hex>", ...]`. Block IDs are lowercase hexadecimal without `0x`, `row_group` is the zero-based Parquet row-group index, and `rows` is that group's row count. Readers and the client pack writer locate the coordinate's resolution-3 parent in this index, read that row group, then match the stored ancestors described above. The file's `rows` equals the sum of its block counts; no row group contains multiple blocks.
 
 Cell `country_id`, `state_id` and `city_id` link to `places.place_id`. The `canonical_cities` table contains eligible city/town anchors that can absorb other settlements; it is not a catalogue of every rural result. Standalone villages and other rural settlements can retain their own place IDs in `city_id`. `places.normalized_city_id` and `place_to_city.city_id` expose the reviewed mapping, including self-mappings and nulls for non-settlements. Source city/municipality strings are retained independently. The selected settlement can differ from the nearest named place or an administrative district. Legacy `city:` ID prefixes do not prove an entity is a city; inspect its `role` and `settlement_kind`.
 
-IDs carry an entity namespace and its source identity: `country:MY` uses the country code, `state:overture:<uuid>` identifies a subdivision derived from Overture, and `city:geonames:<decimal id>` identifies a GeoNames-derived settlement. Other source namespaces and policy-defined IDs also occur; treat the complete string as opaque. IDs are deterministic for unchanged source identities and policy, but are **not guaranteed stable across monthly versions**. Source merges, removals, role changes and reviewed canonicalization can retire or redirect IDs. Store the release version with an ID, and compare `places` and `place_to_city` across versions before joining historical records; a matching name is not an identity guarantee.
+IDs carry an entity namespace and its source identity: `country:MY` uses the country code, `state:overture:<uuid>` identifies a subdivision derived from Overture, and `city:geonames:<decimal id>` identifies a GeoNames-derived settlement. Other source namespaces and policy-defined IDs also occur; treat the complete string as opaque. IDs are deterministic for unchanged source identities and policy, but are **not guaranteed stable across versions**. Source merges, removals, role changes and reviewed canonicalization can retire or redirect IDs. Store the release version with an ID, and compare `places` and `place_to_city` across versions before joining historical records; a matching name is not an identity guarantee.
 
 Method columns explain the evidence or fallback used. `city_method = 'rural_nearest_distant'` is the distant-nearest flag: the policy's distant threshold is 25000 metres, and its nearest-city cutoff is 50000 metres. The full method set is `city_polygon`, `policy_polygon`, `urban_allocation`, `town_radius`, `rural_polygon`, `rural_nearest`, `rural_nearest_distant`, or null. Town radius is disabled in this snapshot; consult the exact policy in `manifest.json`. Null city means no qualifying assignment. An identifier lookup with `link_status = 'ambiguous'` preserves candidates in `place_ids`; `place_id` is populated only for a unique match. Spatial observations keep `cell_status` and nullable `country_disagrees`, so source disagreement is visible rather than silently corrected. Every place reference resolves to a `places` row: assembly refuses a dangling reference, as the client pack writer does.
 
@@ -58,11 +103,20 @@ Timezone membership is independent of eligible land. `timezone_cells` can store 
 
 ## Quality gates
 
-Before export, the pipeline checks every country's city boundaries and footprints. The measured export this page was rendered from predates these gates. A release's `manifest.json.quality_gates` records its blocking scope, its reviewed countries and its advisory totals.
+Before export, the pipeline checks every country's city boundaries and footprints. Blocking scope: `reviewed`. A boundary loss without a reviewed exception, or a city footprint failure, stops the build in the 23 reviewed countries (BD, BE, CN, FR, GB, GF, GP, HK, ID, IN, JP, MC, MQ, MY, NG, NL, PH, RE, SG, TR, US, XK, YT); integrity, reference, neighbour and named-point failures stop it in every country. This export has none. In the other countries boundary losses and footprint failures are advisory: measured, counted and kept, but not blocking. This export has 0 advisory boundary losses (0 cells) and 0 footprint failures in 0 unreviewed countries.
+
+`manifest.json.quality_gates` holds the scope, the reviewed countries and these totals. Every finding, with per-country counts, is listed in the pipeline's `quality.json` under `advisory_spatial_gates` and `gate_scope.by_country`. That file is not part of this directory; `quality_gates.report` gives its pipeline path, byte size and SHA256.
 
 ## Place references
 
-Every place reference resolves to an existing key: each `country_id`, `state_id`, `city_id`, `place_id` and `place_ids` value, each place's parent, sovereign and normalized city, each phone and plate country code, and each name's canonical city. A few source codes name a territory that has no place of its own. ISO 3166 exceptionally reserves `AC` for Ascension Island and `TA` for Tristan da Cunha, for example, and GeoNames includes both in `SH`, Saint Helena, Ascension and Tristan da Cunha. The release configuration publishes such a reference as the place that covers it, or drops the rows that make it; any other missing key stops the release. Rows are counted per table, column and key. The measured export this page was rendered from predates this record. A release's `manifest.json.closure` lists every reference that assembly rewrote or dropped.
+Every place reference resolves to an existing key: each `country_id`, `state_id`, `city_id`, `place_id` and `place_ids` value, each place's parent, sovereign and normalized city, each phone and plate country code, and each name's canonical city. A few source codes name a territory that has no place of its own. ISO 3166 exceptionally reserves `AC` for Ascension Island and `TA` for Tristan da Cunha, for example, and GeoNames includes both in `SH`, Saint Helena, Ascension and Tristan da Cunha. The release configuration publishes such a reference as the place that covers it, or drops the rows that make it; any other missing key stops the release. Rows are counted per table, column and key. In this export, assembly rewrote or dropped these references; Rows counts the rows that name the missing key, as `manifest.json.closure` does:
+
+| Table | Column | Missing key | Published as | Rows |
+| --- | --- | --- | --- | --- |
+| `phone_metadata` | `territory` | `country:AC` | `country:SH` | 1 |
+| `phone_metadata` | `territory` | `country:TA` | `country:SH` | 1 |
+| `phone_prefixes` | `country_codes` | `country:AC` | `country:SH` | 5 |
+| `phone_prefixes` | `country_codes` | `country:TA` | `country:SH` | 22 |
 
 ## Tables and columns
 
@@ -72,7 +126,7 @@ Arrow types and physical nullability below are checked during assembly. “None�
 
 ### `airports`
 
-Layout: `airports/part.parquet`. Primary key: source, source_id. 1 files, 25 rows, 14,291 compressed bytes.
+Layout: `airports/part.parquet`. Primary key: source, source_id. 1 files, 86,154 rows, 11,038,712 compressed bytes.
 
 | Column | Arrow type | Nullable | Units | Meaning |
 | --- | --- | --- | --- | --- |
@@ -105,7 +159,7 @@ Layout: `airports/part.parquet`. Primary key: source, source_id. 1 files, 25 row
 
 ### `blocks`
 
-Layout: `blocks/part.parquet`. Primary key: block. Not measured in this export.
+Layout: `blocks/part.parquet`. Primary key: block. 1 files, 41,162 rows, 166,445 compressed bytes.
 
 | Column | Arrow type | Nullable | Units | Meaning |
 | --- | --- | --- | --- | --- |
@@ -118,7 +172,7 @@ Layout: `blocks/part.parquet`. Primary key: block. Not measured in this export.
 
 ### `canonical_cities`
 
-Layout: `canonical_cities/country=*/part.parquet`. Primary key: city_id. 2 files, 408 rows, 34,789 compressed bytes.
+Layout: `canonical_cities/country=*/part.parquet`. Primary key: city_id. 277 files, 68,923 rows, 6,081,118 compressed bytes.
 
 | Column | Arrow type | Nullable | Units | Meaning |
 | --- | --- | --- | --- | --- |
@@ -138,7 +192,7 @@ Layout: `canonical_cities/country=*/part.parquet`. Primary key: city_id. 2 files
 
 ### `cells`
 
-Layout: `cells/group=*/part.parquet`. Primary key: h3_uint64. 1 files, 22,404 rows, 173,850 compressed bytes.
+Layout: `cells/group=*/part.parquet`. Primary key: h3_uint64. 842 files, 66,226,650 rows, 496,708,448 compressed bytes.
 
 | Column | Arrow type | Nullable | Units | Meaning |
 | --- | --- | --- | --- | --- |
@@ -156,7 +210,7 @@ Layout: `cells/group=*/part.parquet`. Primary key: h3_uint64. 1 files, 22,404 ro
 
 ### `countries`
 
-Layout: `countries/part.parquet`. Primary key: country_code. 1 files, 2 rows, 18,584 compressed bytes.
+Layout: `countries/part.parquet`. Primary key: country_code. 1 files, 252 rows, 115,916 compressed bytes.
 
 | Column | Arrow type | Nullable | Units | Meaning |
 | --- | --- | --- | --- | --- |
@@ -189,7 +243,7 @@ Layout: `countries/part.parquet`. Primary key: country_code. 1 files, 2 rows, 18
 
 ### `ip_ranges`
 
-Layout: `ip_ranges/part.parquet`. Primary key: source, source_id. 1 files, 36,547 rows, 1,493,691 compressed bytes.
+Layout: `ip_ranges/part.parquet`. Primary key: source, source_id. 1 files, 7,786,864 rows, 363,407,071 compressed bytes.
 
 | Column | Arrow type | Nullable | Units | Meaning |
 | --- | --- | --- | --- | --- |
@@ -220,7 +274,7 @@ Layout: `ip_ranges/part.parquet`. Primary key: source, source_id. 1 files, 36,54
 
 ### `names`
 
-Layout: `names/part.parquet`. Primary key: city_id, name. Not measured in this export.
+Layout: `names/part.parquet`. Primary key: city_id, name. 1 files, 548,988 rows, 32,417,804 compressed bytes.
 
 | Column | Arrow type | Nullable | Units | Meaning |
 | --- | --- | --- | --- | --- |
@@ -238,7 +292,7 @@ Layout: `names/part.parquet`. Primary key: city_id, name. Not measured in this e
 
 ### `phone_metadata`
 
-Layout: `phone_metadata/part.parquet`. Primary key: source, source_id. 1 files, 2 rows, 26,146 compressed bytes.
+Layout: `phone_metadata/part.parquet`. Primary key: source, source_id. 1 files, 254 rows, 175,634 compressed bytes.
 
 | Column | Arrow type | Nullable | Units | Meaning |
 | --- | --- | --- | --- | --- |
@@ -261,7 +315,7 @@ Layout: `phone_metadata/part.parquet`. Primary key: source, source_id. 1 files, 
 
 ### `phone_prefixes`
 
-Layout: `phone_prefixes/part.parquet`. Primary key: source, source_id. 1 files, 0 rows, 2,063 compressed bytes.
+Layout: `phone_prefixes/part.parquet`. Primary key: source, source_id. 1 files, 427,963 rows, 7,035,558 compressed bytes.
 
 | Column | Arrow type | Nullable | Units | Meaning |
 | --- | --- | --- | --- | --- |
@@ -283,7 +337,7 @@ Layout: `phone_prefixes/part.parquet`. Primary key: source, source_id. 1 files, 
 
 ### `place_to_city`
 
-Layout: `place_to_city/country=*/part.parquet`. Primary key: place_id. 2 files, 28,063 rows, 417,842 compressed bytes.
+Layout: `place_to_city/country=*/part.parquet`. Primary key: place_id. 277 files, 6,875,329 rows, 105,475,362 compressed bytes.
 
 | Column | Arrow type | Nullable | Units | Meaning |
 | --- | --- | --- | --- | --- |
@@ -294,7 +348,7 @@ Layout: `place_to_city/country=*/part.parquet`. Primary key: place_id. 2 files, 
 
 ### `places`
 
-Layout: `places/country=*/part.parquet`. Primary key: place_id. 2 files, 28,063 rows, 3,919,626 compressed bytes.
+Layout: `places/country=*/part.parquet`. Primary key: place_id. 277 files, 6,875,329 rows, 1,393,498,759 compressed bytes.
 
 | Column | Arrow type | Nullable | Units | Meaning |
 | --- | --- | --- | --- | --- |
@@ -330,7 +384,7 @@ Layout: `places/country=*/part.parquet`. Primary key: place_id. 2 files, 28,063 
 
 ### `plate_codes`
 
-Layout: `plate_codes/part.parquet`. Primary key: none. Not measured in this export.
+Layout: `plate_codes/part.parquet`. Primary key: none. 1 files, 143,971 rows, 1,634,084 compressed bytes.
 
 | Column | Arrow type | Nullable | Units | Meaning |
 | --- | --- | --- | --- | --- |
@@ -350,7 +404,7 @@ Layout: `plate_codes/part.parquet`. Primary key: none. Not measured in this expo
 
 ### `plate_formats`
 
-Layout: `plate_formats/part.parquet`. Primary key: none. Not measured in this export.
+Layout: `plate_formats/part.parquet`. Primary key: none. 1 files, 704 rows, 35,455 compressed bytes.
 
 | Column | Arrow type | Nullable | Units | Meaning |
 | --- | --- | --- | --- | --- |
@@ -371,7 +425,7 @@ Layout: `plate_formats/part.parquet`. Primary key: none. Not measured in this ex
 
 ### `plate_policy`
 
-Layout: `plate_policy/part.parquet`. Primary key: none. Not measured in this export.
+Layout: `plate_policy/part.parquet`. Primary key: none. 1 files, 1 rows, 11,363 compressed bytes.
 
 | Column | Arrow type | Nullable | Units | Meaning |
 | --- | --- | --- | --- | --- |
@@ -379,7 +433,7 @@ Layout: `plate_policy/part.parquet`. Primary key: none. Not measured in this exp
 
 ### `plate_priors`
 
-Layout: `plate_priors/part.parquet`. Primary key: country_code. Not measured in this export.
+Layout: `plate_priors/part.parquet`. Primary key: country_code. 1 files, 178 rows, 8,614 compressed bytes.
 
 | Column | Arrow type | Nullable | Units | Meaning |
 | --- | --- | --- | --- | --- |
@@ -394,7 +448,7 @@ Layout: `plate_priors/part.parquet`. Primary key: country_code. Not measured in 
 
 ### `postal_codes`
 
-Layout: `postal_codes/part.parquet`. Primary key: source, source_id. 1 files, 64,317 rows, 1,161,474 compressed bytes.
+Layout: `postal_codes/part.parquet`. Primary key: source, source_id. 1 files, 5,036,067 rows, 150,910,907 compressed bytes.
 
 | Column | Arrow type | Nullable | Units | Meaning |
 | --- | --- | --- | --- | --- |
@@ -428,7 +482,7 @@ Layout: `postal_codes/part.parquet`. Primary key: source, source_id. 1 files, 64
 
 ### `subdivisions`
 
-Layout: `subdivisions/part.parquet`. Primary key: code. 1 files, 37 rows, 10,370 compressed bytes.
+Layout: `subdivisions/part.parquet`. Primary key: code. 1 files, 3,865 rows, 369,064 compressed bytes.
 
 | Column | Arrow type | Nullable | Units | Meaning |
 | --- | --- | --- | --- | --- |
@@ -453,7 +507,7 @@ Layout: `subdivisions/part.parquet`. Primary key: code. 1 files, 37 rows, 10,370
 
 ### `timezone_cells`
 
-Layout: `timezone_cells/part.parquet`. Primary key: source, source_id. 1 files, 1,473 rows, 21,689 compressed bytes.
+Layout: `timezone_cells/part.parquet`. Primary key: source, source_id. 1 files, 4,567,490 rows, 57,717,899 compressed bytes.
 
 | Column | Arrow type | Nullable | Units | Meaning |
 | --- | --- | --- | --- | --- |
@@ -469,7 +523,7 @@ Layout: `timezone_cells/part.parquet`. Primary key: source, source_id. 1 files, 
 
 ### `trade_locations`
 
-Layout: `trade_locations/part.parquet`. Primary key: source, source_id. 1 files, 202 rows, 24,994 compressed bytes.
+Layout: `trade_locations/part.parquet`. Primary key: source, source_id. 1 files, 116,213 rows, 9,708,162 compressed bytes.
 
 | Column | Arrow type | Nullable | Units | Meaning |
 | --- | --- | --- | --- | --- |
@@ -505,7 +559,7 @@ Layout: `trade_locations/part.parquet`. Primary key: source, source_id. 1 files,
 
 ### `zone_tables`
 
-Layout: `zone_tables/part.parquet`. Primary key: source, source_id. 1 files, 5 rows, 7,964 compressed bytes.
+Layout: `zone_tables/part.parquet`. Primary key: source, source_id. 1 files, 821 rows, 66,022 compressed bytes.
 
 | Column | Arrow type | Nullable | Units | Meaning |
 | --- | --- | --- | --- | --- |
@@ -528,7 +582,7 @@ Layout: `zone_tables/part.parquet`. Primary key: source, source_id. 1 files, 5 r
 
 ## Worked coordinate reads
 
-Install `duckdb`, `h3`, `pyarrow` and `pandas` in your analysis environment. Set `DATASET` to this directory. These three examples use 3.139, 101.6869, inside this subset, and print the matched cell's country, state, canonical city and method. All three query the same stored H3 ancestors and filter on the point's block first, so each reads one row group of one cells file.
+Install `duckdb`, `h3`, `pyarrow` and `pandas` in your analysis environment. Set `DATASET` to this directory. These three examples use 3.139, 101.6869, inside this export, and print the matched cell's country, state, canonical city and method. All three query the same stored H3 ancestors and filter on the point's block first, so each reads one row group of one cells file.
 
 ### DuckDB SQL over local Parquet
 
@@ -564,7 +618,7 @@ print(result)
 connection.close()
 ```
 
-A published copy is read the same way: replace the local directory in the first and fourth SQL parameters with the published `dataset/2026.10/` location. DuckDB needs its `httpfs` extension for remote paths. The name join uses `places`, which includes rural settlements; join `canonical_cities` separately for eligible city/town anchor details.
+These queries need the unzipped tables on disk: the release publishes zip files, which cannot be queried by URL. The name join uses `places`, which includes rural settlements; join `canonical_cities` separately for eligible city/town anchor details.
 
 ### PyArrow
 
@@ -617,7 +671,7 @@ print(frame.iloc[0][["country_id", "state_id", "city_id", "city_method"]].to_dic
 
 ## Versions and integrity
 
-Versions use `YYYY.MM[.patch]`: the monthly release and, when required, a positive patch number. A published version is immutable. `CHANGES.md` compares each table's logical digest and row count with the previous version. `content.json` hashes logical values and duplicate counts independently of partitioning, row order, Parquet metadata and compression. It covers every table except `blocks`, which indexes the packaging of `cells`. A packaging change can change file SHA256 without changing the logical digest.
+Versions use `YYYY.MM[.patch]`: the year and month of the release and, when required, a positive patch number. A published version is immutable, and there is no fixed release schedule. `CHANGES.md` compares each table's logical digest and row count with the previous version. `content.json` hashes logical values and duplicate counts independently of partitioning, row order, Parquet metadata and compression. It covers every table except `blocks`, which indexes the packaging of `cells`. A packaging change can change file SHA256 without changing the logical digest.
 
 Before using a downloaded release, verify every `manifest.json.files` entry by its byte size and SHA256; every Parquet entry also has its row count. The manifest itself is committed by the publication's `dataset/2026.10/_SUCCESS` receipt (the same receipt is written to `packs/2026.10/_SUCCESS`), written only after every dataset and requested pack object verifies. A directory without that remote receipt may be an incomplete upload. Locally assembled datasets are complete when their verified `manifest.json` is present. SHA256 detects corruption; it is not an authenticity signature.
 
@@ -663,21 +717,12 @@ This release only adds to the schema: `cells.block`, the `blocks` table and decl
 | dbip | CC-BY-4.0 | IP Geolocation by DB-IP https://db-ip.com |
 | geoboundaries | CC0 1.0 Universal (CC0 1.0) Public Domain Dedication | geoBoundaries; Geoboundaries, Wikimedia |
 | geoboundaries | CC0 1.0 Universal (CC0 1.0) Public Domain Dedication | geoBoundaries; National Georegister |
-| geoboundaries | CC0 1.0 Universal (CC0 1.0) Public Domain Dedication | geoBoundaries; Wikimedia Commons, Wikimedia Commons |
-| geoboundaries | CC0 1.0 Universal (CC0 1.0) Public Domain Dedication | geoBoundaries; geoBoundaries, Wikimedia |
 | geoboundaries | CC0 1.0 Universal (CC0 1.0) Public Domain Dedication | geoBoundaries; geoBoundaries, Wikimedia Commons |
 | geoboundaries | CC0 1.0 Universal (CC0 1.0) Public Domain Dedication | geoBoundaries; geoBoundaries, Wikipedia |
 | geoboundaries | Creative Commons Attribution 4.0 (CC BY 4.0) | geoBoundaries; Eurostat- European Commission |
 | geoboundaries | Creative Commons Attribution 4.0 (CC BY 4.0) | geoBoundaries; GeoBoundaries, World Bank |
-| geoboundaries | Creative Commons Attribution 4.0 (CC BY 4.0) | geoBoundaries; Kartverket |
-| geoboundaries | Creative Commons Attribution 4.0 (CC BY 4.0) | geoBoundaries; Knippenberg, Erwin, & Moritz, Meyer. “The Hidden Potential of Mobile Phone Data Insights on COVID-19 in the Gambia.” Data Blog, The World Bank Data Catalog |
-| geoboundaries | Creative Commons Attribution 4.0 (CC BY 4.0) | geoBoundaries; Myanmar Analytics Project, geoBoundaries |
-| geoboundaries | Creative Commons Attribution 4.0 (CC BY 4.0) | geoBoundaries; Open Africa, Code for Ethiopia |
-| geoboundaries | Creative Commons Attribution 4.0 (CC BY 4.0) | geoBoundaries; Ordce Survey Ireland |
 | geoboundaries | Creative Commons Attribution 4.0 (CC BY 4.0) | geoBoundaries; Sentinel-2 10-Meter Land Use/LandCover |
 | geoboundaries | Creative Commons Attribution 4.0 (CC BY 4.0) | geoBoundaries; Sentinel-2 10m LandCover |
-| geoboundaries | Creative Commons Attribution 4.0 (CC BY 4.0) | geoBoundaries; The Rwanda Geo Portal |
-| geoboundaries | Creative Commons Attribution 4.0 (CC BY 4.0) | geoBoundaries; World Bank |
 | geoboundaries | Creative Commons Attribution 4.0 (CC BY 4.0) | geoBoundaries; geoBoundaries, Knippenberg, Erwin, & Moritz, Meyer. “The Hidden Potential of Mobile Phone Data Insights on COVID-19 in the Gambia.” The World Bank Data Catalog |
 | geoboundaries | Creative Commons Attribution 4.0 (CC BY 4.0) | geoBoundaries; geoBoundaries, Open Data Watch |
 | geoboundaries | Creative Commons Attribution 4.0 (CC BY 4.0) | geoBoundaries; geoBoundaries, World Bank |
@@ -686,26 +731,19 @@ This release only adds to the schema: `cells.block`, the `blocks` table and decl
 | geoboundaries | Creative Commons Attribution 4.0 International (CC BY 4.0) | geoBoundaries; Caribbean GeoPortal, N/A |
 | geoboundaries | Creative Commons Attribution 4.0 International (CC BY 4.0) | geoBoundaries; Czech Office for Surveying |
 | geoboundaries | Creative Commons Attribution 4.0 International (CC BY 4.0) | geoBoundaries; DNCT - Direction Nationale des Colelctivités Territorielles, DNP - Direction Nationale de la Population, United Nations Office for the Coordination of Humanitarian Affairs, Mali |
-| geoboundaries | Creative Commons Attribution 4.0 International (CC BY 4.0) | geoBoundaries; DNCT - Direction Nationale des Collectivités Territoriales, United Nations Office for the Coordination of Humanitarian Affairs, Mali |
 | geoboundaries | Creative Commons Attribution 4.0 International (CC BY 4.0) | geoBoundaries; Direcion General de Estadica, Encuestas y Censos |
 | geoboundaries | Creative Commons Attribution 4.0 International (CC BY 4.0) | geoBoundaries; EuroGeoGraphics, Regional IM Working Group - Europe |
-| geoboundaries | Creative Commons Attribution 4.0 International (CC BY 4.0) | geoBoundaries; EuroGeographics and NTES (Nomenclature of Territorial Units for Statistics - Republic of Macedonia State Statistical Office), Regional IM Working Group - Europe |
 | geoboundaries | Creative Commons Attribution 4.0 International (CC BY 4.0) | geoBoundaries; EuroGeographics, Regional IM Working Group - Europe |
 | geoboundaries | Creative Commons Attribution 4.0 International (CC BY 4.0) | geoBoundaries; Eurostat- European Commission |
 | geoboundaries | Creative Commons Attribution 4.0 International (CC BY 4.0) | geoBoundaries; GRID3 |
 | geoboundaries | Creative Commons Attribution 4.0 International (CC BY 4.0) | geoBoundaries; Geoboundaries, Open Data Nepal |
 | geoboundaries | Creative Commons Attribution 4.0 International (CC BY 4.0) | geoBoundaries; Geoportal of Latvia |
-| geoboundaries | Creative Commons Attribution 4.0 International (CC BY 4.0) | geoBoundaries; Haiti GeoPortal |
 | geoboundaries | Creative Commons Attribution 4.0 International (CC BY 4.0) | geoBoundaries; Instituto de Geografico Nacional |
 | geoboundaries | Creative Commons Attribution 4.0 International (CC BY 4.0) | geoBoundaries; Lýsigagnagátt |
 | geoboundaries | Creative Commons Attribution 4.0 International (CC BY 4.0) | geoBoundaries; Ministry of Land, Infrastructure, Transport and Tourism National Land Numerical Information Download Site |
 | geoboundaries | Creative Commons Attribution 4.0 International (CC BY 4.0) | geoBoundaries; NZ Stats |
 | geoboundaries | Creative Commons Attribution 4.0 International (CC BY 4.0) | geoBoundaries; Pacific Data Hub |
 | geoboundaries | Creative Commons Attribution 4.0 International (CC BY 4.0) | geoBoundaries; Sentinel-2 10-Meter Land Use/LandCover |
-| geoboundaries | Creative Commons Attribution 4.0 International (CC BY 4.0) | geoBoundaries; World Bank |
-| geoboundaries | Creative Commons Attribution 4.0 International (CC BY 4.0) | geoBoundaries; World Bank Group, OCHA Côte d’Ivoire |
-| geoboundaries | Creative Commons Attribution 4.0 International (CC BY 4.0) | geoBoundaries; Zambia Data Hub |
-| geoboundaries | Creative Commons Attribution 4.0 International (CC BY 4.0) | geoBoundaries; geoBoundaries, Qatar Open Data Portal |
 | geoboundaries | Creative Commons Attribution 4.0 International (CC BY 4.0) | geoBoundaries; geoBoundaries, Web Vectors Map |
 | geoboundaries | Creative Commons Attribution 4.0 International (CC BY 4.0) | geoBoundaries; geoBoundaries, Wikimedia |
 | geoboundaries | Creative Commons Attribution 4.0 International (CC BY 4.0) | geoBoundaries; geoBoundaries, Wikimedia Commons |
@@ -714,7 +752,6 @@ This release only adds to the schema: `cells.block`, the `blocks` table and decl
 | geoboundaries | Creative Commons Attribution 4.0 International (CC BY 4.0) | geoBoundaries; raster2polygon from Sentinel-2 10m Land Cover where Image Year = 2021 / exclude gridcode = 1 (water) / dissolve / erase adm0 overlap / processed by IMB |
 | geoboundaries | Creative Commons Attribution 4.0 International (CC BY 4.0) | geoBoundaries; raster2polygon from Sentinel-2 10m Land Cover where Image Year = 2021 / exclude gridcode = 1 (water) / dissolve / processed by IMB |
 | geoboundaries | Open Data Commons Open Database License 1.0 | geoBoundaries; DG Territory |
-| geoboundaries | Open Data Commons Open Database License 1.0 | geoBoundaries; IPUMS DHS |
 | geoboundaries | Open Data Commons Open Database License 1.0 | geoBoundaries; Open Africa, Code for Ethiopia |
 | geoboundaries | Open Data Commons Open Database License 1.0 | geoBoundaries; Open Street Map, Wambacher (https//wambachers-osm.website/boundaries/) |
 | geoboundaries | Open Data Commons Open Database License 1.0 | geoBoundaries; OpenStreetMap, Wambacher |
@@ -724,27 +761,312 @@ This release only adds to the schema: `cells.block`, the `blocks` table and decl
 | geoboundaries | Public Domain | geoBoundaries; GeoBolivia, Derived from ADM3 layer |
 | geoboundaries | Public Domain | geoBoundaries; Natural Earth |
 | geoboundaries | Public Domain | geoBoundaries; Natural Earth, geoBoundaries |
-| geoboundaries | Public Domain | geoBoundaries; RCMRD GeoPortal, Africa GeoPortal |
 | geoboundaries | Public Domain | geoBoundaries; RCMRD GeoPortal, geoBoundaries |
 | geoboundaries | Public Domain | geoBoundaries; Stanford Digital Repository |
 | geoboundaries | Public Domain | geoBoundaries; The World Factbook - CIA |
-| geoboundaries | Public Domain | geoBoundaries; U.S. Census Bureau |
 | geoboundaries | Public Domain | geoBoundaries; United States Census Bureau, MAF/TIGER Database |
 | geoboundaries | Public Domain | geoBoundaries; Wikimedia Commons |
-| geoboundaries | Public Domain | geoBoundaries; Wikimedia, geoBoundaries |
 | geoboundaries | Public Domain | geoBoundaries; geoBoundaries, ArcGIS Hub |
-| geoboundaries | Public Domain | geoBoundaries; geoBoundaries, FreeMapViewer |
 | geoboundaries | Public Domain | geoBoundaries; geoBoundaries, RCMRD |
 | geoboundaries | Public Domain | geoBoundaries; geoBoundaries, Wikimedia |
 | geoboundaries | Public Domain | geoBoundaries; geoBoundaries, Wikimedia Commons |
-| geoboundaries | Public Domain | geoBoundaries; geoBoundaries, Wikimedia Commons; credit to user 'Tachymetre' |
 | geoboundaries | Public Domain | geoBoundaries; geoBoundaries, Wikipedia |
-| geoboundaries | Public Domain | geoBoundaries; geoBoundaries, d-maps.com |
 | geonames | CC-BY-4.0 | GeoNames |
 | ghsl | CC-BY-4.0 | European Commission, Joint Research Centre (JRC), GHS-UCDB R2024A; Pesaresi et al. (2024), Advances on the Global Human Settlement Layer by joint assessment of Earth Observation and population survey data, International Journal of Digital Earth 17(1). https://doi.org/10.1080/17538947.2024.2390454 |
 | osm_land | ODbL-1.0 | © OpenStreetMap contributors; coastline service osmdata.openstreetmap.de |
 | overture | ODbL-1.0 | © OpenStreetMap contributors, Overture Maps Foundation |
 | phone | Apache-2.0 | The Libphonenumber Authors; Google |
+| plate_country | CC-BY-SA-4.0 | de.wikipedia.org contributors, revision 223364766 |
+| plate_country | CC-BY-SA-4.0 | de.wikipedia.org contributors, revision 242232989 |
+| plate_country | CC-BY-SA-4.0 | de.wikipedia.org contributors, revision 260305379 |
+| plate_country | CC-BY-SA-4.0 | de.wikipedia.org contributors, revision 260758379 |
+| plate_country | CC-BY-SA-4.0 | en.wikipedia.org contributors, revision 1338001799 |
+| plate_country | CC-BY-SA-4.0 | en.wikipedia.org contributors, revision 1338003287 |
+| plate_country | CC-BY-SA-4.0 | en.wikipedia.org contributors, revision 1338668056 |
+| plate_country | CC-BY-SA-4.0 | en.wikipedia.org contributors, revision 1338753711 |
+| plate_country | CC-BY-SA-4.0 | en.wikipedia.org contributors, revision 1344455877 |
+| plate_country | CC-BY-SA-4.0 | en.wikipedia.org contributors, revision 1345337205 |
+| plate_country | CC-BY-SA-4.0 | en.wikipedia.org contributors, revision 1345469488 |
+| plate_country | CC-BY-SA-4.0 | en.wikipedia.org contributors, revision 1358279279 |
+| plate_country | CC-BY-SA-4.0 | en.wikipedia.org contributors, revision 1370151084 |
+| plate_country | CC-BY-SA-4.0 | en.wikipedia.org contributors, revision 1373784295 |
+| plate_country | CC-BY-SA-4.0 | en.wikipedia.org contributors, revision 1376852335 |
+| plate_country | CC-BY-SA-4.0 | en.wikipedia.org contributors, revision 1377579042 |
+| plate_country | CC-BY-SA-4.0 | en.wikipedia.org contributors, revision 1377655506 |
+| plate_country | CC-BY-SA-4.0 | en.wikipedia.org contributors, revision 1377707144 |
+| plate_country | CC-BY-SA-4.0 | es.wikipedia.org contributors, revision 175169987 |
+| plate_country | CC-BY-SA-4.0 | fr.wikipedia.org contributors, revision 222874638 |
+| plate_country | CC-BY-SA-4.0 | it.wikipedia.org contributors, revision 148177462 |
+| plate_country | CC-BY-SA-4.0 | it.wikipedia.org contributors, revision 151111064 |
+| plate_country | CC-BY-SA-4.0 | no.wikipedia.org contributors, revision 25912083 |
+| plate_country | CC-BY-SA-4.0 | uk.wikipedia.org contributors, revision 36058050 |
+| plate_country | CC-BY-SA-4.0 | uk.wikipedia.org contributors, revision 38199368 |
+| plates | CC-BY-SA-4.0 | Wikimedia Foundation; Wikimedia contributors |
+| plates | CC-BY-SA-4.0 | de.wikipedia.org contributors; revision 223364803 |
+| plates | CC-BY-SA-4.0 | de.wikipedia.org contributors; revision 242232989 |
+| plates | CC-BY-SA-4.0 | de.wikipedia.org contributors; revision 248707514 |
+| plates | CC-BY-SA-4.0 | de.wikipedia.org contributors; revision 253048778 |
+| plates | CC-BY-SA-4.0 | de.wikipedia.org contributors; revision 260758379 |
+| plates | CC-BY-SA-4.0 | de.wikipedia.org contributors; revision 264340455 |
+| plates | CC-BY-SA-4.0 | de.wikipedia.org contributors; revision 270958564 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1234450751 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1242049100 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1302829805 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1302896855 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1303069313 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1310411286 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1318022341 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1321235066 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1338001791 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1338001793 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1338001799 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1338001805 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1338001838 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1338001852 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1338001869 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1338001871 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1338001878 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1338001881 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1338001885 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1338001926 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1338001949 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1338001978 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1338002003 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1338002006 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1338002012 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1338002018 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1338002021 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1338002022 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1338002026 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1338002030 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1338002725 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1338002731 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1338002738 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1338002743 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1338002750 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1338002752 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1338002770 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1338002775 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1338002779 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1338002783 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1338002793 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1338002796 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1338002798 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1338002819 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1338002829 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1338002849 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1338002850 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1338002866 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1338002878 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1338002897 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1338002909 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1338002945 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1338002955 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1338002957 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1338002989 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1338002998 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1338003012 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1338003015 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1338003021 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1338003027 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1338003034 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1338003047 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1338003058 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1338003064 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1338003071 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1338003086 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1338003244 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1338003277 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1338003284 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1338003294 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1338003299 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1338003303 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1338003309 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1338003315 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1338003322 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1338003337 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1338003340 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1338003354 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1338003367 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1338003369 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1338003384 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1338003392 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1338003394 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1338003430 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1338003435 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1338003439 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1338003464 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1338003465 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1338003469 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1338003483 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1338129219 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1338668056 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1338753711 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1340353174 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1340753182 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1341292282 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1341501926 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1341979193 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1343643680 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1343912298 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1344455877 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1344572551 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1345337205 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1345368469 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1345469488 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1345582883 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1347696568 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1349122519 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1349341809 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1349341906 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1349342004 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1349342190 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1350805077 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1350953028 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1352659370 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1352834674 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1353001290 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1353201548 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1353226271 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1353798607 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1355657060 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1356025945 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1356256004 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1356365785 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1356853566 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1357532292 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1358193040 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1358279279 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1359024284 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1359377651 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1359837463 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1360313366 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1361898556 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1362238492 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1363303908 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1363716562 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1363970679 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1365209773 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1365288456 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1365424249 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1365425002 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1365474120 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1365790767 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1366265234 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1366420734 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1366530061 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1366902172 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1367060445 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1367179317 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1367179902 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1367180219 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1367199647 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1367304934 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1367699844 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1367983335 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1367984246 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1367984289 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1367985939 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1367992026 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1368288237 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1368347962 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1368484692 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1368649490 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1368693154 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1368833711 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1368901238 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1369135514 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1369300318 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1369462169 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1369673122 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1370151084 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1370202866 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1371058793 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1371307150 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1371471817 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1371473039 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1371504047 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1371704297 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1371826222 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1372335903 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1372353235 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1372467542 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1372826697 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1372866191 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1372898331 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1372963488 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1373706002 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1374112729 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1374194988 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1374494974 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1374562098 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1374649062 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1374661832 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1374923642 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1374923846 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1374924505 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1375193249 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1375240023 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1375335304 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1375336244 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1375357170 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1375361487 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1375437117 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1375579015 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1375613060 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1375714451 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1375818980 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1375947292 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1375973749 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1375974707 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1376191684 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1376218876 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1376348433 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1376439213 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1376479133 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1376535567 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1376565406 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1376645220 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1376656300 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1376724844 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1376727365 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1376735676 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1376832347 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1376836896 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1376852335 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1376978101 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1377004889 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1377063034 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1377255920 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1377349409 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1377425763 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1377653126 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1377655306 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1377669488 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1377707144 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1377835056 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1377836403 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 1377988841 |
+| plates | CC-BY-SA-4.0 | en.wikipedia.org contributors; revision 994374203 |
+| plates | CC-BY-SA-4.0 | fa.wikipedia.org contributors; revision 44449414 |
+| plates | CC-BY-SA-4.0 | fr.wikipedia.org contributors; revision 205195458 |
+| plates | CC-BY-SA-4.0 | fr.wikipedia.org contributors; revision 234735267 |
+| plates | CC-BY-SA-4.0 | fr.wikipedia.org contributors; revision 235672767 |
+| plates | CC-BY-SA-4.0 | fr.wikipedia.org contributors; revision 238942028 |
+| plates | CC-BY-SA-4.0 | id.wikipedia.org contributors; revision 29764258 |
+| plates | CC-BY-SA-4.0 | ja.wikipedia.org contributors; revision 108717343 |
+| plates | CC-BY-SA-4.0 | ja.wikipedia.org contributors; revision 110401345 |
+| plates | CC-BY-SA-4.0 | ja.wikipedia.org contributors; revision 110743139 |
+| plates | CC-BY-SA-4.0 | pl.wikipedia.org contributors; revision 77488766 |
+| plates | CC-BY-SA-4.0 | pl.wikipedia.org contributors; revision 80628912 |
+| plates | CC-BY-SA-4.0 | zh.wikipedia.org contributors; revision 94042395 |
+| plates | CC-BY-SA-4.0 | zh.wikipedia.org contributors; revision 94634381 |
+| plates | CC0-1.0 | Wikidata contributors |
+| plates | LicenseRef-PD-Poland-Article4 | Republic of Poland, Journal of Laws; official normative texts excluded from copyright under Article 4(1) |
+| plates | LicenseRef-PD-Thailand-Section7 | Thailand Department of Land Transport; Government Gazette 140 special 151 D, 27 June 2023; official notification excluded from copyright under section 7(3) |
+| plates | LicenseRef-PDL-1.0 | Created by editing Ministry of Land, Infrastructure, Transport and Tourism material; PDL 1.0; not an official MLIT product |
+| plates | OGL-UK-3.0 | Crown copyright; Driver and Vehicle Licensing Agency |
+| plates | PDDL-1.0 | DataHub country-codes; UN Statistics Division; GeoNames; CLDR |
 | postal | CC-BY-4.0 | GeoNames; GB contains Royal Mail copyright and database right 2022 |
 | timezones | ODbL-1.0 | timezone-boundary-builder; OpenStreetMap contributors |
 | timezones | Public-Domain | IANA Time Zone Database contributors |
