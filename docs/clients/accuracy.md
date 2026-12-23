@@ -4,7 +4,7 @@ How often each lookup is right on the published world packs. This page is
 generated from a results file by [`eval/accuracy`](https://github.com/brightertiger/thereabouts/tree/main/examples/ground-truth/accuracy), which also
 holds the test sets. The sets were fixed before anything was scored.
 
-**Not yet measured.** The figures below appear once the accuracy workflow has run on the world packs.
+Measured on 2026-12-23 with data 2026.10 and the client built from source (version 0.3.3, commit `3b2f53f64`), on Linux x86_64, AMD EPYC 9V45 96-Core Processor, 4 cores, 17 GB of memory, Python 3.12.3. Timings are over 5 runs.
 
 How to read the tables:
 
@@ -26,7 +26,31 @@ other-language sets therefore show whether a name is found and how often it is
 shared by several cities, not whether the tables are correct. About 1% of the
 misspelt names happen to be the name of some other city, and are kept.
 
-Not yet measured.
+With the country:
+
+| Query, city size | n | Right | Wrong | Ambiguous | Listed / first | No answer |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Exact name, 100,000 or more | 500 | 412 (82.4%) | 0 (0.0%) | 88 (17.6%) | 88 / 72 | 0 (0.0%) |
+| Exact name, smaller | 500 | 416 (83.2%) | 0 (0.0%) | 84 (16.8%) | 77 / 23 | 0 (0.0%) |
+| Name in another language, 100,000 or more | 500 | 476 (95.2%) | 0 (0.0%) | 24 (4.8%) | 24 / 18 | 0 (0.0%) |
+| Name in another language, smaller | 500 | 447 (89.4%) | 0 (0.0%) | 53 (10.6%) | 49 / 14 | 0 (0.0%) |
+| One typo, 100,000 or more | 500 | 294 (58.8%) | 15 (3.0%) | 87 (17.4%) | 80 / 65 | 104 (20.8%) |
+| One typo, smaller | 500 | 278 (55.6%) | 9 (1.8%) | 112 (22.4%) | 82 / 31 | 101 (20.2%) |
+| Two typos, 100,000 or more | 500 | 113 (22.6%) | 10 (2.0%) | 19 (3.8%) | 14 / 13 | 358 (71.6%) |
+| Two typos, smaller | 500 | 118 (23.6%) | 5 (1.0%) | 24 (4.8%) | 19 / 6 | 353 (70.6%) |
+
+Without a country:
+
+| Query, city size | n | Right | Wrong | Ambiguous | Listed / first | No answer |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Exact name, 100,000 or more | 500 | 352 (70.4%) | 0 (0.0%) | 148 (29.6%) | 148 / 123 | 0 (0.0%) |
+| Exact name, smaller | 500 | 384 (76.8%) | 0 (0.0%) | 116 (23.2%) | 102 / 33 | 0 (0.0%) |
+| Name in another language, 100,000 or more | 500 | 452 (90.4%) | 0 (0.0%) | 48 (9.6%) | 48 / 37 | 0 (0.0%) |
+| Name in another language, smaller | 500 | 437 (87.4%) | 0 (0.0%) | 63 (12.6%) | 58 / 19 | 0 (0.0%) |
+| One typo, 100,000 or more | 500 | 219 (43.8%) | 30 (6.0%) | 163 (32.6%) | 141 / 107 | 88 (17.6%) |
+| One typo, smaller | 500 | 229 (45.8%) | 19 (3.8%) | 169 (33.8%) | 115 / 35 | 83 (16.6%) |
+| Two typos, 100,000 or more | 500 | 101 (20.2%) | 27 (5.4%) | 52 (10.4%) | 26 / 24 | 320 (64.0%) |
+| Two typos, smaller | 500 | 111 (22.2%) | 26 (5.2%) | 50 (10.0%) | 23 / 7 | 313 (62.6%) |
 
 ## plate
 
@@ -37,7 +61,10 @@ fifth of the plates, chosen by hash. It is small, so one plate moves its figures
 several points. The set is not a sample of plates on the road, and nobody outside
 the project has checked its labels.
 
-Not yet measured.
+| Plates | n | Right | Wrong | Ambiguous | Listed / first | No answer |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Holdout | 28 | 9 (32.1%) | 0 (0.0%) | 19 (67.9%) | 11 / 4 | 0 (0.0%) |
+| Development | 99 | 24 (24.2%) | 3 (3.0%) | 64 (64.6%) | 42 / 15 | 8 (8.1%) |
 
 ## postal, ip and phone
 
@@ -58,7 +85,15 @@ Medians over fresh Python processes, one call after another. "Cold" starts with 
 empty disk cache, "warm" with the pack already in it. Memory is the resident size
 of the whole process after the step, warm.
 
-Not yet measured.
+| Step | Cold | Warm | Memory |
+| --- | ---: | ---: | ---: |
+| Python and the client loaded |  |  | 48 MB |
+| Open | 1,043 ms | 942 ms | 228 MB |
+| First reverse | 4.63 ms | 2.75 ms | 228 MB |
+| Second reverse | 1.86 ms | 0.203 ms | 228 MB |
+| First geocode | 0.955 ms | 0.079 ms | 228 MB |
+| Second geocode | 0.03 ms | 0.02 ms | 228 MB |
+| Peak |  |  | 228 MB |
 
 ## Slow `standardize` inputs
 
@@ -66,4 +101,10 @@ Text of many one-letter words is the slowest input known. The first four rows us
 no parser; the last gets its parts from a stand-in parser, so the time of a real
 parser is not included. `core` and `postal` are installed.
 
-Not yet measured.
+| Input | Median | Slowest |
+| --- | ---: | ---: |
+| Ordinary address | 0.052 ms | 2.98 ms |
+| One letter, `C` | 0.008 ms | 0.02 ms |
+| `C C C ...`, 256 characters | 0.727 ms | 0.761 ms |
+| `A B C ...`, 256 characters | 0.786 ms | 1.56 ms |
+| 64 one-letter parts from a parser | 1,159 ms | 11,802 ms |
