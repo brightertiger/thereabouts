@@ -65,7 +65,7 @@ pub fn cells(
     }
     Ok(())
 }
-fn emit_cells(
+pub(crate) fn emit_cells(
     stage: &Path,
     manifest: &mut Manifest,
     count: &mut usize,

@@ -29,7 +29,8 @@ export type Family =
   | "phone"
   | "ip"
   | "plates"
-  | "nearest";
+  | "nearest"
+  | "timezone";
 export interface Point {
   readonly lat: number;
   readonly lon: number;
@@ -134,6 +135,9 @@ export class Geocoder {
   /** The k nearest airports, cities or postal codes to a coordinate, nearest first.
    * Needs only the nearest pack. */
   nearest(options: NearestOptions): Promise<Nearest>;
+  /** The IANA timezone at a coordinate, on land or at sea. Reads the timezone pack,
+   * or core on land when that pack is absent (`hint` then says so). */
+  timezone(point: Point): Promise<TimezoneResult>;
   /** Free text, structured parts, a coordinate pair or an H3 cell to one standard
    * record: country, subdivision and city with ISO codes, and an H3 cell. */
   standardize(
@@ -302,4 +306,15 @@ export interface Nearest {
   readonly origin: Point;
   readonly rank_basis: "distance";
   readonly items: readonly NearestItem[];
+}
+/** The shape of Python's `TimezoneResult.to_dict()`. */
+export interface TimezoneResult {
+  /** `ambiguous` where zones overlap. */
+  readonly status: "matched" | "ambiguous" | "not_found" | "invalid_input";
+  /** The IANA zone name; null unless exactly one zone applies. */
+  readonly timezone: string | null;
+  /** Every zone in force here; one entry when `timezone` is set. */
+  readonly timezones: readonly string[];
+  readonly origin: Point;
+  readonly hint?: string;
 }

@@ -349,6 +349,51 @@ pub fn nearest(
     Ok(crate::exit(result.status, strict))
 }
 
+/// Table and CSV columns of a `timezone` result; the origin is the caller's own input.
+pub const TIMEZONE_COLUMNS: &[&str] = &["status", "timezone", "timezones"];
+/// Render one `timezone` result and return its exit status. A table names the
+/// overlapping zones in `timezones` and prints the hint below the row.
+pub fn timezone(
+    record: &Value,
+    format: Format,
+    fields: Option<&str>,
+    strict: bool,
+    io: &mut dyn Io,
+) -> Result<i32> {
+    if fields.is_some() {
+        return Err(Error::Usage(
+            "--fields applies to lookup verbs, not timezone".into(),
+        ));
+    }
+    let result: thereabouts_core::timezone::TimezoneResult =
+        serde_json::from_value(record.clone())?;
+    match format {
+        Format::Json => io.stdout(&format!("{}\n", serde_json::to_string_pretty(&result)?))?,
+        Format::Ndjson => io.stdout(&format!("{}\n", serde_json::to_string(&result)?))?,
+        Format::Table | Format::Csv => {
+            let row = if format == Format::Table {
+                serde_json::json!({
+                    "status": result.status,
+                    "timezone": result.timezone,
+                    "timezones": result.timezones.join(", "),
+                    "hint": result.hint,
+                })
+            } else {
+                serde_json::json!({
+                    "status": result.status,
+                    "timezone": result.timezone,
+                    "timezones": result.timezones,
+                })
+            };
+            let mut renderer = Renderer::new(format, false);
+            renderer.columns(TIMEZONE_COLUMNS.iter().map(|c| (*c).to_owned()).collect());
+            renderer.row(&row, io)?;
+            renderer.finish(io)?;
+        }
+    }
+    Ok(crate::exit(result.status, strict))
+}
+
 /// Public result order, independent of JSON object storage order.
 pub(crate) fn ordered(value: &Value) -> Vec<String> {
     let Some(object) = value.as_object() else {

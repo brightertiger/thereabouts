@@ -123,6 +123,36 @@ class Result:
 
 
 @dataclass(frozen=True, slots=True)
+class TimezoneResult:
+    """The IANA timezone at a point; ambiguous where zones overlap."""
+
+    status: str
+    timezone: str | None
+    timezones: tuple[str, ...]
+    origin: Point
+    hint: str | None = None
+
+    @classmethod
+    def from_dict(cls, value: dict[str, Any]) -> "TimezoneResult":
+        """Convert the native core's detached JSON tree without guessing fields."""
+        return cls(
+            status=value["status"],
+            timezone=value["timezone"],
+            timezones=tuple(value["timezones"]),
+            origin=Point(**value["origin"]),
+            hint=value.get("hint"),
+        )
+
+    def to_dict(self) -> dict[str, Any]:
+        """Return the snake_case JSON shared with Node and the command line."""
+        data = asdict(self)
+        data["timezones"] = list(self.timezones)
+        if self.hint is None:
+            del data["hint"]
+        return data
+
+
+@dataclass(frozen=True, slots=True)
 class NearestAirport:
     ident: str | None
     iata: str | None

@@ -78,6 +78,15 @@ The k nearest airports, cities or postal codes to a coordinate, by straight-line
 - Built from tables: `airports`, `canonical_cities`, `postal_codes`
 - Notes: Standalone: needs no other pack and does not read core. Airports exclude closed ones; cities are canonical cities and towns of 5,000 people or more. Postal points are GeoNames place points, not area centres; codes that share a point are one item (codes_at_point, other_codes).
 
+### `timezone`
+
+The IANA timezone at a coordinate, on land or at sea.
+
+- Tools: `timezone`
+- Inputs: Coordinates in WGS84 degrees.
+- Built from tables: `timezone_cells`
+- Notes: Standalone: needs no other pack and does not read core. Open water has nautical Etc/GMT zones, whose sign is inverted (Etc/GMT+3 is UTC-3). Zones come at the resolution of an H3 resolution 8 cell, about 1 km. Without this pack the timezone tool answers on land from core, where the country also narrows overlapping zones.
+
 ## Tools
 
 Every tool is read-only, never installs data and never uses the network. Lookup tools return the result object described below.
@@ -283,6 +292,24 @@ does.
 | `country` | string or null | no | `null` | Two-letter country code; a hard filter |
 | `airport_types` | array or string or null | no | `null` | Airport only: OurAirports type names, or "any"; null means large_airport and medium_airport |
 | `min_population` | integer or null | no | `null` | City only: smallest population; null means 100,000 |
+
+### `timezone`
+
+Find the IANA timezone at a latitude and longitude, on land or at sea.
+
+Needs the timezone pack, or the core pack, which covers land only (hint
+then says so). Returns status, timezone, timezones, origin and hint.
+status is matched for one zone; ambiguous where zones overlap, as in a
+disputed area: timezone is null and timezones lists them; not_found when
+the pack has no zone there; invalid_input for an out-of-range coordinate.
+Open water has nautical zones such as Etc/GMT+3, which is UTC-3: the sign
+is inverted by convention. The answer is for the H3 cell of about 1 km
+that holds the point. Use reverse when you also need the place.
+
+| Parameter | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `lat` | number | yes |  | Latitude in degrees, -90 to 90 |
+| `lon` | number | yes |  | Longitude in degrees, -180 to 180 |
 
 ### `describe`
 

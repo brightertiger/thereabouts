@@ -113,6 +113,10 @@ impl Geocoder {
     ) -> Result<String, JsValue> {
         nearest::run(self.get()?, lat, lon, max_km, request)
     }
+    /// The timezone at a coordinate, from a timezone or core pack.
+    pub fn timezone(&self, lat: f64, lon: f64) -> Result<String, JsValue> {
+        json(&self.get()?.timezone(lat, lon).map_err(core_error)?)
+    }
     /// Stream CSV or NDJSON through the portable parser and renderer.
     pub fn batch(&self, options: &str, path: Option<String>) -> Result<i32, JsValue> {
         let options = serde_json::from_str(options).map_err(|e| cli_error(e.into()))?;

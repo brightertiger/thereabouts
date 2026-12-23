@@ -18,15 +18,10 @@ const METHODS: [&str; 8] = [
 impl Pack {
     /// Index a valid coordinate once at resolution eight, then walk logical ancestors.
     pub fn reverse(&self, lat: f64, lon: f64, evidence: bool) -> crate::Result<LookupResult> {
-        if !lat.is_finite()
-            || !lon.is_finite()
-            || !(-90.0..=90.0).contains(&lat)
-            || !(-180.0..=180.0).contains(&lon)
-        {
-            return Ok(invalid_coordinates());
-        }
-        let Ok(point) = LatLng::new(lat, lon) else {
-            return Ok(invalid_coordinates());
+        let Some(point) = coordinate(lat, lon) else {
+            let mut result = LookupResult::empty(crate::result::Status::InvalidInput);
+            result.hint = Some(COORDINATE_HINT.into());
+            return Ok(result);
         };
         self.lookup(point.to_cell(Resolution::Eight), evidence)
     }
@@ -43,7 +38,7 @@ impl Pack {
         }
         self.lookup(cell, evidence)
     }
-    fn lookup(&self, cell: CellIndex, evidence: bool) -> crate::Result<LookupResult> {
+    pub(crate) fn lookup(&self, cell: CellIndex, evidence: bool) -> crate::Result<LookupResult> {
         self.require_family("core")?;
         let mut answer = LookupResult::empty(crate::result::Status::NotFound);
         let centre = LatLng::from(cell);
@@ -211,10 +206,13 @@ impl Pack {
         Ok(answer)
     }
 }
-fn invalid_coordinates() -> LookupResult {
-    let mut result = LookupResult::empty(crate::result::Status::InvalidInput);
-    result.hint = Some("Use finite latitude in [-90, 90] and longitude in [-180, 180]".into());
-    result
+pub(crate) const COORDINATE_HINT: &str =
+    "Use finite latitude in [-90, 90] and longitude in [-180, 180]";
+/// A WGS84 coordinate in range, or nothing.
+pub(crate) fn coordinate(lat: f64, lon: f64) -> Option<LatLng> {
+    ((-90.0..=90.0).contains(&lat) && (-180.0..=180.0).contains(&lon))
+        .then(|| LatLng::new(lat, lon).ok())
+        .flatten()
 }
 #[cfg(test)]
 mod tests {

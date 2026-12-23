@@ -25,8 +25,8 @@ pub(crate) fn preflight(data: &Dataset, stage: &Path, output: &Path, family: &st
 pub(crate) fn sqlite_preflight(data: &Dataset, directory: &Path, family: &str) -> Result<()> {
     fs::create_dir_all(directory)?;
     let mut bytes = 0_u64;
-    let mut kinds = if family == "nearest" {
-        crate::nearest::TABLES.to_vec()
+    let mut kinds = if let Some(tables) = crate::standalone_tables(family) {
+        tables.to_vec()
     } else {
         vec![
             crate::primary_table(family),

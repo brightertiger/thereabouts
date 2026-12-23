@@ -23,6 +23,7 @@ Examples are written as `tool {arguments}` followed by an abridged result.
 | a phone number with a leading `+` | `phone` | phone |
 | a vehicle plate | `plate` | plates |
 | a coordinate, and you want the nearest airports, cities or postal codes | `nearest` | nearest |
+| a coordinate, and you want only the timezone, or it may be at sea | `timezone` | timezone (core answers on land) |
 | counts, rankings, joins over many places | DuckDB SQL, see below | the dataset, not a pack |
 | what the dataset tables mean | `describe` | none |
 
@@ -94,6 +95,16 @@ nearest {"lat": 48.8566, "lon": 2.3522, "kind": "airport", "k": 1}
 ```
 
 Say "straight-line distance", never travel distance or time. A postal point is a GeoNames place point, not the centre of the postal area; codes that share it come back as one item (`code`, plus `codes_at_point` and up to 9 `other_codes`), `accuracy` is a source category, not metres, and postal coverage is partial in some countries. `not_found` means nothing passed the filters within `max_km`. `reverse` never picks a nearest city; use `nearest` for that.
+
+**`timezone` also answers at sea.** It returns `status`, `timezone`, `timezones`, `origin` and sometimes `hint`. Open water has nautical zones whose sign is inverted by convention: `Etc/GMT+2` is UTC-2. Where zones overlap, `status` is `ambiguous`, `timezone` is null and `timezones` lists them; show them all. A `hint` that names the timezone pack means the answer came from `core`, which covers land only.
+
+```mcp
+timezone {"lat": 0.0, "lon": -30.0}
+```
+
+```json
+{"status": "matched", "timezone": "Etc/GMT+2", "timezones": ["Etc/GMT+2"]}
+```
 
 **`not_found` is an answer.** Open water, land outside the installed coverage and unassigned land all give `not_found` with null geography. Request evidence to tell them apart: `no_land` is water inside covered blocks (a world pack reports ocean this way), `outside_coverage` is a block the pack does not contain, as in a subset pack.
 

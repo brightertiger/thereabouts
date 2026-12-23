@@ -18,9 +18,11 @@ import {
 } from "./helpers.js";
 const bundles = fs
   .readdirSync(FIXTURES)
-  // nearest-vectors.json has its own request shape; test/nearest.test.js reads it.
+  // These two have their own request shape; nearest.test.js and timezone.test.js read them.
   .filter(
-    (name) => name.endsWith("-vectors.json") && name !== "nearest-vectors.json",
+    (name) =>
+      name.endsWith("-vectors.json") &&
+      !["nearest-vectors.json", "timezone-vectors.json"].includes(name),
   )
   .sort();
 for (const name of bundles) {

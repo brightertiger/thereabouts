@@ -99,6 +99,7 @@ def test_real_console_mcp_returns_current_result_json(tmp_path: Path) -> None:
                 "describe",
                 "standardize",
                 "nearest",
+                "timezone",
             }
             dictionary = (
                 await client.read_resource("thereabouts://dictionary")

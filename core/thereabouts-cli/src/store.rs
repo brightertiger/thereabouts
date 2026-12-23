@@ -13,8 +13,8 @@ use std::{
 use thereabouts_core::format::manifest::{self, Manifest};
 
 /// Families accepted by install and discovery; names remain in the core pack.
-pub const FAMILIES: [&str; 8] = [
-    "core", "postal", "airports", "locode", "phone", "ip", "plates", "nearest",
+pub const FAMILIES: [&str; 9] = [
+    "core", "postal", "airports", "locode", "phone", "ip", "plates", "nearest", "timezone",
 ];
 
 /// Immutable identity of a selected pack.
@@ -243,8 +243,8 @@ fn validate_core_pins(root: &Path, pin: &Active) -> Result<()> {
     for (family, pointer) in &pin.packs {
         let path = || resolve(root, family, pointer, Some(&pin.data_version));
         match (family.as_str(), &core) {
-            // The nearest pack is standalone: it must open, but has no core pin to check.
-            ("nearest", _) => {
+            // Standalone packs must open, but have no core pin to check.
+            ("nearest" | "timezone", _) => {
                 Pack::open(&path()?, false)?;
             }
             ("core", _) | (_, None) => {}

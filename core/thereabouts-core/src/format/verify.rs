@@ -31,6 +31,7 @@ pub fn verify_with(root: &super::reader::Reader) -> Result<Manifest> {
                         "phone" => "trie",
                         "ip" => "intervals",
                         "plates" => "plates",
+                        "timezone" => "cells",
                         _ => "exact",
                     }
             }),
