@@ -43,7 +43,19 @@
         "cell": "881fa6bb49fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "code": "BE2HW",
+          "name": "Marche-lez-Écaussinnes",
+          "name_ascii": "Marche-lez-Ecaussinnes",
+          "function": "--3-----",
+          "functions": [
+            "road_terminal"
+          ],
+          "region": "WHT",
+          "iata": null,
+          "status": "RL"
+        }
       }
     },
     {
@@ -84,7 +96,20 @@
         "cell": "881fa6c6e9fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "code": "BE7PD",
+          "name": "Athis",
+          "name_ascii": "Athis",
+          "function": "1-3-----",
+          "functions": [
+            "port",
+            "road_terminal"
+          ],
+          "region": "WHT",
+          "iata": null,
+          "status": "RL"
+        }
       }
     },
     {
@@ -125,7 +150,20 @@
         "cell": "881fa0856bfffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "code": "BE9IR",
+          "name": "Eben-Emael",
+          "name_ascii": "Eben-Emael",
+          "function": "1-3-----",
+          "functions": [
+            "port",
+            "road_terminal"
+          ],
+          "region": "WLG",
+          "iata": null,
+          "status": "RL"
+        }
       }
     },
     {
@@ -166,7 +204,19 @@
         "cell": "8819482ed9fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "code": "FRAE3",
+          "name": "Aix-en-Issart",
+          "name_ascii": "Aix-en-Issart",
+          "function": "--3-----",
+          "functions": [
+            "road_terminal"
+          ],
+          "region": "62",
+          "iata": null,
+          "status": "AS"
+        }
       }
     },
     {
@@ -207,7 +257,19 @@
         "cell": "881f86d965fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "code": "FR222",
+          "name": "Coulmier-le-Sec",
+          "name_ascii": "Coulmier-le-Sec",
+          "function": "--3-----",
+          "functions": [
+            "road_terminal"
+          ],
+          "region": "21",
+          "iata": null,
+          "status": "RL"
+        }
       }
     },
     {
@@ -248,7 +310,19 @@
         "cell": "8839638b69fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "code": "FR22A",
+          "name": "Castelreng",
+          "name_ascii": "Castelreng",
+          "function": "--3-----",
+          "functions": [
+            "road_terminal"
+          ],
+          "region": "11",
+          "iata": null,
+          "status": "RL"
+        }
       }
     },
     {
@@ -289,7 +363,19 @@
         "cell": "8842c28ce7fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "code": "IN5PA",
+          "name": "Paneli",
+          "name_ascii": "Paneli",
+          "function": "--3-----",
+          "functions": [
+            "road_terminal"
+          ],
+          "region": "GJ",
+          "iata": null,
+          "status": "RL"
+        }
       }
     },
     {
@@ -330,7 +416,19 @@
         "cell": "8842c1920bfffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "code": "IN9BH",
+          "name": "Bhimasar",
+          "name_ascii": "Bhimasar",
+          "function": "--3-----",
+          "functions": [
+            "road_terminal"
+          ],
+          "region": "GJ",
+          "iata": null,
+          "status": "RL"
+        }
       }
     },
     {
@@ -374,7 +472,19 @@
         "cell": "886094b607fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "code": "INABD",
+          "name": "Adilabad",
+          "name_ascii": "Adilabad",
+          "function": "--3-----",
+          "functions": [
+            "road_terminal"
+          ],
+          "region": "AP",
+          "iata": null,
+          "status": "RL"
+        }
       }
     },
     {
@@ -415,7 +525,19 @@
         "cell": "881fa3ce1dfffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "code": "LU4ST",
+          "name": "Stuppicht",
+          "name_ascii": "Stuppicht",
+          "function": "--3-----",
+          "functions": [
+            "road_terminal"
+          ],
+          "region": "L",
+          "iata": null,
+          "status": "RL"
+        }
       }
     },
     {
@@ -456,7 +578,19 @@
         "cell": "881fa35151fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "code": "LU7NL",
+          "name": "Noertzange",
+          "name_ascii": "Noertzange",
+          "function": "--3-----",
+          "functions": [
+            "road_terminal"
+          ],
+          "region": "L",
+          "iata": null,
+          "status": "RL"
+        }
       }
     },
     {
@@ -500,7 +634,19 @@
         "cell": "881fa22613fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "code": "LU8LX",
+          "name": "Linger",
+          "name_ascii": "Linger",
+          "function": "--3-----",
+          "functions": [
+            "road_terminal"
+          ],
+          "region": "L",
+          "iata": null,
+          "status": "RL"
+        }
       }
     },
     {
@@ -541,7 +687,19 @@
         "cell": "881f14594dfffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "code": "NL2LL",
+          "name": "Tweede Exloërmond",
+          "name_ascii": "Tweede Exloermond",
+          "function": "--3-----",
+          "functions": [
+            "road_terminal"
+          ],
+          "region": "DR",
+          "iata": null,
+          "status": "RL"
+        }
       }
     },
     {
@@ -582,7 +740,19 @@
         "cell": "88196d34b7fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "code": "NL5RD",
+          "name": "Alteveer",
+          "name_ascii": "Alteveer",
+          "function": "--3-----",
+          "functions": [
+            "road_terminal"
+          ],
+          "region": "DR",
+          "iata": null,
+          "status": "RL"
+        }
       }
     },
     {
@@ -626,7 +796,19 @@
         "cell": "881968af2bfffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "code": "NL6LN",
+          "name": "Oude Niedorp",
+          "name_ascii": "Oude Niedorp",
+          "function": "--3-----",
+          "functions": [
+            "road_terminal"
+          ],
+          "region": "NH",
+          "iata": null,
+          "status": "RL"
+        }
       }
     },
     {
@@ -670,7 +852,20 @@
         "cell": "881ec9a901fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "code": "TR9AK",
+          "name": "Pasaköy",
+          "name_ascii": "Pasakoy",
+          "function": "1-3-----",
+          "functions": [
+            "port",
+            "road_terminal"
+          ],
+          "region": "34",
+          "iata": null,
+          "status": "RL"
+        }
       }
     },
     {
@@ -714,7 +909,19 @@
         "cell": "881ec91327fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "code": "TRABH",
+          "name": "Basaksehir",
+          "name_ascii": "Basaksehir",
+          "function": "--3-----",
+          "functions": [
+            "road_terminal"
+          ],
+          "region": "34",
+          "iata": null,
+          "status": "RL"
+        }
       }
     },
     {
@@ -758,7 +965,19 @@
         "cell": "881ec91011fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "code": "TRABK",
+          "name": "Alibeyköy",
+          "name_ascii": "Alibeykoy",
+          "function": "--3-----",
+          "functions": [
+            "road_terminal"
+          ],
+          "region": "34",
+          "iata": null,
+          "status": "RL"
+        }
       }
     },
     {
@@ -799,7 +1018,19 @@
         "cell": "882aa94b13fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "code": "US237",
+          "name": "Great Mills",
+          "name_ascii": "Great Mills",
+          "function": "--3-----",
+          "functions": [
+            "road_terminal"
+          ],
+          "region": "MD",
+          "iata": null,
+          "status": "RL"
+        }
       }
     },
     {
@@ -840,7 +1071,19 @@
         "cell": "88444a8f49fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "code": "US267",
+          "name": "Hermitage",
+          "name_ascii": "Hermitage",
+          "function": "--3-----",
+          "functions": [
+            "road_terminal"
+          ],
+          "region": "AR",
+          "iata": null,
+          "status": "AA"
+        }
       }
     },
     {
@@ -881,7 +1124,20 @@
         "cell": "882aa8c9ebfffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "code": "US289",
+          "name": "West Friendship",
+          "name_ascii": "West Friendship",
+          "function": "-23-----",
+          "functions": [
+            "rail_terminal",
+            "road_terminal"
+          ],
+          "region": "MD",
+          "iata": null,
+          "status": "RL"
+        }
       }
     },
     {
@@ -925,7 +1181,19 @@
         "cell": "881fa6bb49fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "code": "BE2HW",
+          "name": "Marche-lez-Écaussinnes",
+          "name_ascii": "Marche-lez-Ecaussinnes",
+          "function": "--3-----",
+          "functions": [
+            "road_terminal"
+          ],
+          "region": "WHT",
+          "iata": null,
+          "status": "RL"
+        }
       }
     },
     {
@@ -969,7 +1237,19 @@
         "cell": "881fa6bb49fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "code": "BE2HW",
+          "name": "Marche-lez-Écaussinnes",
+          "name_ascii": "Marche-lez-Ecaussinnes",
+          "function": "--3-----",
+          "functions": [
+            "road_terminal"
+          ],
+          "region": "WHT",
+          "iata": null,
+          "status": "RL"
+        }
       }
     },
     {
@@ -1036,7 +1316,24 @@
         "cell": "88608b016bfffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "code": "INBOM",
+          "name": "Mumbai (ex Bombay)",
+          "name_ascii": "Mumbai (ex Bombay)",
+          "function": "123456--",
+          "functions": [
+            "port",
+            "rail_terminal",
+            "road_terminal",
+            "airport",
+            "postal_exchange_office",
+            "inland_clearance_depot"
+          ],
+          "region": "MH",
+          "iata": null,
+          "status": "AA"
+        }
       }
     },
     {
@@ -1080,7 +1377,24 @@
         "cell": "88608b016bfffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "code": "INBOM",
+          "name": "Mumbai (ex Bombay)",
+          "name_ascii": "Mumbai (ex Bombay)",
+          "function": "123456--",
+          "functions": [
+            "port",
+            "rail_terminal",
+            "road_terminal",
+            "airport",
+            "postal_exchange_office",
+            "inland_clearance_depot"
+          ],
+          "region": "MH",
+          "iata": null,
+          "status": "AA"
+        }
       }
     },
     {

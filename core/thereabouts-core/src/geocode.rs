@@ -75,8 +75,8 @@ impl Pack {
                 "Use a town or city name with at most 128 normalized characters.",
             ));
         }
-        let exact = self
-            .names
+        let names = self.names.get()?;
+        let exact = names
             .iter()
             .map(|index| index.exact(&key))
             .collect::<Result<Vec<_>>>()?;
@@ -87,9 +87,9 @@ impl Pack {
         let mut filters = BTreeMap::new();
         for phase in 0..phases {
             let mut grouped = BTreeMap::<u32, LookupResult>::new();
-            for (ordinal, (index, exact_rows)) in self.names.iter().zip(&exact).enumerate() {
-                let key_budget = share(FUZZY_KEYS, self.names.len(), ordinal);
-                let row_budget = share(FUZZY_ROWS, self.names.len(), ordinal);
+            for (ordinal, (index, exact_rows)) in names.iter().zip(&exact).enumerate() {
+                let key_budget = share(FUZZY_KEYS, names.len(), ordinal);
+                let row_budget = share(FUZZY_ROWS, names.len(), ordinal);
                 let mut admitted = 0;
                 let rows = match phase {
                     0 => exact_rows.clone(),

@@ -16,7 +16,7 @@ Examples are written as `tool {arguments}` followed by an abridged result.
 | latitude and longitude | `reverse` | core |
 | an H3 cell, resolution 0 to 8 | `h3` | core |
 | a city or town name | `geocode` | core |
-| a postal code and its country | `postal` | postal |
+| a postal code, with or without its country | `postal` | postal |
 | an airport code | `airport` | airports |
 | a UN/LOCODE | `locode` | locode |
 | an IP address | `ip` | ip |
@@ -111,7 +111,22 @@ reverse {"lat": 19.0, "lon": 72.6, "evidence": true}
 }
 ```
 
-**Ambiguity is preserved, never resolved.** A postal code, airport code or plate that fits several places returns `ambiguous`. Do not pick the first candidate; present the ranked list or ask for the missing context, such as the country of an airport code or a plate. `geocode` takes `prefer="population"` only when the user wants the largest.
+**`record` names the thing, `city` only places it.** A `postal`, `airport`, `locode`, `phone` or `ip` match, and each candidate, carries `record`: the airport's own name and type, a LOCODE's `functions`, the postal `place_name`, a phone prefix's `description` or an IP interval. Quote the airport from `record.name`, not from `city`.
+
+```mcp
+airport {"code": "CDG"}
+```
+
+```json
+{
+  "status": "matched",
+  "kind": "airport",
+  "country": {"code": "FR"},
+  "record": {"code": "CDG", "scheme": "iata", "name": "Charles de Gaulle International Airport", "type": "large_airport"}
+}
+```
+
+**Ambiguity is preserved, never resolved.** A postal code, airport code or plate that fits several places returns `ambiguous`. Do not pick the first candidate; present the ranked list or ask for the missing context, such as the country of a postal code, an airport code or a plate. `postal` without a country tries every country and returns the 5 most populous candidates (`limit`); population is not a likelihood. `geocode` takes `prefer="population"` only when the user wants the largest.
 
 ```mcp
 postal {"code": "744301", "country": "IN"}

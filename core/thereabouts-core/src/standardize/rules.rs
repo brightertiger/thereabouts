@@ -13,7 +13,7 @@ use super::text::{self, before_dash, head, n, norm};
 use crate::{
     Result,
     format::Pack,
-    result::{LookupResult, Match, State, Status},
+    result::{Detail, LookupResult, Match, State, Status},
 };
 use regex::Regex;
 use std::{
@@ -71,7 +71,7 @@ impl Packs<'_> {
     fn postal_lookup(&self, code: &str, country: &str) -> Result<LookupResult> {
         self.postal
             .ok_or(crate::Error::Missing)?
-            .postal(code, Some(country), false)
+            .postal(code, Some(country), None, Detail::Place)
     }
 }
 

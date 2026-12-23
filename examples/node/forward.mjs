@@ -49,7 +49,7 @@ try {
     ["Pariss (fuzzy)", () => geo.geocode("Pariss", { country: "FR" })],
     ["12 Main Street", () => geo.geocode("12 Main Street")],
   ]);
-  await section("postal: the country is required", [
+  await section("postal: without a country, every country is tried", [
     ["75001, FR", () => geo.postal("75001", { country: "FR" })],
     ["10001, US", () => geo.postal("10001", { country: "US" })],
     ["10001 without country", () => geo.postal("10001")],

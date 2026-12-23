@@ -26,7 +26,6 @@ BUNDLES = [
 ]
 # The grammar rejects these invalid option values before invoking the core.
 USAGE_CASES = {
-    "postal-022",
     "airports-027",
     "core-names-sample-034",
     "core-names-sample-035",

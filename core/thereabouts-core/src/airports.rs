@@ -3,7 +3,7 @@ use crate::{
     Result,
     format::Pack,
     forward::{country, normalize_code},
-    result::{Kind, LookupResult, Status},
+    result::{Detail, Kind, LookupResult, Status},
 };
 /// Schemes supported by published airport observations.
 pub const SCHEMES: [&str; 5] = ["iata", "icao", "gps", "local", "ident"];
@@ -14,9 +14,10 @@ impl Pack {
         value: &str,
         scheme: Option<&str>,
         hint: Option<&str>,
-        evidence: bool,
+        detail: impl Into<Detail>,
     ) -> Result<LookupResult> {
         self.require_family("airports")?;
+        let detail = detail.into();
         let invalid = || {
             let mut result = LookupResult::empty(Status::InvalidInput);
             result.kind = Kind::Airport;
@@ -43,9 +44,9 @@ impl Pack {
         for scheme in schemes {
             records.extend(self.observations(
                 &format!("{scheme}\0{}\0{code}", country.as_deref().unwrap_or("")),
-                evidence,
+                detail,
             )?);
         }
-        self.forward_result(records, Kind::Airport, evidence)
+        self.forward_result(records, Kind::Airport, detail)
     }
 }

@@ -177,14 +177,22 @@
     },
     {
       "name": "postal",
-      "about": "Find a postal code in its source country.",
-      "args": "CODE --country CC",
+      "about": "Find a postal code in one country, or in every country that uses it.",
+      "args": "CODE",
       "options": [
         {
           "name": "country",
           "value": "CC",
-          "description": "Filter by ISO country code.",
-          "required": "postal"
+          "description": "Filter by ISO country code; omit to try every country."
+        },
+        {
+          "name": "limit",
+          "value": "N",
+          "description": "Maximum candidates, 1–100 (default 5 without --country, all with it).",
+          "numeric": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "error": "limit"
         }
       ],
       "arity": "one"
@@ -453,11 +461,10 @@
     "number": "Invalid --{name} number",
     "install": "Name at least one pack to install",
     "positionals": "{command} requires {count} positional argument(s)",
-    "postal": "postal requires --country CC",
     "update": "data update requires --check",
     "scheme": "Unknown airport scheme",
     "prefer": "Use --prefer population",
-    "limit": "geocode --limit must be 1..100",
+    "limit": "--limit must be 1..100",
     "level": "Use --level country|state|city",
     "resolution": "standardize --resolution must be 0..8",
     "nearest": "nearest requires --lat, --lon and --kind",

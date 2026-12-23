@@ -4,13 +4,14 @@ use crate::{
     Error, Result,
     error::ensure,
     format::{observation::Observation, table::Data},
+    result::Detail,
 };
 use std::sync::Arc;
 impl Compact {
     pub(crate) fn interval(
         &self,
         address: (u8, u128),
-        evidence: bool,
+        detail: Detail,
         count: usize,
     ) -> Result<Vec<Arc<Observation>>> {
         let (version, address) = address;
@@ -42,9 +43,8 @@ impl Compact {
         } else {
             "evidence6"
         };
-        let mut record =
-            self.record(location, ordinal as u64 + 1, role, ordinal, evidence, count)?;
-        if evidence {
+        let mut record = self.record(location, ordinal as u64 + 1, role, ordinal, detail, count)?;
+        if detail >= Detail::Record {
             let first = start(row)?;
             let last = if ordinal + 1 < table.rows {
                 start(&table.row(ordinal + 1)?)?

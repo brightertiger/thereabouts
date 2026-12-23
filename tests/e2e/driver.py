@@ -521,10 +521,7 @@ def console(
             report.settings,
             env,
         )
-        usage = case in USAGE_CASES or (
-            query.request["kind"] == "postal" and not query.request.get("country")
-        )
-        if usage:
+        if case in USAGE_CASES:
             # The grammar refuses these before the core: exit 2, no result.
             ok = completed.returncode == 2 and not completed.stdout.strip()
             lines[query.id] = (

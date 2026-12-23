@@ -43,7 +43,14 @@
         "cell": "88608b5097fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "ip_start": "1.6.0.0",
+          "ip_end": "1.6.68.127",
+          "country": "IN",
+          "region": "Maharashtra",
+          "city": "Navi Mumbai (Gavate Wadi)"
+        }
       }
     },
     {
@@ -87,7 +94,14 @@
         "cell": "88608b5097fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "ip_start": "1.6.0.0",
+          "ip_end": "1.6.68.127",
+          "country": "IN",
+          "region": "Maharashtra",
+          "city": "Navi Mumbai (Gavate Wadi)"
+        }
       }
     },
     {
@@ -131,7 +145,14 @@
         "cell": "88608b5097fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "ip_start": "1.6.0.0",
+          "ip_end": "1.6.68.127",
+          "country": "IN",
+          "region": "Maharashtra",
+          "city": "Navi Mumbai (Gavate Wadi)"
+        }
       }
     },
     {
@@ -175,7 +196,14 @@
         "cell": "8828d542c9fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "ip_start": "1.32.238.0",
+          "ip_end": "1.32.238.255",
+          "country": "US",
+          "region": "Washington",
+          "city": "Seattle"
+        }
       }
     },
     {
@@ -219,7 +247,14 @@
         "cell": "8828d542c9fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "ip_start": "1.32.238.0",
+          "ip_end": "1.32.238.255",
+          "country": "US",
+          "region": "Washington",
+          "city": "Seattle"
+        }
       }
     },
     {
@@ -263,7 +298,14 @@
         "cell": "8828d542c9fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "ip_start": "1.32.238.0",
+          "ip_end": "1.32.238.255",
+          "country": "US",
+          "region": "Washington",
+          "city": "Seattle"
+        }
       }
     },
     {
@@ -307,7 +349,14 @@
         "cell": "8819695265fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "ip_start": "1.118.32.0",
+          "ip_end": "1.118.63.255",
+          "country": "NL",
+          "region": "North Holland",
+          "city": "Amsterdam"
+        }
       }
     },
     {
@@ -351,7 +400,14 @@
         "cell": "8819695265fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "ip_start": "1.118.32.0",
+          "ip_end": "1.118.63.255",
+          "country": "NL",
+          "region": "North Holland",
+          "city": "Amsterdam"
+        }
       }
     },
     {
@@ -395,7 +451,14 @@
         "cell": "8819695265fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "ip_start": "1.118.32.0",
+          "ip_end": "1.118.63.255",
+          "country": "NL",
+          "region": "North Holland",
+          "city": "Amsterdam"
+        }
       }
     },
     {
@@ -439,7 +502,14 @@
         "cell": "881fb46625fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "ip_start": "1.178.90.0",
+          "ip_end": "1.178.90.255",
+          "country": "FR",
+          "region": "Île-de-France",
+          "city": "Paris"
+        }
       }
     },
     {
@@ -483,7 +553,14 @@
         "cell": "881fb46625fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "ip_start": "1.178.90.0",
+          "ip_end": "1.178.90.255",
+          "country": "FR",
+          "region": "Île-de-France",
+          "city": "Paris"
+        }
       }
     },
     {
@@ -527,7 +604,14 @@
         "cell": "881fb46625fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "ip_start": "1.178.90.0",
+          "ip_end": "1.178.90.255",
+          "country": "FR",
+          "region": "Île-de-France",
+          "city": "Paris"
+        }
       }
     },
     {
@@ -571,7 +655,14 @@
         "cell": "881fa4409dfffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "ip_start": "2.17.107.0",
+          "ip_end": "2.17.107.255",
+          "country": "BE",
+          "region": "Flanders",
+          "city": "Machelen (Diegem)"
+        }
       }
     },
     {
@@ -615,7 +706,14 @@
         "cell": "881fa4409dfffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "ip_start": "2.17.107.0",
+          "ip_end": "2.17.107.255",
+          "country": "BE",
+          "region": "Flanders",
+          "city": "Machelen (Diegem)"
+        }
       }
     },
     {
@@ -659,7 +757,14 @@
         "cell": "881fa4409dfffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "ip_start": "2.17.107.0",
+          "ip_end": "2.17.107.255",
+          "country": "BE",
+          "region": "Flanders",
+          "city": "Machelen (Diegem)"
+        }
       }
     },
     {
@@ -703,7 +808,14 @@
         "cell": "881ec90247fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "ip_start": "2.17.132.0",
+          "ip_end": "2.17.139.255",
+          "country": "TR",
+          "region": "Istanbul",
+          "city": "Istanbul"
+        }
       }
     },
     {
@@ -747,7 +859,14 @@
         "cell": "881ec90247fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "ip_start": "2.17.132.0",
+          "ip_end": "2.17.139.255",
+          "country": "TR",
+          "region": "Istanbul",
+          "city": "Istanbul"
+        }
       }
     },
     {
@@ -791,7 +910,14 @@
         "cell": "881ec90247fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "ip_start": "2.17.132.0",
+          "ip_end": "2.17.139.255",
+          "country": "TR",
+          "region": "Istanbul",
+          "city": "Istanbul"
+        }
       }
     },
     {
@@ -835,7 +961,14 @@
         "cell": "881fa35007fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "ip_start": "2.18.250.0",
+          "ip_end": "2.18.250.255",
+          "country": "LU",
+          "region": "Esch-sur-Alzette",
+          "city": "Bettembourg"
+        }
       }
     },
     {
@@ -879,7 +1012,14 @@
         "cell": "881fa35007fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "ip_start": "2.18.250.0",
+          "ip_end": "2.18.250.255",
+          "country": "LU",
+          "region": "Esch-sur-Alzette",
+          "city": "Bettembourg"
+        }
       }
     },
     {
@@ -923,7 +1063,14 @@
         "cell": "881fa35007fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "ip_start": "2.18.250.0",
+          "ip_end": "2.18.250.255",
+          "country": "LU",
+          "region": "Esch-sur-Alzette",
+          "city": "Bettembourg"
+        }
       }
     },
     {
@@ -967,7 +1114,14 @@
         "cell": "8829a19b15fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "ip_start": "2001::",
+          "ip_end": "2001:0:ffff:ffff:ffff:ffff:ffff:ffff",
+          "country": "US",
+          "region": "California",
+          "city": "Los Angeles (Playa Vista)"
+        }
       }
     },
     {
@@ -1011,7 +1165,14 @@
         "cell": "8829a19b15fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "ip_start": "2001::",
+          "ip_end": "2001:0:ffff:ffff:ffff:ffff:ffff:ffff",
+          "country": "US",
+          "region": "California",
+          "city": "Los Angeles (Playa Vista)"
+        }
       }
     },
     {
@@ -1055,7 +1216,14 @@
         "cell": "8829a19b15fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "ip_start": "2001::",
+          "ip_end": "2001:0:ffff:ffff:ffff:ffff:ffff:ffff",
+          "country": "US",
+          "region": "California",
+          "city": "Los Angeles (Playa Vista)"
+        }
       }
     },
     {
@@ -1099,7 +1267,14 @@
         "cell": "881969c9bbfffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "ip_start": "2001:5::",
+          "ip_end": "2001:5:0:ffff:ffff:ffff:ffff:ffff",
+          "country": "NL",
+          "region": "North Holland",
+          "city": "Amsterdam (Amsterdam-Centrum)"
+        }
       }
     },
     {
@@ -1143,7 +1318,14 @@
         "cell": "881969c9bbfffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "ip_start": "2001:5::",
+          "ip_end": "2001:5:0:ffff:ffff:ffff:ffff:ffff",
+          "country": "NL",
+          "region": "North Holland",
+          "city": "Amsterdam (Amsterdam-Centrum)"
+        }
       }
     },
     {
@@ -1187,7 +1369,14 @@
         "cell": "881969c9bbfffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "ip_start": "2001:5::",
+          "ip_end": "2001:5:0:ffff:ffff:ffff:ffff:ffff",
+          "country": "NL",
+          "region": "North Holland",
+          "city": "Amsterdam (Amsterdam-Centrum)"
+        }
       }
     },
     {
@@ -1231,7 +1420,14 @@
         "cell": "881ec910dbfffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "ip_start": "2001:5:1::",
+          "ip_end": "2001:5:1:ffff:ffff:ffff:ffff:ffff",
+          "country": "TR",
+          "region": "Istanbul",
+          "city": "Beyoğlu"
+        }
       }
     },
     {
@@ -1275,7 +1471,14 @@
         "cell": "881ec910dbfffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "ip_start": "2001:5:1::",
+          "ip_end": "2001:5:1:ffff:ffff:ffff:ffff:ffff",
+          "country": "TR",
+          "region": "Istanbul",
+          "city": "Beyoğlu"
+        }
       }
     },
     {
@@ -1319,7 +1522,14 @@
         "cell": "881ec910dbfffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "ip_start": "2001:5:1::",
+          "ip_end": "2001:5:1:ffff:ffff:ffff:ffff:ffff",
+          "country": "TR",
+          "region": "Istanbul",
+          "city": "Beyoğlu"
+        }
       }
     },
     {
@@ -1363,7 +1573,14 @@
         "cell": "881fa4c91bfffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "ip_start": "2001:5:5::",
+          "ip_end": "2001:5:5:ffff:ffff:ffff:ffff:ffff",
+          "country": "BE",
+          "region": "Flanders",
+          "city": "Zele"
+        }
       }
     },
     {
@@ -1407,7 +1624,14 @@
         "cell": "881fa4c91bfffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "ip_start": "2001:5:5::",
+          "ip_end": "2001:5:5:ffff:ffff:ffff:ffff:ffff",
+          "country": "BE",
+          "region": "Flanders",
+          "city": "Zele"
+        }
       }
     },
     {
@@ -1451,7 +1675,14 @@
         "cell": "881fa4c91bfffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "ip_start": "2001:5:5::",
+          "ip_end": "2001:5:5:ffff:ffff:ffff:ffff:ffff",
+          "country": "BE",
+          "region": "Flanders",
+          "city": "Zele"
+        }
       }
     },
     {
@@ -1495,7 +1726,14 @@
         "cell": "883968152bfffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "ip_start": "2001:420:8f::",
+          "ip_end": "2001:420:8f:ffff:ffff:ffff:ffff:ffff",
+          "country": "FR",
+          "region": "Provence-Alpes-Côte d'Azur",
+          "city": "Marseille"
+        }
       }
     },
     {
@@ -1539,7 +1777,14 @@
         "cell": "883968152bfffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "ip_start": "2001:420:8f::",
+          "ip_end": "2001:420:8f:ffff:ffff:ffff:ffff:ffff",
+          "country": "FR",
+          "region": "Provence-Alpes-Côte d'Azur",
+          "city": "Marseille"
+        }
       }
     },
     {
@@ -1583,7 +1828,14 @@
         "cell": "883968152bfffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "ip_start": "2001:420:8f::",
+          "ip_end": "2001:420:8f:ffff:ffff:ffff:ffff:ffff",
+          "country": "FR",
+          "region": "Provence-Alpes-Côte d'Azur",
+          "city": "Marseille"
+        }
       }
     },
     {
@@ -1627,7 +1879,14 @@
         "cell": "881fa35035fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "ip_start": "2001:470:451::",
+          "ip_end": "2001:470:451:ffff:ffff:ffff:ffff:ffff",
+          "country": "LU",
+          "region": "Esch-sur-Alzette",
+          "city": "Bettembourg"
+        }
       }
     },
     {
@@ -1671,7 +1930,14 @@
         "cell": "881fa35035fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "ip_start": "2001:470:451::",
+          "ip_end": "2001:470:451:ffff:ffff:ffff:ffff:ffff",
+          "country": "LU",
+          "region": "Esch-sur-Alzette",
+          "city": "Bettembourg"
+        }
       }
     },
     {
@@ -1715,7 +1981,14 @@
         "cell": "881fa35035fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "ip_start": "2001:470:451::",
+          "ip_end": "2001:470:451:ffff:ffff:ffff:ffff:ffff",
+          "country": "LU",
+          "region": "Esch-sur-Alzette",
+          "city": "Bettembourg"
+        }
       }
     },
     {
@@ -1759,7 +2032,14 @@
         "cell": "883da11463fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "ip_start": "2001:470:1ae6::",
+          "ip_end": "2001:470:1ae6:ffff:ffff:ffff:ffff:ffff",
+          "country": "IN",
+          "region": "Delhi",
+          "city": "New Delhi"
+        }
       }
     },
     {
@@ -1803,7 +2083,14 @@
         "cell": "883da11463fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "ip_start": "2001:470:1ae6::",
+          "ip_end": "2001:470:1ae6:ffff:ffff:ffff:ffff:ffff",
+          "country": "IN",
+          "region": "Delhi",
+          "city": "New Delhi"
+        }
       }
     },
     {
@@ -1847,7 +2134,14 @@
         "cell": "883da11463fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "ip_start": "2001:470:1ae6::",
+          "ip_end": "2001:470:1ae6:ffff:ffff:ffff:ffff:ffff",
+          "country": "IN",
+          "region": "Delhi",
+          "city": "New Delhi"
+        }
       }
     },
     {
@@ -1890,7 +2184,14 @@
         "cell": "8828347509fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "ip_start": "8.8.8.0",
+          "ip_end": "8.8.8.255",
+          "country": "US",
+          "region": "California",
+          "city": "Mountain View"
+        }
       }
     },
     {
@@ -1933,7 +2234,14 @@
         "cell": "882baa46a7fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "ip_start": "2001:4860:4802::",
+          "ip_end": "2001:4860:6dff:ffff:ffff:ffff:ffff:ffff",
+          "country": "CA",
+          "region": "Quebec",
+          "city": "Montreal"
+        }
       }
     },
     {
@@ -2308,7 +2616,14 @@
         "cell": "882baa46a7fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "ip_start": "2001:4860:4802::",
+          "ip_end": "2001:4860:6dff:ffff:ffff:ffff:ffff:ffff",
+          "country": "CA",
+          "region": "Quebec",
+          "city": "Montreal"
+        }
       }
     },
     {
@@ -2352,7 +2667,14 @@
         "cell": "882baa46a7fffff",
         "distance_band": null,
         "candidates": [],
-        "rank_basis": null
+        "rank_basis": null,
+        "record": {
+          "ip_start": "2001:4860:4802::",
+          "ip_end": "2001:4860:6dff:ffff:ffff:ffff:ffff:ffff",
+          "country": "CA",
+          "region": "Quebec",
+          "city": "Montreal"
+        }
       }
     }
   ]

@@ -69,7 +69,7 @@ JSON as the libraries. All lookup tools take an optional `evidence` boolean.
 | `h3` | `cell` (resolution 0 to 8) | core |
 | `geocode` | `text`; `country`, `subdivision`, `limit`, `prefer` | core |
 | `standardize` | `text`; `level`, `resolution`, `country`, `prefer` | core |
-| `postal` | `code`, `country` | postal |
+| `postal` | `code`; `country`, `limit` | postal |
 | `airport` | `code`; `scheme`, `country` | airports |
 | `locode` | `code`; `country` | locode |
 | `phone` | `number` (leading `+`); `country` | phone |
@@ -77,6 +77,12 @@ JSON as the libraries. All lookup tools take an optional `evidence` boolean.
 | `plate` | `text`; `country`, `series` | plates |
 | `nearest` | `lat`, `lon`, `kind`; `k`, `max_km`, `country`, `airport_types`, `min_population` | nearest |
 | `describe` | `table` (optional) | none |
+
+`postal`, `airport`, `locode`, `phone` and `ip` matches carry `record`: the thing
+the code names, as its source publishes it. The keys of each kind are listed
+under [the source record](python.md#the-source-record). `postal` without a
+`country` tries every country and returns ranked candidates when several use the
+code.
 
 `standardize` turns messy location text into one standard record (country,
 subdivision, city, H3 cell and timezone; see [standardize.md](standardize.md)).

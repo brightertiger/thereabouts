@@ -50,7 +50,11 @@ pub(crate) fn run(pack: &Pack, command: &Command, evidence: bool) -> Result<Look
             ..
         } => pack.reverse(*lat, *lon, evidence)?,
         Command::H3 { cell } => pack.from_h3(cell, evidence)?,
-        Command::Postal { code, country } => pack.postal(code, Some(country), evidence)?,
+        Command::Postal {
+            code,
+            country,
+            limit,
+        } => pack.postal(code, country.as_deref(), limit.map(usize::from), evidence)?,
         Command::Airport {
             code,
             scheme,

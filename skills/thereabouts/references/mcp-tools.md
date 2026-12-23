@@ -20,9 +20,9 @@ Reverse geocoding and city names. A latitude and longitude, or an H3 cell, gives
 Postal code to place.
 
 - Tools: `postal`
-- Inputs: A code and the country it belongs to. Codes repeat across countries, so the country is required. Spaces are ignored; hyphens and leading zeros are kept.
+- Inputs: A code and, when known, the country it belongs to. Codes repeat across countries; without a country every country in the pack is tried. Spaces are ignored; hyphens and leading zeros are kept.
 - Built from tables: `postal_codes`, `places`, `canonical_cities`, `place_to_city`, `countries`, `subdivisions`
-- Notes: One code can name several places; the result is then ambiguous with ranked candidates.
+- Notes: One code can name several places, or belong to several countries; the result is then ambiguous with ranked candidates.
 
 ### `airports`
 
@@ -161,17 +161,22 @@ otherwise the parser-free rules read the text. Nothing is downloaded.
 
 ### `postal`
 
-Find a postal code in the required source country.
+Find a postal code in one country, or in every country that uses it.
 
 Needs the postal pack. Spaces are ignored; hyphens and leading zeros are
-kept. A code that names several places is ambiguous: candidates are
-ranked by population. A malformed country, such as a country name
-instead of its two-letter code, is invalid_input.
+kept. A code that names several places, or that several countries use, is
+ambiguous: candidates are ranked by population, which is not a likelihood.
+Pass the country when it is known. record holds the source's place name,
+accuracy category and administrative names; when several source rows merge
+into one answer it is the first by source order (source_rows, chosen_by).
+A malformed country, such as a country name instead of its two-letter
+code, is invalid_input.
 
 | Parameter | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
 | `code` | string | yes |  | The code to look up; leading zeros matter |
-| `country` | string | yes |  | Two-letter country code of the postal system |
+| `country` | string or null | no | `null` | Two-letter country code of the postal system; omit to try every country |
+| `limit` | integer or null | no | `null` | Most candidates to return, 1 to 100; default 5 without a country, all with one |
 | `evidence` | boolean | no | `false` | Add the audit evidence: why the answer or the miss, and sources |
 
 ### `airport`
@@ -180,8 +185,10 @@ Find an airport by IATA/ICAO or a specified code scheme.
 
 Needs the airports pack. The point is the airport's own point and the
 city is the canonical city around it, which can differ from the name in
-the airport's title. The local scheme needs a country; an unknown scheme
-is invalid_input. A code shared by several airports is ambiguous.
+the airport's title. record holds the airport itself: name, type,
+municipality, region, and the code and scheme that matched. The local
+scheme needs a country; an unknown scheme is invalid_input. A code shared
+by several airports is ambiguous.
 
 | Parameter | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
@@ -194,8 +201,9 @@ is invalid_input. A code shared by several airports is ambiguous.
 
 Find a trade location by its five-character LOCODE.
 
-Needs the locode pack. Evidence carries the function flags, status and
-remarks. A malformed code or a conflicting country is invalid_input; an
+Needs the locode pack. record holds the location's name and its functions,
+such as port, rail_terminal or airport. Evidence adds remarks and dates. A
+malformed code or a conflicting country is invalid_input; an
 unknown code is not_found.
 
 | Parameter | Type | Required | Default | Description |
@@ -210,8 +218,10 @@ Find the longest published prefix of an international E.164 number.
 
 Needs the phone pack. This is prefix lookup, not subscriber validation.
 A calling code shared by several countries, such as +1, can be
-ambiguous with one candidate per country unless country narrows it. A
-number without the leading plus is invalid_input.
+ambiguous with one candidate per country unless country narrows it.
+record holds the matched prefix and its published description, usually a
+place name, in English when there is one. A number without the leading
+plus is invalid_input.
 
 | Parameter | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
@@ -225,8 +235,9 @@ Find published context for an IPv4 or IPv6 literal.
 
 Needs the ip pack. The answer is the geolocation provider's location for
 the interval that contains the address, usually a city centre; it is not
-the location of the device. An address outside the published intervals, for
-example a loopback address, is not_found.
+the location of the device. record holds the interval (ip_start, ip_end)
+and the provider's own city and region text. An address outside the
+published intervals, for example a loopback address, is not_found.
 
 | Parameter | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
@@ -321,6 +332,7 @@ Every lookup tool returns one result object. `evidence` appears only when reques
 | `rank_basis` | string or null (values: `rank_basis`) | Forward ranking rule, absent for reverse lookups |
 | `evidence` | Evidence or null | Opt-in audit fields, omitted from JSON when not requested |
 | `hint` | string or null | Actionable input guidance, emitted only when a query needs correction |
+| `record` | AirportRecord or LocodeRecord or PostalRecord or PhoneRecord or IpRecord or null | What was looked up, as its source publishes it: the airport, LOCODE entry, postal place, phone prefix or IP interval. Omitted from JSON when there is none, as for reverse, geocode and plate |
 
 ### `Country`
 
@@ -361,6 +373,69 @@ Every lookup tool returns one result object. `evidence` appears only when reques
 | --- | --- | --- |
 | `greater_than_km` | number | Exclusive lower policy bound in kilometres |
 | `at_most_km` | number | Inclusive upper policy bound in kilometres |
+
+### `AirportRecord`
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `code` | string | The matched code, normalized |
+| `scheme` | string | The code scheme that matched: iata, icao, gps, local or ident |
+| `name` | string or null | Airport name |
+| `type` | string or null | `OurAirports` type, such as `large_airport` or heliport |
+| `municipality` | string or null | Municipality text; it can differ from the canonical city |
+| `region` | string or null | Source region code, such as FR-IDF |
+
+### `LocodeRecord`
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `code` | string | The full five-character code |
+| `name` | string or null | Location name |
+| `name_ascii` | string or null | Location name without diacritics |
+| `function` | string or null | Function flags as published |
+| `functions` | array of string | The flags in words: port, `rail_terminal`, `road_terminal`, airport, `postal_exchange_office`, `inland_clearance_depot`, `fixed_transport` or `border_crossing`; empty when unknown |
+| `region` | string or null | Source subdivision code, without the country |
+| `iata` | string or null | IATA code, published only when it differs from the location part |
+| `status` | string or null | UN/LOCODE entry status code |
+
+### `PostalRecord`
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `country` | string | Two-letter country whose postal system holds the code |
+| `code` | string | The matched code, normalized: upper case, without spaces |
+| `place_name` | string or null | Source place name |
+| `accuracy` | string or null | The source's accuracy category, not metres |
+| `admin1_name` | string or null | First-level administrative name in the source |
+| `admin1_code` | string or null | First-level administrative code in the source |
+| `admin2_name` | string or null | Second-level administrative name in the source |
+| `admin2_code` | string or null | Second-level administrative code in the source |
+| `admin3_name` | string or null | Third-level administrative name in the source |
+| `admin3_code` | string or null | Third-level administrative code in the source |
+| `source_rows` | integer | Source rows merged into this answer; this record is the primary one |
+| `chosen_by` | string or null | How the primary was chosen when several rows merged: `source_order`, the first row by source and `source_id`, which also gives the point; null for one row |
+
+### `PhoneRecord`
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `prefix` | string | The matched digits, without the plus |
+| `scheme` | string or null | prefix for a geographic prefix, `calling_code` for a country's calling code |
+| `description` | string or null | Published description of the prefix, usually a place name |
+| `language` | string or null | Language of the description |
+| `calling_code` | string or null | Country calling code |
+| `source_rows` | integer | Source rows merged into this answer; this record is the primary one |
+| `chosen_by` | string or null | How the primary was chosen when several rows merged: english, the first English description, or `source_order`, the first described row by source and `source_id`; null for one row |
+
+### `IpRecord`
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `ip_start` | string | First address of the interval |
+| `ip_end` | string | Last address of the interval, inclusive |
+| `country` | string or null | Two-letter country code from the provider |
+| `region` | string or null | Region text from the provider |
+| `city` | string or null | City text from the provider |
 
 ### `Evidence`
 

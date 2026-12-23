@@ -28,7 +28,7 @@ def test_shared_vectors(name: str) -> None:
 
 
 def test_original_legacy_expectations() -> None:
-    assert check() == {"matched": 4, "ambiguous": 1, "not_found": 1, "invalid_input": 2}
+    assert check() == {"matched": 5, "ambiguous": 1, "not_found": 1, "invalid_input": 1}
 
 
 def test_independent_postal_source_rows() -> None:

@@ -1,9 +1,12 @@
 //! Evidence payloads are cold, while default lookups and explicit verification differ deliberately.
 #![allow(clippy::unwrap_used, clippy::indexing_slicing)]
 use std::{fs, path::PathBuf};
-use thereabouts_core::format::{Pack, manifest, verify};
+use thereabouts_core::{
+    format::{Pack, manifest, verify},
+    result::Detail,
+};
 #[test]
-fn cold_evidence_is_not_read_by_default_queries() {
+fn geography_alone_does_not_read_cold_source_strings() {
     let source = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("../../tests/fixtures/packs/postal-synthetic");
     let temp = tempfile::tempdir().unwrap();
@@ -18,13 +21,16 @@ fn cold_evidence_is_not_read_by_default_queries() {
     fs::write(path, bytes).unwrap();
     let pack = Pack::open(temp.path(), false).unwrap();
     assert_eq!(
-        pack.postal("00100", Some("AA"), false)
+        pack.postal("00100", Some("AA"), None, Detail::Place)
             .unwrap()
             .status
             .as_str(),
         "matched"
     );
-    assert!(pack.postal("00100", Some("AA"), true).is_err());
+    // The record and evidence name the source row, so both need the damaged strings.
+    for detail in [Detail::Record, Detail::Evidence] {
+        assert!(pack.postal("00100", Some("AA"), None, detail).is_err());
+    }
     assert!(verify::verify(temp.path()).is_err());
 }
 #[test]

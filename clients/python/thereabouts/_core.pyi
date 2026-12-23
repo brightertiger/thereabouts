@@ -28,10 +28,19 @@ class Geocoder:
         self, lat: NDArray[np.float64], lon: NDArray[np.float64]
     ) -> dict[str, NDArray[Any]]: ...
     def postal(
-        self, code: str, *, country: str | None = None, evidence: bool = False
+        self,
+        code: str,
+        *,
+        country: str | None = None,
+        limit: int | None = None,
+        evidence: bool = False,
     ) -> dict[str, Any]: ...
     def postal_columns(
-        self, codes: list[str], *, country: str | None = None
+        self,
+        codes: list[str],
+        *,
+        country: str | None = None,
+        limit: int | None = None,
     ) -> dict[str, NDArray[Any]]: ...
     def airport(
         self,

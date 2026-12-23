@@ -17,7 +17,7 @@ as an open Parquet dataset.
 | an H3 cell (resolution 0 to 8) | `h3` / `from_h3` / `fromH3` | core |
 | a town or city name | `geocode` | core |
 | messy place text, to one standard record | `standardize` | core |
-| a postal code and its country | `postal` | postal |
+| a postal code, with or without its country | `postal` | postal |
 | an airport code (IATA, ICAO, GPS, local) | `airport` | airports |
 | a UN/LOCODE | `locode` | locode |
 | an international phone number | `phone` | phone |

@@ -3,14 +3,15 @@ use crate::error::{Error, Result};
 use serde_json::Value;
 use unicode_width::{UnicodeWidthChar, UnicodeWidthStr};
 pub(crate) const SUMMARY: &[&str] = &[
-    "status", "country", "state", "city", "timezone", "point", "match",
+    "status", "record", "country", "state", "city", "timezone", "point", "match",
 ];
 
 pub(crate) fn columns(value: &Value, batch: bool) -> Vec<String> {
     SUMMARY
         .iter()
         .filter(|key| {
-            batch
+            // Reverse batches have no source record, so they get no empty column.
+            (batch && **key != "record")
                 || **key == "status"
                 || value.get(**key).is_some_and(|v| !v.is_null())
                 || value
@@ -36,14 +37,23 @@ fn summary(key: &str, value: &Value) -> String {
             {
                 return format!("{lat:.5}, {lon:.5}");
             }
-            let first = if key.ends_with("country") {
-                "code"
+            let names: &[&str] = if key.ends_with("country") {
+                &["code"]
             } else {
-                "name"
+                // A record names itself by its kind's field, or else by its key.
+                &[
+                    "name",
+                    "place_name",
+                    "description",
+                    "city",
+                    "code",
+                    "prefix",
+                    "ip_start",
+                ]
             };
-            value
-                .get(first)
-                .or_else(|| value.get("code"))
+            names
+                .iter()
+                .find_map(|name| value.get(*name).filter(|v| !v.is_null()))
                 .map_or_else(|| value.to_string(), |v| summary(key, v))
         }
         _ => value.to_string(),
