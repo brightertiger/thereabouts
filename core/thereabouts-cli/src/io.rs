@@ -41,6 +41,9 @@ impl Io for SystemIo {
             .filter(|n| *n > 0)
             .unwrap_or(80)
     }
+    fn stderr_tty(&self) -> bool {
+        io::stderr().is_terminal()
+    }
     fn stdout_tty(&self) -> bool {
         io::stdout().is_terminal()
     }

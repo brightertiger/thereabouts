@@ -93,9 +93,8 @@ def test_a_public_release_installs_packs_and_the_dataset(
         store = tmp_path / "store"
         install = ("data", "install", "core", "phone", "--yes")
         first = client(kind, store, *install, env=env)
-        assert first.returncode != 0 and "resume" in first.stderr, first.stderr
-        second = client(kind, store, *install, env=env)
-        assert second.returncode == 0, second.stderr
+        assert first.returncode == 0, first.stderr
+        assert "resuming in 1 s" in first.stderr
         ranges = [
             r.range
             for r in fake.requests

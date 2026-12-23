@@ -258,7 +258,10 @@ fn release_install_remote_list_and_update_use_explicit_sources() {
         assert_eq!(host.run(&["data", "update", "--check"]), 0, "{}", host.err);
     }
     host.tty = false;
-    assert_eq!(host.run(&["data", "update"]), 2);
+    assert_eq!(host.run(&["data", "update", "--check", "--prune"]), 2);
+    assert_eq!(host.run(&["data", "update"]), 0, "{}", host.err);
+    let value: Value = serde_json::from_str(&host.out).unwrap();
+    assert_eq!(value["updated"], false);
     assert_eq!(host.run(&["data", "update", "--check"]), 0);
     let value: Value = serde_json::from_str(&host.out).unwrap();
     assert_eq!(value["update_available"], false);

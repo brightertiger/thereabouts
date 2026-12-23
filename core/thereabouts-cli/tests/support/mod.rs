@@ -1,5 +1,5 @@
 //! Test hosts never inherit the user's store or release service.
-#![allow(dead_code, clippy::unwrap_used)]
+#![allow(dead_code, clippy::unwrap_used, clippy::indexing_slicing)]
 use std::{
     collections::BTreeMap,
     fs,
@@ -16,6 +16,8 @@ pub struct Host {
     pub input: Cursor<Vec<u8>>,
     pub env: BTreeMap<String, String>,
     pub tty: bool,
+    /// Waits requested before a download resumed, in milliseconds; tests never sleep.
+    pub pauses: Vec<u128>,
 }
 impl Host {
     pub fn new(root: &Path) -> Self {
@@ -64,6 +66,12 @@ impl Io for Host {
     fn stdout_tty(&self) -> bool {
         self.tty
     }
+    fn stderr_tty(&self) -> bool {
+        self.tty
+    }
+    fn pause(&mut self, delay: std::time::Duration) {
+        self.pauses.push(delay.as_millis());
+    }
 }
 pub fn install(root: &Path, families: &[&str]) {
     let mut pin = store::Active::default();
@@ -94,15 +102,22 @@ pub fn install(root: &Path, families: &[&str]) {
 }
 
 pub fn release(root: &Path) {
-    let source =
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/fixtures/packs/phone-sample");
-    let info = manifest::read(&source).unwrap();
+    releases(root, &["phone-sample"]);
+}
+/// A release directory holding each named fixture pack under its own data version.
+pub fn releases(root: &Path, packs: &[&str]) {
     fs::create_dir_all(root).unwrap();
-    let created =
-        thereabouts_cli_core::archive::create(&source, &root.join("phone.tar.zst")).unwrap();
-    let index = serde_json::json!({"format":3,"datasets":{info.data_version:{"packs":{"phone":{
-        "url":"phone.tar.zst","size":created.size,"sha256":created.sha256,
-        "unpacked_size":created.unpacked_size,"format_minor":2
-    }}}}});
+    let mut index = serde_json::json!({"format":3,"datasets":{}});
+    for name in packs {
+        let source = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join(format!("../../tests/fixtures/packs/{name}"));
+        let info = manifest::read(&source).unwrap();
+        let archive = format!("{name}.tar.zst");
+        let created = thereabouts_cli_core::archive::create(&source, &root.join(&archive)).unwrap();
+        index["datasets"][info.data_version]["packs"][info.family] = serde_json::json!({
+            "url":archive,"size":created.size,"sha256":created.sha256,
+            "unpacked_size":created.unpacked_size,"format_minor":2
+        });
+    }
     fs::write(root.join("index.json"), serde_json::to_vec(&index).unwrap()).unwrap();
 }

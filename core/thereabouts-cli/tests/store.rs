@@ -8,9 +8,11 @@ use std::{
     path::{Path, PathBuf},
 };
 use thereabouts_cli::{
+    error::Result,
     index::{Dataset, Index, ReleasePack},
     install,
     io::Io,
+    progress::Progress,
     store,
     transfer::{Directory, Source},
 };
@@ -19,6 +21,8 @@ use thereabouts_core::format::manifest;
 #[derive(Default)]
 struct Host {
     env: BTreeMap<String, String>,
+    err: String,
+    pauses: Vec<u128>,
 }
 impl Io for Host {
     fn temporary(&mut self) -> io::Result<Box<dyn thereabouts_cli::io::Temporary>> {
@@ -30,8 +34,12 @@ impl Io for Host {
     fn stdout(&mut self, _: &str) -> io::Result<()> {
         Ok(())
     }
-    fn stderr(&mut self, _: &str) -> io::Result<()> {
+    fn stderr(&mut self, value: &str) -> io::Result<()> {
+        self.err.push_str(value);
         Ok(())
+    }
+    fn pause(&mut self, delay: std::time::Duration) {
+        self.pauses.push(delay.as_millis());
     }
     fn env(&self, key: &str) -> Option<String> {
         self.env.get(key).cloned()
@@ -42,6 +50,16 @@ impl Io for Host {
     fn stdout_tty(&self) -> bool {
         false
     }
+}
+fn install(root: &Path, source: &dyn Source, families: &[String]) -> Result<store::Active> {
+    let mut host = Host::default();
+    install::install(
+        root,
+        source,
+        families,
+        None,
+        &mut Progress::new(&mut host, true),
+    )
 }
 fn fixture() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/fixtures/packs/phone-synthetic")
@@ -118,6 +136,7 @@ fn platform_paths_and_precedence() {
             ("HOME".into(), "/users/test".into()),
             ("LOCALAPPDATA".into(), "C:/Users/test/Local".into()),
         ]),
+        ..Host::default()
     };
     assert_eq!(
         store::platform_directory("macos", &host).unwrap(),
@@ -146,7 +165,7 @@ fn install_verify_discover_remove_and_lock() {
     let temp = tempfile::tempdir().unwrap();
     let root = temp.path().join("store");
     let (source, version) = source(&temp.path().join("release"));
-    let pin = install::install(&root, &source, &["phone".into()], None).unwrap();
+    let pin = install(&root, &source, &["phone".into()]).unwrap();
     assert_eq!(pin.data_version, version);
     let installed = store::installed(&root, "phone").unwrap();
     assert_eq!(installed, root.join(format!("packs/phone/{version}")));
@@ -162,8 +181,10 @@ fn install_verify_discover_remove_and_lock() {
         "thereabouts data install phone"
     );
 }
+/// Every transfer stops at half of the archive while `drops` lasts.
 struct Interrupted {
     source: Directory,
+    drops: usize,
     offsets: RefCell<Vec<u64>>,
 }
 impl Source for Interrupted {
@@ -181,24 +202,32 @@ impl Source for Interrupted {
         self.source
             .open(name, offset, total)?
             .read_to_end(&mut bytes)?;
-        if self.offsets.borrow().len() == 1 {
-            bytes.truncate(usize::try_from(total / 2).unwrap());
+        if self.offsets.borrow().len() <= self.drops {
+            bytes.truncate(usize::try_from((total / 2).saturating_sub(offset)).unwrap());
         }
         Ok(Box::new(Cursor::new(bytes)))
     }
 }
 #[test]
-fn interrupted_download_resumes_and_does_not_activate() {
+fn a_dropped_download_resumes_by_itself_then_gives_up_without_activating() {
     let temp = tempfile::tempdir().unwrap();
     let root = temp.path().join("store");
-    let (source, version) = source(&temp.path().join("release"));
-    let source = Interrupted {
-        source,
+    let (directory, version) = source(&temp.path().join("release"));
+    let mut source = Interrupted {
+        source: directory,
+        drops: usize::MAX,
         offsets: RefCell::default(),
     };
     let size = install::index(&source).unwrap().datasets[&version].packs["phone"].size;
-    let error = install::install(&root, &source, &["phone".into()], None).unwrap_err();
+    let mut host = Host::default();
+    let run = |source: &Interrupted, host: &mut Host| {
+        let mut progress = Progress::new(host, false);
+        install::install(&root, source, &["phone".into()], None, &mut progress)
+    };
+    let error = run(&source, &mut host).unwrap_err();
+    assert_eq!(error.exit_code(), 2);
     assert!(error.to_string().contains("resume"), "{error}");
+    assert_eq!(host.pauses, [1000, 2000, 4000, 8000]);
     // Nothing is expanded from a partial archive: no staging, no pack, no pin.
     assert!(!root.join("active.json").exists() && !root.join("packs").exists());
     assert!(!root.join(".staging").exists());
@@ -206,9 +235,28 @@ fn interrupted_download_resumes_and_does_not_activate() {
         .unwrap()
         .next()
         .unwrap();
-    assert_eq!(part.unwrap().metadata().unwrap().len(), size / 2);
-    install::install(&root, &source, &["phone".into()], None).unwrap();
+    assert_eq!(part.unwrap().path().metadata().unwrap().len(), size / 2);
+    fs::remove_dir_all(root.join(".downloads")).unwrap();
+    // One drop: the same command resumes and finishes, one line per phase.
+    source.drops = 1;
+    source.offsets.borrow_mut().clear();
+    let mut host = Host::default();
+    run(&source, &mut host).unwrap();
     assert_eq!(*source.offsets.borrow(), vec![0, size / 2]);
+    assert_eq!(host.pauses, [1000]);
+    let phases = [
+        "to download",
+        "phone: downloading",
+        "resuming in 1 s",
+        "resuming at",
+        "phone: verifying",
+        "phone: unpacking",
+        "phone: verifying the installed files",
+    ];
+    assert_eq!(host.err.lines().count(), phases.len(), "{}", host.err);
+    for (line, phase) in host.err.lines().zip(phases) {
+        assert!(line.contains(phase), "{line}");
+    }
     assert!(store::installed(&root, "phone").is_ok());
     assert_eq!(fs::read_dir(root.join(".downloads")).unwrap().count(), 0);
 }
@@ -223,7 +271,7 @@ fn bad_checksum_leaves_previous_pin_and_clears_partial() {
     bytes[middle] ^= 1;
     fs::write(release.join("phone.tar.zst"), bytes).unwrap();
     assert!(
-        install::install(&root, &source, &["phone".into()], None)
+        install(&root, &source, &["phone".into()])
             .unwrap_err()
             .to_string()
             .contains("checksum")
@@ -248,7 +296,7 @@ fn all_families_verify_before_activation() {
         serde_json::to_vec(&index).unwrap(),
     )
     .unwrap();
-    assert!(install::install(&root, &source, &["phone".into(), "postal".into()], None).is_err());
+    assert!(install(&root, &source, &["phone".into(), "postal".into()]).is_err());
     assert!(!root.join("active.json").exists());
     assert_eq!(store::installed(&root, "phone").unwrap_err().exit_code(), 3);
 }
@@ -259,7 +307,7 @@ fn archive_identity_is_immutable_and_failures_keep_the_active_pin() {
     let root = temp.path().join("store");
     let release = temp.path().join("release");
     let (source, version) = source(&release);
-    install::install(&root, &source, &["phone".into()], None).unwrap();
+    install(&root, &source, &["phone".into()]).unwrap();
     let before = fs::read(root.join("active.json")).unwrap();
     let mut index = install::index(&source).unwrap();
     let pack = index
@@ -276,7 +324,7 @@ fn archive_identity_is_immutable_and_failures_keep_the_active_pin() {
     )
     .unwrap();
     assert!(
-        install::install(&root, &source, &["phone".into()], None)
+        install(&root, &source, &["phone".into()])
             .unwrap_err()
             .to_string()
             .contains("identity changed")
@@ -326,7 +374,7 @@ fn mismatched_core_never_activates_over_a_working_forward_install() {
     let temp = tempfile::tempdir().unwrap();
     let root = temp.path().join("store");
     let (source, _) = source(&temp.path().join("release"));
-    let mut pin = install::install(&root, &source, &["phone".into()], None).unwrap();
+    let mut pin = install(&root, &source, &["phone".into()]).unwrap();
     let before = fs::read(root.join("active.json")).unwrap();
     let wrong = fixture().parent().unwrap().join("core-names-synthetic");
     let relative = "packs/core/synthetic";
@@ -426,7 +474,7 @@ fn hostile_archives_never_write_outside_staging() {
             &plain,
             declared.unwrap_or(plain.len() as u64),
         );
-        let error = install::install(&root, &source, &["phone".into()], None).unwrap_err();
+        let error = install(&root, &source, &["phone".into()]).unwrap_err();
         assert_eq!(error.exit_code(), 4, "{name}: {error}");
         assert!(!temp.path().join("escape").exists(), "{name}");
         assert!(!Path::new(&absolute).exists(), "{name}");

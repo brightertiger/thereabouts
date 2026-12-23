@@ -2,7 +2,8 @@
 use crate::{
     archive,
     error::{Error, Result},
-    index::{Index, ReleasePack},
+    index::{Dataset, Index, ReleasePack},
+    progress::Progress,
     store::{self, Active, Pointer},
     transfer::{Locator, Source},
 };
@@ -11,8 +12,12 @@ use std::{
     fs::{self, OpenOptions},
     io::{Read, Write},
     path::{Path, PathBuf},
+    time::Duration,
 };
-use thereabouts_cli_core::archive::Summary;
+use thereabouts_cli_core::{
+    archive::Summary,
+    lifecycle::{Event, RETRY_DELAYS_MS, RETRY_RESET_BYTES},
+};
 use thereabouts_core::format::{
     manifest::{self, Manifest},
     verify,
@@ -47,36 +52,87 @@ pub fn index(source: &dyn Source) -> Result<Index> {
     index.validate()?;
     Ok(index)
 }
+/// Load the index and show any warning the source has, on success and on failure.
+pub(crate) fn load(source: &dyn Source, progress: &mut Progress<'_>) -> Result<Index> {
+    let index = index(source);
+    if let Some(notice) = source.notice() {
+        progress.warn(&notice);
+    }
+    index
+}
+/// What an install still has to transfer and store.
+#[derive(Clone, Copy, Debug, Default)]
+pub(crate) struct Cost {
+    pub download: u64,
+    pub unpacked: u64,
+}
+/// Installed versions cost nothing; a partial download costs its remainder.
+pub(crate) fn cost(
+    root: &Path,
+    version: &str,
+    dataset: &Dataset,
+    families: &[String],
+) -> Result<Cost> {
+    let overflow = || Error::Integrity("Install size overflow".into());
+    let mut cost = Cost::default();
+    for name in families {
+        let pack = release_pack(dataset, name)?;
+        if manifest::artifact_path(root, &format!("packs/{name}/{version}"))?.exists() {
+            continue;
+        }
+        let left = pack.size.saturating_sub(partial(root, &pack.sha256)?);
+        cost.download = cost.download.checked_add(left).ok_or_else(overflow)?;
+        cost.unpacked = cost
+            .unpacked
+            .checked_add(pack.unpacked_size)
+            .ok_or_else(overflow)?;
+    }
+    Ok(cost)
+}
+fn release_pack<'a>(dataset: &'a Dataset, name: &str) -> Result<&'a ReleasePack> {
+    dataset
+        .packs
+        .get(name)
+        .ok_or_else(|| Error::Integrity("Missing release family".into()))
+}
 /// Install selected family archives and atomically activate their shared dataset.
 pub fn install(
     root: &Path,
     source: &dyn Source,
     requested: &[String],
     version: Option<&str>,
+    progress: &mut Progress<'_>,
 ) -> Result<Active> {
     if requested.is_empty() {
         return Err(Error::Usage("Name at least one pack to install".into()));
     }
-    let index = index(source)?;
+    let index = load(source, progress)?;
     let (version, dataset) = index.select(requested, version)?;
+    transaction(root, source, requested, (version, dataset), None, progress)
+}
+/// Install one selected release; `from` names the active version an update replaces.
+pub(crate) fn transaction(
+    root: &Path,
+    source: &dyn Source,
+    requested: &[String],
+    (version, dataset): (&str, &Dataset),
+    from: Option<&str>,
+    progress: &mut Progress<'_>,
+) -> Result<Active> {
     let _lock = store::lock(root)?;
     let mut pin = selection(root, version, requested, source)?;
-    let bytes = requested.iter().try_fold(0u64, |sum, name| {
-        let pack = dataset
-            .packs
-            .get(name)
-            .ok_or_else(|| Error::Integrity("Missing release family".into()))?;
-        sum.checked_add(pack.size)
-            .and_then(|sum| sum.checked_add(pack.unpacked_size))
-            .ok_or_else(|| Error::Integrity("Install size overflow".into()))
-    })?;
-    precheck(root, bytes)?;
+    let cost = cost(root, version, dataset, requested)?;
+    progress.say(&Event::Plan {
+        names: requested.to_vec(),
+        version: version.into(),
+        from: from.map(str::to_owned),
+        download: cost.download,
+        unpacked: cost.unpacked,
+    });
+    precheck(root, cost.download.saturating_add(cost.unpacked))?;
     for name in requested {
-        let pack = dataset
-            .packs
-            .get(name)
-            .ok_or_else(|| Error::Integrity("Missing release family".into()))?;
-        let pointer = install_one(root, source, version, name, pack)?;
+        let pack = release_pack(dataset, name)?;
+        let pointer = install_one(root, source, version, name, pack, progress)?;
         pin.packs.insert(name.clone(), pointer);
     }
     store::activate(root, &pin)?;
@@ -182,9 +238,12 @@ fn install_one(
     version: &str,
     name: &str,
     pack: &ReleasePack,
+    progress: &mut Progress<'_>,
 ) -> Result<Pointer> {
     let destination = manifest::artifact_path(root, &format!("packs/{name}/{version}"))?;
+    let check = Event::Check { name: name.into() };
     if destination.exists() {
+        progress.say(&check);
         identity(&destination, version, name, pack)?;
         let receipt: ReleasePack =
             store::read_json(&manifest::artifact_path(&destination, ".archive.json")?)?;
@@ -204,6 +263,8 @@ fn install_one(
             size: pack.size,
             sha256: &pack.sha256,
         },
+        Some(name),
+        progress,
     )?;
     let staging = manifest::artifact_path(root, &format!(".staging/{}", pack.sha256))?;
     // The lock protects this exact staging path; failed extraction is disposable.
@@ -212,7 +273,12 @@ fn install_one(
     }
     fs::create_dir_all(&staging)?;
     let result = (|| {
+        progress.say(&Event::Unpack {
+            name: name.into(),
+            bytes: pack.unpacked_size,
+        });
         let summary = archive::extract(&archive, &staging, pack.unpacked_size)?;
+        progress.say(&check);
         inventory(&summary, &identity(&staging, version, name, pack)?)?;
         let receipt = manifest::artifact_path(&staging, ".archive.json")?;
         fs::write(receipt, serde_json::to_vec(pack)?)?;
@@ -237,58 +303,64 @@ pub(crate) struct Remote<'a> {
     pub size: u64,
     pub sha256: &'a str,
 }
+fn partial_path(root: &Path, sha256: &str) -> Result<PathBuf> {
+    Ok(manifest::artifact_path(
+        root,
+        &format!(".downloads/{sha256}.part"),
+    )?)
+}
+/// Bytes already kept from an earlier attempt.
+fn partial(root: &Path, sha256: &str) -> Result<u64> {
+    match fs::metadata(partial_path(root, sha256)?) {
+        Ok(meta) => Ok(meta.len()),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(0),
+        Err(e) => Err(e.into()),
+    }
+}
 /// Download (or resume) one release file into `.downloads/`, checked by size and digest.
-pub(crate) fn download(root: &Path, source: &dyn Source, pack: &Remote<'_>) -> Result<PathBuf> {
-    let path = manifest::artifact_path(root, &format!(".downloads/{}.part", pack.sha256))?;
+/// A dropped transfer resumes a few times with growing waits. An unnamed file is small
+/// and reports no phases.
+pub(crate) fn download(
+    root: &Path,
+    source: &dyn Source,
+    pack: &Remote<'_>,
+    name: Option<&str>,
+    progress: &mut Progress<'_>,
+) -> Result<PathBuf> {
+    let path = partial_path(root, pack.sha256)?;
     if let Some(parent) = path.parent() {
         fs::create_dir_all(parent)?;
     }
-    let mut file = OpenOptions::new()
-        .create(true)
-        .truncate(false)
-        .append(true)
-        .open(&path)?;
-    let offset = file.metadata()?.len();
-    if offset > pack.size {
-        drop(file);
-        fs::remove_file(&path)?;
-        return Err(Error::Integrity(
-            "Partial download exceeds advertised size".into(),
-        ));
-    }
-    if offset < pack.size {
-        let remote = Locator {
-            url: pack.url,
-            api_url: pack.api_url,
+    let mut delays = RETRY_DELAYS_MS.iter();
+    let mut held = partial(root, pack.sha256)?;
+    loop {
+        let result = transfer(&path, source, pack, name, progress);
+        progress.end();
+        if let Some(notice) = source.notice() {
+            progress.warn(&notice);
+        }
+        let Err(Error::Interrupted(detail)) = result else {
+            result?;
+            break;
         };
-        let mut input = source.open_file(remote, offset, pack.size)?;
-        let mut remaining = pack.size - offset;
-        let mut buffer = vec![0; 65536];
-        loop {
-            let count = input
-                .read(&mut buffer)
-                .map_err(Error::download_interrupted)?;
-            if count == 0 {
-                break;
-            }
-            let count64 = u64::try_from(count)
-                .map_err(|_| Error::Integrity("Transfer count overflow".into()))?;
-            if count64 > remaining {
-                return Err(Error::Integrity("Download exceeds advertised size".into()));
-            }
-            file.write_all(
-                buffer
-                    .get(..count)
-                    .ok_or_else(|| Error::Integrity("Invalid transfer count".into()))?,
-            )?;
-            remaining -= count64;
+        let now = partial(root, pack.sha256)?;
+        if now.saturating_sub(held) >= RETRY_RESET_BYTES {
+            delays = RETRY_DELAYS_MS.iter();
         }
-        file.sync_all()?;
-        if remaining != 0 {
-            return Err(Error::download_interrupted("incomplete response"));
-        }
+        held = now;
+        let Some(delay_ms) = delays.next().copied() else {
+            return Err(Error::Interrupted(detail));
+        };
+        progress.say(&Event::Retry {
+            name: name.unwrap_or("release file").into(),
+            detail,
+            delay_ms,
+        });
+        progress.pause(Duration::from_millis(delay_ms));
     }
-    drop(file);
+    if let Some(name) = name {
+        progress.say(&Event::Verify { name: name.into() });
+    }
     if manifest::digest(&path)? != pack.sha256 {
         fs::remove_file(&path)?;
         return Err(Error::Integrity(
@@ -296,6 +368,62 @@ pub(crate) fn download(root: &Path, source: &dyn Source, pack: &Remote<'_>) -> R
         ));
     }
     Ok(path)
+}
+/// One attempt: append from the end of the partial file until the size is reached.
+fn transfer(
+    path: &Path,
+    source: &dyn Source,
+    pack: &Remote<'_>,
+    name: Option<&str>,
+    progress: &mut Progress<'_>,
+) -> Result<()> {
+    let mut file = OpenOptions::new()
+        .create(true)
+        .truncate(false)
+        .append(true)
+        .open(path)?;
+    let mut done = file.metadata()?.len();
+    if done > pack.size {
+        drop(file);
+        fs::remove_file(path)?;
+        return Err(Error::Integrity(
+            "Partial download exceeds advertised size".into(),
+        ));
+    }
+    if done == pack.size {
+        return Ok(());
+    }
+    let remote = Locator {
+        url: pack.url,
+        api_url: pack.api_url,
+    };
+    let mut input = source.open_file(remote, done, pack.size)?;
+    if let Some(name) = name {
+        progress.begin(name, done, pack.size);
+    }
+    let mut buffer = vec![0; 65536];
+    loop {
+        let count = input
+            .read(&mut buffer)
+            .map_err(Error::download_interrupted)?;
+        if count == 0 {
+            break;
+        }
+        let bytes = buffer
+            .get(..count)
+            .ok_or_else(|| Error::Integrity("Invalid transfer count".into()))?;
+        if bytes.len() as u64 > pack.size - done {
+            return Err(Error::Integrity("Download exceeds advertised size".into()));
+        }
+        file.write_all(bytes)?;
+        done += bytes.len() as u64;
+        progress.advance(done);
+    }
+    file.sync_all()?;
+    if done != pack.size {
+        return Err(Error::download_interrupted("incomplete response"));
+    }
+    Ok(())
 }
 
 #[cfg(test)]

@@ -425,14 +425,36 @@
     },
     {
       "name": "data update",
-      "about": "Check for a newer supported release.",
-      "args": "--check",
+      "about": "Upgrade every installed family to the newest release.",
+      "args": "[--check | --prune]",
       "options": [
         {
           "name": "check",
           "value": "",
-          "description": "Check for a newer compatible release without installing.",
-          "required": "update"
+          "description": "Report a newer release without installing; exit 10 when there is one."
+        },
+        {
+          "name": "prune",
+          "value": "",
+          "description": "Then delete unused versions and partial downloads."
+        },
+        {
+          "name": "yes",
+          "value": "",
+          "description": "Confirm the prune without prompting."
+        }
+      ],
+      "arity": "none"
+    },
+    {
+      "name": "data prune",
+      "about": "Delete inactive versions, partial downloads and unfinished unpacking.",
+      "args": "",
+      "options": [
+        {
+          "name": "yes",
+          "value": "",
+          "description": "Confirm the requested operation without prompting."
         }
       ],
       "arity": "none"
@@ -454,7 +476,7 @@
     "install": "Name at least one pack to install",
     "positionals": "{command} requires {count} positional argument(s)",
     "postal": "postal requires --country CC",
-    "update": "data update requires --check",
+    "update": "Use data update --check, or data update --prune, not both",
     "scheme": "Unknown airport scheme",
     "prefer": "Use --prefer population",
     "limit": "geocode --limit must be 1..100",

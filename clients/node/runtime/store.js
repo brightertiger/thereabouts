@@ -144,6 +144,29 @@ export async function installed(root, name) {
     );
   throw new DataNotInstalledError(name);
 }
+// Every installed version of every known family, active or not.
+export function versions(root) {
+  const paths = [];
+  for (const name of FAMILIES) {
+    const folder = safePath(root, `packs/${name}`);
+    if (!fs.existsSync(folder)) continue;
+    for (const entry of fs.readdirSync(folder, { withFileTypes: true })) {
+      if (entry.isSymbolicLink())
+        throw integrity("Symlink installation directory");
+      if (entry.isDirectory()) {
+        const child = safePath(folder, entry.name);
+        if (fs.existsSync(safePath(child, "manifest.json"))) paths.push(child);
+        else if (entry.name.startsWith("v-"))
+          for (const digest of fs.readdirSync(child)) {
+            const legacy = safePath(child, digest);
+            if (fs.existsSync(safePath(legacy, "manifest.json")))
+              paths.push(legacy);
+          }
+      }
+    }
+  }
+  return paths;
+}
 export async function inventory(root, all = false) {
   const result = [],
     selected = new Set();
@@ -155,25 +178,7 @@ export async function inventory(root, all = false) {
     }
   }
   const paths = new Set(selected);
-  if (all)
-    for (const name of FAMILIES) {
-      const folder = safePath(root, `packs/${name}`);
-      if (!fs.existsSync(folder)) continue;
-      for (const entry of fs.readdirSync(folder, { withFileTypes: true })) {
-        if (entry.isSymbolicLink())
-          throw integrity("Symlink installation directory");
-        if (entry.isDirectory()) {
-          const child = safePath(folder, entry.name);
-          if (fs.existsSync(safePath(child, "manifest.json"))) paths.add(child);
-          else if (entry.name.startsWith("v-"))
-            for (const digest of fs.readdirSync(child)) {
-              const legacy = safePath(child, digest);
-              if (fs.existsSync(safePath(legacy, "manifest.json")))
-                paths.add(legacy);
-            }
-        }
-      }
-    }
+  if (all) for (const filename of versions(root)) paths.add(filename);
   const core = await wasm();
   for (const filename of all ? [...paths].sort() : paths) {
     try {

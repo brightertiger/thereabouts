@@ -27,6 +27,14 @@ pub trait Io {
     fn stdin_tty(&self) -> bool;
     /// Whether default output should be a human table.
     fn stdout_tty(&self) -> bool;
+    /// Whether standard error is a terminal, where a progress line can be redrawn.
+    fn stderr_tty(&self) -> bool {
+        false
+    }
+    /// Wait before resuming a dropped download; tests can skip the wait.
+    fn pause(&mut self, delay: std::time::Duration) {
+        std::thread::sleep(delay);
+    }
     /// Terminal width supplied by the host; tests can set COLUMNS without a real TTY.
     fn terminal_columns(&self) -> usize {
         self.env("COLUMNS")

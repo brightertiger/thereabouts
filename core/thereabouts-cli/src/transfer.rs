@@ -5,6 +5,7 @@ use std::{
     io::{Read, Seek, SeekFrom},
     path::{Path, PathBuf},
 };
+use thereabouts_cli_core::lifecycle::Event;
 use thereabouts_core::format::manifest;
 
 /// One release file: its index URL and, on GitHub, its asset API URL.
@@ -19,6 +20,11 @@ pub struct Locator<'a> {
 pub trait Source {
     /// Explicit source spelling retained in copyable version-switch commands.
     fn origin(&self) -> Option<String> {
+        None
+    }
+
+    /// A warning to show once, such as a token the release API refused.
+    fn notice(&self) -> Option<Event> {
         None
     }
 
