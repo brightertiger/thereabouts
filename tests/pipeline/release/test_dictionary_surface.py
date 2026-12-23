@@ -15,6 +15,7 @@ TOOLS = {"reverse", "h3", "geocode", "postal", "airport", "locode"} | {
     "standardize",
     "describe",
     "nearest",
+    "timezone",
 }
 
 

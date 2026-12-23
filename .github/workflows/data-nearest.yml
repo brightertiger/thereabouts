@@ -12,7 +12,7 @@ on:
       - core/thereabouts-core/src/nearest.rs
       - core/thereabouts-core/src/format/nearest.rs
       - pipeline/release/nearest.py
-      - tests/tools/build_nearest_world.py
+      - tests/tools/build_standalone_world.py
   workflow_dispatch:
     inputs:
       data_version:
@@ -71,8 +71,8 @@ jobs:
           df -h "$RUNNER_TEMP"
       - name: Verify, unpack, write, accept and archive
         run: >-
-          uv run --no-sync python -m tests.tools.build_nearest_world
-          --assets "$ASSETS" --version "$DATA_VERSION" --work "$WORK"
+          uv run --no-sync python -m tests.tools.build_standalone_world
+          --family nearest --assets "$ASSETS" --version "$DATA_VERSION" --work "$WORK"
       - name: Disk after the build
         if: always()
         run: df -h "$RUNNER_TEMP"

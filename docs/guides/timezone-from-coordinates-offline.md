@@ -96,13 +96,38 @@ Asia/Kolkata 2026-07-01T17:30:00+05:30
 The offset depends on the date, because of daylight saving time. Always convert
 a real timestamp instead of storing a fixed offset for a place.
 
+## Points at sea, or only the timezone
+
+`timezone` returns the timezone and nothing else. With the small `timezone` pack
+(`thereabouts data install timezone`) it also answers in open water, and you do not
+need `core`. That pack is not in data release 2026.10. Until a release has it, the
+same call answers on land from `core`; at sea it returns `not_found` with a `hint`
+that names the pack.
+
+~~~python
+with Geocoder() as geo:
+    t = geo.timezone(lat=0.0, lon=-30.0)
+    print(t.status, t.timezone)
+~~~
+
+With the `timezone` pack this prints:
+
+~~~text
+matched Etc/GMT+2
+~~~
+
+Zones at sea are nautical, and their sign is inverted by convention: `Etc/GMT+2` is
+two hours *behind* UTC. `zoneinfo` converts these names like any other. See [timezone](../clients/python.md#timezone).
+
 ## How exact is it
 
 - Read `r.match` and `r.distance_band`. `contained` is inside a boundary;
   `nearest` and `nearest_distant` are approximate. See
   [results](../clients/python.md#results).
-- With `evidence=True`, `r.evidence.timezones` lists the timezones behind the
-  answer.
+- Where timezones overlap, as in a disputed area, `r.timezone` is `None` and
+  `r.timezones` lists the options.
+- Data is stored in cells of about 0.7 km², so within about 1 km of a timezone
+  border the answer can be the neighbouring timezone.
 
 ## When this is the wrong tool
 

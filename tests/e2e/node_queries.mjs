@@ -12,6 +12,8 @@ function call(geo, request, evidence) {
   );
   if (kind === "coordinates")
     return geo.reverse({ lat: values[0], lon: values[1], evidence });
+  if (kind === "timezone")
+    return geo.timezone({ lat: values[0], lon: values[1] });
   if (kind === "h3") return geo.fromH3(values[0], { evidence });
   if (kind === "ip") return geo.ip(values[0], { evidence });
   if (kind === "nearest") {

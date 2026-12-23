@@ -2,7 +2,7 @@
 #![allow(clippy::unwrap_used, clippy::indexing_slicing)]
 mod support;
 use serde_json::Value;
-use std::{fs, io::Cursor};
+use std::{fs, io::Cursor, path::Path};
 use support::{Host, releases};
 
 #[test]
@@ -119,4 +119,75 @@ fn a_newer_release_without_an_installed_family_is_named_and_skipped() {
     }
     host.tty = true;
     assert_eq!(host.run(&["data", "update", "--check"]), 0, "{}", host.err);
+}
+
+#[test]
+fn timezone_follows_the_life_of_every_other_family() {
+    const LACKING: &str = "no pack this client can use for: timezone";
+    let temp = tempfile::tempdir().unwrap();
+    let (release, root) = (temp.path().join("release"), temp.path().join("store"));
+    let mut host = Host::new(&root);
+    host.env.insert(
+        "THEREABOUTS_RELEASE_URL".into(),
+        release.to_str().unwrap().into(),
+    );
+    // The first releases have no timezone pack, and the install says so.
+    releases(&release, &["phone-sample"]);
+    assert_eq!(host.run(&["data", "install", "phone"]), 0, "{}", host.err);
+    assert_eq!(host.run(&["data", "install", "timezone"]), 4);
+    assert!(host.err.contains(LACKING), "{}", host.err);
+
+    // The timezone fixture is "synthetic"; an older copy stands for the first release.
+    let older = temp.path().join("timezone-older");
+    let fixture =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/fixtures/packs/timezone-sample");
+    fs::create_dir(&older).unwrap();
+    for entry in fs::read_dir(fixture).unwrap() {
+        let entry = entry.unwrap();
+        fs::copy(entry.path(), older.join(entry.file_name())).unwrap();
+    }
+    let manifest = older.join("manifest.json");
+    let mut value: Value = serde_json::from_slice(&fs::read(&manifest).unwrap()).unwrap();
+    value["data_version"] = "2026.10".into();
+    fs::write(&manifest, serde_json::to_vec(&value).unwrap()).unwrap();
+    let older = older.to_str().unwrap();
+    releases(&release, &["phone-sample", older]);
+    assert_eq!(
+        host.run(&["data", "install", "timezone"]),
+        0,
+        "{}",
+        host.err
+    );
+    assert_eq!(host.run(&["info"]), 0);
+    let info: Value = serde_json::from_str(&host.out).unwrap();
+    assert_eq!(info["packs"][1]["family"], "timezone");
+    assert!(info["packs"][1]["age_months"].as_u64().is_some());
+
+    // A newer release without the pack is named and skipped.
+    releases(&release, &["phone-sample", older, "phone-synthetic"]);
+    for args in [&["data", "update", "--check"][..], &["data", "update"]] {
+        assert_eq!(host.run(args), 0, "{}", host.err);
+        assert!(
+            host.err.contains("for: timezone. Staying on 2026.10."),
+            "{}",
+            host.err
+        );
+        let value: Value = serde_json::from_str(&host.out).unwrap();
+        assert_eq!(value["skipped"]["missing"], serde_json::json!(["timezone"]));
+    }
+
+    // Once a release has it, both families move and the old copies can go.
+    releases(&release, &["phone-synthetic", "timezone-sample"]);
+    assert_eq!(host.run(&["data", "update"]), 0, "{}", host.err);
+    let updated: Value = serde_json::from_str(&host.out).unwrap();
+    assert_eq!(
+        updated["families"],
+        serde_json::json!(["phone", "timezone"])
+    );
+    assert!(root.join("packs/timezone/2026.10").exists());
+    assert_eq!(host.run(&["data", "prune", "--yes"]), 0, "{}", host.err);
+    assert!(!root.join("packs/timezone/2026.10").exists());
+    assert_eq!(host.run(&["data", "verify", "--full"]), 0, "{}", host.err);
+    assert_eq!(host.run(&["timezone", "--lat", "0", "--lon", "-30"]), 0);
+    assert!(host.out.contains("Etc/GMT+2"), "{}", host.out);
 }

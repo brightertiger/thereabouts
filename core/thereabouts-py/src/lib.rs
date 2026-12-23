@@ -340,6 +340,14 @@ impl Geocoder {
         let value = serde_json::to_value(result).map_err(|e| error(py, &Error::from(e)))?;
         value_to_python(py, &value)
     }
+    fn timezone(&self, py: Python<'_>, lat: f64, lon: f64) -> PyResult<Py<PyAny>> {
+        let pack = self.pack(py)?;
+        let result = py
+            .detach(|| pack.timezone(lat, lon))
+            .map_err(|e| error(py, &e))?;
+        let value = serde_json::to_value(result).map_err(|e| error(py, &Error::from(e)))?;
+        value_to_python(py, &value)
+    }
     fn close(&self, py: Python<'_>) -> PyResult<()> {
         *self
             .pack

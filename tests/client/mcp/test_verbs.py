@@ -57,7 +57,7 @@ def test_every_verb_returns_the_public_json() -> None:
         async def check() -> None:
             async with Client(create_server(geo)) as client:
                 tools = (await client.list_tools()).tools
-                names = {c[0] for c in cases} | {"describe", "nearest"}
+                names = {c[0] for c in cases} | {"describe", "nearest", "timezone"}
                 assert {tool.name for tool in tools} == names
                 for tool in tools:
                     assert tool.annotations is not None
@@ -109,6 +109,18 @@ def test_nearest_tool_returns_the_client_json() -> None:
     assert not result.is_error
     assert result.structured_content == expected
     assert negative.is_error and "invalid_input" in str(negative.content)
+
+
+def test_timezone_tool_returns_the_client_json() -> None:
+    with Geocoder(PACKS / "timezone-sample") as geo:
+
+        async def call() -> Any:
+            async with Client(create_server(geo)) as client:
+                return await client.call_tool("timezone", {"lat": 0.0, "lon": -30.0})
+
+        result = asyncio.run(call())
+        assert result.structured_content == geo.timezone(0.0, -30.0).to_dict()
+    assert result.structured_content["timezone"] == "Etc/GMT+2"
 
 
 def test_server_starts_without_data_and_serves_data_installed_later(

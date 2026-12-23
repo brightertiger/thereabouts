@@ -489,5 +489,13 @@ test("update moves every family and prune frees the old version", async (t) => {
   assert.ok(pruned.value.freed_bytes > 5);
   assert.ok(!fs.existsSync(old));
   assert.deepEqual(fs.readdirSync(path.join(store, ".staging")), []);
+  // A family no release has is named; once released it joins the same life.
+  const absent = await call(["data", "install", "timezone"]);
+  assert.equal(absent.code, 4);
+  assert.match(absent.err, /no pack this client can use for: timezone/);
+  releases(origin, ["phone-synthetic", "postal-synthetic", "timezone-sample"]);
+  assert.equal((await call(["data", "install", "timezone"])).code, 0);
+  const inventory = (await call(["info"])).value.packs;
+  assert.ok(inventory.some((pack) => pack.family === "timezone"));
   assert.equal((await call(["data", "verify", "--full"])).code, 0);
 });

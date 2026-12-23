@@ -159,7 +159,17 @@ impl Index {
             .filter(|(_, d)| supported(d))
             .max_by(|(a, _), (b, _)| compare_versions(a, b))
             .map(|(v, d)| (v.as_str(), d))
-            .ok_or_else(|| Error::Integrity("No compatible dataset release".into()))
+            .ok_or_else(|| {
+                Error::Integrity(self.newest_lacking(requested).map_or_else(
+                    || "No compatible dataset release".into(),
+                    |(version, missing)| {
+                        format!(
+                            "Release {version} has no pack this client can use for: {}",
+                            missing.join(", ")
+                        )
+                    },
+                ))
+            })
     }
 }
 fn shipped<'a>((name, dataset): (&'a String, &'a Dataset)) -> Option<(&'a str, &'a ReleaseFile)> {

@@ -50,6 +50,29 @@ export async function run(argv, io = systemIo()) {
     return error.exitCode ?? 4;
   }
 }
+/** The family a verb reads first; `timezone` falls back to core on land. */
+async function source(root, command) {
+  const family =
+    {
+      reverse: "core",
+      h3: "core",
+      geocode: "core",
+      standardize: "core",
+      airport: "airports",
+      plate: "plates",
+    }[command] ?? command;
+  try {
+    return [family, await installed(root, family)];
+  } catch (e) {
+    if (command !== "timezone" || !(e instanceof DataNotInstalledError))
+      throw e;
+    try {
+      return ["core", await installed(root, "core")];
+    } catch (missing) {
+      throw missing instanceof DataNotInstalledError ? e : missing;
+    }
+  }
+}
 async function execute(parsed, io) {
   const { command, values, options: o } = parsed;
   if (parsed.help) {
@@ -118,17 +141,11 @@ async function execute(parsed, io) {
     );
     return exit;
   }
-  const selected =
-    {
-      reverse: "core",
-      h3: "core",
-      geocode: "core",
-      standardize: "core",
-      airport: "airports",
-      plate: "plates",
-    }[command] ?? command;
-  const packs = { [selected]: await installed(root, selected) };
-  const extra = { standardize: ["postal"], nearest: [] }[command] ?? ["core"];
+  const [selected, filename] = await source(root, command);
+  const packs = { [selected]: filename };
+  const extra = { standardize: ["postal"], nearest: [], timezone: [] }[
+    command
+  ] ?? ["core"];
   for (const family of extra)
     if (family !== selected)
       try {
@@ -187,7 +204,23 @@ async function execute(parsed, io) {
           : { minPopulation: Number(o["min-population"]) }),
       });
       return withIo(io, () =>
-        module.renderNearest(
+        module.renderPoint(
+          command,
+          JSON.stringify(record),
+          format,
+          o.fields,
+          !!o.strict,
+        ),
+      );
+    }
+    if (command === "timezone") {
+      const record = await geo.timezone({
+        lat: Number(o.lat),
+        lon: Number(o.lon),
+      });
+      return withIo(io, () =>
+        module.renderPoint(
+          command,
           JSON.stringify(record),
           format,
           o.fields,

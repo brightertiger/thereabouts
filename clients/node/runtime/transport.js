@@ -385,8 +385,15 @@ export function select(value, requested, version) {
       requested.every((f) => d.packs[f]?.format_minor === 2),
   );
   candidates.sort(([a], [b]) => compareVersions(b, a));
-  if (!candidates.length)
-    throw integrity("Requested dataset is unavailable or incompatible");
+  if (!candidates.length) {
+    const lacking =
+      version === undefined ? newestLacking(value, requested) : null;
+    throw integrity(
+      lacking
+        ? `Release ${lacking.version} has no pack this client can use for: ${lacking.missing.join(", ")}`
+        : "Requested dataset is unavailable or incompatible",
+    );
+  }
   return candidates[0];
 }
 // The newest release with packs, as {version, missing}, when it lacks a usable pack

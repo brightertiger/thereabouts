@@ -14,7 +14,7 @@ from .errors import (
     WriterInputError,
 )
 from .geocoder import Geocoder, reverse
-from .results import Nearest, Result
+from .results import Nearest, Result, TimezoneResult
 
 __all__ = [
     "ClosedGeocoderError",
@@ -29,6 +29,7 @@ __all__ = [
     "PackNotFoundError",
     "ResourceLimitError",
     "Result",
+    "TimezoneResult",
     "WriterError",
     "WriterInputError",
     "reverse",

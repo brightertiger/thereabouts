@@ -178,7 +178,8 @@ benchmark. The table above states only what their own documentation says.
   archive with its data inside, and timezonefinder is about 33 MB in total.
   Thereabouts needs a 460 MB download for reverse lookups.
 - **You only need the timezone.** timezonefinder does that one job and is much
-  smaller. Thereabouts returns a timezone too, as part of a larger answer.
+  smaller than the `core` pack. Thereabouts returns a timezone too, as part of a
+  larger answer; a standalone `timezone` pack is planned but not released yet.
 - **You want the nearest populated place as a district-level name.** For a point
   inside a big city, reverse_geocoder returns a nearby district or town, which
   may be what you want. Thereabouts names the containing city.

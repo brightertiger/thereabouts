@@ -1,10 +1,11 @@
-"""Build and accept the nearest pack from a published release's three tables.
+"""Build and accept a standalone pack from a published release's own tables.
 
-The `data-nearest` workflow downloads the release's `index.json`,
-`dataset-manifest.json`, `manifest.json`, `DATA_LICENSES.md` and the
-`airports`, `canonical_cities` and `postal_codes` table zips into A, then:
+The `data-nearest` and `data-timezone` workflows download the release's
+`index.json`, `dataset-manifest.json`, `manifest.json`, `DATA_LICENSES.md` and the
+zips of the family's tables (`TABLES`) into A, then:
 
-    python -m tests.tools.build_nearest_world --assets A --version 2026.10 --work W
+    python -m tests.tools.build_standalone_world --family timezone \\
+        --assets A --version 2026.10 --work W
 
 Every download is checked by size and SHA-256 against `dataset-manifest.json`
 (itself checked against `index.json`), each zip is listed by the clients' Rust
@@ -12,7 +13,7 @@ reader and its members are checked again after extraction. The pack is written
 with the same writer options the packs stage uses, accepted by
 `pipeline.release.acceptance` and archived as the stage archives it. W/out
 receives what the workflow uploads: the archive, its `.sha256`, the acceptance
-report, the version index entry and `nearest-stats.json`. Nothing is published.
+report, the version index entry and `<family>-stats.json`. Nothing is published.
 """
 
 import argparse
@@ -23,13 +24,16 @@ from pathlib import Path
 from typing import Any
 
 from pipeline.config import load
-from pipeline.release import acceptance, bundle, client
-from pipeline.release.nearest import TABLES
+from pipeline.release import acceptance, bundle, client, nearest, timezone
+from pipeline.release.samples import Dataset
 from pipeline.runtime.jsonio import sha256_file
 from pipeline.runtime.paths import located
 from pipeline.runtime.resources import ResourceGuard
 
-FAMILY = "nearest"
+TABLES = {
+    "nearest": tuple(nearest.TABLES.values()),
+    "timezone": (timezone.TABLE,),
+}
 INDEX = "index.json"
 DOCUMENTS = ("manifest.json", "DATA_LICENSES.md")
 Row = dict[str, Any]
@@ -67,18 +71,18 @@ def transport_manifest(assets: Path, version: str) -> Row:
     return manifest
 
 
-def unpack(assets: Path, manifest: Row, dataset: Path) -> None:
-    """Restore manifest.json, DATA_LICENSES.md and the three tables, all checked."""
+def unpack(assets: Path, manifest: Row, dataset: Path, tables: tuple[str, ...]) -> None:
+    """Restore manifest.json, DATA_LICENSES.md and the named tables, all checked."""
     dataset.mkdir(parents=True, exist_ok=True)
     files = {record["path"]: record for record in manifest["files"]}
     for name in DOCUMENTS:
         record = files[name]
         source = checked(assets / name, record["size"], record["sha256"])
         shutil.copyfile(source, dataset / name)
-    wanted = set(TABLES.values())
+    wanted = set(tables)
     archives = [a for a in manifest["archives"] if a["table"] in wanted]
     if {a["table"] for a in archives} != wanted:
-        raise ValueError("dataset-manifest.json lacks a nearest input table")
+        raise ValueError("dataset-manifest.json lacks an input table")
     for archive in archives:
         path = checked(assets / archive["name"], archive["size"], archive["sha256"])
         expected = [(m["path"], m["size"], m["sha256"]) for m in archive["files"]]
@@ -100,27 +104,37 @@ def unpack(assets: Path, manifest: Row, dataset: Path) -> None:
             checked(located(dataset, table["path"]), record["size"], record["sha256"])
 
 
-def build(dataset: Path, packs: Path, version: str) -> Row:
+def rows(family: str, dataset: Path, written: Row) -> Row:
+    """What the pack holds, for the stats."""
+    if family == "timezone":
+        return {"source": timezone.counts(Dataset(dataset))}
+    layers = written[family]
+    return {
+        "rows": layers["rows"],
+        # The postal layer holds one row per point; codes sharing it are grouped.
+        "postal_points": layers["rows"]["postal"],
+        "postal_codes": layers["postal_codes"],
+    }
+
+
+def build(family: str, dataset: Path, packs: Path, version: str) -> Row:
     """Write, accept and archive the pack; return the stats the workflow uploads."""
     manifest = json.loads((dataset / "manifest.json").read_text())
-    options = client.options(dataset, FAMILY, version, manifest)
-    output = packs / FAMILY
-    written = client.binding()(str(dataset), FAMILY, str(output), options)
+    options = client.options(dataset, family, version, manifest)
+    output = packs / family
+    written = client.binding()(str(dataset), family, str(output), options)
     config = load()
     report = acceptance.accept(
-        dataset, packs, FAMILY, version, config.release.acceptance
+        dataset, packs, family, version, config.release.acceptance
     )
     archive = bundle.archive(output, ResourceGuard(packs, config.resources))
-    index = bundle.index(packs, version, [FAMILY])
-    entry = json.loads(index.read_text())["datasets"][version]["packs"][FAMILY]
+    index = bundle.index(packs, version, [family])
+    entry = json.loads(index.read_text())["datasets"][version]["packs"][family]
     checks = json.loads(report.read_text())["checks"]
     return {
-        "family": FAMILY,
+        "family": family,
         "data_version": version,
-        "rows": written[FAMILY]["rows"],
-        # The postal layer holds one row per point; codes sharing it are grouped.
-        "postal_points": written[FAMILY]["rows"]["postal"],
-        "postal_codes": written[FAMILY]["postal_codes"],
+        **rows(family, dataset, written),
         "files": len(written["files"]) + 1,
         "bytes_packed": archive.stat().st_size,
         "bytes_unpacked": sum(r["size"] for r in bundle.members(output)),
@@ -136,6 +150,7 @@ def build(dataset: Path, packs: Path, version: str) -> Row:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--family", choices=sorted(TABLES), required=True)
     parser.add_argument("--assets", type=Path, required=True)
     parser.add_argument("--version", required=True)
     parser.add_argument("--work", type=Path, required=True)
@@ -143,17 +158,19 @@ def main() -> None:
     dataset = args.work / "dataset" / args.version
     packs = args.work / "packs" / args.version
     out = args.work / "out"
-    unpack(args.assets, transport_manifest(args.assets, args.version), dataset)
-    stats = build(dataset, packs, args.version)
+    manifest = transport_manifest(args.assets, args.version)
+    unpack(args.assets, manifest, dataset, TABLES[args.family])
+    stats = build(args.family, dataset, packs, args.version)
     out.mkdir(parents=True, exist_ok=True)
-    name = f"{FAMILY}{bundle.transport().ARCHIVE_SUFFIX}"
+    name = f"{args.family}{bundle.transport().ARCHIVE_SUFFIX}"
     shutil.copyfile(packs / name, out / name)
     (out / f"{name}.sha256").write_text(f"{stats['sha256']}  {name}\n")
     shutil.copyfile(
-        packs / "acceptance" / f"{FAMILY}.json", out / f"acceptance-{FAMILY}.json"
+        packs / "acceptance" / f"{args.family}.json",
+        out / f"acceptance-{args.family}.json",
     )
-    shutil.copyfile(packs / INDEX, out / f"index-{FAMILY}.json")
-    (out / f"{FAMILY}-stats.json").write_text(json.dumps(stats, indent=2) + "\n")
+    shutil.copyfile(packs / INDEX, out / f"index-{args.family}.json")
+    (out / f"{args.family}-stats.json").write_text(json.dumps(stats, indent=2) + "\n")
     print(json.dumps(stats, indent=2))
 
 

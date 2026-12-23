@@ -25,7 +25,7 @@ Plain Parquet files, one directory per table. Directory labels (`country=XX`, `g
 | [`plate_priors`](#plate_priors) | One row per country with a published count. | `country_code` | `plates` |
 | [`postal_codes`](#postal_codes) | One row per postal-code observation; a code can repeat for different place names or variants. | `source`, `source_id` | `postal`, `nearest` |
 | [`subdivisions`](#subdivisions) | One row per GeoNames first-level division code. | `code` | `core`, `postal`, `airports`, `locode`, `phone`, `ip`, `plates` |
-| [`timezone_cells`](#timezone_cells) | One row per timezone and H3 cell; a cell in overlapping zones has several rows, and cells are stored at resolutions 0 to 8. | `source`, `source_id` | `core` |
+| [`timezone_cells`](#timezone_cells) | One row per timezone and H3 cell; a cell in overlapping zones has several rows, and cells are stored at resolutions 0 to 8. | `source`, `source_id` | `core`, `timezone` |
 | [`trade_locations`](#trade_locations) | One row per UN/LOCODE entry in the pinned files; source_id names its file and row, and a location code can repeat across entries. | `source`, `source_id` | `locode` |
 | [`zone_tables`](#zone_tables) | One row per entry of an IANA zone table; a timezone can appear in several tables. | `source`, `source_id` | `core` |
 
@@ -754,7 +754,7 @@ IANA timezone membership on the H3 grid, derived from timezone-boundary-builder 
 
 - Grain: One row per timezone and H3 cell; a cell in overlapping zones has several rows, and cells are stored at resolutions 0 to 8.
 - Primary key: `source`, `source_id`
-- Feeds packs: `core`
+- Feeds packs: `core`, `timezone`
 
 | Column | Type | Nullable | Units | Meaning |
 | --- | --- | --- | --- | --- |

@@ -80,6 +80,15 @@ The k nearest airports, cities or postal codes to a coordinate, by straight-line
 - Built from tables: `airports`, `canonical_cities`, `postal_codes`
 - Notes: Standalone: needs no other pack and does not read core. Airports exclude closed ones; cities are canonical cities and towns of 5,000 people or more. Postal points are GeoNames place points, not area centres; codes that share a point are one item (codes_at_point, other_codes).
 
+### `timezone`
+
+The IANA timezone at a coordinate, on land or at sea.
+
+- Tools: `timezone`
+- Inputs: Coordinates in WGS84 degrees.
+- Built from tables: `timezone_cells`
+- Notes: Standalone: needs no other pack and does not read core. Open water has nautical Etc/GMT zones, whose sign is inverted (Etc/GMT+3 is UTC-3). Zones come at the resolution of an H3 resolution 8 cell, about 1 km. Without this pack the timezone tool answers on land from core, where the country also narrows overlapping zones.
+
 ## Tools
 
 Every tool is read-only, never installs data and never uses the network. Lookup tools return the result object described below.
@@ -93,7 +102,8 @@ and not_found otherwise: open water, land outside the installed coverage,
 or unassigned land. match says how the city was chosen: contained (inside
 a boundary), nearest (nearest settlement within the distant threshold) or
 nearest_distant (farther; treat the city as approximate), and
-distance_band bounds that distance in kilometres. point and cell describe
+distance_band bounds that distance in kilometres. timezone is null where
+zones overlap, and timezones lists every zone there. point and cell describe
 the resolution 8 H3 cell that holds the input, not the input itself. With
 evidence, a miss explains itself (no_land, outside_coverage, unassigned)
 and a match shows the city_method that chose the city.
@@ -285,6 +295,25 @@ does.
 | `airport_types` | array or string or null | no | `null` | Airport only: OurAirports type names, or "any"; null means large_airport and medium_airport |
 | `min_population` | integer or null | no | `null` | City only: smallest population; null means 100,000 |
 
+### `timezone`
+
+Find the IANA timezone at a latitude and longitude, on land or at sea.
+
+Needs the timezone pack, or the core pack, which covers land only (at
+sea it returns not_found and a hint). Returns status, timezone,
+timezones, origin and hint. status is matched for one zone; ambiguous
+where zones overlap, as in a disputed area: timezone is null and
+timezones lists them; not_found when the pack has no zone there;
+invalid_input for an out-of-range coordinate. Open water has nautical
+zones such as Etc/GMT+3, which is UTC-3: the sign is inverted by
+convention. The answer is for the H3 cell of about 1 km that holds the
+point. Use reverse when you also need the place.
+
+| Parameter | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `lat` | number | yes |  | Latitude in degrees, -90 to 90 |
+| `lon` | number | yes |  | Longitude in degrees, -180 to 180 |
+
 ### `describe`
 
 Describe the open Parquet dataset behind the answers.
@@ -315,7 +344,7 @@ Every lookup tool returns one result object. `evidence` appears only when reques
 | `country` | Country or null | Matched country or the country shared by every ambiguous candidate |
 | `state` | State or null | Flat subdivision context, using indexed metadata |
 | `city` | City or null | Final published canonical city or rural settlement |
-| `timezone` | string or null | Single country-valid zone; unresolved overlap stays in evidence |
+| `timezone` | string or null | Single country-valid zone; null when several zones overlap here |
 | `point` | Point or null | Representative query-cell centre for reverse lookups |
 | `cell` | string or null | Canonical query H3 cell; coarse inputs retain their own resolution |
 | `distance_band` | DistanceBand or null | Published nearest-policy interval, absent for contained results |
@@ -323,6 +352,7 @@ Every lookup tool returns one result object. `evidence` appears only when reques
 | `rank_basis` | string or null (values: `rank_basis`) | Forward ranking rule, absent for reverse lookups |
 | `evidence` | Evidence or null | Opt-in audit fields, omitted from JSON when not requested |
 | `hint` | string or null | Actionable input guidance, emitted only when a query needs correction |
+| `timezones` | array of string | Reverse only: every zone in force here after country narrowing, sorted. One entry when `timezone` is set, several where zones overlap; omitted when empty |
 
 ### `Country`
 
@@ -471,7 +501,7 @@ Plain Parquet files, one directory per table. Directory labels (`country=XX`, `g
 | [`plate_priors`](#plate_priors) | One row per country with a published count. | `country_code` | `plates` |
 | [`postal_codes`](#postal_codes) | One row per postal-code observation; a code can repeat for different place names or variants. | `source`, `source_id` | `postal`, `nearest` |
 | [`subdivisions`](#subdivisions) | One row per GeoNames first-level division code. | `code` | `core`, `postal`, `airports`, `locode`, `phone`, `ip`, `plates` |
-| [`timezone_cells`](#timezone_cells) | One row per timezone and H3 cell; a cell in overlapping zones has several rows, and cells are stored at resolutions 0 to 8. | `source`, `source_id` | `core` |
+| [`timezone_cells`](#timezone_cells) | One row per timezone and H3 cell; a cell in overlapping zones has several rows, and cells are stored at resolutions 0 to 8. | `source`, `source_id` | `core`, `timezone` |
 | [`trade_locations`](#trade_locations) | One row per UN/LOCODE entry in the pinned files; source_id names its file and row, and a location code can repeat across entries. | `source`, `source_id` | `locode` |
 | [`zone_tables`](#zone_tables) | One row per entry of an IANA zone table; a timezone can appear in several tables. | `source`, `source_id` | `core` |
 
@@ -1200,7 +1230,7 @@ IANA timezone membership on the H3 grid, derived from timezone-boundary-builder 
 
 - Grain: One row per timezone and H3 cell; a cell in overlapping zones has several rows, and cells are stored at resolutions 0 to 8.
 - Primary key: `source`, `source_id`
-- Feeds packs: `core`
+- Feeds packs: `core`, `timezone`
 
 | Column | Type | Nullable | Units | Meaning |
 | --- | --- | --- | --- | --- |

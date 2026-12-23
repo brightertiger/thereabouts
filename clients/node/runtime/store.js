@@ -19,7 +19,10 @@ export const FAMILIES = [
   "ip",
   "plates",
   "nearest",
+  "timezone",
 ];
+/** Families without a core pin: they open alone. */
+export const STANDALONE = ["core", "nearest", "timezone"];
 export const MAX_METADATA = 16 * 1024 * 1024;
 export function family(value) {
   if (!FAMILIES.includes(value)) throw usage(`Unknown pack family: ${value}`);
@@ -206,10 +209,11 @@ export async function activate(root, pin) {
   const core = paths.core ? module.Geocoder.open(paths.core, false) : null;
   try {
     for (const [name, filename] of Object.entries(paths)) {
-      // The nearest pack is standalone: it must open, but has no core pin to check.
-      if (name === "nearest") module.Geocoder.open(filename, false).free();
-      else if (name !== "core" && core)
-        module.Geocoder.openWithCore(filename, false, core).free();
+      // Standalone packs must open, but have no core pin to check.
+      if (name === "core") continue;
+      if (STANDALONE.includes(name))
+        module.Geocoder.open(filename, false).free();
+      else if (core) module.Geocoder.openWithCore(filename, false, core).free();
     }
   } finally {
     core?.free();

@@ -32,6 +32,7 @@ mod shared_catalogue;
 mod source;
 mod staging;
 mod storage;
+mod timezone_pack;
 mod timezones;
 use error::ensure;
 pub use error::{Error, Result};
@@ -100,39 +101,27 @@ pub fn write_pack(
 ) -> Result<Manifest> {
     if !matches!(
         family,
-        "core" | "postal" | "airports" | "locode" | "phone" | "ip" | "plates" | "nearest"
+        "core"
+            | "postal"
+            | "airports"
+            | "locode"
+            | "phone"
+            | "ip"
+            | "plates"
+            | "nearest"
+            | "timezone"
     ) {
         return Err(Error::Input("Unsupported export family".into()));
     }
     admit(options)?;
     let data = Dataset::open(dataset_dir)?;
-    if family == "core" {
-        data.validate_core(&options.allow_missing_tables)?;
-    } else if family == "nearest" {
-        data.require_tables(&nearest::TABLES, &options.allow_missing_tables)?;
-    } else {
-        let mut required = vec![
-            primary_table(family),
-            "places",
-            "canonical_cities",
-            "place_to_city",
-            "countries",
-            "subdivisions",
-        ];
-        if family == "phone" {
-            required.push("phone_metadata");
-        }
-        if family == "plates" {
-            required.extend(["plate_codes", "plate_policy", "plate_priors"]);
-        }
-        data.require_tables(&required, &options.allow_missing_tables)?;
-    }
+    require_inputs(&data, family, options)?;
     let revision = if family == "core" {
         CORE_REVISION
     } else {
         WRITER_REVISION
     };
-    let core_pin = if matches!(family, "core" | "nearest") {
+    let core_pin = if family == "core" || standalone_tables(family).is_some() {
         None
     } else {
         let path = options
@@ -146,7 +135,7 @@ pub fn write_pack(
         && let Some(fields) = identity.as_object_mut()
     {
         fields.insert("family".into(), family.into());
-        if family != "nearest" {
+        if standalone_tables(family).is_none() {
             fields.insert("core_catalogue".into(), serde_json::to_value(core_pin)?);
         }
     }
@@ -198,6 +187,30 @@ pub fn write_pack(
         }
     }
 }
+/// Every table the family reads must be published, unless a fixture allows its absence.
+fn require_inputs(data: &Dataset, family: &str, options: &Options) -> Result<()> {
+    if family == "core" {
+        return data.validate_core(&options.allow_missing_tables);
+    }
+    if let Some(tables) = standalone_tables(family) {
+        return data.require_tables(tables, &options.allow_missing_tables);
+    }
+    let mut required = vec![
+        primary_table(family),
+        "places",
+        "canonical_cities",
+        "place_to_city",
+        "countries",
+        "subdivisions",
+    ];
+    if family == "phone" {
+        required.push("phone_metadata");
+    }
+    if family == "plates" {
+        required.extend(["plate_codes", "plate_policy", "plate_priors"]);
+    }
+    data.require_tables(&required, &options.allow_missing_tables)
+}
 fn admit(options: &Options) -> Result<()> {
     ensure(
         !options.data_version.is_empty(),
@@ -222,9 +235,8 @@ fn build(
     staging::sqlite_preflight(data, sqlite_parent, family)?;
     let db_file = tempfile::NamedTempFile::new_in(sqlite_parent)?;
     let db = Connection::open(db_file.path())?;
-    let nearest = family == "nearest";
     let (core_catalogue, mut metadata) = stage_inputs(&db, data, options, family)?;
-    if !matches!(family, "core" | "plates" | "nearest") {
+    if !matches!(family, "core" | "plates") && standalone_tables(family).is_none() {
         compact_metadata::trim(&db, &mut metadata, family)?;
     }
     let policy = source::field(source::field(&data.manifest, "normalization"), "policy");
@@ -269,8 +281,10 @@ fn build(
     if family == "core" {
         emission::cells(data, &db, stage, &mut manifest, &mut metadata, target)?;
         names::emit(data, &db, stage, &mut manifest)?;
-    } else if nearest {
+    } else if family == "nearest" {
         nearest::emit(&db, stage, &mut manifest)?;
+    } else if family == "timezone" {
+        timezone_pack::emit(data, stage, &mut manifest, &mut metadata, target)?;
     } else if family == "plates" {
         plates::emit(
             data,
@@ -312,16 +326,26 @@ fn build(
     format::verify::verify(stage)?;
     Ok(manifest)
 }
-/// Load the family's inputs into the open transaction; nearest needs no catalogue.
+/// The input tables of a family that needs no catalogue and no core pack.
+fn standalone_tables(family: &str) -> Option<&'static [&'static str]> {
+    match family {
+        "nearest" => Some(&nearest::TABLES),
+        "timezone" => Some(&timezone_pack::TABLES),
+        _ => None,
+    }
+}
+/// Load the family's inputs into the open transaction; standalone families need no catalogue.
 fn stage_inputs(
     db: &Connection,
     data: &Dataset,
     options: &Options,
     family: &str,
 ) -> Result<(Option<format::manifest::CoreCatalogue>, Metadata)> {
-    if family == "nearest" {
+    if standalone_tables(family).is_some() {
         db.execute_batch("BEGIN")?;
-        nearest::load(db, data)?;
+        if family == "nearest" {
+            nearest::load(db, data)?;
+        }
         let metadata = Metadata {
             timezone_sets: vec![vec![]],
             ..Metadata::default()

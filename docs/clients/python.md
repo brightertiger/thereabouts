@@ -158,12 +158,49 @@ point, or a GeoNames place point for a postal code (not the centre of the postal
 area, and several codes can share one point). It is not travel distance. See
 [the guide](../guides/nearest-airport-city-postal-code.md#what-the-distance-means).
 
+## Timezone
+
+`timezone` returns the IANA timezone at a coordinate, on land or at sea. It reads
+the `timezone` pack (`thereabouts data install timezone`), which needs no other
+pack. Without it but with `core` installed, `timezone` answers on land from `core`;
+at sea it returns `not_found` with a `hint` that names the pack. The pack is not in
+data release 2026.10; until a release has it, `timezone` answers from `core`.
+
+~~~python
+geo.timezone(lat=0.0, lon=-30.0)
+~~~
+
+~~~json
+{"status": "matched", "timezone": "Etc/GMT+2", "timezones": ["Etc/GMT+2"],
+ "origin": {"lat": 0.0, "lon": -30.0}}
+~~~
+
+| `status` | Meaning |
+| --- | --- |
+| `matched` | one zone: `timezone` names it and `timezones` holds the same name |
+| `ambiguous` | zones overlap here: `timezone` is null and `timezones` lists them all |
+| `not_found` | no zone is stored for the point; from `core`, this includes open water |
+| `invalid_input` | a coordinate out of range or not finite; read `hint` |
+
+Open water has nautical zones such as `Etc/GMT+2`. Their sign is inverted by
+convention: `Etc/GMT+2` is two hours *behind* UTC. The zone is that of the H3
+resolution-8 cell that holds the point (about 0.7 km² each), so within about 1 km
+of a zone border the answer can be the neighbouring zone.
+
+The result is a frozen `TimezoneResult`; `to_dict()` gives the JSON form. With
+neither pack installed, `timezone` raises `DataNotInstalledError`.
+
 ## Results
 
 A `Result` is a frozen dataclass with `status`, `kind`, `match`, `point`, `cell`,
 `city`, `state`, `country`, `timezone`, `distance_band`, `rank_basis`,
-`candidates` and optional `evidence` and `hint`. `to_dict()` gives the JSON form
-shared with Node and the command line.
+`candidates` and optional `evidence`, `hint` and `timezones`. `to_dict()` gives
+the JSON form shared with Node and the command line.
+
+`timezones` belongs to `reverse` and `from_h3`: every timezone in force at the
+point. It holds one name when `timezone` is set. Where zones overlap, as in a
+disputed area, `timezone` is `None` and `timezones` lists the options. Other
+lookups leave it empty, and `to_dict()` then omits it.
 
 | `status` | Meaning |
 | --- | --- |

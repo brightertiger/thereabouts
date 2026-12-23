@@ -1,0 +1,112 @@
+name: Data timezone
+# Builds the optional timezone pack for the whole world from a published dataset
+# release's timezone_cells table, accepts it against the source cells, answers one
+# point at sea and one on land through the Python client, and uploads the pack as a
+# workflow artifact. The job summary has its download and unpacked size. Read-only:
+# it publishes nothing and changes no release. It also runs on pull requests that
+# change the pack writer or this build.
+on:
+  pull_request:
+    paths:
+      - .github/workflows/data-timezone.yml
+      - core/thereabouts-writer/src/timezone_pack.rs
+      - core/thereabouts-core/src/timezone.rs
+      - core/thereabouts-core/src/format/spatial.rs
+      - pipeline/release/timezone.py
+      - tests/tools/build_standalone_world.py
+  workflow_dispatch:
+    inputs:
+      data_version:
+        description: Dataset version whose table builds the pack
+        type: string
+        required: true
+        default: "2026.10"
+      release_tag:
+        description: Release that holds that version's dataset assets
+        type: string
+        required: true
+        default: v2026.10
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      DATA_VERSION: ${{ inputs.data_version || '2026.10' }}
+      RELEASE_TAG: ${{ inputs.release_tag || 'v2026.10' }}
+    steps:
+      - name: Check the inputs
+        run: |
+          [[ "$DATA_VERSION" =~ ^[0-9]{4}\.(0[1-9]|1[0-2])(\.[1-9][0-9]*)?$ ]] || { echo "Bad data_version: $DATA_VERSION"; exit 1; }
+          [[ "$RELEASE_TAG" =~ ^[A-Za-z0-9._-]+$ ]] || { echo "Bad release_tag: $RELEASE_TAG"; exit 1; }
+          echo "ASSETS=$RUNNER_TEMP/assets" >> "$GITHUB_ENV"
+          echo "WORK=$RUNNER_TEMP/work" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: "1.99"
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - name: Build the package with the pack writer
+        # The editable build includes the `writer` feature (pyproject.toml); the
+        # release profile keeps a world write to minutes.
+        env:
+          MATURIN_PEP517_ARGS: --profile release
+        run: uv sync --locked --all-extras
+      - name: Download the table and its manifests
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$ASSETS"
+          gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --dir "$ASSETS" \
+            --pattern index.json \
+            --pattern dataset-manifest.json \
+            --pattern manifest.json \
+            --pattern DATA_LICENSES.md \
+            --pattern dataset-timezone_cells.zip
+          ls -l "$ASSETS"
+          df -h "$RUNNER_TEMP"
+      - name: Verify, unpack, write, accept and archive
+        run: >-
+          uv run --no-sync python -m tests.tools.build_standalone_world
+          --family timezone --assets "$ASSETS" --version "$DATA_VERSION" --work "$WORK"
+      - name: Answer at sea and on land, and report the size
+        # An explicit bash adds pipefail, so a failed check fails the step.
+        shell: bash
+        run: |
+          pack="$WORK/packs/$DATA_VERSION/timezone"
+          uv run --no-sync python - "$pack" "$WORK/out/timezone-stats.json" <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
+          import json, sys
+          from thereabouts import Geocoder
+
+          with Geocoder(sys.argv[1]) as geo:
+              sea, land = geo.timezone(0.0, -30.0), geo.timezone(48.8566, 2.3522)
+          assert sea.timezone == "Etc/GMT+2", sea
+          assert land.timezone == "Europe/Paris", land
+          stats = json.load(open(sys.argv[2]))
+          assert stats["source"]["ocean_rows"] > 0, "no ocean rows in the source"
+          print(f"Timezone pack {stats['data_version']}")
+          print(f"- download: {stats['bytes_packed'] / 1e6:.1f} MB")
+          print(f"- unpacked: {stats['bytes_unpacked'] / 1e6:.1f} MB")
+          print(f"- source: {stats['source']}")
+          print(f"- acceptance: {stats['acceptance']}")
+          PY
+      - name: Disk after the build
+        if: always()
+        run: df -h "$RUNNER_TEMP"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: timezone-${{ env.DATA_VERSION }}
+          path: ${{ runner.temp }}/work/out/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Keep a failed acceptance report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: timezone-${{ env.DATA_VERSION }}-failed-acceptance
+          path: ${{ runner.temp }}/work/packs/*/acceptance/
+          if-no-files-found: ignore
+          retention-days: 30

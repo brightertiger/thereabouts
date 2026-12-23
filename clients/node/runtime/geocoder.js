@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { wasm } from "./wasm.js";
-import { directory, installed, FAMILIES } from "./store.js";
+import { directory, installed, FAMILIES, STANDALONE } from "./store.js";
 import {
   atPack,
   ClosedGeocoderError,
@@ -115,8 +115,7 @@ export class Geocoder {
         if (!fs.existsSync(filename))
           throw new PackNotFoundError(`Pack not found: ${filename}`);
         const pack =
-          // The nearest pack is standalone: it has no core pin to check.
-          !["core", "nearest"].includes(family) && this.#paths.core
+          !STANDALONE.includes(family) && this.#paths.core
             ? this.#module.Geocoder.openWithCore(
                 filename,
                 this.#verify,
@@ -277,6 +276,27 @@ export class Geocoder {
       );
     } catch (e) {
       if (e.code === "invalid_option") throw new RangeError(e.message);
+      throw convert(e);
+    }
+  }
+  /** The IANA timezone at a coordinate, on land or at sea; core answers on land
+   * when the timezone pack is absent. */
+  async timezone(point) {
+    if (!point || typeof point !== "object" || Array.isArray(point))
+      throw new TypeError("Use a named {lat, lon} coordinate object");
+    const { lat, lon } = point;
+    const family =
+      !this.#paths.timezone && this.#paths.core ? "core" : "timezone";
+    try {
+      return freeze(
+        JSON.parse(
+          this.handle(family).timezone(
+            typeof lat === "number" ? lat : NaN,
+            typeof lon === "number" ? lon : NaN,
+          ),
+        ),
+      );
+    } catch (e) {
       throw convert(e);
     }
   }

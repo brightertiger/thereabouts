@@ -334,6 +334,28 @@
       "arity": "point"
     },
     {
+      "name": "timezone",
+      "about": "Find the IANA timezone at a coordinate, on land or at sea.",
+      "args": "--lat LAT --lon LON",
+      "options": [
+        {
+          "name": "lat",
+          "value": "LAT",
+          "description": "Latitude in decimal degrees.",
+          "numeric": "float",
+          "required": "timezone"
+        },
+        {
+          "name": "lon",
+          "value": "LON",
+          "description": "Longitude in decimal degrees.",
+          "numeric": "float",
+          "required": "timezone"
+        }
+      ],
+      "arity": "point"
+    },
+    {
       "name": "info",
       "about": "Report active pack identities and capabilities.",
       "args": "",
@@ -488,6 +510,7 @@
     "level": "Use --level country|state|city",
     "resolution": "standardize --resolution must be 0..8",
     "nearest": "nearest requires --lat, --lon and --kind",
+    "timezone": "timezone requires --lat and --lon",
     "kind": "Use --kind airport|city|postal",
     "k": "nearest -k must be a whole number",
     "min_population": "nearest --min-population must be a whole number",

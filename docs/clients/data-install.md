@@ -25,12 +25,14 @@ Use `npx thereabouts ...` for the Node package. The full command grammar is in
 | `ip` | IPv4 and IPv6 addresses |
 | `plates` | vehicle plate formats |
 | `nearest` | nearest airports, cities and postal codes to a coordinate |
+| `timezone` | the IANA timezone at a coordinate, on land or at sea (not in release 2026.10) |
 
 All installed families share one dataset version. Installing more families at
 the active version keeps the others; `data update` moves all of them to a newer
 version together (with `data install`, every active family must be named). A
 forward family installed with `core` returns canonical city and timezone detail.
-`nearest` stands alone: it needs no other family and does not read `core`.
+`nearest` and `timezone` stand alone: they need no other family and do not read
+`core`.
 
 ## Sources
 

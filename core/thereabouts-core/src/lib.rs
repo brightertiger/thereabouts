@@ -14,6 +14,7 @@ pub mod forward;
 pub mod locode;
 pub mod nearest;
 pub mod postal;
+pub mod timezone;
 
 pub mod phone;
 

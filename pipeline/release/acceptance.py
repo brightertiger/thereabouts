@@ -143,6 +143,17 @@ def undistanced(result: Row) -> Row:
     return {**result, "items": items}
 
 
+def timezone(query: Query, result: Row) -> bool:
+    """The zones of the source cells that hold the point, all of them and no other."""
+    zones = query.expect["timezones"]
+    status = {0: "not_found", 1: "matched"}.get(len(zones), "ambiguous")
+    return (
+        result.get("status") == status
+        and result.get("timezones") == zones
+        and result.get("timezone") == (zones[0] if len(zones) == 1 else None)
+    )
+
+
 def nearest(query: Query, result: Row) -> bool | None:
     """The brute-force answer: same places, points, order; distance within rounding."""
     if not query.expect["stable"]:
@@ -177,6 +188,7 @@ JUDGES: dict[str, Callable[[Query, Row], bool | None]] = {
     "nearest_airport": nearest,
     "nearest_city": nearest,
     "nearest_postal": nearest,
+    "timezone": timezone,
 }
 
 

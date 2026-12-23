@@ -34,6 +34,8 @@ def call(geo: Any, request: Row, evidence: bool) -> Any:
         # `layer` is the nearest kind: airport, city or postal.
         layer = options.pop("layer")
         return geo.nearest(values[0], values[1], layer, **options)
+    if kind == "timezone":
+        return geo.timezone(values[0], values[1])
     return getattr(geo, kind)(values[0], evidence=evidence, **options)
 
 

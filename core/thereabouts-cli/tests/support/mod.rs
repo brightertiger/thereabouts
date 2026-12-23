@@ -104,15 +104,16 @@ pub fn install(root: &Path, families: &[&str]) {
 pub fn release(root: &Path) {
     releases(root, &["phone-sample"]);
 }
-/// A release directory holding each named fixture pack under its own data version.
+/// A release directory holding each fixture pack, by name or path, under its own data version.
 pub fn releases(root: &Path, packs: &[&str]) {
     fs::create_dir_all(root).unwrap();
     let mut index = serde_json::json!({"format":3,"datasets":{}});
     for name in packs {
         let source = Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join(format!("../../tests/fixtures/packs/{name}"));
+            .join("../../tests/fixtures/packs")
+            .join(name);
         let info = manifest::read(&source).unwrap();
-        let archive = format!("{name}.tar.zst");
+        let archive = format!("{}.tar.zst", source.file_name().unwrap().to_string_lossy());
         let created = thereabouts_cli_core::archive::create(&source, &root.join(&archive)).unwrap();
         index["datasets"][info.data_version]["packs"][info.family] = serde_json::json!({
             "url":archive,"size":created.size,"sha256":created.sha256,

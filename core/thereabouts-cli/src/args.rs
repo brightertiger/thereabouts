@@ -151,6 +151,13 @@ pub(crate) enum Command {
         #[arg(long)]
         min_population: Option<u64>,
     },
+    /// Find the IANA timezone at a coordinate, on land or at sea.
+    Timezone {
+        #[arg(long, allow_hyphen_values = true)]
+        lat: f64,
+        #[arg(long, allow_hyphen_values = true)]
+        lon: f64,
+    },
     /// Explicitly manage installed data.
     Data {
         #[command(subcommand)]
