@@ -1,0 +1,64 @@
+name: Accuracy
+# Scores geocode and plate on the frozen sets in eval/accuracy against the
+# published world packs, times opening and standardize, and keeps the results as
+# an artifact. Read-only: copying the results into the repository is a manual step.
+on:
+  pull_request:
+    paths:
+      - .github/workflows/accuracy.yml
+      # `eval` is a link to examples/ground-truth; changes are reported there.
+      - examples/ground-truth/accuracy/**
+      # Publishing a run must not start another.
+      - "!examples/ground-truth/accuracy/results.json"
+      - "!examples/ground-truth/accuracy/README.md"
+  workflow_dispatch:
+    inputs:
+      data_version:
+        description: Dataset version whose packs are scored
+        type: string
+        required: true
+        default: "2026.10"
+permissions:
+  contents: read
+jobs:
+  measure:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      DATA_VERSION: ${{ inputs.data_version || '2026.10' }}
+      ACCURACY_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - name: Check the input
+        run: |
+          [[ "$DATA_VERSION" =~ ^[0-9]{4}\.(0[1-9]|1[0-2])(\.[1-9][0-9]*)?$ ]] || { echo "Bad data_version: $DATA_VERSION"; exit 1; }
+          echo "THEREABOUTS_DATA=$RUNNER_TEMP/data" >> "$GITHUB_ENV"
+          echo "OUT=$RUNNER_TEMP/accuracy" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: "1.99"
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - name: Build the client from this branch
+        # The release profile, as in the published wheels: timings depend on it.
+        env:
+          MATURIN_PEP517_ARGS: --profile release
+        run: uv sync --locked
+      - name: Install the world packs
+        run: |
+          uv run --no-sync thereabouts data install core plates postal --version "$DATA_VERSION"
+          du -sh "$THEREABOUTS_DATA"
+          df -h "$RUNNER_TEMP"
+      - name: Score and time
+        run: uv run --no-sync python eval/accuracy/run.py --out "$OUT" --drop-caches
+      - name: Render the page
+        run: |
+          uv run --no-sync python eval/accuracy/render.py --results "$OUT/results.json" --out "$OUT/accuracy.md"
+          cat "$OUT/accuracy.md" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: accuracy-${{ env.DATA_VERSION }}
+          path: ${{ runner.temp }}/accuracy/
+          retention-days: 30
