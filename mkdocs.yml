@@ -75,6 +75,7 @@ nav:
       - Command line: clients/cli.md
       - MCP server: clients/mcp.md
       - Installing data: clients/data-install.md
+      - Accuracy and speed: clients/accuracy.md
       - Licences: licenses.md
   - Dataset:
       - Dataset guide: dataset/README.md
