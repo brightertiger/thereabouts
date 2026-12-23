@@ -41,7 +41,7 @@ Every method returns a promise and accepts `evidence: true`.
 await geo.reverse({ lat: 48.8566, lon: 2.3522 });
 await geo.fromH3("881fb46625fffff");
 await geo.geocode("Paris", { country: "FR", limit: 5 });  // subdivision, prefer: "population"
-await geo.postal("75001", { country: "FR" });             // country is required
+await geo.postal("75001", { country: "FR" });             // omit country to try every country; limit
 await geo.airport("CDG", { scheme: "iata" });             // iata, icao, gps, local, ident
 await geo.locode("FRPAR");
 await geo.phone("+33 1 2345 6789");
@@ -52,6 +52,46 @@ await geo.plate("AB-123-CD", { country: "FR" });          // series
 Each forward verb needs its pack. Geocoding needs `core` and finds towns and
 cities, not street addresses. With `core` installed, forward results also carry
 the canonical city and timezone; standalone forward packs leave them null.
+
+The first `geocode` or `standardize` call reads the city-name index into memory,
+so it is slower than the ones after it; the other lookups never load it.
+
+### The source record
+
+`country`, `state` and `city` say where a code is. `record` says what it is, as
+the source publishes it. Every postal, airport, LOCODE, phone and IP match has
+one, and so does every candidate:
+
+~~~js
+(await geo.airport("CDG")).record.name;                       // the airport's name
+(await geo.locode("BEANR")).record.functions;                 // ["port", ...]
+(await geo.postal("75001")).candidates[0]?.record.place_name;
+~~~
+
+| `kind` | `record` keys |
+| --- | --- |
+| `airport` | `code`, `scheme` (the code and scheme that matched), `name`, `type`, `municipality`, `region` |
+| `trade_location` | `code`, `name`, `name_ascii`, `function` (flags as published), `functions` (in words: `port`, `rail_terminal`, `road_terminal`, `airport`, `postal_exchange_office`, `inland_clearance_depot`, `fixed_transport`, `border_crossing`), `region`, `iata`, `status` |
+| `postal` | `country`, `code` (normalized), `place_name`, `accuracy` (the source's category, not metres), `admin1_name` to `admin3_code`, `source_rows`, `chosen_by` |
+| `phone_prefix` | `prefix`, `scheme` (`prefix` or `calling_code`), `description`, `language`, `calling_code`, `source_rows`, `chosen_by` |
+| `ip_range` | `ip_start`, `ip_end`, `country`, `region`, `city` (the provider's own text) |
+
+A postal or phone answer can merge several source rows. `source_rows` counts
+them and `record` is the primary one. `chosen_by` says how it was chosen:
+`source_order` is the first row by source and `source_id` (the row that also
+gives `point`), and `english` is the first English description of a phone
+prefix. It is null for a single row. `evidence` lists every row.
+
+`record` is absent for misses and for reverse, geocode and plate results.
+
+### Postal codes without a country
+
+Without a country, `postal` tries the code in every country of the pack. One hit
+is `matched`. Several are `ambiguous`, ranked by population, which is not a
+likelihood: pass the country when you know it. `limit` (1 to 100) caps the
+candidates; the default is 5 without a country and all of them with one. The
+flat fields always describe every candidate, listed or not. A malformed country
+is `invalid_input`.
 
 ## Standardize
 

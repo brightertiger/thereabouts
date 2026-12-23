@@ -24,7 +24,7 @@ global options may appear before or after a command.
 | h3 | CELL | Stored ancestor at resolutions zero through eight |
 | standardize | TEXT; --level country\|state\|city --resolution N --country CC --prefer population --parser auto\|none\|PATH | One standard record from messy text, a coordinate pair or an H3 cell; see [standardize](standardize.md) |
 | geocode | TEXT; --country CC --subdivision CODE --limit N --prefer population | Towns and cities |
-| postal | CODE --country CC | Postal-code context; country is required |
+| postal | CODE; --country CC --limit N | Postal-code context; without --country every country is tried |
 | airport | CODE; --scheme iata\|icao\|gps\|local\|ident --country CC | Airport context |
 | locode | CODE; --country CC | Five-character code or country plus three-character location |
 | ip | ADDRESS | IPv4 or IPv6 literal |
@@ -55,7 +55,17 @@ LOCODE country context is validated even for a full five-character code.
 Plate --series selects a published series, such as historic-geographic.
 Phone requires international E.164 input; --country narrows matching countries
 and does not infer a national dialing plan. Geocode limit defaults to 5 and
-must be between 1 and 100. These context flags mirror library semantics.
+must be between 1 and 100. Postal without --country tries the code in every
+country of the pack: one hit is matched, several are ambiguous. Its --limit
+defaults to 5 without --country and to all candidates with it. These context
+flags mirror library semantics.
+
+Postal, airport, locode, phone and ip matches carry `record`, the thing the code
+names as its source publishes it: an airport's name and type, a LOCODE's
+functions, a postal place, a phone prefix's description, an IP interval. JSON
+has the whole object, tables show its name, and --fields reaches its keys, such
+as `record.name` or `record.functions`. The keys of each kind are listed under
+[the source record](python.md#the-source-record).
 
 Standardize takes one TEXT and no file; batches are in the libraries. Its
 `--parser` is `auto` (repostal when it is installed, otherwise no parser),
@@ -171,7 +181,9 @@ Single-query examples:
     thereabouts h3 881fb46625fffff
     thereabouts geocode "Springfield" --country US --prefer population
     thereabouts postal 75001 --country FR --fields city.name,country.code,status
+    thereabouts postal 75001 --limit 10
     thereabouts airport CDG --scheme iata
+    thereabouts airport CDG --fields record.name,record.type,city.name
     thereabouts locode BEANR
     thereabouts ip 8.8.8.8
     thereabouts phone "+32 2 555 1234"
