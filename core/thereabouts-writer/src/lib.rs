@@ -28,6 +28,7 @@ mod phone;
 mod plate_columns;
 mod plates;
 mod postal;
+mod reverse_pack;
 mod shared_catalogue;
 mod source;
 mod staging;
@@ -35,6 +36,7 @@ mod storage;
 mod timezones;
 use error::ensure;
 pub use error::{Error, Result};
+pub use reverse_pack::{REVERSE_REVISION, write_reverse_pack};
 use rusqlite::Connection;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -151,6 +153,37 @@ pub fn write_pack(
         }
     }
     let input_digest = format!("{:x}", Sha256::digest(serde_json::to_vec(&identity)?));
+    publish(
+        output,
+        options.staging_directory.as_deref(),
+        &input_digest,
+        |stage_parent| {
+            let parent = output.parent().unwrap_or(stage_parent);
+            staging::preflight(&data, stage_parent, parent, family)
+        },
+        |stage| {
+            let manifest = build(
+                &data,
+                stage,
+                options,
+                input_digest.clone(),
+                identity,
+                family,
+            )?;
+            data.verify_inputs()?;
+            Ok(manifest)
+        },
+    )
+}
+/// Build in an exclusive stage, then rename it into place. An existing pack with the same
+/// inputs is verified and returned; one with other inputs is refused.
+fn publish(
+    output: &Path,
+    staging_directory: Option<&Path>,
+    input_digest: &str,
+    preflight: impl FnOnce(&Path) -> Result<()>,
+    build: impl FnOnce(&Path) -> Result<Manifest>,
+) -> Result<Manifest> {
     if output.exists() {
         let manifest = format::verify::verify(output)?;
         ensure(
@@ -167,8 +200,8 @@ pub fn write_pack(
         .file_name()
         .and_then(|s| s.to_str())
         .ok_or_else(|| Error::Input("Invalid output name".into()))?;
-    let stage_parent = options.staging_directory.as_deref().unwrap_or(parent);
-    staging::preflight(&data, stage_parent, parent, family)?;
+    let stage_parent = staging_directory.unwrap_or(parent);
+    preflight(stage_parent)?;
     let stage = stage_parent.join(format!(".{name}.building"));
     // create_dir is the exclusive writer lock; interrupted work is kept for review.
     fs::create_dir(&stage).map_err(|error| {
@@ -181,12 +214,7 @@ pub fn write_pack(
             error.into()
         }
     })?;
-    let result =
-        build(&data, &stage, options, input_digest, identity, family).and_then(|manifest| {
-            data.verify_inputs()?;
-            Ok(manifest)
-        });
-    match result {
+    match build(&stage) {
         Ok(manifest) => {
             fs::rename(&stage, output)?;
             Ok(manifest)
@@ -197,6 +225,14 @@ pub fn write_pack(
             Err(error)
         }
     }
+}
+/// Write the manifest last, then check the finished stage with the reader's verifier.
+fn seal(stage: &Path, manifest: &Manifest) -> Result<()> {
+    let mut json = serde_json::to_vec(manifest)?;
+    json.push(b'\n');
+    fs::write(stage.join("manifest.json"), json)?;
+    format::verify::verify(stage)?;
+    Ok(())
 }
 fn admit(options: &Options) -> Result<()> {
     ensure(
@@ -306,10 +342,7 @@ fn build(
     drop(db);
     db_file.close()?;
     storage::report(stage, &mut manifest)?;
-    let mut json = serde_json::to_vec(&manifest)?;
-    json.push(b'\n');
-    fs::write(stage.join("manifest.json"), json)?;
-    format::verify::verify(stage)?;
+    seal(stage, &manifest)?;
     Ok(manifest)
 }
 /// Load the family's inputs into the open transaction; nearest needs no catalogue.

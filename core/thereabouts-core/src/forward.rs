@@ -43,6 +43,10 @@ impl Pack {
     pub(crate) fn require_family(&self, family: &str) -> Result<()> {
         if self.manifest.family == family {
             Ok(())
+        } else if self.manifest.family == "reverse" {
+            Err(Error::Incompatible(format!(
+                "Requires a {family} pack; a reverse pack answers only reverse and H3 lookups"
+            )))
         } else {
             Err(Error::Incompatible(format!("Requires a {family} pack")))
         }

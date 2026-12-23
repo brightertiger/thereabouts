@@ -66,6 +66,12 @@ impl Pack {
             .core_catalogue
             .as_ref()
             .ok_or_else(|| Error::Incompatible("Pack has no core dependency".into()))?;
+        if core.manifest.family == "reverse" {
+            return Err(Error::Incompatible(
+                "Forward packs read city detail from the core pack; a reverse pack cannot replace it"
+                    .into(),
+            ));
+        }
         if core.manifest.family != "core"
             || core.manifest.data_version != pin.data_version
             || manifest::catalogue_digest(&core.manifest)? != pin.sha256
@@ -147,6 +153,7 @@ impl Pack {
                 "ip" => compact.is_some() || !intervals.is_empty(),
                 "plates" => manifest.plate_columns.is_some(),
                 "nearest" => manifest.nearest.is_some(),
+                "reverse" => !blocks.is_empty(),
                 _ => compact.is_some() || !exacts.is_empty(),
             },
             "Missing required exact index",

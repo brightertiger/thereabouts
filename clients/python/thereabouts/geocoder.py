@@ -52,18 +52,16 @@ class Geocoder(ForwardQueries):
             or not isinstance(v, (int, float, np.integer, np.floating))
             for v in (lat, lon)
         ):
-            return Result.from_dict(
-                self._handles.get("core").reverse(float("nan"), 0.0)
-            )
+            return Result.from_dict(self._handles.spatial().reverse(float("nan"), 0.0))
         return Result.from_dict(
-            self._handles.get("core").reverse(lat, lon, evidence=evidence)
+            self._handles.spatial().reverse(lat, lon, evidence=evidence)
         )
 
     def from_h3(self, cell: str, *, evidence: bool = False) -> Result:
         """Find the stored ancestor of a valid H3 cell at resolution zero to eight."""
         self._ensure_open()
         return Result.from_dict(
-            self._handles.get("core").from_h3(
+            self._handles.spatial().from_h3(
                 cell if isinstance(cell, str) else "", evidence=evidence
             )
         )
@@ -98,7 +96,7 @@ class Geocoder(ForwardQueries):
             raise ValueError("lat and lon must be one-dimensional")
         if lat.dtype.kind not in "ifu" or lon.dtype.kind not in "ifu":
             raise TypeError("lat and lon must have numeric, non-boolean dtypes")
-        return self._handles.get("core").reverse_columns(
+        return self._handles.spatial().reverse_columns(
             np.asarray(lat, dtype=np.float64), np.asarray(lon, dtype=np.float64)
         )
 

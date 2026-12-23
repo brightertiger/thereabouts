@@ -117,6 +117,10 @@ pub fn artifact_path(root: &Path, name: &str) -> Result<PathBuf> {
     }
     Ok(path)
 }
+/// Pack families this reader supports.
+const FAMILIES: [&str; 9] = [
+    "core", "postal", "airports", "locode", "phone", "ip", "plates", "nearest", "reverse",
+];
 /// Read compatible metadata, limiting allocations before JSON parsing.
 pub fn read(root: &Path) -> Result<Manifest> {
     if !root.exists() {
@@ -144,10 +148,10 @@ pub fn read_with(root: &super::reader::Reader) -> Result<Manifest> {
         ));
     }
     if version.is_none()
-        || !matches!(
-            value.get("family").and_then(serde_json::Value::as_str),
-            Some("core" | "postal" | "airports" | "locode" | "phone" | "ip" | "plates" | "nearest")
-        )
+        || !value
+            .get("family")
+            .and_then(serde_json::Value::as_str)
+            .is_some_and(|family| FAMILIES.contains(&family))
         || value.get("schema").and_then(serde_json::Value::as_str) != Some("thereabouts-pack-2")
     {
         return Err(Error::Incompatible(
@@ -284,6 +288,25 @@ fn compatible_minor(m: &Manifest) -> Result<()> {
         {
             return Err(Error::Incompatible(
                 "Unsupported nearest pack layout".into(),
+            ));
+        }
+        return Ok(());
+    }
+    if m.family == "reverse" {
+        // Standalone: core's cells and the places they name, without evidence or names.
+        if m.core_catalogue.is_some()
+            || m.forward_columns.is_some()
+            || m.plate_columns.is_some()
+            || !m.normalization.is_empty()
+            || m.files.iter().any(|f| {
+                !matches!(
+                    f.kind.as_str(),
+                    "cells" | "catalogue" | "metadata" | "notice"
+                )
+            })
+        {
+            return Err(Error::Incompatible(
+                "Unsupported reverse pack layout".into(),
             ));
         }
         return Ok(());

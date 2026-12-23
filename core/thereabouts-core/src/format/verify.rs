@@ -21,7 +21,7 @@ pub fn verify_with(root: &super::reader::Reader) -> Result<Manifest> {
     let manifest = manifest::read_with(root)?;
     manifest::verify_with(root, &manifest)?;
     ensure(
-        manifest.family == "core"
+        matches!(manifest.family.as_str(), "core" | "reverse")
             || manifest.forward_columns.is_some()
             || manifest.plate_columns.is_some()
             || manifest.nearest.is_some()

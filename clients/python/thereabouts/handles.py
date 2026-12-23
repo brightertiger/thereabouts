@@ -44,6 +44,7 @@ class Handles:
                 "ip",
                 "plates",
                 "nearest",
+                "reverse",
             ):
                 try:
                     self.get(family)
@@ -71,13 +72,30 @@ class Handles:
                 path = active_pack(self.data_dir, family=family)
             self._identity(family, path)
             core = None
-            # The nearest pack is standalone: it has no core pin to check.
-            standalone = family in ("core", "nearest")
+            # Standalone packs have no core pin to check.
+            standalone = family in ("core", "nearest", "reverse")
             if not standalone and (not self.explicit or "core" in self.paths):
                 with suppress(DataNotInstalledError):
                     core = self.get("core")
             self.readers[family] = _core.open(str(path), verify=self.verify, core=core)
         return self.readers[family]
+
+    def first(self, *families: str) -> _core.Geocoder:
+        """The first available family; when none is, the error names the first."""
+        for family in families:
+            if self.explicit and family not in self.paths:
+                continue
+            with suppress(DataNotInstalledError):
+                return self.get(family)
+        return self.get(families[0])
+
+    def spatial(self) -> _core.Geocoder:
+        """core, or the reverse pack when core is absent: the same labels."""
+        if not self.closed:
+            for family in ("core", "reverse"):
+                if family in self.readers:
+                    return self.readers[family]
+        return self.first("core", "reverse")
 
     def close(self) -> None:
         for reader in self.readers.values():

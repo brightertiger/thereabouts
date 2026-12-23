@@ -60,6 +60,13 @@ pub(crate) fn sqlite_preflight(data: &Dataset, directory: &Path, family: &str) -
         .ok_or_else(|| Error::Input("Dataset size overflows disk estimate".into()))?;
     admit(fs2::available_space(directory)?, estimate)
 }
+/// Admit a derived pack that is written beside, and is no larger than, its input.
+pub(crate) fn reserve(directory: &Path, bytes: u64) -> Result<()> {
+    admit(
+        fs2::available_space(directory)?,
+        bytes.saturating_add(SHARD_RESERVE),
+    )
+}
 fn admit(available: u64, estimate: u64) -> Result<()> {
     let required = FREE_SPACE_FLOOR
         .checked_add(estimate)

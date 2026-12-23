@@ -1,0 +1,82 @@
+name: Data reverse
+# Derives the small reverse pack from a published release's world core pack, checks
+# that both give the same reverse answers on a fixed sample of points, and reports the
+# download and unpacked size of each in the job summary. The pack is kept as a workflow
+# artifact. Read-only: it publishes nothing and changes no release. It also runs on
+# pull requests that change the transform or this build.
+on:
+  pull_request:
+    paths:
+      - .github/workflows/data-reverse.yml
+      - core/thereabouts-writer/src/reverse_pack.rs
+      - tests/tools/build_reverse_world.py
+  workflow_dispatch:
+    inputs:
+      data_version:
+        description: Dataset version whose core pack is reduced
+        type: string
+        required: true
+        default: "2026.10"
+      release_tag:
+        description: Release that holds that version's core pack
+        type: string
+        required: true
+        default: v2026.10
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      DATA_VERSION: ${{ inputs.data_version || '2026.10' }}
+      RELEASE_TAG: ${{ inputs.release_tag || 'v2026.10' }}
+    steps:
+      - name: Check the inputs
+        run: |
+          [[ "$DATA_VERSION" =~ ^[0-9]{4}\.(0[1-9]|1[0-2])(\.[1-9][0-9]*)?$ ]] || { echo "Bad data_version: $DATA_VERSION"; exit 1; }
+          [[ "$RELEASE_TAG" =~ ^[A-Za-z0-9._-]+$ ]] || { echo "Bad release_tag: $RELEASE_TAG"; exit 1; }
+          echo "ASSETS=$RUNNER_TEMP/assets" >> "$GITHUB_ENV"
+          echo "STORE=$RUNNER_TEMP/store" >> "$GITHUB_ENV"
+          echo "WORK=$RUNNER_TEMP/work" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: "1.99"
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - name: Build the package with the pack writer
+        # The editable build includes the `writer` feature (pyproject.toml); the
+        # release profile keeps a world write to minutes.
+        env:
+          MATURIN_PEP517_ARGS: --profile release
+        run: uv sync --locked --all-extras
+      - name: Download and install the core pack
+        # The client checks the archive against the index and every file in it.
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$ASSETS"
+          gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --dir "$ASSETS" \
+            --pattern index.json --pattern core.tar.zst
+          uv run --no-sync thereabouts --data-dir "$STORE" data install core \
+            --version "$DATA_VERSION" --from "$ASSETS"
+          df -h "$RUNNER_TEMP"
+      - name: Derive, compare, archive and measure
+        # An explicit bash adds pipefail, so a failed check fails the step.
+        shell: bash
+        run: |
+          uv run --no-sync python -m tests.tools.build_reverse_world \
+            --core "$STORE/packs/core/$DATA_VERSION" \
+            --core-archive "$ASSETS/core.tar.zst" --work "$WORK" \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Disk after the build
+        if: always()
+        run: df -h "$RUNNER_TEMP"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reverse-${{ env.DATA_VERSION }}
+          path: ${{ runner.temp }}/work/out/
+          if-no-files-found: error
+          retention-days: 30

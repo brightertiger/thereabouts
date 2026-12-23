@@ -5,7 +5,9 @@ use super::{add, catalogue, flags, source::Dataset, timezones};
 use crate::{
     Error, Result,
     error::ensure,
-    format::{self, address, manifest::Manifest, metadata::Metadata, spatial::Label},
+    format::{
+        self, address, catalogue::Place, manifest::Manifest, metadata::Metadata, spatial::Label,
+    },
 };
 use h3o::{CellIndex, LatLng, Resolution};
 use rusqlite::Connection;
@@ -54,23 +56,41 @@ pub fn cells(
         }
         rows.sort_unstable();
         let rows = timezones::join(db, block, rows, &mut metadata.timezone_sets)?;
-        if !shard.is_empty() && shard.len() + format::spatial::block_bytes(&rows) > target {
-            emit_cells(stage, manifest, &mut count, &shard)?;
-            shard = format::spatial::Blocks::default();
-        }
-        shard.push(block, &rows)?;
+        push_block(
+            stage,
+            manifest,
+            &mut count,
+            &mut shard,
+            (block, &rows),
+            target,
+        )?;
     }
-    if !shard.is_empty() {
-        emit_cells(stage, manifest, &mut count, &shard)?;
-    }
-    Ok(())
+    emit_cells(stage, manifest, &mut count, &shard)
 }
-fn emit_cells(
+/// Append one block, first emitting the shard when the block would pass the target.
+pub(crate) fn push_block(
+    stage: &Path,
+    manifest: &mut Manifest,
+    count: &mut usize,
+    shard: &mut format::spatial::Blocks,
+    (block, rows): (u32, &[(u16, Label)]),
+    target: usize,
+) -> Result<()> {
+    if shard.len() + format::spatial::block_bytes(rows) > target {
+        emit_cells(stage, manifest, count, shard)?;
+        *shard = format::spatial::Blocks::default();
+    }
+    Ok(shard.push(block, rows)?)
+}
+pub(crate) fn emit_cells(
     stage: &Path,
     manifest: &mut Manifest,
     count: &mut usize,
     shard: &format::spatial::Blocks,
 ) -> Result<()> {
+    if shard.is_empty() {
+        return Ok(());
+    }
     add(
         stage,
         manifest,
@@ -88,9 +108,7 @@ pub fn catalogue(
     target: usize,
 ) -> Result<()> {
     let mut query = db.prepare_cached("SELECT id FROM ids ORDER BY reference")?;
-    let mut places = vec![];
-    let mut size = 0;
-    let mut shard = 0;
+    let mut catalogue = Catalogue::new(stage, target);
     for id in query.query_map([], |r| r.get::<_, String>(0))? {
         let mut place = catalogue::record(db, &id?)?;
         if manifest.family != "core" {
@@ -105,6 +123,29 @@ pub fn catalogue(
                 .to_cell(Resolution::Eight);
             place.timezone = timezones::at_point(db, cell, Some(place.field(6)))?;
         }
+        catalogue.push(manifest, place)?;
+    }
+    catalogue.finish(manifest)
+}
+/// Places in ordinal order, written as shards of at most the byte target.
+pub(crate) struct Catalogue<'a> {
+    stage: &'a Path,
+    target: usize,
+    places: Vec<Place>,
+    size: usize,
+    shard: usize,
+}
+impl<'a> Catalogue<'a> {
+    pub(crate) fn new(stage: &'a Path, target: usize) -> Self {
+        Self {
+            stage,
+            target,
+            places: vec![],
+            size: 0,
+            shard: 0,
+        }
+    }
+    pub(crate) fn push(&mut self, manifest: &mut Manifest, place: Place) -> Result<()> {
         let added = 80
             + place
                 .text
@@ -112,29 +153,29 @@ pub fn catalogue(
                 .flatten()
                 .map(|s| s.len() + 8)
                 .sum::<usize>();
-        if size + added > target && !places.is_empty() {
-            add(
-                stage,
-                manifest,
-                &format!("catalogue-{shard:05}.bin"),
-                "catalogue",
-                &format::catalogue::encode_places(&places)?,
-            )?;
-            places.clear();
-            size = 0;
-            shard += 1;
+        if self.size + added > self.target {
+            self.flush(manifest)?;
         }
-        size += added;
-        places.push(place);
+        self.size += added;
+        self.places.push(place);
+        Ok(())
     }
-    if !places.is_empty() {
-        add(
-            stage,
-            manifest,
-            &format!("catalogue-{shard:05}.bin"),
-            "catalogue",
-            &format::catalogue::encode_places(&places)?,
-        )?;
+    fn flush(&mut self, manifest: &mut Manifest) -> Result<()> {
+        if !self.places.is_empty() {
+            add(
+                self.stage,
+                manifest,
+                &format!("catalogue-{:05}.bin", self.shard),
+                "catalogue",
+                &format::catalogue::encode_places(&self.places)?,
+            )?;
+            self.places.clear();
+            self.size = 0;
+            self.shard += 1;
+        }
+        Ok(())
     }
-    Ok(())
+    pub(crate) fn finish(mut self, manifest: &mut Manifest) -> Result<()> {
+        self.flush(manifest)
+    }
 }

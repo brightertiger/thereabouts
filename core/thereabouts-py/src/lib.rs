@@ -416,6 +416,18 @@ fn write_pack(
         &serde_json::to_value(manifest).map_err(|e| PyValueError::new_err(e.to_string()))?,
     )
 }
+/// Derive the small reverse pack from a finished core pack.
+#[cfg(feature = "writer")]
+#[pyfunction]
+fn write_reverse_pack(py: Python<'_>, core_pack: &str, output_dir: &str) -> PyResult<Py<PyAny>> {
+    let manifest = py
+        .detach(|| writer::write_reverse_pack(Path::new(core_pack), Path::new(output_dir)))
+        .map_err(|e| coded_error(py, e.code(), &e.to_string()))?;
+    value_to_python(
+        py,
+        &serde_json::to_value(manifest).map_err(|e| PyValueError::new_err(e.to_string()))?,
+    )
+}
 /// Archive failures keep the core's error class; anything else is an unusable archive.
 #[cfg(feature = "writer")]
 fn archive_error(py: Python<'_>, error: thereabouts_cli_core::error::Error) -> PyErr {
@@ -507,6 +519,7 @@ fn _core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     #[cfg(feature = "writer")]
     {
         m.add_function(wrap_pyfunction!(write_pack, m)?)?;
+        m.add_function(wrap_pyfunction!(write_reverse_pack, m)?)?;
         m.add_function(wrap_pyfunction!(archive_pack, m)?)?;
         m.add_function(wrap_pyfunction!(inspect_archive, m)?)?;
         m.add_function(wrap_pyfunction!(inspect_zip, m)?)?;

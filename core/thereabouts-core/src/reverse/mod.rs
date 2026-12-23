@@ -44,7 +44,10 @@ impl Pack {
         self.lookup(cell, evidence)
     }
     fn lookup(&self, cell: CellIndex, evidence: bool) -> crate::Result<LookupResult> {
-        self.require_family("core")?;
+        // A reverse pack holds core's cells and the places they name.
+        if self.manifest.family != "reverse" {
+            self.require_family("core")?;
+        }
         let mut answer = LookupResult::empty(crate::result::Status::NotFound);
         let centre = LatLng::from(cell);
         answer.point = Some(Point {
