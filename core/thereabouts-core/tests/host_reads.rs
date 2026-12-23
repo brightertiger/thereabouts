@@ -14,12 +14,16 @@ use thereabouts_core::{
         Pack,
         reader::{ReadAt, Reader, Source},
     },
+    geocode::Options,
+    result::Status,
+    standardize::{self, Packs, Request},
 };
 /// Counts live handles so tests can bound concurrently open descriptors.
 #[derive(Default, Debug)]
 struct Live {
     now: AtomicUsize,
     peak: AtomicUsize,
+    reads: AtomicUsize,
 }
 #[derive(Debug)]
 struct Bytes {
@@ -36,6 +40,7 @@ impl ReadAt for Bytes {
         self.bytes.len() as u64
     }
     fn read_at(&self, offset: u64, output: &mut [u8]) -> Result<()> {
+        self.live.reads.fetch_add(1, Ordering::SeqCst);
         let start = usize::try_from(offset).unwrap();
         let bytes = self
             .bytes
@@ -106,6 +111,30 @@ fn virtual_pack_has_native_results_and_one_open_per_artifact() {
         );
     }
     assert!(source.opens.lock().unwrap().values().all(|n| *n == 1));
+}
+#[test]
+fn standardize_reads_no_places_for_words_that_only_begin_city_names() {
+    let root = Path::new("/virtual/names");
+    let (native, source) = memory("core-names-sample", root);
+    let core = Pack::open_with(&Reader::new(root, source.clone()), false).unwrap();
+    // Each word is a prefix of indexed cities, so a public lookup finds them.
+    for word in ["Ams", "Bru", "Ant"] {
+        let found = native.geocode(word, Options::default()).unwrap();
+        assert_ne!(found.status, Status::NotFound, "{word}");
+    }
+    let packs = Packs {
+        core: &core,
+        postal: None,
+    };
+    let request = Request {
+        text: Some("Ams Bru Ant"),
+        parts: &[],
+    };
+    let options = standardize::Options::new("city", 8, None, None).unwrap();
+    let before = source.live.reads.load(Ordering::SeqCst);
+    let answer = standardize::standardize(&packs, &request, None, &options).unwrap();
+    assert!(answer.standard.city.is_none());
+    assert_eq!(source.live.reads.load(Ordering::SeqCst), before);
 }
 #[test]
 fn concurrent_lookups_beyond_the_pool_stay_correct_and_bounded() {

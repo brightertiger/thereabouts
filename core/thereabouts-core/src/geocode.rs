@@ -40,6 +40,20 @@ impl Default for Options<'_> {
 impl Pack {
     /// Find towns and cities by name; never infer a street-address location.
     pub fn geocode(&self, value: &str, options: Options<'_>) -> Result<LookupResult> {
+        self.geocode_phases(value, options, 3)
+    }
+    /// As `geocode`, but only exact and alternate spellings: skips the prefix and
+    /// fuzzy scans for callers that would discard inexact matches.
+    pub(crate) fn geocode_exact(&self, value: &str, options: Options<'_>) -> Result<LookupResult> {
+        self.geocode_phases(value, options, 1)
+    }
+    /// The first `phases` of exact, prefix and fuzzy search.
+    fn geocode_phases(
+        &self,
+        value: &str,
+        options: Options<'_>,
+        phases: u8,
+    ) -> Result<LookupResult> {
         self.require_family("core")?;
         let policy = self.manifest.name_normalization.as_ref().ok_or_else(|| {
             Error::Incompatible("Core pack lacks a city-name index; rebuild the core pack".into())
@@ -71,7 +85,7 @@ impl Pack {
             return Ok(result);
         }
         let mut filters = BTreeMap::new();
-        for phase in 0_u8..3 {
+        for phase in 0..phases {
             let mut grouped = BTreeMap::<u32, LookupResult>::new();
             for (ordinal, (index, exact_rows)) in self.names.iter().zip(&exact).enumerate() {
                 let key_budget = share(FUZZY_KEYS, self.names.len(), ordinal);
