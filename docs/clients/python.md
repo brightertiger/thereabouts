@@ -51,6 +51,7 @@ or `plates`. Geocoding needs `core` and finds towns and cities, not street
 addresses. Country and subdivision are hard filters. With `core` installed, a
 forward result also carries the canonical city and timezone; a standalone
 forward pack keeps its own source fields and leaves city and timezone empty.
+How often each lookup is right is on the [accuracy page](accuracy.md).
 
 The module-level `thereabouts.reverse(lat=, lon=)` opens the default store on
 first use.
