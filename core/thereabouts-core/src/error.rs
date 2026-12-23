@@ -4,7 +4,7 @@ use thiserror::Error;
 /// Failures that prevent interpreting a pack or completing an operation.
 #[derive(Debug, Error)]
 pub enum Error {
-    #[error("thereabouts data install core")]
+    #[error("{}", missing_data("core"))]
     /// No pack was discovered in the store; bindings present the install command.
     Missing,
     #[error("Pack not found: {0}")]
@@ -168,6 +168,13 @@ pub fn is_file_limit(error: &std::io::Error) -> bool {
 pub fn file_limit(detail: &impl std::fmt::Display) -> String {
     format!("Too many open files ({detail}); raise the process open-file limit (ulimit -n)")
 }
+/// The sentence every host shows when a data family is absent from the store.
+#[must_use]
+pub fn missing_data(family: &str) -> String {
+    format!(
+        "{family} data is not installed. Install it once with: thereabouts data install {family}"
+    )
+}
 /// Core operations use one error domain across language bindings.
 pub type Result<T> = std::result::Result<T, Error>;
 /// Reject invalid bytes with a stable integrity error.
@@ -184,7 +191,10 @@ mod tests {
     use super::*;
     #[test]
     fn stable_missing_data_message() {
-        assert_eq!(Error::Missing.to_string(), "thereabouts data install core");
+        assert_eq!(
+            Error::Missing.to_string(),
+            "core data is not installed. Install it once with: thereabouts data install core"
+        );
         assert_eq!(Error::Missing.code(), "data_not_installed");
         assert_eq!(Error::Closed.code(), "closed_geocoder");
     }

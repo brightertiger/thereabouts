@@ -56,19 +56,14 @@ INSTRUCTIONS = (
     "command it names once; the next call then works without a restart."
 )
 
-INSTALL = "thereabouts data install "
-
 
 @contextmanager
 def tool_errors() -> Iterator[None]:
     try:
         yield
     except DataNotInstalledError as exc:
-        command = str(exc) if str(exc).startswith(INSTALL) else INSTALL + "core"
-        family = command.removeprefix(INSTALL)
         raise ToolError(
-            f"{exc.code}: {family} data is not installed. Install it once with: "
-            f"{command} (then call the tool again; no restart is needed)"
+            f"{exc.code}: {exc} (then call the tool again; no restart is needed)"
         ) from exc
     except GeocoderError as exc:
         raise ToolError(f"{exc.code}: {exc}") from exc

@@ -51,7 +51,7 @@ class Handles:
                     continue
                 break
             else:
-                raise DataNotInstalledError("thereabouts data install core")
+                raise DataNotInstalledError("core")
 
     def _identity(self, family: str, path: str | Path) -> None:
         info = _core.pack_info(str(path))
