@@ -1,6 +1,7 @@
-//! `nearest`: one coordinate against the standalone nearest pack; no core, no batch.
+//! `nearest`: one coordinate or a file of them against the standalone nearest pack; no core.
 use crate::{
     args::{Command, Format, Global},
+    batch,
     error::{Error, Result},
     io::Io,
     store,
@@ -27,25 +28,38 @@ pub(crate) fn run(
         country,
         airport_type,
         min_population,
+        ..
     } = command
     else {
         return Err(Error::Usage("Expected nearest arguments".into()));
     };
     let kind = NearestKind::parse(kind)
         .ok_or_else(|| Error::Usage("Use --kind airport|city|postal".into()))?;
-    let query = NearestQuery {
+    let at = |lat, lon| NearestQuery {
         k: *k,
         max_km: *max_km,
         country: country.clone(),
         airport_types: (!airport_type.is_empty()).then(|| airport_type.clone()),
         min_population: *min_population,
-        ..NearestQuery::new(*lat, *lon, kind)
+        ..NearestQuery::new(lat, lon, kind)
     };
     let path = store::installed(root, "nearest")?;
-    let result = Pack::open(&path, false)
-        .and_then(|pack| pack.nearest(&query))
-        .map_err(Error::from)
-        .map_err(|e| e.at_pack(&path, "nearest"))?;
+    let located = |e: Error| e.at_pack(&path, "nearest");
+    let pack = Pack::open(&path, false).map_err(|e| located(e.into()))?;
+    if let Some(source) = command.batch() {
+        let mut lookup = |row: &batch::Query| {
+            let batch::Query::Point(lat, lon) = row else {
+                return Err(Error::Usage("nearest reads coordinates".into()));
+            };
+            Ok(batch::Answer::Nearest(pack.nearest(&at(*lat, *lon))?))
+        };
+        return batch::run(source, &mut lookup, global, format, io).map_err(located);
+    }
+    // The grammar requires both coordinates without a file.
+    let (Some(lat), Some(lon)) = (*lat, *lon) else {
+        return Err(Error::Usage("Expected nearest arguments".into()));
+    };
+    let result = pack.nearest(&at(lat, lon)).map_err(|e| located(e.into()))?;
     thereabouts_cli_core::render::nearest(
         &serde_json::to_value(result)?,
         format,

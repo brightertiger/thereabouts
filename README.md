@@ -115,6 +115,7 @@ thereabouts airport CDG
 thereabouts nearest --lat 48.8566 --lon 2.3522 --kind postal -k 4
 thereabouts standardize "12 MG Road, Indiranagar, Bengaluru, Karnataka 560038" --json
 thereabouts reverse points.csv --csv      # batch: input columns kept, results appended
+thereabouts postal --input codes.csv --code-col zip --country-col cc --csv
 ~~~
 
 Results use the same fields in every client. Check `status` first: `matched`,

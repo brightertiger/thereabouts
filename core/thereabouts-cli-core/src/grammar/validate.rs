@@ -1,7 +1,7 @@
 //! Arity, types and command constraints shared by both hosts.
-use super::{Arity, Description, Parsed};
+use super::{Arity, Command, Description, Parsed};
 use crate::error::Result;
-use serde_json::Value;
+use serde_json::{Map, Value};
 pub(super) fn run(grammar: &Description, parsed: &Parsed) -> Result<()> {
     let options = &parsed.options;
     if ["format", "json", "csv"]
@@ -63,7 +63,7 @@ pub(super) fn run(grammar: &Description, parsed: &Parsed) -> Result<()> {
             let lat = options.contains_key("lat");
             let lon = options.contains_key("lon");
             if count > 1 || count == 1 && (lat || lon) {
-                return Err(grammar.error("reverse_choice", &[]));
+                return Err(grammar.error("reverse_choice", &[("command", &command.name)]));
             }
             if count == 0
                 && (!lat
@@ -71,7 +71,7 @@ pub(super) fn run(grammar: &Description, parsed: &Parsed) -> Result<()> {
                     || options.contains_key("lat-col")
                     || options.contains_key("lon-col"))
             {
-                return Err(grammar.error("reverse_required", &[]));
+                return Err(grammar.error("reverse_required", &[("command", &command.name)]));
             }
         }
         Arity::Point if !parsed.values.is_empty() => {
@@ -79,6 +79,11 @@ pub(super) fn run(grammar: &Description, parsed: &Parsed) -> Result<()> {
         }
         Arity::Many if parsed.values.is_empty() => return Err(grammar.error("install", &[])),
         Arity::Point | Arity::Many => (),
+        Arity::One if options.contains_key("input") => {
+            if !parsed.values.is_empty() {
+                return Err(grammar.error("input", &[("command", &command.name)]));
+            }
+        }
         Arity::One | Arity::None => {
             let wanted = usize::from(matches!(command.arity, Arity::One));
             if parsed.values.len() != wanted {
@@ -89,7 +94,18 @@ pub(super) fn run(grammar: &Description, parsed: &Parsed) -> Result<()> {
             }
         }
     }
+    flags(grammar, command, options)
+}
+/// Required flags, and column flags that have no file to read.
+fn flags(grammar: &Description, command: &Command, options: &Map<String, Value>) -> Result<()> {
     for flag in &command.options {
+        if matches!(command.arity, Arity::One)
+            && flag.name.ends_with("-col")
+            && options.contains_key(&flag.name)
+            && !options.contains_key("input")
+        {
+            return Err(grammar.error("column", &[("name", &flag.name)]));
+        }
         if let Some(message) = &flag.required
             && !options.contains_key(&flag.name)
         {

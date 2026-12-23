@@ -10,8 +10,9 @@ pub(crate) fn columns(value: &Value, batch: bool) -> Vec<String> {
     SUMMARY
         .iter()
         .filter(|key| {
-            // Reverse batches have no source record, so they get no empty column.
-            (batch && **key != "record")
+            // A batch row holds every field its verb can fill, so the first row decides
+            // nothing: a verb without source records has no such key.
+            (batch && value.get(**key).is_some())
                 || **key == "status"
                 || value.get(**key).is_some_and(|v| !v.is_null())
                 || value

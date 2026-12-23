@@ -138,8 +138,11 @@ radius you care about.
 ## Not included
 
 Travel time and road distance, bearings, seaports, starting from a code in one
-call, CSV batch input, and whether an airport has scheduled service (the
-dataset does not carry that flag).
+call, and whether an airport has scheduled service (the dataset does not carry
+that flag).
+
+To add the nearest airport to every row of a CSV file, use the command line:
+`thereabouts nearest points.csv --kind airport -k 1 --csv`.
 
 Next: the [Python client](../clients/python.md#nearest),
 [Node client](../clients/node.md#nearest),

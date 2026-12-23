@@ -48,6 +48,7 @@ enum Arity {
     None,
     One,
     Many,
+    /// One coordinate from flags, or a positional batch file.
     Reverse,
     /// One coordinate from flags; a positional (a batch file) is refused.
     Point,
@@ -100,8 +101,15 @@ pub fn help(command: &str) -> Result<String> {
         |c| format!("{} {} [OPTIONS]", c.name, c.args),
     );
     let mut output = format!("{about}\n\nUsage: thereabouts {usage}\n");
-    if command == "reverse" {
-        output.push_str("       thereabouts reverse FILE|- [OPTIONS]\n");
+    if let Some(c) = selected {
+        if matches!(c.arity, Arity::Reverse) {
+            let _ = writeln!(output, "       thereabouts {command} FILE|- [OPTIONS]");
+        } else if c.options.iter().any(|f| f.name == "input") {
+            let _ = writeln!(
+                output,
+                "       thereabouts {command} --input FILE|- [OPTIONS]"
+            );
+        }
     }
     if command.is_empty() || command == "data" {
         output.push_str("\nCommands:\n");

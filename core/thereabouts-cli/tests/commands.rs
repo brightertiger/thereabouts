@@ -7,6 +7,7 @@ use std::{
     io::{self, Cursor},
 };
 use support::{Host, install};
+use thereabouts_cli_core::batch::{Answer, Query};
 
 #[test]
 fn every_lookup_supports_tty_tables_and_piped_json() {
@@ -217,17 +218,27 @@ fn batches_never_drop_rows_after_bad_encoding_or_a_failed_read() {
     for good in [&b"lat,lon\n0,0\n"[..], b"{\"lat\":0,\"lon\":0}\n{}\n"] {
         let options = thereabouts_cli_core::batch::Options {
             filename: "-".into(),
-            lat_col: None,
-            lon_col: None,
+            verb: "reverse".into(),
+            columns: std::collections::BTreeMap::new(),
             evidence: false,
             strict: false,
             fields: None,
             format: thereabouts_cli_core::Format::Ndjson,
         };
         let input = io::BufReader::new(io::Read::chain(good, Broken));
-        let error =
-            thereabouts_cli_core::batch::run(&pack, &options, Some(Box::new(input)), &mut host)
-                .unwrap_err();
+        let mut lookup = |row: &Query| match row {
+            Query::Point(lat, lon) => Ok(Answer::Place(Box::new(
+                pack.reverse(*lat, *lon, false).unwrap(),
+            ))),
+            Query::Text(..) => unreachable!("reverse reads coordinates"),
+        };
+        let error = thereabouts_cli_core::batch::run(
+            &mut lookup,
+            &options,
+            Some(Box::new(input)),
+            &mut host,
+        )
+        .unwrap_err();
         assert_eq!(error.exit_code(), 2);
         assert!(
             error.to_string().contains("line 3: device failed"),

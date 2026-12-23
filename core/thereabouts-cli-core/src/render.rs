@@ -343,6 +343,65 @@ fn nearest_row(rank: usize, item: &thereabouts_core::nearest::NearestItem) -> Va
         "lon": item.point.lon,
     })
 }
+pub(crate) const NEAREST_FIELDS: &str = "--fields applies to lookup verbs, not nearest";
+/// One batch answer: its status, its ordered result columns and its output rows.
+pub(crate) type Rows = (
+    thereabouts_core::result::Status,
+    Vec<String>,
+    Vec<Map<String, Value>>,
+);
+/// The output rows of one `nearest` batch row. JSON keeps the whole result on one row; a
+/// table or CSV has one row per item, or a single row with only the status when empty.
+pub(crate) fn nearest_rows(
+    result: &thereabouts_core::nearest::NearestResult,
+    why: Option<String>,
+    format: Format,
+) -> Result<Rows> {
+    let object = |value: Value| match value {
+        Value::Object(object) => object,
+        _ => Map::new(),
+    };
+    let hint = why.or_else(|| {
+        (result.status == thereabouts_core::result::Status::InvalidInput).then(|| {
+            "Use a coordinate in range, -k 1 to 50, --max-km above 0 and filters that belong to --kind"
+                .into()
+        })
+    });
+    let mut columns: Vec<String>;
+    let mut rows: Vec<Map<String, Value>>;
+    if matches!(format, Format::Json | Format::Ndjson) {
+        columns = ["status", "kind", "origin", "rank_basis", "items"]
+            .map(str::to_owned)
+            .to_vec();
+        rows = vec![object(serde_json::to_value(result)?)];
+    } else {
+        // The input columns also need room in a table, so it omits the item's extras.
+        columns = std::iter::once("status")
+            .chain(
+                NEAREST_COLUMNS
+                    .iter()
+                    .copied()
+                    .filter(|c| format == Format::Csv || !["codes", "lat", "lon"].contains(c)),
+            )
+            .map(str::to_owned)
+            .collect();
+        rows = (1..)
+            .zip(&result.items)
+            .map(|(rank, item)| object(nearest_row(rank, item)))
+            .collect();
+        if rows.is_empty() {
+            rows.push(Map::new());
+        }
+    }
+    for row in &mut rows {
+        row.insert("status".into(), serde_json::to_value(result.status)?);
+        row.insert("hint".into(), hint.clone().into());
+    }
+    if format != Format::Table {
+        columns.push("hint".into());
+    }
+    Ok((result.status, columns, rows))
+}
 /// Render one `nearest` result and return its exit status. JSON keeps the core's
 /// field order; a table or CSV has one row per item, or only the status when empty.
 pub fn nearest(
@@ -353,9 +412,7 @@ pub fn nearest(
     io: &mut dyn Io,
 ) -> Result<i32> {
     if fields.is_some() {
-        return Err(Error::Usage(
-            "--fields applies to lookup verbs, not nearest".into(),
-        ));
+        return Err(Error::Usage(NEAREST_FIELDS.into()));
     }
     let result: thereabouts_core::nearest::NearestResult = serde_json::from_value(record.clone())?;
     match format {

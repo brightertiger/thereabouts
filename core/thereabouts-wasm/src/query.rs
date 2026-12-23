@@ -1,8 +1,9 @@
 //! Thin typed dispatch; all normalization and ranking remain in the core.
 use serde::Deserialize;
+use std::collections::BTreeMap;
 use thereabouts_core::{format::Pack, result::LookupResult};
 
-#[derive(Deserialize)]
+#[derive(Clone, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub(crate) struct Query {
     pub verb: String,
@@ -33,6 +34,22 @@ impl Default for Query {
     }
 }
 impl Query {
+    /// This query for one batch row; its own context is the default for empty cells.
+    pub(crate) fn at(&self, text: &str, context: &BTreeMap<String, String>) -> Self {
+        let mut row = self.clone();
+        text.clone_into(&mut row.text);
+        for (role, option) in [
+            ("country", &mut row.country),
+            ("scheme", &mut row.scheme),
+            ("subdivision", &mut row.subdivision),
+            ("series", &mut row.series),
+        ] {
+            if let Some(cell) = context.get(role) {
+                *option = Some(cell.clone());
+            }
+        }
+        row
+    }
     pub(crate) fn run(&self, pack: &Pack) -> thereabouts_core::Result<LookupResult> {
         let country = self.country.as_deref();
         match self.verb.as_str() {

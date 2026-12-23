@@ -75,12 +75,12 @@
         {
           "name": "lat-col",
           "value": "COLUMN",
-          "description": "Select the CSV latitude header."
+          "description": "Select the latitude column of a file."
         },
         {
           "name": "lon-col",
           "value": "COLUMN",
-          "description": "Select the CSV longitude header."
+          "description": "Select the longitude column of a file."
         }
       ],
       "arity": "reverse"
@@ -89,7 +89,18 @@
       "name": "h3",
       "about": "Find the stored ancestor of an H3 cell.",
       "args": "CELL",
-      "options": [],
+      "options": [
+        {
+          "name": "input",
+          "value": "FILE|-",
+          "description": "Read a CSV or NDJSON file, or stdin with -, instead of one value."
+        },
+        {
+          "name": "cell-col",
+          "value": "COLUMN",
+          "description": "Select the input's cell column."
+        }
+      ],
       "arity": "one"
     },
     {
@@ -124,6 +135,26 @@
             "population"
           ],
           "error": "prefer"
+        },
+        {
+          "name": "input",
+          "value": "FILE|-",
+          "description": "Read a CSV or NDJSON file, or stdin with -, instead of one value."
+        },
+        {
+          "name": "text-col",
+          "value": "COLUMN",
+          "description": "Select the input's text column."
+        },
+        {
+          "name": "country-col",
+          "value": "COLUMN",
+          "description": "Read each row's country from this column; an empty cell uses --country."
+        },
+        {
+          "name": "subdivision-col",
+          "value": "COLUMN",
+          "description": "Read each row's subdivision from this column; an empty cell uses --subdivision."
         }
       ],
       "arity": "one"
@@ -193,6 +224,21 @@
           "minimum": 1,
           "maximum": 100,
           "error": "limit"
+        },
+        {
+          "name": "input",
+          "value": "FILE|-",
+          "description": "Read a CSV or NDJSON file, or stdin with -, instead of one value."
+        },
+        {
+          "name": "code-col",
+          "value": "COLUMN",
+          "description": "Select the input's code column."
+        },
+        {
+          "name": "country-col",
+          "value": "COLUMN",
+          "description": "Read each row's country from this column; an empty cell uses --country."
         }
       ],
       "arity": "one"
@@ -220,6 +266,26 @@
           "name": "country",
           "value": "CC",
           "description": "Filter by ISO country code."
+        },
+        {
+          "name": "input",
+          "value": "FILE|-",
+          "description": "Read a CSV or NDJSON file, or stdin with -, instead of one value."
+        },
+        {
+          "name": "code-col",
+          "value": "COLUMN",
+          "description": "Select the input's code column."
+        },
+        {
+          "name": "scheme-col",
+          "value": "COLUMN",
+          "description": "Read each row's scheme from this column; an empty cell uses --scheme."
+        },
+        {
+          "name": "country-col",
+          "value": "COLUMN",
+          "description": "Read each row's country from this column; an empty cell uses --country."
         }
       ],
       "arity": "one"
@@ -233,6 +299,21 @@
           "name": "country",
           "value": "CC",
           "description": "Filter by ISO country code."
+        },
+        {
+          "name": "input",
+          "value": "FILE|-",
+          "description": "Read a CSV or NDJSON file, or stdin with -, instead of one value."
+        },
+        {
+          "name": "code-col",
+          "value": "COLUMN",
+          "description": "Select the input's code column."
+        },
+        {
+          "name": "country-col",
+          "value": "COLUMN",
+          "description": "Read each row's country from this column; an empty cell uses --country."
         }
       ],
       "arity": "one"
@@ -241,7 +322,18 @@
       "name": "ip",
       "about": "Find published context for an IPv4 or IPv6 literal.",
       "args": "ADDRESS",
-      "options": [],
+      "options": [
+        {
+          "name": "input",
+          "value": "FILE|-",
+          "description": "Read a CSV or NDJSON file, or stdin with -, instead of one value."
+        },
+        {
+          "name": "address-col",
+          "value": "COLUMN",
+          "description": "Select the input's address column."
+        }
+      ],
       "arity": "one"
     },
     {
@@ -253,6 +345,21 @@
           "name": "country",
           "value": "CC",
           "description": "Filter by ISO country code."
+        },
+        {
+          "name": "input",
+          "value": "FILE|-",
+          "description": "Read a CSV or NDJSON file, or stdin with -, instead of one value."
+        },
+        {
+          "name": "number-col",
+          "value": "COLUMN",
+          "description": "Select the input's number column."
+        },
+        {
+          "name": "country-col",
+          "value": "COLUMN",
+          "description": "Read each row's country from this column; an empty cell uses --country."
         }
       ],
       "arity": "one"
@@ -271,6 +378,26 @@
           "name": "series",
           "value": "NAME",
           "description": "Select a registration series."
+        },
+        {
+          "name": "input",
+          "value": "FILE|-",
+          "description": "Read a CSV or NDJSON file, or stdin with -, instead of one value."
+        },
+        {
+          "name": "text-col",
+          "value": "COLUMN",
+          "description": "Select the input's text column."
+        },
+        {
+          "name": "country-col",
+          "value": "COLUMN",
+          "description": "Read each row's country from this column; an empty cell uses --country."
+        },
+        {
+          "name": "series-col",
+          "value": "COLUMN",
+          "description": "Read each row's series from this column; an empty cell uses --series."
         }
       ],
       "arity": "one"
@@ -284,15 +411,13 @@
           "name": "lat",
           "value": "LAT",
           "description": "Latitude in decimal degrees.",
-          "numeric": "float",
-          "required": "nearest"
+          "numeric": "float"
         },
         {
           "name": "lon",
           "value": "LON",
           "description": "Longitude in decimal degrees.",
-          "numeric": "float",
-          "required": "nearest"
+          "numeric": "float"
         },
         {
           "name": "kind",
@@ -337,9 +462,19 @@
           "description": "City only: smallest population (default 100000).",
           "numeric": "integer",
           "error": "min_population"
+        },
+        {
+          "name": "lat-col",
+          "value": "COLUMN",
+          "description": "Select the latitude column of a file."
+        },
+        {
+          "name": "lon-col",
+          "value": "COLUMN",
+          "description": "Select the longitude column of a file."
         }
       ],
-      "arity": "point"
+      "arity": "reverse"
     },
     {
       "name": "info",
@@ -456,8 +591,8 @@
     "output_conflict": "Conflicting output selectors",
     "format": "Use --format table|json|ndjson|csv",
     "data": "data requires a command",
-    "reverse_choice": "Use reverse --lat LAT --lon LON or reverse FILE|-",
-    "reverse_required": "reverse requires both --lat and --lon, or a FILE",
+    "reverse_choice": "Use {command} --lat LAT --lon LON or {command} FILE|-",
+    "reverse_required": "{command} requires both --lat and --lon, or a FILE",
     "number": "Invalid --{name} number",
     "install": "Name at least one pack to install",
     "positionals": "{command} requires {count} positional argument(s)",
@@ -467,10 +602,12 @@
     "limit": "--limit must be 1..100",
     "level": "Use --level country|state|city",
     "resolution": "standardize --resolution must be 0..8",
-    "nearest": "nearest requires --lat, --lon and --kind",
+    "nearest": "nearest requires --kind airport|city|postal",
     "kind": "Use --kind airport|city|postal",
     "k": "nearest -k must be a whole number",
     "min_population": "nearest --min-population must be a whole number",
+    "input": "Use {command} with one value or with --input FILE|-, not both",
+    "column": "--{name} requires --input FILE|-",
     "batch": "{command} takes one coordinate (--lat, --lon), not a file; there is no CSV batch form"
   }
 }
